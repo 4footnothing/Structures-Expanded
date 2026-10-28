@@ -20,8 +20,7 @@ public class HelpCommand {
             new Entry("/structuresexpanded map <mod|vanilla|all|group|structure> [size]", "/structuresexpanded map ",
                     "map where structures generate as a web page: mod = Structures Expanded only, vanilla = Minecraft only, all = both (size x size blocks, default 50000)"),
             new Entry("/structuresexpanded locator [1|2|3]", "/structuresexpanded locator ", "how many nearest structures locator books list (default 3)"),
-            new Entry("/structuresexpanded scout <alexnoseder|illusioner>", "/structuresexpanded scout ", "spawn a scout party in front of you"),
-            new Entry("/locate biome lush_cave_tops", "/locate biome lush_cave_tops", "nearest swamp with lush caves below (lush bushes)"));
+            new Entry("/structuresexpanded scout <alexnoseder|illusioner>", "/structuresexpanded scout ", "spawn a scout party in front of you"));
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(

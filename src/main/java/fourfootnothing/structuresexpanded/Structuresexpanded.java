@@ -28,7 +28,6 @@ import fourfootnothing.structuresexpanded.map.StructureMap;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import fourfootnothing.structuresexpanded.structure.ModStructureTypes;
-import fourfootnothing.structuresexpanded.world.LushCaveTops;
 import fourfootnothing.structuresexpanded.world.ModFeatures;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
@@ -65,7 +64,6 @@ public class Structuresexpanded implements ModInitializer {
 		BadDealer.register();
 		DegradationArrows.register();
 		StructureMap.register();
-		LushCaveTops.register();
 		ScoutParties.register();
 		RevengeRaids.register();
 		BookOfIllagers.register();

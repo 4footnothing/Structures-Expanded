@@ -14,7 +14,7 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import org.jetbrains.annotations.Nullable;
 
-// Swamps and mangrove swamps above lush caves: a ragged moss patch with one to three low azalea bushes (plain and flowering leaves)
+// Swamps, mangrove swamps and jungles above lush caves: a ragged moss patch with one to three low azalea bushes (plain and flowering leaves)
 // and a few azalea and flowering azalea saplings around them. Every block follows the ground, nothing floats.
 public class LushBushFeature extends Feature<DefaultFeatureConfig> {
 
@@ -107,7 +107,7 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
     // Top solid ground block of the column if it's soil with no water on it (grass, dirt, moss...).
     @Nullable
     private static BlockPos ground(StructureWorldAccess world, BlockPos pos) {
-        BlockPos top = world.getTopPosition(Heightmap.Type.OCEAN_FLOOR, pos);
+        BlockPos top = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos); // sees through jungle canopies; water tops fail the soil check
         return isSoil(world.getBlockState(top.down())) && world.getFluidState(top).isEmpty() ? top.down() : null;
     }
 
