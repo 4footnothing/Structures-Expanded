@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:potion/potion_work",
+  "parent": "structuresexpanded:potion/hot_n_sweaty",
   "display": {
     "icon": {
       "id": "minecraft:torch"

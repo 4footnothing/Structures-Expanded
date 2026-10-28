@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 // Our circular advancement tab (AdvancementLayout): straight lines from each advancement to its parent instead of vanilla's
 // right-angled ones (those assume every child sits to the right). Black 3px outline pass, then the white 1px pass, like vanilla.
@@ -84,6 +85,15 @@ public abstract class AdvancementWidgetMixin {
         }
         long count = Math.min(player.getStatHandler().getStat(Stats.CUSTOM, goal.stat()), goal.total());
         return Text.literal(String.format("%,d/%,d", count, goal.total()));
+    }
+
+    // ...and get room for it beside the title (vanilla sizes the box for "10/10").
+    @Inject(method = "getProgressWidth", at = @At("RETURN"), cancellable = true)
+    private void structuresexpanded$countWidth(CallbackInfoReturnable<Integer> cir) {
+        ProgressAdvancements.Goal goal = ProgressAdvancements.goal(advancement.getAdvancementEntry().id());
+        if (goal != null) {
+            cir.setReturnValue(MinecraftClient.getInstance().textRenderer.getWidth(String.format("%,d/%,d", goal.total(), goal.total())) + 8);
+        }
     }
 
     @WrapOperation(method = "renderLines", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawHorizontalLine(IIII)V"))

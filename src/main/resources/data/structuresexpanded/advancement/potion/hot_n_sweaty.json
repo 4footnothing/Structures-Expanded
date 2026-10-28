@@ -1,0 +1,35 @@
+{
+  "parent": "structuresexpanded:potion/potion_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "text": "Hot N Sweaty"
+    },
+    "description": {
+      "text": "Drink a Heated Up potion"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "drink": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:potion",
+          "predicates": {
+            "minecraft:potion_contents": [
+              "structuresexpanded:heated_up",
+              "structuresexpanded:long_heated_up",
+              "structuresexpanded:longer_heated_up"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
