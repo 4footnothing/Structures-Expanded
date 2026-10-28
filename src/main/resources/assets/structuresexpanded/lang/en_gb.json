@@ -4,7 +4,7 @@
   "advancements.structuresexpanded.fertilizing_business.title": "In The Fertilising Business",
   "advancements.structuresexpanded.fertilizing_business.description": "Fertilise 1,000 blocks with Fertiliser boots",
   "stat.structuresexpanded.blocks_fertilized": "Blocks Fertilised",
-  "advancements.structuresexpanded.natures_gift.description": "Pick up a Fertiliser book from a witch of the Witches Tree",
+  "advancements.structuresexpanded.natures_gift.description": "Pick up a Fertiliser book",
   "structuresexpanded.settings.entity_amount.tooltip": "Fewer mobs and other entities in Structures Expanded structures, for better performance. Paintings, item frames, armour stands and named mobs are not affected.",
   "structuresexpanded.settings.armor_stands": "Armour Stands",
   "gamerule.structuresexpandedEntityAmount.description": "Share of entities kept in Structures Expanded structures (named mobs, paintings, item frames and armour stands excluded)",

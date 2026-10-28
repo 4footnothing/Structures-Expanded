@@ -8,7 +8,7 @@
       "text": "Tied To The Sea"
     },
     "description": {
-      "text": "Find every structure at sea"
+      "text": "Find every kind of raft and trading boat"
     },
     "frame": "goal",
     "show_toast": true,
@@ -16,31 +16,23 @@
     "hidden": true
   },
   "criteria": {
-    "raft": {
-      "trigger": "minecraft:location",
-      "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:location_check",
-            "predicate": {
-              "structures": "structuresexpanded:raft/raft"
-            }
-          }
-        ]
-      }
+    "raft_1": {
+      "trigger": "minecraft:impossible"
     },
-    "trading_boat": {
-      "trigger": "minecraft:location",
-      "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:location_check",
-            "predicate": {
-              "structures": "structuresexpanded:trading_boat/trading_boat"
-            }
-          }
-        ]
-      }
+    "raft_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "raft_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "trading_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "trading_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "trading_3": {
+      "trigger": "minecraft:impossible"
     }
   }
 }

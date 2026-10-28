@@ -4,19 +4,33 @@ import fourfootnothing.structuresexpanded.client.screen.AdvancementView;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.advancement.AdvancementTab;
 import net.minecraft.client.gui.screen.advancement.AdvancementWidget;
+import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // A tab drawn on the bigger page (AdvancementView) and zoomed: the background tiles stay full size, the lines and icons are scaled.
-// Hovering, dragging and the pan limits work in the zoomed space; a tooltip is drawn full size over its zoomed icon.
+// Hovering and dragging work in the zoomed space, panning is free at any zoom; a tooltip is drawn full size over its zoomed icon.
 @Mixin(AdvancementTab.class)
 public abstract class AdvancementTabMixin {
+
+    @Shadow
+    private double originX;
+    @Shadow
+    private double originY;
+    @Shadow
+    private int minPanX;
+    @Shadow
+    private int minPanY;
+    @Shadow
+    private int maxPanX;
+    @Shadow
+    private int maxPanY;
 
     @ModifyConstant(method = {"render", "drawWidgetTooltip"}, constant = @Constant(intValue = 234))
     private int structuresexpanded$pageWidth(int width) {
@@ -56,24 +70,15 @@ public abstract class AdvancementTabMixin {
         context.getMatrices().scale(AdvancementView.zoom(), AdvancementView.zoom()); // undone by vanilla's popMatrix
     }
 
-    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private double structuresexpanded$dragX(double offsetX) {
-        return offsetX / AdvancementView.zoom();
-    }
-
-    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 1)
-    private double structuresexpanded$dragY(double offsetY) {
-        return offsetY / AdvancementView.zoom();
-    }
-
-    @ModifyConstant(method = "move", constant = @Constant(intValue = 234))
-    private int structuresexpanded$panWidth(int width) {
-        return Math.round(AdvancementView.pageWidth() / AdvancementView.zoom());
-    }
-
-    @ModifyConstant(method = "move", constant = @Constant(intValue = 113))
-    private int structuresexpanded$panHeight(int height) {
-        return Math.round(AdvancementView.pageHeight() / AdvancementView.zoom());
+    // Free panning at any zoom, the drag followed exactly: the tree can go until its edge reaches the middle of the page (vanilla only
+    // pans a tree bigger than the page and stops at its edges, which left a zoomed-out tree stuck off centre).
+    @Inject(method = "move", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$move(double offsetX, double offsetY, CallbackInfo ci) {
+        float zoom = AdvancementView.zoom();
+        double halfWidth = AdvancementView.pageWidth() / (2.0 * zoom), halfHeight = AdvancementView.pageHeight() / (2.0 * zoom);
+        originX = MathHelper.clamp(originX + offsetX / zoom, halfWidth - maxPanX, halfWidth - minPanX);
+        originY = MathHelper.clamp(originY + offsetY / zoom, halfHeight - maxPanY, halfHeight - minPanY);
+        ci.cancel();
     }
 
     @Redirect(method = "drawWidgetTooltip", at = @At(value = "INVOKE",
