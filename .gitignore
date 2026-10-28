@@ -42,3 +42,4 @@ replay_*.log
 # local backups / generated
 _backup_*/
 graphify-out/
+_backups_pre_git.zip
