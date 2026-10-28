@@ -64,7 +64,7 @@ import java.util.Set;
 // Advancements (granted here, criteria "impossible"): scout/scout_party for coming across one, and one per type for wiping
 // a whole party out (wolves and strays don't count); faction/factions + the faction's own (The Reds / Blues / Greens) for coming
 // across any faction member (24 blocks, every SEEN_INTERVAL, overworld).
-// Killing Alexnoseder's leader gives Alexnoseder's Revenge, killing the Illusioner's ravager gives Illusioner's Revenge (RevengeRaids).
+// Killing Alexnoseder's leader gives Alexnoseder's Revenge, killing the Illusioner's evoker gives Illusioner's Revenge (RevengeRaids).
 // The spawning helpers here (illager, leashWolves, spot, surface) are shared with the revenge raids.
 // Testing: /structuresexpanded scout <alexnoseder|illusioner> spawns one 8 blocks in front of you, any biome.
 public class ScoutParties {
@@ -229,9 +229,6 @@ public class ScoutParties {
             leashWolves(world, handler, group);
         }
         PatrolEntity ravager = member(world, EntityType.RAVAGER, spot(world, centre), group, ILLUSIONER_TAG, 1, null);
-        if (ravager != null) {
-            ravager.addCommandTag(ILLUSIONER_REVENGE_TAG);
-        }
         PatrolEntity captain = member(world, EntityType.PILLAGER, ravager != null ? ravager.getBlockPos() : centre, group, ILLUSIONER_TAG, 4, ILLUSIONER_BANNER);
         if (ravager != null && captain != null) {
             captain.startRiding(ravager, true);
@@ -239,6 +236,7 @@ public class ScoutParties {
         PatrolEntity evoker = member(world, EntityType.EVOKER, spot(world, centre), group, ILLUSIONER_TAG, 1, ILLUSIONER_BANNER);
         if (evoker != null) {
             evoker.addCommandTag(ScoutEvoker.TAG);
+            evoker.addCommandTag(ILLUSIONER_REVENGE_TAG);
         }
         for (int i = 0; i < 4; i++) {
             member(world, EntityType.PILLAGER, spot(world, centre), group, ILLUSIONER_TAG, 1, null);

@@ -1,0 +1,64 @@
+{
+  "parent": "structuresexpanded:potion/potion_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:milk_bucket"
+    },
+    "title": {
+      "text": "They Won't Forget That Easy"
+    },
+    "description": {
+      "text": "Try to wash off a Revenge with milk"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "alexnoseder": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:milk_bucket"
+        },
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "effects": {
+                "structuresexpanded:alexnoseders_revenge": {}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "illusioner": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:milk_bucket"
+        },
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "effects": {
+                "structuresexpanded:illusioners_revenge": {}
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "alexnoseder",
+      "illusioner"
+    ]
+  ]
+}

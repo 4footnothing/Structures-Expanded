@@ -49,7 +49,7 @@ public class AdvancementLayout {
             "collection/florist",
             "collection/logger",
             "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/dumb_deal", "trade/expansive_network",
-            "potion/light_it_up",
+            "potion/potion_work", "potion/light_it_up", "potion/cleansing_copper", "potion/they_wont_forget",
             "outpost/obtain_locator_book_outpost",
             "other/unlock_totem_recipe",
             "other/bucket_of_fish");
