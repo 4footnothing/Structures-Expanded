@@ -255,6 +255,8 @@
   "advancements.structuresexpanded.fertilizing_business.title": "In The Fertilizing Business",
   "advancements.structuresexpanded.fertilizing_business.description": "Fertilize 1,000 blocks with Fertilizer boots",
   "stat.structuresexpanded.blocks_fertilized": "Blocks Fertilized",
+  "stat.structuresexpanded.lancaster_trades": "Trades with Lancaster",
+  "stat.structuresexpanded.time_frozen": "Seconds Frozen",
   "stat.structuresexpanded.logs_collected": "Logs Collected",
   "advancements.structuresexpanded.natures_gift.description": "Pick up a Fertilizer book",
   "enchantment.structuresexpanded.leap": "Leap",

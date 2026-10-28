@@ -22,11 +22,11 @@ public abstract class ExplosionImplMixin {
     @Final
     private ServerWorld world;
 
-    // Explosions can't break a boss's structure while it lives (BossArenas), a nether cage's while a piglin lives,
-    // nor Lancaster's locked chests (entities still get hurt).
+    // Explosions can't break a boss's structure while it lives (BossArenas), a nether cage's while a piglin lives
+    // (entities still get hurt). Lancaster's locked chests do break, but empty.
     @Inject(method = "destroyBlocks", at = @At("HEAD"))
     private void structuresexpanded$protectCopperTemple(List<BlockPos> positions, CallbackInfo ci) {
-        positions.removeIf(pos -> BossArenas.isProtected(this.world, pos) || NetherCageLock.isProtected(this.world, pos, 0)
-                || LancasterShip.isLocked(this.world, pos));
+        positions.removeIf(pos -> BossArenas.isProtected(this.world, pos) || NetherCageLock.isProtected(this.world, pos, 0));
+        positions.forEach(pos -> LancasterShip.emptyIfLocked(this.world, pos));
     }
 }

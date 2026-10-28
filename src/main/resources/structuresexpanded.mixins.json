@@ -15,6 +15,7 @@
 		"entity.EvokerFangsEntityMixin",
 		"world.ExplosionImplMixin",
 		"block.FarmlandBlockMixin",
+		"entity.HoldInHandsGoalMixin",
 		"entity.LivingEntityMixin",
 		"entity.MeleeAttackGoalMixin",
 		"entity.MerchantEntityInvoker",

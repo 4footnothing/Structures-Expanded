@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:trade/lancasters_trader",
+  "display": {
+    "icon": {
+      "id": "minecraft:lapis_block"
+    },
+    "title": {
+      "text": "Lancaster's Friend"
+    },
+    "description": {
+      "text": "Trade with Lancaster until every chest on his ship is open"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "unlocked": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

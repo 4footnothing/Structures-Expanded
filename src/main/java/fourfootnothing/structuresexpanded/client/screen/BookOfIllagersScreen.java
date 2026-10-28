@@ -28,14 +28,14 @@ import java.util.List;
 
 // The Book of Factions guide (item id still book_of_illagers), laid out like TerraFirmaCraft's field guide on vanilla book pages: two pages of the written
 // book texture (the left one mirrored, bindings meeting in the middle), small dark-brown text. Contents spread: title +
-// intro on the left, the factions to pick on the right. A faction's spread lists its ranks over both pages (6 per spread, the right
-// arrow turns to the next); the left arrow goes back.
+// intro on the left, the factions to pick on the right. A faction's first page is about the faction, then its ranks (sects for
+// Nature's Followers) follow 3 to a page; the right arrow turns to the next spread, the left arrow goes back.
 public class BookOfIllagersScreen extends Screen {
 
     private static final int PAGE_U = 20, PAGE_WIDTH = 146, PAGE_HEIGHT = 182; // the page inside vanilla's book.png (binding on its left)
     private static final int MARGIN = 16, TEXT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
     private static final float SMALL = 0.75F; // body text scale
-    private static final int RANKS_PER_SPREAD = 6; // 3 per page is what fits
+    private static final int RANKS_PER_PAGE = 3; // what fits
     private static final int TITLE = 0xFF3B2412, INK = 0xFF4A3520, FAINT = 0xFF8C6E4A, HOVER = 0x22603A1A;
     private static final int RED = 0xFFA01818, BLUE = 0xFF2B4C9E, GREEN = 0xFF3E7A22;
     private static final String GENERAL_BANNER = """
@@ -47,10 +47,24 @@ public class BookOfIllagersScreen extends Screen {
     private static final String INTRO = "Notes on the factions roaming the land: who leads them, who follows, "
             + "and what each rank can do. Choose a faction to read about its ranks.";
 
+    private static final String RED_INFO = "Alexnoseder's Army is an army of illagers who formed under the valiant general Alexnoseder. "
+            + "He and his army travel through the dark forests and plains on ravager back, looking for villagers to conquer. "
+            + "The army is well organised, made up of fast, heavy-hitting illagers that overwhelm villagers and players alike.";
+    private static final String BLUE_INFO = "The mad Illusioner gathered a cult following of mad illagers and mages who all share one goal: "
+            + "spreading the world of snow. The Illusioner used its powers to build itself an Ice Shrine to live in, "
+            + "a monument to its cause.";
+    private static final String GREEN_INFO = "Nature's Followers are undead mobs who, inspired by the beauty of nature, help it preserve itself "
+            + "and live a long, fruitful life. They have a deep connection to the land, with different sects praying to different gods "
+            + "of nature and the earth.";
+
     private record Rank(ItemStack icon, String name, String description) {
     }
 
-    private record Faction(String name, int colour, ItemStack icon, List<Rank> ranks) {
+    // label: what its ranks are called (Ranks, Sects).
+    private record Faction(String name, int colour, ItemStack icon, String info, String label, List<Rank> ranks) {
+        int pages() {
+            return 1 + (ranks.size() + RANKS_PER_PAGE - 1) / RANKS_PER_PAGE; // the info page, then the ranks
+        }
     }
 
     private record Link(int x, int y, int width, int height, Faction faction) {
@@ -96,7 +110,7 @@ public class BookOfIllagersScreen extends Screen {
         if (faction != null) {
             addDrawableChild(new PageTurnWidget(left() + MARGIN, top() + PAGE_HEIGHT + 6, false,
                     button -> show(spread > 0 ? faction : null, spread - 1), true));
-            if ((spread + 1) * RANKS_PER_SPREAD < faction.ranks().size()) {
+            if ((spread + 1) * 2 < faction.pages()) {
                 addDrawableChild(new PageTurnWidget(left() + 2 * PAGE_WIDTH - MARGIN - 23, top() + PAGE_HEIGHT + 6, true,
                         button -> show(faction, spread + 1), true));
             }
@@ -140,13 +154,23 @@ public class BookOfIllagersScreen extends Screen {
             }
             return;
         }
+        page(context, spread * 2, leftPage, y);
+        page(context, spread * 2 + 1, rightPage, y);
+    }
+
+    // Page 0 is about the faction, the rest list its ranks.
+    private void page(DrawContext context, int page, int x, int y) {
+        if (page == 0) {
+            header(context, Text.literal(faction.name()), x, y);
+            paragraph(context, faction.info(), x, y + 24, INK);
+            return;
+        }
         List<Rank> all = faction.ranks();
-        List<Rank> ranks = all.subList(spread * RANKS_PER_SPREAD, Math.min(all.size(), (spread + 1) * RANKS_PER_SPREAD));
-        int split = (ranks.size() + 1) / 2;
-        header(context, Text.literal(faction.name()), leftPage, y);
-        header(context, Text.literal("Ranks"), rightPage, y);
-        ranks(context, ranks.subList(0, split), leftPage, y + 24);
-        ranks(context, ranks.subList(split, ranks.size()), rightPage, y + 24);
+        int from = (page - 1) * RANKS_PER_PAGE;
+        if (from < all.size()) {
+            header(context, Text.literal(faction.label()), x, y);
+            ranks(context, all.subList(from, Math.min(all.size(), from + RANKS_PER_PAGE)), x, y + 24);
+        }
     }
 
     private void ranks(DrawContext context, List<Rank> ranks, int x, int y) {
@@ -191,13 +215,13 @@ public class BookOfIllagersScreen extends Screen {
         ItemStack blue = banner(registries, ScoutParties.ILLUSIONER_BANNER);
         ItemStack skull = banner(registries, ScoutParties.SKULL_BANNER);
         return List.of(
-                new Faction("Alexnoseder's Army", RED, banner(registries, GENERAL_BANNER), List.of(
+                new Faction("Alexnoseder's Army", RED, banner(registries, GENERAL_BANNER), RED_INFO, "Ranks", List.of(
                         new Rank(new ItemStack(Items.IRON_AXE), "Soldier", "Lowest rank in Alexnoseder's forces."),
                         new Rank(banner(registries, ScoutParties.STRIPED_BANNER), "Officer", "Controls 4 illagers, has improved strength and health."),
                         new Rank(skull.copy(), "Commander", "Controls 2 officers and a ravager."),
                         new Rank(banner(registries, IllagossaBoss.AIR_RIDERS_BANNER), "Air Riders", "Soldiers of Alexnoseder's air division."),
                         new Rank(banner(registries, GENERAL_BANNER), "General", "For Alexnoseder only."))),
-                new Faction("Illusioner's Cult", BLUE, blue, List.of(
+                new Faction("Illusioner's Cult", BLUE, blue, BLUE_INFO, "Ranks", List.of(
                         new Rank(PotionContentsComponent.createStack(Items.POTION, Potions.WATER), "Soldier", "Lowest rank in the Illusioner's cult."),
                         new Rank(new ItemStack(Items.BONE), "Handler", "Handles 4 wolves."),
                         new Rank(new ItemStack(Items.CHAINMAIL_HELMET), "Stray", "Undead archer summoned by a Conjurer."),
@@ -205,8 +229,9 @@ public class BookOfIllagersScreen extends Screen {
                         new Rank(blue.copy(), "Conjurer", "Uses ancient magic to cast attacks and summon minions."),
                         new Rank(new ItemStack(Items.ICE), "Illusioner's Pupil", "A young evoker, tutored by the Illusioner."),
                         new Rank(blue.copy(), "Warlock", "The Illusioner themself."))),
-                new Faction("Nature's Followers", GREEN, banner(registries, GREEN_BANNER), List.of(
-                        new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."))));
+                new Faction("Nature's Followers", GREEN, banner(registries, GREEN_BANNER), GREEN_INFO, "Sects", List.of(
+                        new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."),
+                        new Rank(new ItemStack(Items.COPPER_INGOT), "Copper Creatures", "Mobs who previously praised the utility of copper, now cursed by its degrading effects."))));
     }
 
     private static ItemStack banner(RegistryWrapper.WrapperLookup registries, String json) {

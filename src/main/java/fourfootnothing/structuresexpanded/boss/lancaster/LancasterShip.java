@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.NegotiatorEffect;
+import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -30,6 +31,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -60,8 +62,9 @@ import java.util.UUID;
 // Lancaster's ship: its chests and barrels stay shut until enough trades are made with him (anyone's count). Every 3 trades open the
 // next container, poorest loot first (value from VALUES, ±25% random so similar ones come in any order); the newly opened one gets a
 // spinning emerald and a glowing outline until someone looks inside. While he lives, survival players can't break locked ones,
-// hoppers can't pull from them (HopperBlockEntityMixin) and explosions leave them (ExplosionImplMixin); a creative player breaking one gets
-// nothing out of it (its loot only comes through trading). Once he's dead the lock is gone.
+// hoppers can't pull from them (HopperBlockEntityMixin) and explosions break them without spilling anything (ExplosionImplMixin);
+// a creative player breaking one gets nothing out of it either (its loot only comes through trading). When he dies, whatever is still
+// locked is emptied. Unlocking the last one gives the trading player Lancaster's Friend.
 // Empty containers are never locked. The order and the count live on Lancaster (attachment), worked out the first time he loads.
 public class LancasterShip {
 
@@ -227,15 +230,38 @@ public class LancasterShip {
                 player.sendMessage(Text.literal("A chest on Lancaster's ship opens up: look for the emerald").formatted(Formatting.GREEN), true);
             }
             updateMarkers(lancaster, world, now);
+            if (now.unlocked() == now.containers().size() && lancaster.getCustomer() instanceof ServerPlayerEntity player) {
+                ScoutParties.grant(player, "trade/lancasters_friend", "unlocked");
+            }
         }
     }
 
-    // Lancaster died: the lock goes with him.
+    // Lancaster died: what's still locked loses its loot (no free ship by killing him), then the lock goes with him.
     static void onDeath(WanderingTraderEntity lancaster, ServerWorld world) {
+        Lock lock = lancaster.getAttached(LOCK);
+        if (lock != null) {
+            for (int i = lock.unlocked(); i < lock.containers().size(); i++) {
+                lock.containers().get(i).forEach(pos -> empty(world, pos));
+            }
+        }
         SHIPS.remove(lancaster.getUuid());
         Map<Integer, List<UUID>> shown = MARKERS.remove(lancaster.getUuid());
         if (shown != null) {
             shown.values().forEach(ids -> ids.forEach(id -> discard(world, id)));
+        }
+    }
+
+    // An explosion reaching a locked container breaks it with nothing inside (ExplosionImplMixin).
+    public static void emptyIfLocked(World world, BlockPos pos) {
+        if (isLocked(world, pos)) {
+            empty(world, pos);
+        }
+    }
+
+    private static void empty(World world, BlockPos pos) {
+        if (world.isChunkLoaded(pos) && world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container) {
+            container.setLootTable(null);
+            container.clear();
         }
     }
 

@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:trade/trader",
+  "display": {
+    "icon": {
+      "id": "minecraft:barrier"
+    },
+    "title": {
+      "text": "No Deal"
+    },
+    "description": {
+      "text": "Try to trade while you're a Bad Dealer"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "refused": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
