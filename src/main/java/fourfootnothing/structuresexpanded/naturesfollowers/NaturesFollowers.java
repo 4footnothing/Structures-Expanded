@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.enchant.EnchantLevels;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
@@ -27,6 +28,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.TypeFilter;
 
 import java.util.Set;
 
@@ -35,7 +37,7 @@ import java.util.Set;
 // Equipped the first time they load, after vanilla's spawn setup (which could swap the sword or enchant the armour): moss-green
 // leather, a glow-berry helmet, Fertiliser IV boots and a wooden Sharpness X + Nature's Wrath sword, none of it dropped
 // (their drops: loot_table/entities/natures_followers_glow_berry), 2x zombie health. Burning arrows and Fire Aspect hits do
-// 2x damage to them (LivingEntityMixin); their hits make players glow.
+// 2x damage to them (LivingEntityMixin); their hits make players glow; their boots fertilise like a player's.
 public class NaturesFollowers {
 
     private static final Set<String> TAGS = Set.of("natures_followers_glow-berry", "natures_followers_glow_berry");
@@ -53,6 +55,8 @@ public class NaturesFollowers {
                 equip(zombie, world);
             }
         });
+        ServerTickEvents.END_WORLD_TICK.register(world -> world.getEntitiesByType(TypeFilter.instanceOf(ZombieEntity.class), NaturesFollowers::isFollower)
+                .forEach(Fertiliser::tick)); // their Fertiliser IV boots work like a player's
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (!blocked && entity instanceof PlayerEntity && source.getAttacker() instanceof ZombieEntity zombie && isFollower(zombie)) {
                 entity.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, GLOWING_TICKS), zombie);

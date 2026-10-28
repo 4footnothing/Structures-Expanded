@@ -29,6 +29,7 @@ public class ModFeatures {
 
     private static final List<RegistryKey<Biome>> SWAMPS = List.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
     private static final List<RegistryKey<Biome>> JUNGLES = List.of(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE);
+    static final List<RegistryKey<Biome>> LUSH_BUSH_BIOMES = Stream.concat(SWAMPS.stream(), JUNGLES.stream()).toList(); // also LushCaveTops
     private static final List<RegistryKey<Biome>> PLAINS = List.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS);
     private static final List<RegistryKey<Biome>> BIRCH_FORESTS = List.of(BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST);
     private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, BiomeKeys.DARK_FOREST);
@@ -64,7 +65,7 @@ public class ModFeatures {
         add("big_dripleaf_clump", MANGROVES); // on the mud at the water's edge
         add("blue_weeds_clump", SNOWY);
         add("orange_weeds_clump", BIRCH_FORESTS);
-        add("lush_bush", Stream.concat(SWAMPS.stream(), JUNGLES.stream()).toList()); // only where lush caves lie below (they need humid ground, which plains never are)
+        add("lush_bush", LUSH_BUSH_BIOMES); // only where lush caves lie below (they need humid ground, which plains never are)
         add("river_bed", RIVERS, GenerationStep.Feature.UNDERGROUND_ORES); // with vanilla's sand/clay disks, before seagrass
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)

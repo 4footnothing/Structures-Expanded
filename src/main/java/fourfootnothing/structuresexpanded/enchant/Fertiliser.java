@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.enchant;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -36,11 +37,12 @@ public class Fertiliser {
     private static final int[][] ONE = {{0, 0}};
     private static final int[][] PLUS = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private static final int[][] SQUARE = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
-    private static final Map<UUID, BlockPos> LAST = new HashMap<>(); // player -> block they last stood on
+    private static final Map<UUID, BlockPos> LAST = new HashMap<>(); // wearer -> block they last stood on
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerManager().getPlayerList().forEach(Fertiliser::tick));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.getPlayer().getUuid()));
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> LAST.remove(entity.getUuid())); // mobs wearing them (NaturesFollowers)
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             if (context.get(LootContextParameters.THIS_ENTITY) instanceof WitchEntity witch && inWitchesTree(context.getWorld(), witch.getBlockPos())) {
                 for (int i = 1 + context.getRandom().nextInt(3); i > 0; i--) {
@@ -59,20 +61,21 @@ public class Fertiliser {
         return world.isChunkLoaded(pos) && world.getStructureAccessor().getStructureContaining(pos, entry -> entry.matchesKey(WITCHES_TREE)).hasChildren();
     }
 
-    private static void tick(ServerPlayerEntity player) {
-        int level = EnchantLevels.level(player.getEquippedStack(EquipmentSlot.FEET), KEY);
-        if (level == 0 || player.isSpectator()) {
-            LAST.remove(player.getUuid());
+    // A player, or a mob wearing the boots (called for them by NaturesFollowers).
+    public static void tick(LivingEntity wearer) {
+        int level = EnchantLevels.level(wearer.getEquippedStack(EquipmentSlot.FEET), KEY);
+        if (level == 0 || wearer.isSpectator()) {
+            LAST.remove(wearer.getUuid());
             return;
         }
-        if (!player.isOnGround()) {
+        if (!wearer.isOnGround()) {
             return;
         }
-        BlockPos ground = player.getSteppingPos();
-        if (ground.equals(LAST.put(player.getUuid(), ground))) {
+        BlockPos ground = wearer.getSteppingPos();
+        if (ground.equals(LAST.put(wearer.getUuid(), ground))) {
             return; // still on the same block
         }
-        ServerWorld world = player.getWorld();
+        ServerWorld world = (ServerWorld) wearer.getWorld();
         if (level == 1 && world.getRandom().nextBoolean()) {
             return;
         }
@@ -82,7 +85,7 @@ public class Fertiliser {
                 fertilised++;
             }
         }
-        if (fertilised > 0) {
+        if (fertilised > 0 && wearer instanceof ServerPlayerEntity player) {
             ProgressAdvancements.fertilized(player, fertilised);
         }
     }

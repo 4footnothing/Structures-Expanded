@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
@@ -11,17 +12,19 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import org.jetbrains.annotations.Nullable;
 
 // Swamps, mangrove swamps and jungles above lush caves: a ragged moss patch with one to three low azalea bushes (plain and flowering leaves)
-// and a few azalea and flowering azalea saplings around them. Every block follows the ground, nothing floats.
+// and a few azalea and flowering azalea saplings around them, sometimes an azalea tree. Every block follows the ground, nothing floats.
 public class LushBushFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int PATCH_RADIUS = 3;
     private static final float FLOWERING = 0.35F; // share of flowering leaves and saplings
     private static final float CARPET = 0.25F;    // moss blocks that also get a moss carpet
     private static final int CAVE_SEARCH_STEP = 8; // biome samples down the column looking for lush caves
+    private static final float TREE_CHANCE = 0.35F; // patches that also try an azalea tree
 
     public LushBushFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -39,6 +42,13 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
             return false;
         }
         moss(world, random, centre);
+        if (random.nextFloat() < TREE_CHANCE) {
+            BlockPos at = ground(world, centre.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
+            if (at != null) { // vanilla's azalea tree; it gives up by itself where there isn't room
+                world.getRegistryManager().getOrThrow(RegistryKeys.CONFIGURED_FEATURE).getOptional(TreeConfiguredFeatures.AZALEA_TREE)
+                        .ifPresent(tree -> tree.value().generate(world, context.getGenerator(), random, at.up()));
+            }
+        }
         int bushes = 1 + random.nextInt(3);
         for (int i = 0; i < bushes; i++) {
             BlockPos at = i == 0 ? centre : ground(world, centre.add(random.nextInt(5) - 2, 0, random.nextInt(5) - 2));
