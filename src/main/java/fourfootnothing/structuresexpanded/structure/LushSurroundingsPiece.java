@@ -25,7 +25,8 @@ import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 
 // A lush ring around a flat_land structure with "lush_surroundings" (the Nature's Followers' house): azalea and oak trees grown
 // tightly round it, moss with moss carpets, azaleas and little azalea-leaf bushes, all thinning out over RING blocks. Vanilla trees
-// stay out of the ring (StructureClearance counts it as ours), these are let through. Every roll comes from the column, so all chunks agree.
+// stay out of the ring (StructureClearance counts it as ours), these are let through. Low ground by the walls is built up first.
+// Every roll comes from the column, so all chunks agree.
 public class LushSurroundingsPiece extends StructurePiece {
 
     private static final int RING = 9;
@@ -35,24 +36,28 @@ public class LushSurroundingsPiece extends StructurePiece {
     private static final int MAX_STEP = 12;    // ground further than this above / below the house floor is left alone (cliffs)
 
     private final BlockBox house;
+    private final int level; // the ground the house stands on (its top ground block)
     private final long seed;
 
-    public LushSurroundingsPiece(BlockBox house, long seed) {
+    public LushSurroundingsPiece(BlockBox house, int level, long seed) {
         super(ModStructureTypes.LUSH_SURROUNDINGS_PIECE, 0, new BlockBox(house.getMinX() - RING, house.getMinY() - MAX_STEP - 1,
                 house.getMinZ() - RING, house.getMaxX() + RING, house.getMinY() + MAX_STEP + 24, house.getMaxZ() + RING));
         this.house = house;
+        this.level = level;
         this.seed = seed;
     }
 
     public LushSurroundingsPiece(NbtCompound nbt) {
         super(ModStructureTypes.LUSH_SURROUNDINGS_PIECE, nbt);
         this.house = nbt.get("House", BlockBox.CODEC).orElseThrow();
+        this.level = nbt.getInt("Level", house.getMinY());
         this.seed = nbt.getLong("Seed", 0L);
     }
 
     @Override
     protected void writeNbt(StructureContext context, NbtCompound nbt) {
         nbt.put("House", BlockBox.CODEC, house);
+        nbt.putInt("Level", level);
         nbt.putLong("Seed", seed);
     }
 
@@ -73,7 +78,7 @@ public class LushSurroundingsPiece extends StructurePiece {
                         Random column = Random.create(seed ^ MathHelper.hashCode(x, pass, z));
                         float near = 1 - (distance - 1) / (float) RING; // 1 by the walls, 0 at the ring's edge
                         if (pass == 0) {
-                            decorate(world, column, ground, near);
+                            decorate(world, column, raise(world, ground, distance), near);
                         } else if (distance >= TREE_ROOM && column.nextFloat() < TREES * near) {
                             tree(world, chunkGenerator, column, ground.up());
                         }
@@ -81,6 +86,21 @@ public class LushSurroundingsPiece extends StructurePiece {
                 }
             }
         }
+    }
+
+    // Low ground by the walls is built up to the house's level, sloping back down one block every two blocks out (no step or
+    // ditch round the house); grass on top, dirt under it.
+    private BlockPos raise(StructureWorldAccess world, BlockPos ground, int distance) {
+        int target = level - (distance - 1) / 2;
+        if (ground.getY() >= target) {
+            return ground;
+        }
+        for (int y = ground.getY(); y < target; y++) {
+            world.setBlockState(ground.withY(y), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+        BlockPos top = ground.withY(target);
+        world.setBlockState(top, Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+        return top;
     }
 
     private void decorate(StructureWorldAccess world, Random random, BlockPos ground, float near) {
@@ -127,6 +147,6 @@ public class LushSurroundingsPiece extends StructurePiece {
         BlockPos top = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).down();
         BlockState state = world.getBlockState(top);
         boolean soil = state.isIn(BlockTags.DIRT) || state.isOf(Blocks.MOSS_BLOCK);
-        return soil && world.getFluidState(top.up()).isEmpty() && Math.abs(top.getY() - house.getMinY()) <= MAX_STEP ? top : null;
+        return soil && world.getFluidState(top.up()).isEmpty() && Math.abs(top.getY() - level) <= MAX_STEP ? top : null;
     }
 }

@@ -4,10 +4,12 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.mixin.world.PoolStructurePieceAccessor;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
@@ -41,6 +43,7 @@ import java.util.Optional;
 // floating: optional pieces placed in the air around the structure afterwards (see FloatingPieces).
 // ground: optional groups of pieces set on the ground around it afterwards, in order (see GroundPieces).
 // lush_surroundings: trees, moss and azaleas grown around it (see LushSurroundingsPiece).
+// ground_layer: the template layer that replaces the top ground block (layers under it stay buried); overrides project_start_to_heightmap.
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
@@ -60,6 +63,7 @@ public final class FlatLandStructure extends Structure {
     private final Optional<FloatingPieces> floating;
     private final List<GroundPieces> ground;
     private final boolean lushSurroundings;
+    private final Optional<Integer> groundLayer;
 
     public static final MapCodec<FlatLandStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
@@ -75,7 +79,8 @@ public final class FlatLandStructure extends Structure {
                     Codec.floatRange(0, 1).optionalFieldOf("crowded_biome_chance", 1F).forGetter(s -> s.crowdedBiomeChance),
                     FloatingPieces.CODEC.optionalFieldOf("floating").forGetter(s -> s.floating),
                     Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
-                    Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings)
+                    Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings),
+                    Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(s -> s.groundLayer)
             ).apply(instance, FlatLandStructure::new)
     );
 
@@ -83,7 +88,7 @@ public final class FlatLandStructure extends Structure {
                              Optional<Identifier> startJigsawName, int size, boolean useExpansionHack,
                              Optional<Heightmap.Type> projectStartToHeightmap, int maxDistanceFromCenter,
                              List<StructurePoolAliasBinding> poolAliasBindings, int maxHeightVariance, float crowdedBiomeChance,
-                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings) {
+                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, Optional<Integer> groundLayer) {
         super(config);
         this.startPool = startPool;
         this.startJigsawName = startJigsawName;
@@ -97,6 +102,7 @@ public final class FlatLandStructure extends Structure {
         this.floating = floating;
         this.ground = ground;
         this.lushSurroundings = lushSurroundings;
+        this.groundLayer = groundLayer;
     }
 
     @Override
@@ -123,10 +129,16 @@ public final class FlatLandStructure extends Structure {
             return Optional.empty();
         }
         // Laid out at y 0 (bottom layer at -1); move it so the bottom layer is at / just under the ground.
-        int y = ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0);
+        int y = this.groundLayer.map(layer -> ground - layer).orElse(ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0));
+        // the terrain round it blends to the ground layer too, not the bottom one (else a buried bottom layer leaves a trench)
+        this.groundLayer.ifPresent(layer -> pieces.toList().pieces().forEach(piece -> {
+            if (piece instanceof PoolStructurePiece pool) {
+                ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(layer + 1);
+            }
+        }));
         pieces.shift(y);
         if (this.lushSurroundings) {
-            pieces.addPiece(new LushSurroundingsPiece(pieces.getBoundingBox(), context.seed() ^ chunkPos.toLong()));
+            pieces.addPiece(new LushSurroundingsPiece(pieces.getBoundingBox(), ground, context.seed() ^ chunkPos.toLong()));
         }
         this.floating.ifPresent(floating -> floating.addTo(context, pieces)); // not part of the flatness check
         List<BlockBox> taken = new ArrayList<>(List.of(box)); // only compared on x/z, so the unshifted outline does

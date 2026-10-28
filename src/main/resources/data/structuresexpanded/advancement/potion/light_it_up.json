@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:potion/potion_work",
   "display": {
     "icon": {
       "id": "minecraft:torch"
