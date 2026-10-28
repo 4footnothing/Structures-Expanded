@@ -37,7 +37,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -71,16 +74,18 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    // Bad Dealer survives milk (and /effect clear without a type): kept aside here, put back below.
+    // Bad Dealer and the two Revenges survive milk (and /effect clear without a type): kept aside here, put back below.
     @Inject(method = "clearStatusEffects", at = @At("HEAD"))
-    private void structuresexpanded$keepBadDealer(CallbackInfoReturnable<Boolean> cir, @Share("badDealer") LocalRef<StatusEffectInstance> kept) {
-        kept.set(((LivingEntity) (Object) this).getStatusEffect(ModEffects.BAD_DEALER));
+    private void structuresexpanded$keepCurses(CallbackInfoReturnable<Boolean> cir, @Share("curses") LocalRef<List<StatusEffectInstance>> kept) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        kept.set(Stream.of(ModEffects.BAD_DEALER, ModEffects.ALEXNOSEDERS_REVENGE, ModEffects.ILLUSIONERS_REVENGE)
+                .map(entity::getStatusEffect).filter(Objects::nonNull).toList());
     }
 
     @Inject(method = "clearStatusEffects", at = @At("RETURN"))
-    private void structuresexpanded$restoreBadDealer(CallbackInfoReturnable<Boolean> cir, @Share("badDealer") LocalRef<StatusEffectInstance> kept) {
-        if (kept.get() != null) {
-            ((LivingEntity) (Object) this).addStatusEffect(new StatusEffectInstance(kept.get()));
+    private void structuresexpanded$restoreCurses(CallbackInfoReturnable<Boolean> cir, @Share("curses") LocalRef<List<StatusEffectInstance>> kept) {
+        for (StatusEffectInstance curse : kept.get()) {
+            ((LivingEntity) (Object) this).addStatusEffect(new StatusEffectInstance(curse));
         }
     }
 
