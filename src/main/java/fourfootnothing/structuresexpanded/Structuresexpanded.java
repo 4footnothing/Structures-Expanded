@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded;
 
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import fourfootnothing.structuresexpanded.advancement.VariantAdvancements;
 import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.boss.BossKillCredit;
 import fourfootnothing.structuresexpanded.boss.BossMobs;
@@ -59,6 +60,7 @@ public class Structuresexpanded implements ModInitializer {
 		StructureBosses.register();
 		BossKillCredit.register();
 		ProgressAdvancements.register();
+		VariantAdvancements.register();
 		IllagerCampBosses.register();
 		StructureSettings.register();
 		ModEffects.register();
