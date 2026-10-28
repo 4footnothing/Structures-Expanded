@@ -15,13 +15,14 @@ import net.minecraft.util.math.Vec3d;
 import java.util.ArrayList;
 import java.util.List;
 
-// Our template mobs never despawn (cage prisoners etc. would vanish once the player who generated them walks off). A leash or home
-// tied to a block (the camp's donkeys on fences) was saved as a world position from where the structure was built, so it pointed
-// at nothing and the lead dropped: it's moved to that block where the template is placed now.
+// Our template mobs never despawn (cage prisoners etc. would vanish once the player who generated them walks off). A leash, home
+// or hanging spot tied to a block (the camp's donkeys on fences, item frames, paintings) was saved as a world position from where
+// the structure was built, so it pointed at nothing (the lead dropped, the frame was rejected): it's moved to that block where the
+// template is placed now.
 // The illager airship's pillagers and vindicators are tagged as its crew (IllagossaCrew); Nature's Followers get their drops table.
 public class StructureEntityFixes {
 
-    private static final String[] BLOCK_LINKS = {"leash", "home_pos"};
+    private static final String[] BLOCK_LINKS = {"leash", "home_pos", "block_pos"}; // block_pos: item frames and paintings
     private static final String AIRSHIP_TEMPLATES = "illager_airship/";
     private static final List<String> CREW = List.of("minecraft:pillager", "minecraft:vindicator");
 

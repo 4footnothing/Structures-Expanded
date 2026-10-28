@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:faction/factions",
   "display": {
     "icon": {
       "id": "minecraft:spyglass"
@@ -19,10 +19,5 @@
     "seen": {
       "trigger": "minecraft:impossible"
     }
-  },
-  "rewards": {
-    "recipes": [
-      "structuresexpanded:book_of_illagers"
-    ]
   }
 }

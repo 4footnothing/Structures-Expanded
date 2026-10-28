@@ -12,16 +12,11 @@ public class ModStructureTypes {
     public static StructureType<EnclosedDungeonStructure> ENCLOSED_DUNGEON;
     public static StructureType<FlatLandStructure> FLAT_LAND;
     public static StructureType<BalloonParadeStructure> BALLOON_PARADE;
-    public static StructureType<LushCaveStructure> LUSH_CAVE;
-    public static StructurePieceType TEMPLATE_PIECE;
-    public static StructurePieceType LUSH_CAVERN_PIECE;
+    public static StructurePieceType LUSH_SURROUNDINGS_PIECE;
 
     public static void register() {
-        LUSH_CAVE = Registry.register(Registries.STRUCTURE_TYPE, Identifier.of(Structuresexpanded.MOD_ID, "lush_cave"), () -> LushCaveStructure.CODEC);
-        TEMPLATE_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Identifier.of(Structuresexpanded.MOD_ID, "template"),
-                (StructurePieceType.ManagerAware) TemplatePiece::new);
-        LUSH_CAVERN_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Identifier.of(Structuresexpanded.MOD_ID, "lush_cavern"),
-                (StructurePieceType.Simple) LushCavernPiece::new);
+        LUSH_SURROUNDINGS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Identifier.of(Structuresexpanded.MOD_ID, "lush_surroundings"),
+                (StructurePieceType.Simple) LushSurroundingsPiece::new);
 
         ENCLOSED_DUNGEON = Registry.register(
                 Registries.STRUCTURE_TYPE,
