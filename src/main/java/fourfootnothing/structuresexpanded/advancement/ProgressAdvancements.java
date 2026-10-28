@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.advancement;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.effect.ModEffects;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
@@ -22,11 +23,14 @@ import java.util.stream.Stream;
 // Counting advancements: each has 10 "impossible" criteria (step_1..step_10) granted here as the count passes each tenth,
 // so the tab shows x/10 progress. The exact counts are custom statistics (Statistics > General):
 // blocks fertilised with Fertiliser boots (In The Fertilizing Business, 1,000) and logs picked up (Logging Co. 10,000,
-// Deforestation 100,000, No More Trees 1,000,000; the sum of vanilla's picked-up stats for #minecraft:logs, so old pickups count).
+// Deforestation 100,000, No More Trees 1,000,000; the sum of vanilla's picked-up stats for #minecraft:logs, so old pickups count),
+// trades with Lancaster (Lancaster's Trader 25, Lancaster's Co-Trader 75) and seconds spent frozen (Freeze! Don't Move, 60 in all).
 public class ProgressAdvancements {
 
     public static final Identifier FERTILIZED = Structuresexpanded.id("blocks_fertilized");
     public static final Identifier LOGS = Structuresexpanded.id("logs_collected");
+    public static final Identifier LANCASTER_TRADES = Structuresexpanded.id("lancaster_trades");
+    public static final Identifier TIME_FROZEN = Structuresexpanded.id("time_frozen"); // seconds
     private static final int STEPS = 10, LOG_CHECK_INTERVAL = 20;
 
     // The tab shows stat / total instead of x/10 (AdvancementWidgetMixin).
@@ -36,7 +40,9 @@ public class ProgressAdvancements {
     private static final Goal FERTILIZING = new Goal("outpost/fertilizing_business", FERTILIZED, 1_000);
     private static final Goal[] LOGGING = {new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 100_000),
             new Goal("collection/no_more_trees", LOGS, 1_000_000)};
-    private static final Map<Identifier, Goal> GOALS = Stream.concat(Stream.of(FERTILIZING), Stream.of(LOGGING))
+    private static final Goal[] LANCASTER = {new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_co_trader", LANCASTER_TRADES, 75)};
+    private static final Goal FROZEN = new Goal("potion/freeze_dont_move", TIME_FROZEN, 60);
+    private static final Map<Identifier, Goal> GOALS = Stream.of(Stream.of(FERTILIZING, FROZEN), Stream.of(LOGGING), Stream.of(LANCASTER)).flatMap(goals -> goals)
             .collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
 
     @Nullable
@@ -45,13 +51,14 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : new Identifier[]{FERTILIZED, LOGS}) {
+        for (Identifier stat : new Identifier[]{FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN}) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTicks() % LOG_CHECK_INTERVAL == 0) {
                 server.getPlayerManager().getPlayerList().forEach(ProgressAdvancements::countLogs);
+                server.getPlayerManager().getPlayerList().forEach(ProgressAdvancements::countFrozen); // LOG_CHECK_INTERVAL is a second
             }
         });
     }
@@ -60,6 +67,22 @@ public class ProgressAdvancements {
     public static void fertilized(ServerPlayerEntity player, int blocks) {
         player.increaseStat(FERTILIZED, blocks);
         progress(player, FERTILIZING, player.getStatHandler().getStat(Stats.CUSTOM, FERTILIZED));
+    }
+
+    // A trade with Lancaster (LancasterBoss).
+    public static void lancasterTrade(ServerPlayerEntity player) {
+        player.increaseStat(LANCASTER_TRADES, 1);
+        long trades = player.getStatHandler().getStat(Stats.CUSTOM, LANCASTER_TRADES);
+        for (Goal goal : LANCASTER) {
+            progress(player, goal, trades);
+        }
+    }
+
+    private static void countFrozen(ServerPlayerEntity player) {
+        if (player.hasStatusEffect(ModEffects.FREEZE)) {
+            player.increaseStat(TIME_FROZEN, 1);
+            progress(player, FROZEN, player.getStatHandler().getStat(Stats.CUSTOM, TIME_FROZEN));
+        }
     }
 
     private static void countLogs(ServerPlayerEntity player) {

@@ -49,7 +49,8 @@ public class AdvancementLayout {
             "collection/florist",
             "collection/logger",
             "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/dumb_deal", "trade/expansive_network",
-            "potion/potion_work", "potion/light_it_up", "potion/cleansing_copper", "potion/they_wont_forget",
+            "trade/lancasters_trader", "trade/lancasters_co_trader", "trade/lancasters_friend", "trade/bulk_buy", "trade/no_deal",
+            "potion/potion_work", "potion/hot_n_sweaty", "potion/light_it_up", "potion/cleansing_copper", "potion/they_wont_forget", "potion/freeze_dont_move",
             "outpost/obtain_locator_book_outpost",
             "other/unlock_totem_recipe",
             "other/bucket_of_fish");

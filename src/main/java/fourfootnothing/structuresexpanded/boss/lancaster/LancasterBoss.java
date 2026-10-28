@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.lancaster;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.BadDealer;
 import fourfootnothing.structuresexpanded.effect.Negotiator;
@@ -21,8 +22,8 @@ import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -122,6 +123,9 @@ public class LancasterBoss {
     // After every trade with him (MerchantEntityMixin): counts towards his ship's containers.
     public static void onTrade(WanderingTraderEntity lancaster, ServerWorld world, TradeOffer offer) {
         LancasterShip.onTrade(lancaster, world);
+        if (lancaster.getCustomer() instanceof ServerPlayerEntity player) {
+            ProgressAdvancements.lancasterTrade(player);
+        }
     }
 
     // A new Minecraft day (sleeping skips to one): every trade is back to DAILY_USES. The open trade screen is re-sent so it shows at once.
