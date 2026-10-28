@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.structure;
 
-import fourfootnothing.structuresexpanded.event.IllagossaCrew;
+import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;

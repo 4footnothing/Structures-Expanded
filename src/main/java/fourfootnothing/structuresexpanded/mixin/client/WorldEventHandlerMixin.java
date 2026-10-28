@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.client;
 
-import fourfootnothing.structuresexpanded.client.JukeboxTunes;
+import fourfootnothing.structuresexpanded.client.music.JukeboxTunes;
 import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.client.world.WorldEventHandler;
 import net.minecraft.registry.entry.RegistryEntry;

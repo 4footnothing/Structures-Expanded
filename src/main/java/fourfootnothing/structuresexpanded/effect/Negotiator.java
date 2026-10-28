@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.effect;
 
-import fourfootnothing.structuresexpanded.event.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
