@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "minecraft:allium",
+    "B": "minecraft:azure_bluet",
+    "C": "minecraft:blue_orchid",
+    "D": "minecraft:cornflower",
+    "E": "minecraft:book",
+    "F": "minecraft:dandelion",
+    "G": "minecraft:poppy",
+    "H": "minecraft:sunflower",
+    "I": "minecraft:peony"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:fertiliser": 1
+      }
+    }
+  }
+}

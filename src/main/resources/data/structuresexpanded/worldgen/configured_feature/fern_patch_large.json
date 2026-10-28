@@ -1,0 +1,91 @@
+{
+  "type": "structuresexpanded:grass_patch",
+  "config": {
+    "short_plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:fern"
+      }
+    },
+    "tall_plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:large_fern",
+        "Properties": {
+          "half": "lower"
+        }
+      }
+    },
+    "radius": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 4,
+          "weight": 2
+        },
+        {
+          "data": 5,
+          "weight": 4
+        },
+        {
+          "data": 6,
+          "weight": 4
+        },
+        {
+          "data": 7,
+          "weight": 2
+        }
+      ]
+    },
+    "centre_density": 0.9,
+    "edge_density": 0.35,
+    "tall_core": 0.6,
+    "tall_chance": 0.9,
+    "scatter": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 5,
+      "max_inclusive": 10
+    },
+    "scatter_tall_chance": 0.2,
+    "scatter_short_plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:short_grass"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:fern"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "scatter_tall_plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:tall_grass",
+            "Properties": {
+              "half": "lower"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:large_fern",
+            "Properties": {
+              "half": "lower"
+            }
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

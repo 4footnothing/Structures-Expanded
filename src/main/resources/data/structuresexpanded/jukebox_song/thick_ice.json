@@ -1,0 +1,8 @@
+{
+  "sound_event": "minecraft:intentionally_empty",
+  "description": {
+    "translate": "jukebox_song.structuresexpanded.thick_ice"
+  },
+  "length_in_seconds": 115.2,
+  "comparator_output": 7
+}

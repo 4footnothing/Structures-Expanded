@@ -1,0 +1,27 @@
+{
+  "parent": "structuresexpanded:sky/up_in_the_clouds",
+  "display": {
+    "icon": { "id": "minecraft:tnt" },
+    "title": { "text": "Cloud Conqueror" },
+    "description": { "text": "Find the illagers' flying ship" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:illager_airship"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

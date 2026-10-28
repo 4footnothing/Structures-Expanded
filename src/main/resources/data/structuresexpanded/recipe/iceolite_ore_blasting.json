@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": "structuresexpanded:iceolite_ore",
+  "result": { "id": "structuresexpanded:iceolite" },
+  "experience": 0.7,
+  "cookingtime": 100
+}

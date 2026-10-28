@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GNG", "QBQ", "RFR"],
+  "key": {
+    "G": "minecraft:gold_block",
+    "N": "minecraft:netherite_scrap",
+    "Q": "minecraft:quartz",
+    "B": "minecraft:writable_book",
+    "R": "minecraft:blaze_rod",
+    "F": "minecraft:magma_cream"
+  },
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": [
+        "",
+        { "text": "Nether", "color": "dark_red", "italic": false },
+        { "text": " ", "italic": false },
+        { "text": "Cage", "color": "gold", "italic": false },
+        { "text": " ", "italic": false },
+        { "text": "Locator", "color": "dark_red", "italic": false }
+      ],
+      "minecraft:item_model": "structuresexpanded:nether_cage_locator"
+    }
+  }
+}

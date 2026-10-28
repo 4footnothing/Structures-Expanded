@@ -1,0 +1,80 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bow",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_name": ["", {"text": "The Bow Of", "italic": false, "color": "gold"}, {"text": " ", "italic": false}, {"text": "Copperca", "italic": false, "color": "dark_aqua"}],
+                "minecraft:lore": [[{"text": "Crafted by the coppersmiths to protect the temple.", "italic": false}], [{"text": "Knocks away the uninvited.", "italic": false}]],
+                "minecraft:rarity": "epic",
+                "minecraft:enchantments": {"infinity": 1, "power": 10, "punch": 5, "vanishing_curse": 1},
+                "minecraft:item_model": "structuresexpanded:copperca_bow"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_boots",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:dyed_color": 2651988,
+                "minecraft:enchantments": {"unbreaking": 10, "thorns": 5}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_leggings",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:dyed_color": 2651988,
+                "minecraft:enchantments": {"unbreaking": 10, "thorns": 5}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_chestplate",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:dyed_color": 2651988,
+                "minecraft:enchantments": {"unbreaking": 10, "thorns": 5}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

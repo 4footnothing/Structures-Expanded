@@ -1,0 +1,15 @@
+{
+  "name": "structuresexpanded:illager_airship/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:illager_airship/illager_airship_back",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

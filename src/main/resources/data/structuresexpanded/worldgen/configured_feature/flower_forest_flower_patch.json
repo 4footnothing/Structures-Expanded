@@ -1,0 +1,132 @@
+{
+  "type": "structuresexpanded:grass_patch",
+  "config": {
+    "short_plant": {
+      "type": "minecraft:noise_provider",
+      "noise": {
+        "amplitudes": [
+          1
+        ],
+        "firstOctave": 0
+      },
+      "scale": 0.020833334,
+      "seed": 2345,
+      "states": [
+        {
+          "Name": "minecraft:dandelion"
+        },
+        {
+          "Name": "minecraft:poppy"
+        },
+        {
+          "Name": "minecraft:allium"
+        },
+        {
+          "Name": "minecraft:azure_bluet"
+        },
+        {
+          "Name": "minecraft:red_tulip"
+        },
+        {
+          "Name": "minecraft:orange_tulip"
+        },
+        {
+          "Name": "minecraft:white_tulip"
+        },
+        {
+          "Name": "minecraft:pink_tulip"
+        },
+        {
+          "Name": "minecraft:oxeye_daisy"
+        },
+        {
+          "Name": "minecraft:cornflower"
+        },
+        {
+          "Name": "minecraft:lily_of_the_valley"
+        }
+      ]
+    },
+    "tall_plant": {
+      "type": "minecraft:noise_provider",
+      "noise": {
+        "amplitudes": [
+          1
+        ],
+        "firstOctave": 0
+      },
+      "scale": 0.020833334,
+      "seed": 2345,
+      "states": [
+        {
+          "Name": "minecraft:dandelion"
+        },
+        {
+          "Name": "minecraft:poppy"
+        },
+        {
+          "Name": "minecraft:allium"
+        },
+        {
+          "Name": "minecraft:azure_bluet"
+        },
+        {
+          "Name": "minecraft:red_tulip"
+        },
+        {
+          "Name": "minecraft:orange_tulip"
+        },
+        {
+          "Name": "minecraft:white_tulip"
+        },
+        {
+          "Name": "minecraft:pink_tulip"
+        },
+        {
+          "Name": "minecraft:oxeye_daisy"
+        },
+        {
+          "Name": "minecraft:cornflower"
+        },
+        {
+          "Name": "minecraft:lily_of_the_valley"
+        }
+      ]
+    },
+    "radius": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 5,
+          "weight": 1
+        },
+        {
+          "data": 6,
+          "weight": 2
+        },
+        {
+          "data": 7,
+          "weight": 3
+        },
+        {
+          "data": 8,
+          "weight": 2
+        },
+        {
+          "data": 9,
+          "weight": 1
+        }
+      ]
+    },
+    "centre_density": 0.9,
+    "edge_density": 0.2,
+    "tall_core": 0,
+    "tall_chance": 0,
+    "scatter": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 5,
+      "max_inclusive": 9
+    },
+    "same_kind": 0.7
+  }
+}

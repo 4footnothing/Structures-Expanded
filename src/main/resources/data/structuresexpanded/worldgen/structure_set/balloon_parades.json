@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:balloon_parade",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 200,
+    "separation": 150,
+    "salt": 274915063
+  }
+}

@@ -1,0 +1,26 @@
+
+{
+  "parent": "structuresexpanded:monument/enter_copper_temple",
+  "display": {
+    "icon": { "id": "minecraft:oxidized_copper" },
+    "title": { "text": "Copper Clean-up" },
+    "description": { "text": "Defeat Copperca" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "nbt": "{Tags:[\"copperca\"]}"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "structuresexpanded:copper_temple/on_kill_copperca"
+  }
+}

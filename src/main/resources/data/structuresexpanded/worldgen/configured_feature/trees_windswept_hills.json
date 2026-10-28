@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "tree_variants",
+    "enabled": {
+      "feature": "structuresexpanded:trees_windswept_hills_variants",
+      "placement": []
+    },
+    "disabled": {
+      "feature": "minecraft:trees_windswept_hills",
+      "placement": []
+    },
+    "disabled_chance": 1.0
+  }
+}

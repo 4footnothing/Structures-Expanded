@@ -1,0 +1,50 @@
+{
+  "parent": "structuresexpanded:sky/cloud_conqueror",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "text": "Clear Skies"
+    },
+    "description": {
+      "text": "Shoot down 10 illager scout airships with their own cannons"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "1": {
+      "trigger": "minecraft:impossible"
+    },
+    "2": {
+      "trigger": "minecraft:impossible"
+    },
+    "3": {
+      "trigger": "minecraft:impossible"
+    },
+    "4": {
+      "trigger": "minecraft:impossible"
+    },
+    "5": {
+      "trigger": "minecraft:impossible"
+    },
+    "6": {
+      "trigger": "minecraft:impossible"
+    },
+    "7": {
+      "trigger": "minecraft:impossible"
+    },
+    "8": {
+      "trigger": "minecraft:impossible"
+    },
+    "9": {
+      "trigger": "minecraft:impossible"
+    },
+    "10": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

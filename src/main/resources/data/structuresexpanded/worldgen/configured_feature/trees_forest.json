@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "tree_variants",
+    "enabled": {
+      "feature": "structuresexpanded:trees_forest_variants",
+      "placement": []
+    },
+    "disabled": {
+      "feature": "minecraft:trees_birch_and_oak_leaf_litter",
+      "placement": []
+    },
+    "disabled_chance": 0.7142857142857143
+  }
+}

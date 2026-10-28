@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "structuresexpanded:block/dicksonia_bottom"
+    },
+    "half=upper": {
+      "model": "structuresexpanded:block/dicksonia_top"
+    }
+  }
+}

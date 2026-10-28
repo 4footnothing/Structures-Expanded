@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:hot_air_balloon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 24,
+    "salt": 519283746,
+    "frequency": 0.9
+  }
+}

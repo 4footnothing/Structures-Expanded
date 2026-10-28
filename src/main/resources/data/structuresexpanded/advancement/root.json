@@ -1,0 +1,18 @@
+{
+  "display": {
+    "icon": { "id": "minecraft:copper_ingot" },
+    "title": { "text": "Structures Expanded" },
+    "description": { "text": "Discover new structures across the world" },
+    "background": "minecraft:block/mossy_cobblestone",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

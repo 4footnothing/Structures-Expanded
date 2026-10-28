@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "structuresexpanded:block/cattail_top",
+    "layer1": "structuresexpanded:block/cattail_top_overlay"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_spider",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 10,
+    "separation": 2,
+    "salt": 188901980,
+    "frequency": 0.9
+  }
+}

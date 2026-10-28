@@ -1,0 +1,31 @@
+{
+  "parent": "structuresexpanded:outpost/enter_husks_hold",
+  "display": {
+    "icon": { "id": "minecraft:iron_pickaxe" },
+    "title": { "text": "Name Sounds Familiar" },
+    "description": { "text": "Obtain Indiana's Iron" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["minecraft:iron_pickaxe"],
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Indiana's Iron",
+                "color": "gray",
+                "italic": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

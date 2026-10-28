@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "structuresexpanded:hardened_iceolite",
+  "result": { "id": "structuresexpanded:iceolite" },
+  "experience": 0.7,
+  "cookingtime": 200
+}

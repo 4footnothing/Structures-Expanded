@@ -1,0 +1,50 @@
+{
+  "parent": "structuresexpanded:collection/logger",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "text": "Logging Co."
+    },
+    "description": {
+      "text": "Collect 10,000 logs"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_8": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_9": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_10": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "structuresexpanded:block/lomandra_bottom"
+    },
+    "half=upper": {
+      "model": "structuresexpanded:block/lomandra_top"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "structuresexpanded:plant_clump",
+  "config": {
+    "plant": {
+      "type": "minecraft:randomized_int_state_provider",
+      "source": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "minecraft:carrots",
+          "Properties": {
+            "age": "0"
+          }
+        }
+      },
+      "property": "age",
+      "values": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 7
+      }
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 4,
+      "max_inclusive": 16
+    },
+    "radius": 2,
+    "placement": "crop"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "structuresexpanded:root",
+  "criteria": {
+    "hit": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "direct_entity": { "type": "minecraft:arrow" },
+            "source_entity": {
+              "type": "minecraft:skeleton",
+              "nbt": "{Tags:[\"copperca\"]}"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "structuresexpanded:copper_temple/copperca_arrow_lightning"
+  }
+}

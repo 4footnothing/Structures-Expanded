@@ -1,0 +1,18 @@
+{
+  "music.copper_temple": {
+    "sounds": [
+      {
+        "name": "structuresexpanded:music/copper_temple",
+        "stream": true
+      }
+    ]
+  },
+  "music.copperca_boss": {
+    "sounds": [
+      {
+        "name": "structuresexpanded:music/copperca_boss",
+        "stream": true
+      }
+    ]
+  }
+}

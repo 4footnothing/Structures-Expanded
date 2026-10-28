@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:spectral_arrow",
+    "minecraft:arrow",
+    {"fabric:type": "fabric:components", "base": "minecraft:tipped_arrow", "components": {"minecraft:potion_contents": {"potion": "minecraft:poison"}}},
+    {"fabric:type": "fabric:components", "base": "minecraft:tipped_arrow", "components": {"minecraft:potion_contents": {"potion": "minecraft:harming"}}},
+    {"fabric:type": "fabric:components", "base": "minecraft:tipped_arrow", "components": {"minecraft:potion_contents": {"potion": "minecraft:slowness"}}},
+    {"fabric:type": "fabric:components", "base": "minecraft:tipped_arrow", "components": {"minecraft:potion_contents": {"potion": "minecraft:swiftness"}}},
+    {"fabric:type": "fabric:components", "base": "minecraft:tipped_arrow", "components": {"minecraft:potion_contents": {"potion": "minecraft:regeneration"}}},
+    {"fabric:type": "fabric:components", "base": "minecraft:tipped_arrow", "components": {"minecraft:potion_contents": {"potion": "minecraft:healing"}}}
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:random_tip": 1
+      }
+    }
+  }
+}

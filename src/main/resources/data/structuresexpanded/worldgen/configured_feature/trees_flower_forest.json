@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "tree_variants",
+    "enabled": {
+      "feature": "structuresexpanded:trees_flower_forest_variants",
+      "placement": []
+    },
+    "disabled": {
+      "feature": "minecraft:trees_flower_forest",
+      "placement": []
+    },
+    "disabled_chance": 0.75
+  }
+}

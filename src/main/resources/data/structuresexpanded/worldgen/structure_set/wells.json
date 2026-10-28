@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:well/well_jungle",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:well/well_plains",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:well/well_snow",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:well/well_savannah",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:well/well_tiaga",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 10,
+    "salt": 192872,
+    "exclusion_zone": {
+      "other_set": "structuresexpanded:landmarks",
+      "chunk_count": 2
+    }
+  }
+}

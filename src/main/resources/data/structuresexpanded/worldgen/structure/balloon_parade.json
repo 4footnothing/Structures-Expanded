@@ -1,0 +1,21 @@
+{
+  "type": "structuresexpanded:balloon_parade",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "pool": "structuresexpanded:hot_air_balloon/balloons",
+  "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 6,
+    "max_inclusive": 14
+  },
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": { "absolute": 180 },
+    "max_inclusive": { "absolute": 200 }
+  },
+  "spread": 20,
+  "vertical": 10,
+  "clearance": 12
+}

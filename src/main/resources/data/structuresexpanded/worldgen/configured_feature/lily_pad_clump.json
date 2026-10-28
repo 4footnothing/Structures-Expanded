@@ -1,0 +1,46 @@
+{
+  "type": "structuresexpanded:plant_clump",
+  "config": {
+    "plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:lily_pad"
+      }
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 12
+    },
+    "radius": 3,
+    "placement": "shore_surface",
+    "flower": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "structuresexpanded:eichhornia"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "structuresexpanded:water_lily"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "structuresexpanded:lycoris"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "flower_share": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 0.3,
+      "max_exclusive": 0.8
+    }
+  }
+}

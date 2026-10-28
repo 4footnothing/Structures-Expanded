@@ -1,0 +1,8 @@
+{
+  "sound_event": "minecraft:intentionally_empty",
+  "description": {
+    "translate": "jukebox_song.structuresexpanded.safety"
+  },
+  "length_in_seconds": 76.8,
+  "comparator_output": 3
+}

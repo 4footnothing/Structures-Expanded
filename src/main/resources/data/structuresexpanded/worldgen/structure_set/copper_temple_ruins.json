@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:ruin/copper_temple_ruin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 12,
+    "salt": 741852963,
+    "frequency": 0.25
+  }
+}

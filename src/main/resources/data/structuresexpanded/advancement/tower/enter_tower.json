@@ -1,0 +1,27 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": { "id": "minecraft:redstone_lamp" },
+    "title": { "text": "Towering Above" },
+    "description": { "text": "Enter a tower" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "#structuresexpanded:towers"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

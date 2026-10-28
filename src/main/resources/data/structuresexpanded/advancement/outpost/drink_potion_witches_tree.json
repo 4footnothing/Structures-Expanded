@@ -1,0 +1,29 @@
+{
+  "parent": "structuresexpanded:outpost/obtain_potion_witches_tree",
+  "display": {
+    "icon": { "id": "minecraft:glass_bottle" },
+    "title": { "text": "Did You Live?" },
+    "description": { "text": "Drink the God potion" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "consumed": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": ["minecraft:potion"],
+          "components": {
+            "minecraft:custom_name": {
+              "text": "God",
+              "color": "gold",
+              "italic": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

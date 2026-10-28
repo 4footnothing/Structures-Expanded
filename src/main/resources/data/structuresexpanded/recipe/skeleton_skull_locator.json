@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BGB", "CAW", "BDB"],
+  "key": {
+    "B": "minecraft:bone_block",
+    "G": "minecraft:gold_block",
+    "C": "minecraft:crimson_planks",
+    "A": "minecraft:writable_book",
+    "W": "minecraft:warped_planks",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": [
+        "",
+        { "text": "Skeleton", "color": "red", "italic": false },
+        { "text": " ", "italic": false },
+        { "text": "Skull", "color": "dark_aqua", "italic": false },
+        { "text": " ", "italic": false },
+        { "text": "Locator", "color": "dark_aqua", "italic": false }
+      ],
+      "minecraft:item_model": "structuresexpanded:skeleton_skull_locator"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "structuresexpanded:trading_airship/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:trading_airship/trading_airship_back",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

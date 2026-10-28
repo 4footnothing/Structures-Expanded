@@ -1,0 +1,15 @@
+{
+  "name": "structuresexpanded:watchtower/watchtower_spruce/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:watchtower/watchtower_spruce",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

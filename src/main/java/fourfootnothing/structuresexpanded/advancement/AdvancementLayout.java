@@ -1,0 +1,132 @@
+package fourfootnothing.structuresexpanded.advancement;
+
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import net.minecraft.advancement.PlacedAdvancement;
+import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.StreamSupport;
+
+// Our advancement tab as a circle (AdvancementPositionerMixin, server side, so the positions reach every client): the root in the
+// middle, each branch going straight out from it like a spoke, one ring further out per step. Every advancement gets a slice of
+// its parent's angle sized by how many end points it has, and the root's branches have a gap between them. Each ring is only as
+// far out as it must be for its icons not to touch (so the tab stays small enough to move around easily). Siblings follow
+// ORDER (others after, by id) so related advancements stay together. The client draws straight lines between them (AdvancementWidgetMixin).
+public class AdvancementLayout {
+
+    public static final Identifier ROOT = Structuresexpanded.id("root");
+    private static final double MIN_STEP = 36;     // pixels at least between rings
+    private static final double SPACING = 30;      // pixels at least between two icons on a ring (icons are 26)
+    private static final double BRANCH_GAP = 1;     // empty slices between the root's branches
+    private static final double START = -Math.PI / 2; // first branch straight up, then clockwise
+    private static final double CELL_X = 28, CELL_Y = 27; // the tab's pixels per position unit
+    private static final List<String> ORDER = List.of(
+            "outpost/enter_outpost",
+            "outpost/enter_outpost_overworld",
+            "outpost/enter_witches_tree", "outpost/obtain_potion_witches_tree", "outpost/natures_gift_witches_tree",
+            "outpost/enter_illager_camp",
+            "outpost/enter_villager_compound",
+            "outpost/enter_mushroom_house",
+            "outpost/enter_husks_hold",
+            "outpost/enter_all_outposts_overworld",
+            "outpost/enter_outpost_nether",
+            "outpost/enter_nether_cage", "outpost/enter_skeleton_skull",
+            "outpost/enter_all_outposts_nether",
+            "outpost/enter_all_outposts",
+            "tower/enter_tower",
+            "tower/enter_tower_plains", "tower/enter_tower_snow", "tower/enter_tower_dock", "tower/enter_all_towers",
+            "monument/enter_monument",
+            "scout/scout_party",
+            "scout/the_reds", "scout/slowing_alexnoseders_conquest", "scout/air_superiority",
+            "scout/the_blues", "scout/eyes_of_the_illusioner", "tower/class_dismissed",
+            "waterborne/lost_at_sea",
+            "sky/up_in_the_clouds", "other/balloon_parade", "sky/cloud_conqueror", "sky/scout_shootdown", "sky/bad_trade",
+            "other/dungeon_diving",
+            "collection/florist",
+            "collection/logger",
+            "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free",
+            "potion/light_it_up",
+            "outpost/obtain_locator_book_outpost",
+            "other/unlock_totem_recipe",
+            "other/bucket_of_fish");
+
+    public static void arrange(PlacedAdvancement root) {
+        if (!root.getAdvancementEntry().id().equals(ROOT)) {
+            return;
+        }
+        List<Spot> spots = new ArrayList<>();
+        spots.add(new Spot(root, 0, 0));
+        List<PlacedAdvancement> branches = children(root);
+        double slices = branches.stream().mapToInt(AdvancementLayout::ends).sum() + BRANCH_GAP * branches.size();
+        double slice = 2 * Math.PI / slices, angle = START;
+        for (PlacedAdvancement branch : branches) {
+            double width = ends(branch) * slice;
+            place(branch, 1, angle, width, spots);
+            angle += width + BRANCH_GAP * slice;
+        }
+        double[] radius = radii(spots);
+        double minX = 0, minY = 0;
+        for (Spot spot : spots) {
+            minX = Math.min(minX, Math.cos(spot.angle()) * radius[spot.ring()] / CELL_X);
+            minY = Math.min(minY, Math.sin(spot.angle()) * radius[spot.ring()] / CELL_Y);
+        }
+        // The tab only pans over positions from 0 up (AdvancementTab.move clamps to that), so the circle is shifted to start at 0, 0.
+        for (Spot spot : spots) {
+            float x = (float) (Math.cos(spot.angle()) * radius[spot.ring()] / CELL_X - minX), y = (float) (Math.sin(spot.angle()) * radius[spot.ring()] / CELL_Y - minY);
+            spot.node().getAdvancement().display().ifPresent(display -> display.setPos(x, y));
+        }
+    }
+
+    private record Spot(PlacedAdvancement node, int ring, double angle) {
+    }
+
+    // Gives an advancement the middle of its slice on its ring, then shares the slice out among its children.
+    private static void place(PlacedAdvancement node, int ring, double from, double width, List<Spot> spots) {
+        spots.add(new Spot(node, ring, from + width / 2));
+        double share = width / ends(node);
+        for (PlacedAdvancement child : children(node)) {
+            double childWidth = ends(child) * share;
+            place(child, ring + 1, from, childWidth, spots);
+            from += childWidth;
+        }
+    }
+
+    // Each ring's radius: MIN_STEP past the ring inside it, further if two of its icons would be closer than SPACING.
+    private static double[] radii(List<Spot> spots) {
+        int rings = spots.stream().mapToInt(Spot::ring).max().orElse(0);
+        double[] radius = new double[rings + 1];
+        for (int ring = 1; ring <= rings; ring++) {
+            int r = ring;
+            double[] angles = spots.stream().filter(spot -> spot.ring() == r).mapToDouble(Spot::angle).sorted().toArray();
+            double gap = 2 * Math.PI;
+            for (int i = 0; i < angles.length; i++) {
+                gap = Math.min(gap, i + 1 < angles.length ? angles[i + 1] - angles[i] : angles[0] + 2 * Math.PI - angles[i]);
+            }
+            double needed = angles.length < 2 ? 0 : SPACING / (2 * Math.sin(Math.min(gap, Math.PI) / 2)); // chord between the closest two
+            radius[ring] = Math.max(radius[ring - 1] + MIN_STEP, needed);
+        }
+        return radius;
+    }
+
+    // End points (advancements with no children) at or below this one.
+    private static int ends(PlacedAdvancement node) {
+        List<PlacedAdvancement> children = children(node);
+        return children.isEmpty() ? 1 : children.stream().mapToInt(AdvancementLayout::ends).sum();
+    }
+
+    // Children shown in the tab (ones without a display are hidden triggers), in ORDER.
+    private static List<PlacedAdvancement> children(PlacedAdvancement node) {
+        List<PlacedAdvancement> children = new ArrayList<>(StreamSupport.stream(node.getChildren().spliterator(), false)
+                .filter(child -> child.getAdvancement().display().isPresent()).toList());
+        children.sort(Comparator.comparingInt((PlacedAdvancement child) -> rank(child.getAdvancementEntry().id()))
+                .thenComparing(child -> child.getAdvancementEntry().id()));
+        return children;
+    }
+
+    private static int rank(Identifier id) {
+        int index = id.getNamespace().equals(Structuresexpanded.MOD_ID) ? ORDER.indexOf(id.getPath()) : -1;
+        return index < 0 ? ORDER.size() : index;
+    }
+}

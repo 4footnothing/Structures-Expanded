@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "structuresexpanded:block/cattail_bottom"
+    },
+    "half=upper": {
+      "model": "structuresexpanded:block/cattail_top"
+    }
+  }
+}
