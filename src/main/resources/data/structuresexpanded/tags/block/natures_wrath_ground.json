@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:grass_block",
+    "minecraft:moss_block",
+    "minecraft:moss_carpet",
+    "minecraft:pale_moss_block",
+    "minecraft:pale_moss_carpet",
+    "minecraft:podzol",
+    "minecraft:mycelium",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:mud",
+    "minecraft:muddy_mangrove_roots",
+    "minecraft:farmland",
+    "minecraft:azalea",
+    "minecraft:flowering_azalea",
+    "minecraft:big_dripleaf",
+    "minecraft:lily_pad",
+    "#minecraft:leaves"
+  ]
+}
