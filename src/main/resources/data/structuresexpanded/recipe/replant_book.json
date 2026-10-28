@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AEA"
+  ],
+  "key": {
+    "A": "minecraft:moss_block",
+    "B": "minecraft:diamond_hoe",
+    "C": "minecraft:bone_meal",
+    "D": {"fabric:type": "fabric:components", "base": "minecraft:enchanted_book", "components": {"minecraft:stored_enchantments": {"structuresexpanded:fertiliser": 1}}},
+    "E": "minecraft:composter"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:replant": 1
+      }
+    }
+  }
+}
