@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.structure;
 
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
+import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -17,7 +18,7 @@ import java.util.List;
 // Our template mobs never despawn (cage prisoners etc. would vanish once the player who generated them walks off). A leash or home
 // tied to a block (the camp's donkeys on fences) was saved as a world position from where the structure was built, so it pointed
 // at nothing and the lead dropped: it's moved to that block where the template is placed now.
-// The illager airship's pillagers and vindicators are tagged as its crew (IllagossaCrew).
+// The illager airship's pillagers and vindicators are tagged as its crew (IllagossaCrew); Nature's Followers get their drops table.
 public class StructureEntityFixes {
 
     private static final String[] BLOCK_LINKS = {"leash", "home_pos"};
@@ -31,6 +32,9 @@ public class StructureEntityFixes {
         for (StructureTemplate.StructureEntityInfo info : entities) {
             NbtCompound nbt = info.nbt.copy(); // the template's own copy is shared by every placement
             nbt.putBoolean("PersistenceRequired", true); // ignored by non-mobs
+            if (NaturesFollowers.isFollower(nbt)) {
+                nbt.putString("DeathLootTable", NaturesFollowers.LOOT_TABLE);
+            }
             if (airship && CREW.contains(nbt.getString("id", ""))) {
                 NbtList tags = nbt.getListOrEmpty("Tags");
                 tags.add(NbtString.of(IllagossaCrew.CREW_TAG));
