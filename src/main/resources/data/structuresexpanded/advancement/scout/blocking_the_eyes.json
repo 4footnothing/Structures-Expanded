@@ -1,0 +1,55 @@
+{
+  "parent": "structuresexpanded:scout/eyes_of_the_illusioner",
+  "display": {
+    "icon": {
+      "id": "minecraft:black_banner",
+      "components": {
+        "minecraft:banner_patterns": [
+          {
+            "pattern": "minecraft:border",
+            "color": "gray"
+          },
+          {
+            "pattern": "minecraft:flower",
+            "color": "gray"
+          },
+          {
+            "pattern": "minecraft:rhombus",
+            "color": "blue"
+          },
+          {
+            "pattern": "minecraft:circle",
+            "color": "white"
+          },
+          {
+            "pattern": "minecraft:flower",
+            "color": "black"
+          },
+          {
+            "pattern": "minecraft:border",
+            "color": "gray"
+          },
+          {
+            "pattern": "minecraft:border",
+            "color": "blue"
+          }
+        ]
+      }
+    },
+    "title": {
+      "text": "Blocking The Eyes"
+    },
+    "description": {
+      "text": "Defeat the Illusioner's Revenge raid"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "defeated": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

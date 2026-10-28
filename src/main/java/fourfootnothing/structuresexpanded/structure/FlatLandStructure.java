@@ -1,0 +1,196 @@
+package fourfootnothing.structuresexpanded.structure;
+
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.pool.StructurePool;
+import net.minecraft.structure.pool.StructurePoolBasedGenerator;
+import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
+import net.minecraft.structure.pool.alias.StructurePoolAliasLookup;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.CheckedRandom;
+import net.minecraft.util.math.random.ChunkRandom;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.BiomeCoords;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.structure.DimensionPadding;
+import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.world.gen.structure.StructureType;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+// A jigsaw structure that only generates on dry, flat land. The pieces are laid out first so the check covers the
+// structure's real (rotated) outline: every sampled column must be land (no water on top) and the ground may not
+// rise or fall more than max_height_variance blocks. The structure then sits at the outline's average ground height.
+// project_start_to_heightmap set: the bottom layer replaces the top ground block (like vanilla jigsaw); unset: one lower.
+// crowded_biome_chance: in #structuresexpanded:crowded biomes (big, common ones like plains) only this share of spots is used.
+// The roll is shared by every structure at a spot, so structures of one set that can appear there need the same value.
+// floating: optional pieces placed in the air around the structure afterwards (see FloatingPieces).
+// ground: optional groups of pieces set on the ground around it afterwards, in order (see GroundPieces).
+public final class FlatLandStructure extends Structure {
+
+    private static final int SMALL = 16;  // outlines up to this wide are checked at every block
+    private static final int GRID = 8;    // bigger ones in about 9x9 columns
+    private static final TagKey<Biome> CROWDED = TagKey.of(RegistryKeys.BIOME, Identifier.of("structuresexpanded", "crowded"));
+    private static final long CROWDED_SALT = 7_342_819L;
+
+    private final RegistryEntry<StructurePool> startPool;
+    private final Optional<Identifier> startJigsawName;
+    private final int size;
+    private final boolean useExpansionHack;
+    private final Optional<Heightmap.Type> projectStartToHeightmap;
+    private final int maxDistanceFromCenter;
+    private final List<StructurePoolAliasBinding> poolAliasBindings;
+    private final int maxHeightVariance;
+    private final float crowdedBiomeChance;
+    private final Optional<FloatingPieces> floating;
+    private final List<GroundPieces> ground;
+
+    public static final MapCodec<FlatLandStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    configCodecBuilder(instance),
+                    StructurePool.REGISTRY_CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
+                    Identifier.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(s -> s.startJigsawName),
+                    Codec.intRange(0, 20).fieldOf("size").forGetter(s -> s.size),
+                    Codec.BOOL.fieldOf("use_expansion_hack").forGetter(s -> s.useExpansionHack),
+                    Heightmap.Type.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(s -> s.projectStartToHeightmap),
+                    Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter(s -> s.maxDistanceFromCenter),
+                    Codec.list(StructurePoolAliasBinding.CODEC).optionalFieldOf("pool_aliases", List.of()).forGetter(s -> s.poolAliasBindings),
+                    Codec.intRange(0, 64).fieldOf("max_height_variance").forGetter(s -> s.maxHeightVariance),
+                    Codec.floatRange(0, 1).optionalFieldOf("crowded_biome_chance", 1F).forGetter(s -> s.crowdedBiomeChance),
+                    FloatingPieces.CODEC.optionalFieldOf("floating").forGetter(s -> s.floating),
+                    Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground)
+            ).apply(instance, FlatLandStructure::new)
+    );
+
+    public FlatLandStructure(Structure.Config config, RegistryEntry<StructurePool> startPool,
+                             Optional<Identifier> startJigsawName, int size, boolean useExpansionHack,
+                             Optional<Heightmap.Type> projectStartToHeightmap, int maxDistanceFromCenter,
+                             List<StructurePoolAliasBinding> poolAliasBindings, int maxHeightVariance, float crowdedBiomeChance,
+                             Optional<FloatingPieces> floating, List<GroundPieces> ground) {
+        super(config);
+        this.startPool = startPool;
+        this.startJigsawName = startJigsawName;
+        this.size = size;
+        this.useExpansionHack = useExpansionHack;
+        this.projectStartToHeightmap = projectStartToHeightmap;
+        this.maxDistanceFromCenter = maxDistanceFromCenter;
+        this.poolAliasBindings = poolAliasBindings;
+        this.maxHeightVariance = maxHeightVariance;
+        this.crowdedBiomeChance = crowdedBiomeChance;
+        this.floating = floating;
+        this.ground = ground;
+    }
+
+    @Override
+    public Optional<StructurePosition> getStructurePosition(Structure.Context context) {
+        ChunkPos chunkPos = context.chunkPos();
+        BlockPos layoutPos = new BlockPos(chunkPos.getStartX(), 0, chunkPos.getStartZ());
+        if (!biomeAllows(context, layoutPos)) {
+            return Optional.empty();
+        }
+        Optional<StructurePosition> layout = StructurePoolBasedGenerator.generate(
+                context, this.startPool, this.startJigsawName, this.size, layoutPos,
+                this.useExpansionHack, Optional.empty(), this.maxDistanceFromCenter,
+                StructurePoolAliasLookup.create(this.poolAliasBindings, layoutPos, context.seed()),
+                DimensionPadding.NONE,
+                StructureLiquidSettings.APPLY_WATERLOGGING
+        );
+        if (layout.isEmpty()) {
+            return Optional.empty();
+        }
+        StructurePiecesCollector pieces = layout.get().generate();
+        BlockBox box = pieces.getBoundingBox();
+        Integer ground = flatGround(context, box);
+        if (ground == null) {
+            return Optional.empty();
+        }
+        // Laid out at y 0 (bottom layer at -1); move it so the bottom layer is at / just under the ground.
+        int y = ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0);
+        pieces.shift(y);
+        this.floating.ifPresent(floating -> floating.addTo(context, pieces)); // not part of the flatness check
+        List<BlockBox> taken = new ArrayList<>(List.of(box)); // only compared on x/z, so the unshifted outline does
+        for (GroundPieces group : this.ground) {
+            if (!group.addTo(context, pieces, box, taken)) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(new StructurePosition(layoutPos.up(y), Either.right(pieces)));
+    }
+
+    // Wrong biome at the start, or a skipped spot in a crowded biome: stop before the layout and terrain checks (/locate tries every candidate spot).
+    private boolean biomeAllows(Structure.Context context, BlockPos pos) {
+        int y = context.chunkGenerator().getHeightInGround(pos.getX(), pos.getZ(), Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+        RegistryEntry<Biome> biome = context.biomeSource().getBiome(BiomeCoords.fromBlock(pos.getX()), BiomeCoords.fromBlock(y),
+                BiomeCoords.fromBlock(pos.getZ()), context.noiseConfig().getMultiNoiseSampler());
+        if (!context.biomePredicate().test(biome)) {
+            return false;
+        }
+        if (this.crowdedBiomeChance >= 1 || !biome.isIn(CROWDED)) {
+            return true;
+        }
+        ChunkRandom random = new ChunkRandom(new CheckedRandom(0L));
+        random.setCarverSeed(context.seed() + CROWDED_SALT, context.chunkPos().x, context.chunkPos().z);
+        return random.nextFloat() < this.crowdedBiomeChance;
+    }
+
+    // Average top-block height under the outline, or null if any sample is water or the ground isn't flat enough.
+    // Corners and centre first (most bad spots fail there), then a grid: every block for small outlines, about 9x9 for big ones.
+    private Integer flatGround(Structure.Context context, BlockBox box) {
+        int width = Math.max(box.getBlockCountX(), box.getBlockCountZ());
+        int step = width <= SMALL ? 1 : MathHelper.ceilDiv(width, GRID);
+        int[] range = {Integer.MAX_VALUE, Integer.MIN_VALUE};
+        long[] total = {0, 0}; // sum, samples
+        int[][] quick = {{box.getMinX(), box.getMinZ()}, {box.getMaxX(), box.getMinZ()}, {box.getMinX(), box.getMaxZ()},
+                {box.getMaxX(), box.getMaxZ()}, {(box.getMinX() + box.getMaxX()) / 2, (box.getMinZ() + box.getMaxZ()) / 2}};
+        for (int[] point : quick) {
+            if (!sample(context, point[0], point[1], range, total)) {
+                return null;
+            }
+        }
+        for (int x = box.getMinX(); ; x = Math.min(x + step, box.getMaxX())) {
+            for (int z = box.getMinZ(); ; z = Math.min(z + step, box.getMaxZ())) {
+                if (!sample(context, x, z, range, total)) {
+                    return null;
+                }
+                if (z == box.getMaxZ()) {
+                    break;
+                }
+            }
+            if (x == box.getMaxX()) {
+                break;
+            }
+        }
+        return (int) Math.round(total[0] / (double) total[1]);
+    }
+
+    // One column: false if water (or lava) is on top or the ground range now exceeds max_height_variance.
+    private boolean sample(Structure.Context context, int x, int z, int[] range, long[] total) {
+        ChunkGenerator generator = context.chunkGenerator();
+        int surface = generator.getHeightInGround(x, z, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+        int floor = generator.getHeightInGround(x, z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig());
+        range[0] = Math.min(range[0], surface);
+        range[1] = Math.max(range[1], surface);
+        total[0] += surface;
+        total[1]++;
+        return surface == floor && range[1] - range[0] <= this.maxHeightVariance;
+    }
+
+    @Override
+    public StructureType<?> getType() {
+        return ModStructureTypes.FLAT_LAND;
+    }
+}

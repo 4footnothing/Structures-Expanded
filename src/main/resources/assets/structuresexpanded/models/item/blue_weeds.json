@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "structuresexpanded:block/blue_weeds",
+    "layer1": "structuresexpanded:block/blue_weeds_overlay"
+  }
+}

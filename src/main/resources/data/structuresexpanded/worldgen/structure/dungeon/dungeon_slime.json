@@ -1,0 +1,20 @@
+{
+  "type": "structuresexpanded:enclosed_dungeon",
+  "biomes": [
+    "minecraft:swamp"
+  ],
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "structuresexpanded:dungeon/dungeon_slime/start",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": { "absolute": -50 },
+    "max_inclusive": { "absolute": 50 }
+  },
+  "max_distance_from_center": 116,
+  "use_expansion_hack": false,
+  "footprint_radius": 5,
+  "dungeon_height": 11
+}

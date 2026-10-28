@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["CNC", "RBR", "CNC"],
+  "key": {
+    "C": "minecraft:gold_block",
+    "N": "minecraft:emerald_block",
+    "R": "minecraft:golden_carrot",
+    "B": "minecraft:enchanted_golden_apple"
+  },
+  "result": {
+    "id": "minecraft:totem_of_undying",
+    "count": 1
+  }
+}

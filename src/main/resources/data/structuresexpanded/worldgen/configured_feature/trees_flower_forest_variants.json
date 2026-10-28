@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.17,
+        "feature": "structuresexpanded:oak_large"
+      },
+      {
+        "chance": 0.1,
+        "feature": "structuresexpanded:birch_large"
+      },
+      {
+        "chance": 0.25,
+        "feature": "structuresexpanded:oak_template"
+      }
+    ],
+    "default": {
+      "feature": "minecraft:trees_flower_forest",
+      "placement": []
+    }
+  }
+}

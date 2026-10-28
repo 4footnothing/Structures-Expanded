@@ -1,0 +1,33 @@
+{
+  "name": "structuresexpanded:trading_boat/trading_boat/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:trading_boat/trading_1",
+        "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:trading_boat/trading_2",
+        "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:trading_boat/trading_3",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "structuresexpanded:block/sparganium_bottom"
+    },
+    "half=upper": {
+      "model": "structuresexpanded:block/sparganium_top"
+    }
+  }
+}

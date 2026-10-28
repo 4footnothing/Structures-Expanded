@@ -1,0 +1,303 @@
+package fourfootnothing.structuresexpanded.client;
+
+import fourfootnothing.structuresexpanded.event.CoppercaMusicPayload;
+import net.minecraft.client.MinecraftClient;
+
+import java.util.Map;
+
+import static fourfootnothing.structuresexpanded.client.NoteTune.of;
+import static fourfootnothing.structuresexpanded.client.NoteTune.part;
+import static fourfootnothing.structuresexpanded.client.NoteTune.rep;
+
+// Structure boss music, written with NoteTune (note blocks + other game sounds). The server picks the track (CoppercaMusicPayload).
+// Illager camp: a viking/pillager war tune that gets fiercer at 50% and 25% of the pair's combined health, then a march once both fall.
+// Golem: a fast forge-and-villager tune, harsher below half health; once he's dead the old slow version plays once in the compound.
+// Illusioner's Pupil: an icy D-minor boss theme in three rising intensities (its phases).
+// Illagossa: a bouncing D-minor sea shanty on the illager airship, one step fiercer each phase.
+public class StructureBossTunes {
+
+    static final String KICK ="block.note_block.basedrum", SNARE = "block.note_block.snare", HAT = "block.note_block.hat",
+            BASS = "block.note_block.bass", DRONE = "block.note_block.didgeridoo", FLUTE = "block.note_block.flute",
+            BANJO = "block.note_block.banjo", GUITAR = "block.note_block.guitar", BELL = "block.note_block.bell",
+            IRON = "block.note_block.iron_xylophone", RAID_HORN = "event.raid.horn", GOAT_HORN = "item.goat_horn.sound.0",
+            HMM = "entity.villager.ambient", STOMP = "entity.iron_golem.step",
+            HAMMER = "block.smithing_table.use", VILLAGE_BELL = "block.bell.use",
+            CHIME = "block.note_block.chime", SNOW = "block.powder_snow.step", GLASS = "block.glass.break", CAST = "entity.evoker.cast_spell",
+            HEART = "entity.warden.heartbeat", DREAM_HORN = "item.goat_horn.sound.7", BOOM = "entity.generic.explode", CHAIN = "block.chain.place";
+
+    static final String EMPTY = ". . . . . . . . . . . . . . . .";
+    static final String BACKBEAT =". . . . x . . . . . . . x . . .";
+
+    // ---------- illager camp ----------
+
+    // Am Am G Am F G Am Am (A dorian), note block notes: 3 = A, 1 = G, 11 = F.
+    private static final int[] CAMP_ROOTS = {3, 3, 1, 3, 11, 1, 3, 3};
+    private static final String CAMP_THEME =
+            "3 . 3 . 6 . 8 . 10 . . . 8 . 6 .|8 . 6 . 3 . . . 1 . 3 . . . . .|1 . 1 . 5 . 8 . 13 . . . 12 . 8 .|10 . 8 . 6 . 5 . 3 . . . . . . ."
+            + "|11 . 15 . 18 . . . 15 . 18 . 23 . . .|22 . 20 . 18 . 17 . 13 . . . 17 . . .|15 . 18 . 20 . 22 . 20 . 18 . 15 . 13 .|15 . . . 10 . . . 15 . . . . . . .";
+
+    // 100-50%: war drums, galloping guitars, flute theme, a raid horn each loop.
+    private static final NoteTune CAMP_1 = of(2, CAMP_ROOTS,
+            part(KICK, 0.9F, "8 . . . . . 8 . 8 . . . . . . .|8 . . . . . 8 . 8 . . . 8 . 8 ."),
+            part(SNARE, 0.6F, rep(BACKBEAT, 7) + "|. . . . x . . . x . x . x x x x"),
+            part(HAT, 0.4F, ". . x . . . x . . . x . . . x ."),
+            part(BASS, 0.85F, "r . r . R . r . r . r . R . r ."),
+            part(GUITAR, 0.55F, "r . . r . . r . . . r . r . . ."),
+            part(GUITAR, 0.45F, "f . . f . . f . . . f . f . . ."),
+            part(DRONE, 0.45F, "r . . . . . . . . . . . . . . .|" + EMPTY),
+            part(FLUTE, 0.75F, CAMP_THEME),
+            part(RAID_HORN, 0.35F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 7)));
+
+    // 50-25%: driving 8th kicks, 16th gallop bass, theme doubled on banjo, bells, a horn every 4 bars.
+    private static final NoteTune CAMP_2 = of(2, CAMP_ROOTS,
+            part(KICK, 1.0F, "8 . 8 . 8 . 8 . 8 . 8 . 8 8 8 ."),
+            part(SNARE, 0.65F, rep(BACKBEAT, 7) + "|. . . . x . . . x x x x x x x x"),
+            part(HAT, 0.35F, ". x . x . x . x . x . x . x . x"),
+            part(BASS, 0.9F, "r . r r R . r r r . r r R . r r"),
+            part(GUITAR, 0.55F, "r . r . r . r . r . r . r . r ."),
+            part(GUITAR, 0.45F, "f . f . f . f . f . f . f . f ."),
+            part(DRONE, 0.5F, "r . . . . . . . r . . . . . . ."),
+            part(FLUTE, 0.8F, CAMP_THEME),
+            part(BANJO, 0.6F, CAMP_THEME),
+            part(BELL, 0.25F, "R . . . . . . . . . . . . . . ."),
+            part(RAID_HORN, 0.4F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)));
+
+    // Below 25%: Am Am F E Am Am Dm E (harmonic minor), relentless kicks and 16th riffs, horns everywhere.
+    private static final NoteTune CAMP_3 = of(2, new int[] {3, 3, 11, 10, 3, 3, 8, 10},
+            part(KICK, 1.0F, "6 . 6 . 6 . 6 . 6 . 6 . 6 6 6 6"),
+            part(SNARE, 0.7F, rep(BACKBEAT, 7) + "|x . x . x . x . x x x x x x x x"),
+            part(HAT, 0.3F, "x x x x x x x x x x x x x x x x"),
+            part(BASS, 0.95F, "r r r r r r r r r r r r R R R R"),
+            part(GUITAR, 0.5F, "r . r . r . r . r . r . r . r ."),
+            part(GUITAR, 0.4F, "f . f . f . f . f . f . f . f ."),
+            part(DRONE, 0.55F, "r . . . . . . . r . . . . . . ."),
+            part(BANJO, 0.8F, "15 18 22 18 15 18 22 18 20 18 22 18 20 18 15 13|15 18 22 18 15 18 22 18 23 22 20 18 17 15 14 15"
+                    + "|11 15 18 15 11 15 18 15 23 22 20 18 20 18 15 18|14 17 22 17 14 17 22 17 22 20 17 14 10 14 17 20"
+                    + "|15 18 22 18 15 18 22 18 20 18 22 18 20 18 15 13|22 . 22 . 20 . 18 . 22 . 22 . 23 . 22 ."
+                    + "|8 11 15 11 8 11 15 11 20 15 11 15 20 23 20 15|14 17 22 17 14 17 22 17 22 . 14 . 10 . . ."),
+            part(FLUTE, 0.5F, CAMP_THEME),
+            part(RAID_HORN, 0.45F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)),
+            part(GOAT_HORN, 0.3F, EMPTY + "|" + EMPTY + "|x . . . . . . . . . . . . . . .|" + EMPTY));
+
+    // Both camp bosses beaten (inside the camp): the galloping D-minor march, flute and banjo taking turns.
+    private static final String VICTORY_THEME =
+            "8 . . 15 . . 20 . 18 . 16 . 15 . . .|15 . . 13 . 11 . 10 11 . 13 . 15 . . .|16 . . 15 . 13 . 11 13 . . 11 10 . 8 .|7 . . 10 . 15 . . 13 . 11 . 10 . 7 ."
+            + "|8 . . 15 . . 20 . 23 . 22 . 20 . . .|16 . 15 . 13 . 11 . 10 . 8 . 4 . . .|13 . . 11 . 10 . 8 7 . . 10 . 15 . .|20 . . . 15 . . . 8 . . . . . . .";
+    static final NoteTune CAMP_VICTORY = of(3, new int[] {8, 8, 4, 3, 8, 1, 3, 8},
+            part(KICK, 1.0F, "x . . . . . . . x . . . . . . .|x . . . . . . . x . x . . . . ."),
+            part(SNARE, 0.7F, rep(BACKBEAT, 7) + "|. . . . x . . . . . . . x x x x"),
+            part(HAT, 0.5F, ". . x . . . x . . . x . . . x ."),
+            part(BASS, 0.8F, "r . R R R . R R r . R R R . R R"),
+            part(DRONE, 0.5F, "r . . . . . . . . . . . . . . ."),
+            part(FLUTE, 0.7F, 0, VICTORY_THEME),
+            part(BANJO, 0.7F, 1, VICTORY_THEME));
+
+    // ---------- villager compound golem ----------
+
+    // Cm Cm Ab Bb Cm Cm Ab G, note block notes: 6 = C, 2 = Ab, 4 = Bb, 1 = G.
+    private static final int[] GOLEM_ROOTS = {6, 6, 2, 4, 6, 6, 2, 1};
+    private static final String GOLEM_THEME =
+            "6 . . . . . 9 . 13 . . . . . . .|11 . . . 9 . . . 8 . . . 6 . . .|18 . . . . . 16 . 14 . . . 13 . . .|11 . . . 13 . . . 14 . . . 16 . . ."
+            + "|18 . . . . . 13 . 21 . . . 20 . 18 .|16 . . . 13 . . . 9 . . . 11 . . .|9 . . . 14 . . . 18 . . . 16 . . .|17 . . . 20 . . . 13 . . . . . . .";
+
+    // Golem dead: the slow, heavy tune (iron golem stomps, forge hammers, a villager "hmm" choir), played once in the compound.
+    static final NoteTune GOLEM_VICTORY = of(3, GOLEM_ROOTS,
+            part(KICK, 1.0F, "6 . . . . . 6 . 6 . . . . . . ."),
+            part(STOMP, 0.9F, ". . . . 8 . . . . . . . 8 . . ."),
+            part(HAMMER, 0.35F, ". . . . . . . . . . . . . . x ."),
+            part(BASS, 0.95F, "r . . . . . . r r . . . R . . ."),
+            part(DRONE, 0.6F, "r . . . . . . . r . . . . . . ."),
+            part(HMM, 0.55F, "r . . . . . . . . . . . . . . ."),
+            part(IRON, 0.8F, GOLEM_THEME),
+            part(VILLAGE_BELL, 0.4F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 7))).once();
+
+    // Above half: a steady march. Kick on every beat, golem stomps on 2 and 4, one bass line, the theme alone on iron xylophone,
+    // the village bell every 2 bars.
+    private static final NoteTune GOLEM_1 = of(2, GOLEM_ROOTS,
+            part(KICK, 1.0F, "6 . . . 6 . . . 6 . . . 6 . . ."),
+            part(STOMP, 0.9F, ". . . . 8 . . . . . . . 8 . . ."),
+            part(BASS, 0.9F, "r . . . r . . . r . r . r . . ."),
+            part(DRONE, 0.5F, "r . . . . . . . . . . . . . . ."),
+            part(IRON, 0.85F, GOLEM_THEME),
+            part(VILLAGE_BELL, 0.35F, "x . . . . . . . . . . . . . . .|" + EMPTY));
+
+    // Below half: Cm Cm Ab G Cm Cm Fm G (harmonic). Same theme over 8th kicks, a snare backbeat with a fill every 8 bars,
+    // a driving 8th bass, a forge hammer every half bar and the alarm bell twice a bar.
+    private static final NoteTune GOLEM_2 = of(2, new int[] {6, 6, 2, 1, 6, 6, 11, 1},
+            part(KICK, 1.0F, "6 . 6 . 6 . 6 . 6 . 6 . 6 . 6 ."),
+            part(STOMP, 0.9F, ". . . . 8 . . . . . . . 8 . . ."),
+            part(SNARE, 0.5F, rep(BACKBEAT, 7) + "|. . . . x . . . x . x . x x x x"),
+            part(BASS, 1.0F, "r . r . r . r . r . r . R . r ."),
+            part(DRONE, 0.55F, "r . . . . . . . r . . . . . . ."),
+            part(HAMMER, 0.4F, "x . . . . . . . x . . . . . . ."),
+            part(IRON, 0.9F, GOLEM_THEME),
+            part(VILLAGE_BELL, 0.45F, "x . . . . . . . x . . . . . . ."));
+
+    // ---------- snow tower: the Illusioner's Pupil ----------
+
+    // Dm Dm Bb C Dm Dm Gm A (D harmonic minor), note block notes: 8 = D, 4 = Bb, 6 = C, 1 = G, 3 = A.
+    private static final int[] PUPIL_ROOTS = {8, 8, 4, 6, 8, 8, 1, 3};
+    // A slow, wide-leaping melody over the chase, like an Elden Ring boss theme.
+    private static final String PUPIL_THEME =
+            "20 . . . . . . . 15 . . . 20 . 22 .|23 . . . . . 22 . 20 . . . 15 . . .|16 . . . . . 20 . 23 . . . 22 . 20 .|18 . . . . . . . 22 . . . 18 . 15 ."
+            + "|20 . . . 22 . . . 23 . . . 22 . 20 .|22 . . . . . 20 . 16 . . . 15 . . .|13 . . . 16 . . . 20 . . . 18 . 16 .|15 . . . 19 . . . 22 . . . 19 . . .";
+
+    // Phase 1: war drums and a 3-3-2 bass, icy chime arpeggios, the theme on iron xylophone and flute, powder snow shakers,
+    // a horn every 2 bars, shattering glass every 4.
+    private static final NoteTune PUPIL_1 = of(2, PUPIL_ROOTS,
+            part(KICK, 1.0F, "8 . . . . . 8 . 8 . . . . . . .|8 . . . . . 8 . 8 . . . 8 . 8 ."),
+            part(SNARE, 0.5F, rep(". . . . x . . . . . . . x . . .", 7) + "|. . . . x . . . x . x . x x x x"),
+            part(SNOW, 0.35F, ". . x . . . x . . . x . . . x ."),
+            part(BASS, 0.9F, "r . . r . . r . r . . r . . r ."),
+            part(DRONE, 0.5F, "r . . . . . . . . . . . . . . ."),
+            part(CHIME, 0.45F, "r . f . R . f . r . f . R . f ."),
+            part(IRON, 0.75F, PUPIL_THEME),
+            part(FLUTE, 0.45F, PUPIL_THEME),
+            part(BELL, 0.3F, "R . . . . . . . . . . . . . . ."),
+            part(GOAT_HORN, 0.3F, "r . . . . . . . . . . . . . . .|" + EMPTY),
+            part(CAST, 0.3F, ". . . . . . . . x . . . . . . .|" + EMPTY),
+            part(GLASS, 0.3F, rep(EMPTY, 3) + "|x . . . . . . . . . . . . . . ."));
+
+    // Phase 2: 8th kicks, 16th shakers and chimes, a galloping bass, guitar power pulses, horns twice a bar.
+    private static final NoteTune PUPIL_2 = of(2, PUPIL_ROOTS,
+            part(KICK, 1.0F, "8 . 8 . 8 . 8 . 8 . 8 . 8 8 8 ."),
+            part(SNARE, 0.65F, rep(BACKBEAT, 7) + "|. . . . x . . . x x x x x x x x"),
+            part(SNOW, 0.35F, "x x x x x x x x x x x x x x x x"),
+            part(BASS, 0.95F, "r . r r R . r r r . r r R . r r"),
+            part(BASS, 0.5F, "f . . . f . . . f . . . f . . ."),
+            part(DRONE, 0.55F, "r . . . . . . . r . . . . . . ."),
+            part(GUITAR, 0.45F, "r . . r . . r . r . . r . . r ."),
+            part(GUITAR, 0.35F, "f . . f . . f . f . . f . . f ."),
+            part(CHIME, 0.5F, "r f R f r f R f r f R f r f R f"),
+            part(IRON, 0.8F, PUPIL_THEME),
+            part(FLUTE, 0.55F, PUPIL_THEME),
+            part(BELL, 0.3F, "R . . . R . . . R . . . R . . ."),
+            part(GOAT_HORN, 0.35F, "r . . . . . . . r . . . . . . ."),
+            part(CAST, 0.35F, ". . . . . . . . x . . . . . . ."),
+            part(GLASS, 0.35F, "x . . . . . . . . . . . . . . .|" + EMPTY));
+
+    // Phase 3: Dm Dm Bb A Gm Gm Bb A, relentless 16ths, a frantic xylophone line under the theme, the warden's heartbeat,
+    // horns on every beat and a deep boom every 4 bars.
+    private static final NoteTune PUPIL_3 = of(2, new int[] {8, 8, 4, 3, 1, 1, 4, 3},
+            part(KICK, 1.0F, "8 . 8 8 8 . 8 8 8 . 8 8 8 8 8 8"),
+            part(SNARE, 0.7F, rep("x . . . x . . . x . . . x . x .", 7) + "|x x x x x x x x x x x x x x x x"),
+            part(SNOW, 0.3F, "x x x x x x x x x x x x x x x x"),
+            part(HEART, 0.6F, "x . . x . . . . x . . x . . . ."),
+            part(BASS, 1.0F, "r r r r r r r r r r r r R R R R"),
+            part(GUITAR, 0.5F, "r . r . r . r . r . r . r . r ."),
+            part(GUITAR, 0.4F, "f . f . f . f . f . f . f . f ."),
+            part(DRONE, 0.6F, "r . . . . . . . r . . . . . . ."),
+            part(CHIME, 0.55F, "r f R f r f R f r f R f r f R f"),
+            part(IRON, 0.7F, "20 23 20 15 20 23 20 15 22 20 23 22 20 19 20 15|20 23 20 15 20 23 20 15 23 22 20 19 20 22 23 22"
+                    + "|16 20 23 20 16 20 23 20 16 20 23 22 20 18 16 15|15 19 22 19 15 19 22 19 22 . 19 . 15 . 19 ."
+                    + "|13 16 20 16 13 16 20 16 18 16 13 16 18 20 22 20|13 16 20 16 13 16 20 16 23 22 20 18 16 15 13 15"
+                    + "|16 20 23 20 16 20 23 20 22 20 18 16 15 16 18 20|15 19 22 19 22 19 15 19 22 . 22 . 19 . 15 ."),
+            part(FLUTE, 0.65F, "20 . . . . . . . 15 . . . 20 . 22 .|23 . . . . . 22 . 20 . . . 15 . . ."
+                    + "|16 . . . . . 20 . 23 . . . 22 . 20 .|19 . . . . . . . 22 . . . 19 . 15 ."
+                    + "|13 . . . 16 . . . 20 . . . 18 . 16 .|20 . . . . . 18 . 16 . . . 13 . . ."
+                    + "|16 . . . 20 . . . 23 . . . 22 . 20 .|19 . . . 22 . . . 15 . . . . . . ."),
+            part(BELL, 0.35F, "R . R . R . R . R . R . R . R ."),
+            part(GOAT_HORN, 0.4F, "r . . . r . . . r . . . r . . ."),
+            part(DREAM_HORN, 0.3F, "r . . . . . . . . . . . . . . ."),
+            part(GLASS, 0.4F, "x . . . . . . . x . . . . . . ."),
+            part(BOOM, 0.25F, "0 . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)));
+
+    // ---------- illager airship: Illagossa ----------
+
+    // Dm Dm Bb C Dm Gm A Dm, note block notes: 8 = D, 4 = Bb, 6 = C, 1 = G, 3 = A.
+    private static final int[] SHANTY_ROOTS = {8, 8, 4, 6, 8, 1, 3, 8};
+    // A dotted shanty tune (long-short "x . . x" steps), the A bar's C# and F giving it its pirate bite.
+    private static final String SHANTY_THEME =
+            "15 . . 15 20 . . . 20 . 22 . 23 . 20 .|22 . . 20 18 . 16 . 15 . . . . . . .|16 . . 16 20 . . . 23 . . . 20 . 16 .|18 . . 18 22 . . . 20 . 18 . 16 . 13 ."
+            + "|15 . . 15 20 . . . 20 . 22 . 23 . 20 .|20 . . 20 16 . . . 13 . 16 . 20 . 22 .|23 . . 22 19 . . . 22 . . . 19 . 15 .|20 . . . 15 . . . 8 . . . . . . .";
+    // The same rhythm a third (or sixth) below, for the later phases.
+    private static final String SHANTY_HARMONY =
+            "11 . . 11 15 . . . 15 . 18 . 20 . 15 .|18 . . 16 15 . 13 . 11 . . . . . . .|11 . . 11 16 . . . 20 . . . 16 . 11 .|15 . . 15 18 . . . 16 . 15 . 13 . 10 ."
+            + "|11 . . 11 15 . . . 15 . 18 . 20 . 15 .|16 . . 16 13 . . . 8 . 13 . 16 . 18 .|20 . . 19 15 . . . 19 . . . 15 . 10 .|15 . . . 11 . . . 3 . . . . . . .";
+    private static final String OFFBEAT = ". . R . . . R . . . R . . . R .";
+
+    // Phase 1: a light deck shanty. Oom-pah bass, guitar chops on the off-beats, the tune on flute, the ship's bell once a loop.
+    private static final NoteTune ILLAGOSSA_1 = of(2, SHANTY_ROOTS,
+            part(KICK, 0.9F, "6 . . . . . . . 6 . . . . . . ."),
+            part(BASS, 0.85F, "r . . . f . . . r . . . f . . ."),
+            part(GUITAR, 0.4F, OFFBEAT),
+            part(DRONE, 0.35F, "r . . . . . . . . . . . . . . ."),
+            part(FLUTE, 0.75F, SHANTY_THEME),
+            part(VILLAGE_BELL, 0.3F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 7)));
+
+    // Phase 2: four on the floor and a snare backbeat, a bouncing bass, banjo joins the flute, rattling chains, a horn every 4 bars.
+    private static final NoteTune ILLAGOSSA_2 = of(2, SHANTY_ROOTS,
+            part(KICK, 1.0F, "6 . . . 6 . . . 6 . . . 6 . . ."),
+            part(SNARE, 0.5F, rep(BACKBEAT, 7) + "|. . . . x . . . x . x . x x x x"),
+            part(CHAIN, 0.2F, ". . . x . . . x . . . x . . . x"),
+            part(BASS, 0.9F, "r . . r f . . . r . . r f . . ."),
+            part(GUITAR, 0.45F, OFFBEAT),
+            part(GUITAR, 0.35F, ". . f . . . f . . . f . . . f ."),
+            part(DRONE, 0.4F, "r . . . . . . . . . . . . . . ."),
+            part(FLUTE, 0.75F, SHANTY_THEME),
+            part(BANJO, 0.5F, SHANTY_THEME),
+            part(GOAT_HORN, 0.3F, "r . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)),
+            part(VILLAGE_BELL, 0.3F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)));
+
+    // Phase 3: galloping kicks and bass, shakers, the harmony on banjo under flute and bell, horns every 2 bars, a cannon every 4.
+    private static final NoteTune ILLAGOSSA_3 = of(2, SHANTY_ROOTS,
+            part(KICK, 1.0F, "6 . 6 . 6 . 6 . 6 . 6 . 6 6 6 ."),
+            part(SNARE, 0.6F, rep(BACKBEAT, 7) + "|. . . . x . . . x x x x x x x x"),
+            part(HAT, 0.3F, ". x . x . x . x . x . x . x . x"),
+            part(CHAIN, 0.2F, ". . . x . . . x . . . x . . . x"),
+            part(BASS, 0.95F, "r . r r f . r r r . r r f . r r"),
+            part(GUITAR, 0.45F, OFFBEAT),
+            part(GUITAR, 0.35F, ". . f . . . f . . . f . . . f ."),
+            part(DRONE, 0.5F, "r . . . . . . . r . . . . . . ."),
+            part(FLUTE, 0.8F, SHANTY_THEME),
+            part(BELL, 0.25F, SHANTY_THEME),
+            part(BANJO, 0.55F, SHANTY_HARMONY),
+            part(GOAT_HORN, 0.35F, "r . . . . . . . . . . . . . . .|" + EMPTY),
+            part(BOOM, 0.2F, "0 . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)));
+
+    // Below 25%: everything at once. Driving 16ths on drums, bass and banjo arpeggios, the tune on flute + bell over the
+    // harmony on iron xylophone, a horn every 2 beats, the raid horn and the alarm bell, cannons every 2 bars.
+    private static final NoteTune ILLAGOSSA_4 = of(2, SHANTY_ROOTS,
+            part(KICK, 1.0F, "6 . 6 6 6 . 6 6 6 . 6 6 6 6 6 6"),
+            part(SNARE, 0.7F, rep("x . . . x . . . x . . . x . x .", 7) + "|x x x x x x x x x x x x x x x x"),
+            part(HAT, 0.3F, "x x x x x x x x x x x x x x x x"),
+            part(CHAIN, 0.2F, ". . . x . . . x . . . x . . . x"),
+            part(BASS, 1.0F, "r r r r f f f f r r r r f f f f"),
+            part(GUITAR, 0.5F, "R . R . R . R . R . R . R . R ."),
+            part(BANJO, 0.6F, "r f R f r f R f r f R f r f R f"),
+            part(DRONE, 0.6F, "r . . . . . . . r . . . . . . ."),
+            part(FLUTE, 0.8F, SHANTY_THEME),
+            part(BELL, 0.35F, SHANTY_THEME),
+            part(IRON, 0.5F, SHANTY_HARMONY),
+            part(GOAT_HORN, 0.4F, "r . . . . . . . r . . . . . . ."),
+            part(RAID_HORN, 0.35F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)),
+            part(VILLAGE_BELL, 0.3F, "x . . . x . . . . . . . . . . ."),
+            part(BOOM, 0.3F, "0 . . . . . . . . . . . . . . .|" + EMPTY));
+
+    private static final Map<Integer, NoteTune> TRACKS = Map.ofEntries(
+            Map.entry(CoppercaMusicPayload.CAMP_1, CAMP_1), Map.entry(CoppercaMusicPayload.CAMP_2, CAMP_2), Map.entry(CoppercaMusicPayload.CAMP_3, CAMP_3),
+            Map.entry(CoppercaMusicPayload.CAMP_VICTORY, CAMP_VICTORY),
+            Map.entry(CoppercaMusicPayload.GOLEM_1, GOLEM_1), Map.entry(CoppercaMusicPayload.GOLEM_2, GOLEM_2),
+            Map.entry(CoppercaMusicPayload.GOLEM_VICTORY, GOLEM_VICTORY),
+            Map.entry(CoppercaMusicPayload.PUPIL_1, PUPIL_1), Map.entry(CoppercaMusicPayload.PUPIL_2, PUPIL_2), Map.entry(CoppercaMusicPayload.PUPIL_3, PUPIL_3),
+            Map.entry(CoppercaMusicPayload.ILLAGOSSA_1, ILLAGOSSA_1), Map.entry(CoppercaMusicPayload.ILLAGOSSA_2, ILLAGOSSA_2),
+            Map.entry(CoppercaMusicPayload.ILLAGOSSA_3, ILLAGOSSA_3), Map.entry(CoppercaMusicPayload.ILLAGOSSA_4, ILLAGOSSA_4));
+
+    private static final NoteTune.Player PLAYER = new NoteTune.Player();
+
+    // Called at client start so a badly written pattern fails right away, not mid-fight.
+    static void load() {
+    }
+
+    static void tick(MinecraftClient client, int track, float maxVolume) {
+        PLAYER.tick(client, TRACKS.get(track), maxVolume);
+    }
+
+    static boolean isPlaying() {
+        return PLAYER.isPlaying();
+    }
+
+    static void stop() {
+        PLAYER.stop();
+    }
+}

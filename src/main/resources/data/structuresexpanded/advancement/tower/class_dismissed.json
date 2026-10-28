@@ -1,0 +1,35 @@
+{
+  "parent": "structuresexpanded:scout/the_blues",
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "text": "Class Dismissed"
+    },
+    "description": {
+      "text": "Defeat the Illusioner's Pupil"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "illusioners_pupil": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:evoker",
+              "nbt": "{Tags:[\"illusioners_pupil\"]}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

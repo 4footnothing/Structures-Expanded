@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "tree_variants",
+    "enabled": {
+      "feature": "structuresexpanded:trees_birch_variants",
+      "placement": []
+    },
+    "disabled": {
+      "feature": "minecraft:trees_birch",
+      "placement": []
+    },
+    "disabled_chance": 0.7142857142857143
+  }
+}

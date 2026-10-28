@@ -1,0 +1,24 @@
+{
+  "name": "structuresexpanded:outpost/skeleton_skull/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:outpost/skeleton_skull_warped",
+        "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:outpost/skeleton_skull_crimson",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

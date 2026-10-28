@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_magma_cube",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 6,
+    "salt": 603318472
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "parent": "structuresexpanded:outpost/obtain_hoe_villager_compound",
+  "display": {
+    "icon": { "id": "minecraft:golden_hoe" },
+    "title": { "text": "Live by the hoe, die by the hoe" },
+    "description": { "text": "Kill Harold using his own hoe" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "mainhand": {
+                  "items": ["minecraft:golden_hoe"],
+                  "components": {
+                    "minecraft:custom_name": {
+                      "text": "Harold's Hoe",
+                      "color": "gold",
+                      "italic": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:villager",
+              "custom_name": {
+                "text": "Harold",
+                "color": "gold",
+                "italic": false
+              }
+            }
+
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "structuresexpanded:block/yellow_bulb_grass",
+    "layer1": "structuresexpanded:block/yellow_bulb_grass_overlay"
+  }
+}

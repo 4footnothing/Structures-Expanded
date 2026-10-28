@@ -1,0 +1,147 @@
+package fourfootnothing.structuresexpanded.block;
+
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ExperienceDroppingBlock;
+import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
+
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+public class ModBlocks {
+
+    private static final RegistryKey<Block> ICEOLITE_ORE_KEY = RegistryKey.of(
+            RegistryKeys.BLOCK, Identifier.of("structuresexpanded", "iceolite_ore")
+    );
+    private static final RegistryKey<net.minecraft.item.Item> ICEOLITE_ORE_ITEM_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of("structuresexpanded", "iceolite_ore")
+    );
+    private static final RegistryKey<net.minecraft.item.Item> HARDENED_ICEOLITE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of("structuresexpanded", "hardened_iceolite")
+    );
+    private static final RegistryKey<net.minecraft.item.Item> ICEOLITE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of("structuresexpanded", "iceolite")
+    );
+
+    public static final Block ICEOLITE_ORE = new ExperienceDroppingBlock(
+            UniformIntProvider.create(0, 1),
+            AbstractBlock.Settings.create()
+                    .registryKey(ICEOLITE_ORE_KEY)
+                    .strength(3.0f, 3.0f)
+                    .requiresTool()
+    );
+
+    private static final RegistryKey<Block> ICEOLITE_BLOCK_KEY = RegistryKey.of(
+            RegistryKeys.BLOCK, Identifier.of("structuresexpanded", "iceolite_block")
+    );
+    private static final RegistryKey<Item> ICEOLITE_BLOCK_ITEM_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of("structuresexpanded", "iceolite_block")
+    );
+
+    public static final Block ICEOLITE_BLOCK = new Block(
+            AbstractBlock.Settings.create()
+                    .registryKey(ICEOLITE_BLOCK_KEY)
+                    .strength(5.0f, 6.0f)
+                    .requiresTool()
+    );
+
+    public static final Item HARDENED_ICEOLITE = new Item(new Item.Settings().registryKey(HARDENED_ICEOLITE_KEY));
+    public static final Item ICEOLITE = new Item(new Item.Settings().registryKey(ICEOLITE_KEY));
+
+    // Swamp plants (same settings as vanilla short grass / tall grass).
+    public static final Block YELLOW_GRASS = registerPlant("yellow_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block PINK_GRASS = registerPlant("pink_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block CATTAIL = registerPlant("cattail", CattailBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
+    public static final Block FICINIA = registerPlant("ficinia", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block SPARGANIUM = registerPlant("sparganium", TallPlantBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
+    // Forest plants (no biome tint).
+    public static final Block LOMANDRA = registerPlant("lomandra", TallPlantBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
+    public static final Block DICKSONIA = registerPlant("dicksonia", TallPlantBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
+    // Weeds: blue = wheat-style "#" model, biome-tinted stems + glowing petals (snowy biomes), orange = glowing orange tips (birch forests).
+    public static final Block BLUE_WEEDS = registerPlant("blue_weeds", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XZ));
+    public static final Block ORANGE_WEEDS = registerPlant("orange_weeds", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block YELLOW_BULB_GRASS = registerPlant("yellow_bulb_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    // Leptospermum (tea tree): short-grass style, biome-tinted leaves, white / pink flowers untinted.
+    public static final Block LEPTOSPERMUM_GREEN = registerPlant("leptospermum_green", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block LEPTOSPERMUM_WHITE = registerPlant("leptospermum_white", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block LEPTOSPERMUM_PINK = registerPlant("leptospermum_pink", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    // Two-block dry grass at the heart of desert dry grass patches.
+    public static final Block THICK_DRY_GRASS = registerPlant("thick_dry_grass", ThickDryGrassBlock::new, plantSettings().mapColor(MapColor.PALE_YELLOW).replaceable().offset(AbstractBlock.OffsetType.XZ));
+    // Flower like a poppy; suspicious stew gives Fire Resistance (waratahs regrow after bushfires).
+    public static final Block WARATAH = registerPlant("waratah", settings -> new FlowerBlock(StatusEffects.FIRE_RESISTANCE, 4.0F, settings), plantSettings().mapColor(MapColor.RED).offset(AbstractBlock.OffsetType.XZ));
+    // Flowers that only grow on lily pads (the block is pad + flower, the item is placed onto a lily pad).
+    public static final Block EICHHORNIA = registerPlant("eichhornia", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
+    public static final Block WATER_LILY = registerPlant("water_lily", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
+    public static final Block LYCORIS = registerPlant("lycoris", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
+
+    public static void register() {
+        Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);
+        Registry.register(Registries.ITEM, ICEOLITE_ORE_ITEM_KEY,
+                new BlockItem(ICEOLITE_ORE, new Item.Settings().registryKey(ICEOLITE_ORE_ITEM_KEY)));
+
+        Registry.register(Registries.BLOCK, ICEOLITE_BLOCK_KEY, ICEOLITE_BLOCK);
+        Registry.register(Registries.ITEM, ICEOLITE_BLOCK_ITEM_KEY,
+                new BlockItem(ICEOLITE_BLOCK, new Item.Settings().registryKey(ICEOLITE_BLOCK_ITEM_KEY)));
+
+        Registry.register(Registries.ITEM, HARDENED_ICEOLITE_KEY, HARDENED_ICEOLITE);
+        Registry.register(Registries.ITEM, ICEOLITE_KEY, ICEOLITE);
+
+        // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
+        for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,
+                LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK, THICK_DRY_GRASS}) {
+            FlammableBlockRegistry.getDefaultInstance().add(plant, 60, 100);
+            CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock ? 0.5F : 0.3F);
+        }
+        for (Block flower : new Block[] {EICHHORNIA, WATER_LILY, LYCORIS}) {
+            CompostingChanceRegistry.INSTANCE.add(flower, 0.65F);
+        }
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
+            entries.addAfter(Items.SHORT_GRASS, YELLOW_GRASS, PINK_GRASS, FICINIA, YELLOW_BULB_GRASS, BLUE_WEEDS, ORANGE_WEEDS);
+            entries.addAfter(Items.POPPY, WARATAH);
+            entries.addAfter(Items.TALL_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
+            entries.addAfter(Items.LARGE_FERN, DICKSONIA);
+            entries.addAfter(Items.BUSH, LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK);
+            entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);
+            entries.addAfter(Items.LILY_PAD, EICHHORNIA, WATER_LILY, LYCORIS);
+        });
+    }
+
+    private static AbstractBlock.Settings plantSettings() {
+        return AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().breakInstantly()
+                .sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY);
+    }
+
+    // Registers a block plus its block item.
+    private static Block registerPlant(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
+        return registerPlant(name, factory, settings, BlockItem::new);
+    }
+
+    private static Block registerPlant(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings,
+                                       BiFunction<Block, Item.Settings, Item> itemFactory) {
+        Identifier id = Identifier.of("structuresexpanded", name);
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, id);
+        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
+        Block block = Registry.register(Registries.BLOCK, blockKey, factory.apply(settings.registryKey(blockKey)));
+        Registry.register(Registries.ITEM, itemKey, itemFactory.apply(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey()));
+        return block;
+    }
+}

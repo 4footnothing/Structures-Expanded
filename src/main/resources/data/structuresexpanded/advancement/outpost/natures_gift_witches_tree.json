@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:outpost/enter_witches_tree",
+  "display": {
+    "icon": { "id": "minecraft:bone_meal" },
+    "title": { "translate": "advancements.structuresexpanded.natures_gift.title" },
+    "description": { "translate": "advancements.structuresexpanded.natures_gift.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:enchanted_book",
+            "predicates": {
+              "minecraft:stored_enchantments": [
+                { "enchantments": "structuresexpanded:fertiliser" }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": ["structuresexpanded:fertiliser_book"]
+  }
+}

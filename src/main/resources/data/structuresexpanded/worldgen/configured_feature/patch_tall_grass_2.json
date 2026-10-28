@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "natural_grass",
+    "enabled": {
+      "feature": "structuresexpanded:grass_patch_large",
+      "placement": []
+    },
+    "enabled_chance": 1.0,
+    "disabled": {
+      "feature": "minecraft:patch_tall_grass",
+      "placement": []
+    }
+  }
+}

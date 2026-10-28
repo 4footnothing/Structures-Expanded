@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "default": {
+      "feature": "structuresexpanded:oak_or_variant",
+      "placement": []
+    },
+    "features": [
+      {
+        "chance": 0.8,
+        "feature": "minecraft:acacia_checked"
+      },
+      {
+        "chance": 0.0125,
+        "feature": "minecraft:fallen_oak_tree"
+      }
+    ]
+  }
+}

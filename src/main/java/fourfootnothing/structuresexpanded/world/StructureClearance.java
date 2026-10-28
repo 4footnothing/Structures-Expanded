@@ -1,0 +1,79 @@
+package fourfootnothing.structuresexpanded.world;
+
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.ChunkRegion;
+import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.gen.structure.Structure;
+
+import java.util.Map;
+
+// Keeps worldgen trees from growing into (or being cut off by) Structures Expanded structures.
+public class StructureClearance {
+
+    private static final int TREE_RADIUS = 5;  // how far a crown can spread from its trunk
+    private static final int TREE_HEIGHT = 16;
+    private static final int MARGIN = 1;       // extra gap around the structure
+
+    // True if a tree at this spot (during world generation) could overlap one of our structures. Saplings are never blocked.
+    public static boolean blocksTree(StructureWorldAccess world, BlockPos origin) {
+        if (!(world instanceof ChunkRegion region)) {
+            return false;
+        }
+        BlockBox tree = new BlockBox(origin.getX() - TREE_RADIUS, origin.getY(), origin.getZ() - TREE_RADIUS,
+                origin.getX() + TREE_RADIUS, origin.getY() + TREE_HEIGHT, origin.getZ() + TREE_RADIUS);
+        Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
+        for (int cx = tree.getMinX() >> 4; cx <= tree.getMaxX() >> 4; cx++) {
+            for (int cz = tree.getMinZ() >> 4; cz <= tree.getMaxZ() >> 4; cz++) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // A chunk lists every structure whose bounds reach into it; check those bounds against the tree.
+    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree) {
+        for (Map.Entry<Structure, it.unimi.dsi.fastutil.longs.LongSet> entry : chunk.getStructureReferences().entrySet()) {
+            Identifier id = structures.getId(entry.getKey());
+            if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
+                continue; // fallen logs belong among trees, like vanilla's
+            }
+            for (long startChunk : entry.getValue()) {
+                StructureStart start = getStart(region, startChunk, entry.getKey());
+                if (start == null || (start.hasChildren() && touchesPiece(start, tree))) {
+                    return true; // start not reachable from here: stay clear to be safe
+                }
+            }
+        }
+        return false;
+    }
+
+    // Piece boxes, not the start's box: that one also spans the open air between the dock tower and its balloons.
+    private static boolean touchesPiece(StructureStart start, BlockBox tree) {
+        for (StructurePiece piece : start.getChildren()) {
+            if (piece.getBoundingBox().expand(MARGIN).intersects(tree)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static StructureStart getStart(ChunkRegion region, long packed, Structure structure) {
+        try {
+            Chunk chunk = region.getChunk(ChunkPos.getPackedX(packed), ChunkPos.getPackedZ(packed), ChunkStatus.STRUCTURE_STARTS, false);
+            return chunk == null ? null : chunk.getStructureStart(structure);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+}

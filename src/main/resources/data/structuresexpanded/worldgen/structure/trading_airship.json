@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": [
+    "minecraft:jagged_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:savanna"
+    ],
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "structuresexpanded:trading_airship/start",
+  "size": 2,
+  "start_height": {
+    "absolute": 198
+  },
+  "max_distance_from_center": 64,
+  "use_expansion_hack": false
+}

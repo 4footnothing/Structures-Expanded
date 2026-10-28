@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "structuresexpanded:block/eichhornia"
+      },
+      {
+        "model": "structuresexpanded:block/eichhornia",
+        "y": 90
+      },
+      {
+        "model": "structuresexpanded:block/eichhornia",
+        "y": 180
+      },
+      {
+        "model": "structuresexpanded:block/eichhornia",
+        "y": 270
+      }
+    ]
+  }
+}

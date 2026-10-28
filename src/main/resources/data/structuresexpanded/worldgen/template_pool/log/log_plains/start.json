@@ -1,0 +1,24 @@
+{
+  "name": "structuresexpanded:log/log_plains/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:log/plains_1",
+        "processors": "structuresexpanded:fallen_log"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:log/plains_2",
+        "processors": "structuresexpanded:fallen_log"
+      }
+    }
+  ]
+}

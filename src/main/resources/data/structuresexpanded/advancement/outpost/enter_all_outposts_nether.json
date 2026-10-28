@@ -1,0 +1,40 @@
+{
+  "parent": "structuresexpanded:outpost/enter_outpost_nether",
+  "display": {
+    "icon": { "id": "minecraft:netherite_scrap" },
+    "title": { "text": "Nether Native" },
+    "description": { "text": "Enter every nether outpost" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "nether_cage": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": { "structures": "structuresexpanded:outpost/nether_cage" }
+          }
+        ]
+      }
+    },
+    "skeleton_skull": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": { "structures": "structuresexpanded:outpost/skeleton_skull" }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["nether_cage"],
+    ["skeleton_skull"]
+  ]
+}

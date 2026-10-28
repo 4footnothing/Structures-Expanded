@@ -1,0 +1,41 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": { "id": "minecraft:salmon_bucket" },
+    "title": { "text": "I Did This Once" },
+    "description": { "text": "Kill the Ender Dragon with a bucket of salmon" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "mainhand": {
+                  "items": ["minecraft:salmon_bucket"]
+                }
+              }
+            }
+          }
+        ],
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:ender_dragon"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

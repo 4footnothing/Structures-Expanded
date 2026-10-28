@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 6, "max": 14 },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:sweet_berries", "weight": 5, "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 2 } }] },
+        { "type": "minecraft:item", "name": "minecraft:coal", "weight": 5, "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 4 } }] },
+        { "type": "minecraft:item", "name": "minecraft:charcoal", "weight": 2 },
+        { "type": "minecraft:item", "name": "minecraft:bread", "weight": 5, "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 4 } }] },
+        { "type": "minecraft:item", "name": "minecraft:crossbow", "weight": 1 },
+        { "type": "minecraft:item", "name": "minecraft:glass_bottle", "weight": 1 },
+        { "type": "minecraft:item", "name": "minecraft:stick", "weight": 5, "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 4 } }] },
+        { "type": "minecraft:item", "name": "minecraft:gold_ingot", "weight": 5, "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1, "max": 4 } }] }
+      ]
+    },
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 1, "max": 3 },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:gold_ingot", "weight": 5 },
+        { "type": "minecraft:item", "name": "minecraft:iron_ingot", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:diamond", "weight": 1 }
+
+      ]
+    }
+  ]
+}

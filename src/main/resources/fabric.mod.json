@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "structuresexpanded",
+	"version": "${version}",
+	"name": "Structures Expanded",
+	"description": "Structures Expanded adds a variety of new structures to the game. Structures differ in size, difficulty to explore, loot, and mobs. This mod is built to support 1.21.+ versions with possible support for new structures in later versions.",
+	"authors": [
+		"4footnothing"
+	],
+	"contact": {
+		"homepage": "https://github.com/4footnothing/structuresexpanded",
+		"sources": "https://github.com/4footnothing/structuresexpanded"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"fourfootnothing.structuresexpanded.Structuresexpanded"
+		],
+		"client": [
+			"fourfootnothing.structuresexpanded.client.StructuresExpandedClient"
+		],
+		"fabric-datagen": [
+			"fourfootnothing.structuresexpanded.StructuresexpandedDataGenerator"
+		]
+	},
+	"mixins": [
+		"structuresexpanded.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.8",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

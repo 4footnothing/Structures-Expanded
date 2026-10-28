@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/tinted_cross_overlay",
+  "textures": {
+    "cross": "structuresexpanded:block/sparganium_bottom",
+    "overlay": "structuresexpanded:block/sparganium_bottom_overlay"
+  }
+}

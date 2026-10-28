@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/lily_pad_flower",
+  "textures": {
+    "cross": "structuresexpanded:block/lycoris",
+    "overlay": "structuresexpanded:block/lycoris_overlay"
+  }
+}

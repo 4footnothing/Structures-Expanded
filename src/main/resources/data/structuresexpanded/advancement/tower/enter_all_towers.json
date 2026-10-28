@@ -1,0 +1,37 @@
+{
+  "parent": "structuresexpanded:tower/enter_tower",
+  "display": {
+    "icon": { "id": "minecraft:ladder" },
+    "title": { "text": "Tower Collector" },
+    "description": { "text": "Enter every tower" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tower_snow": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:tower/tower_snow" } }]
+      }
+    },
+    "tower_plains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:tower/tower_plains" } }]
+      }
+    },
+    "tower_dock": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:tower/tower_dock" } }]
+      }
+    }
+  },
+  "requirements": [
+    ["tower_snow"],
+    ["tower_plains"],
+    ["tower_dock"]
+  ]
+}

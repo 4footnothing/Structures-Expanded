@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/tinted_cross_overlay",
+  "textures": {
+    "cross": "structuresexpanded:block/ficinia",
+    "overlay": "structuresexpanded:block/ficinia_overlay"
+  }
+}

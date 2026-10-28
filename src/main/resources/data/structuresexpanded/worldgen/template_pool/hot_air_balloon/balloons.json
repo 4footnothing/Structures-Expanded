@@ -1,0 +1,96 @@
+{
+  "name": "structuresexpanded:hot_air_balloon/balloons",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_1",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_2",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_3",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_4",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_5",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_6",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_7",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_8",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_9",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:hot_air_balloon/hot_air_balloon_10",
+        "processors": "structuresexpanded:keep_terrain"
+      }
+    }
+  ]
+}

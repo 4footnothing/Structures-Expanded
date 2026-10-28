@@ -1,0 +1,25 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "natural_grass",
+    "enabled": {
+      "feature": "structuresexpanded:seagrass_patch",
+      "placement": [
+        {
+          "type": "minecraft:random_offset",
+          "xz_spread": {
+            "type": "minecraft:uniform",
+            "min_inclusive": -6,
+            "max_inclusive": 6
+          },
+          "y_spread": 0
+        }
+      ]
+    },
+    "enabled_chance": 0.056,
+    "disabled": {
+      "feature": "minecraft:seagrass_short",
+      "placement": []
+    }
+  }
+}
