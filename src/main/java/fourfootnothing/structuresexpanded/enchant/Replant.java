@@ -5,6 +5,9 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -16,7 +19,8 @@ import net.minecraft.state.property.Property;
 import java.util.Collections;
 
 // Replant (hoes, I-III; data/structuresexpanded/enchantment/replant.json, recipe replant_book): a crop broken with the hoe drops its
-// loot as usual (Fortune included) and is planted again at age 0. I: 50% chance, II: 75%, III: always.
+// loot as usual (Fortune included) and is planted again at age 0, using up one of its seeds from the inventory (none: no replant).
+// I: 50% chance, II: 75%, III: always.
 public class Replant {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("replant"));
@@ -32,10 +36,25 @@ public class Replant {
                 return;
             }
             BlockState seedling = young(state);
-            if (world.isAir(pos) && seedling.canPlaceAt(world, pos)) {
+            if (world.isAir(pos) && seedling.canPlaceAt(world, pos) && takeSeed(player, state.getBlock().asItem())) {
                 world.setBlockState(pos, seedling); // keeps cocoa's facing; a pitcher crop's top half can't stand alone, so it's skipped
             }
         });
+    }
+
+    // One of the crop's own seeds (its block item: wheat seeds, carrot, cocoa beans...) from the inventory; creative needs none.
+    private static boolean takeSeed(PlayerEntity player, Item seed) {
+        if (player.isCreative()) {
+            return true;
+        }
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            if (inventory.getStack(slot).isOf(seed)) {
+                inventory.getStack(slot).decrement(1);
+                return true;
+            }
+        }
+        return false;
     }
 
     private static BlockState young(BlockState state) {

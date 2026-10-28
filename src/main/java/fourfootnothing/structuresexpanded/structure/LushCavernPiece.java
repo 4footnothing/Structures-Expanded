@@ -25,7 +25,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 // A lush cave hollowed out around a house (LushCaveStructure): a rounded-square cavern (noisy edge) with a flat floor under the
 // house that rises towards the walls, and a ceiling that clears the house's own outline (its top block per column, widened and
-// smoothed) by HEADROOM and domes down to the walls. Then decorated like vanilla lush caves: moss floor with carpets, grass,
+// smoothed) by HEADROOM and domes down to the walls. A cave below gets rock filled in under the floor. Then decorated like vanilla lush caves: moss floor with carpets, grass,
 // azaleas and dripleaves, clay patches with big dripleaves; moss and rooted dirt ceiling with glow berry vines, hanging roots and
 // spore blossoms. Placed before the house, which keeps its own ground layer. All shapes come from position noise, so every
 // chunk of the cavern agrees.
@@ -35,6 +35,7 @@ public class LushCavernPiece extends StructurePiece {
     public static final int HEADROOM = 4;  // air over the house's top
     private static final int WIDEN = 3, SMOOTH = 2;
     private static final int FLOOR_RISE = 8;
+    private static final int MAX_FILL = 24; // rock filled in under the floor where a cave lies below (less towards the walls)
 
     private final BlockBox house;
     private final int floor;
@@ -68,7 +69,7 @@ public class LushCavernPiece extends StructurePiece {
         for (int top : tops) {
             maxTop = Math.max(maxTop, top);
         }
-        return new BlockBox(house.getMinX() - MARGIN, floor - 2, house.getMinZ() - MARGIN,
+        return new BlockBox(house.getMinX() - MARGIN, floor - MAX_FILL - 2, house.getMinZ() - MARGIN,
                 house.getMaxX() + MARGIN, floor + maxTop + HEADROOM + 4, house.getMaxZ() + MARGIN);
     }
 
@@ -107,6 +108,7 @@ public class LushCavernPiece extends StructurePiece {
         if (ceiling <= floorTop + 1) {
             return;
         }
+        fillBelow(world, pos, x, floorTop, z, 3 + (int) Math.round((MAX_FILL - 3) * (1 - edge * edge) + 2 * noise(5, x, z, 0.1)));
         for (int y = floorTop + 1; y <= ceiling; y++) {
             if (!world.getBlockState(pos.set(x, y, z)).isOf(Blocks.BEDROCK)) {
                 world.setBlockState(pos, Blocks.CAVE_AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
@@ -118,6 +120,18 @@ public class LushCavernPiece extends StructurePiece {
         }
         int lowest = tops[index] >= 0 ? floor + tops[index] + 1 : floorTop; // vines stop short of the house's roof
         decorateCeiling(world, pos, random, x, ceiling, z, ceiling - lowest - 1);
+    }
+
+    // Open space (air, water, plants) under the floor becomes rock down to solid ground, at most depth blocks: the house never
+    // floats over a cave below, which gets a rock shelf over it instead.
+    private static void fillBelow(StructureWorldAccess world, BlockPos.Mutable pos, int x, int top, int z, int depth) {
+        for (int y = top; y > top - depth && y > world.getBottomY(); y--) {
+            BlockState state = world.getBlockState(pos.set(x, y, z));
+            if (!state.isAir() && !state.isReplaceable()) {
+                return;
+            }
+            set(world, pos, (y < 0 ? Blocks.DEEPSLATE : Blocks.STONE).getDefaultState());
+        }
     }
 
     private void decorateFloor(StructureWorldAccess world, BlockPos.Mutable pos, Random random, int x, int y, int z, int space) {
