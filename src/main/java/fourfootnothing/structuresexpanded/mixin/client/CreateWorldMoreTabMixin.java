@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.client;
 
-import fourfootnothing.structuresexpanded.client.StructuresSettingsScreen;
+import fourfootnothing.structuresexpanded.client.screen.StructuresSettingsScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.tab.GridScreenTab;

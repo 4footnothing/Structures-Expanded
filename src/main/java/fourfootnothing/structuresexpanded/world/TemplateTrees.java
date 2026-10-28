@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.world;
 
-import fourfootnothing.structuresexpanded.mixin.StructureTemplateAccessor;
+import fourfootnothing.structuresexpanded.mixin.world.StructureTemplateAccessor;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.structure.StructureTemplate;

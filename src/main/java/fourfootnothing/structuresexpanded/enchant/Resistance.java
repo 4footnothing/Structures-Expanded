@@ -1,8 +1,8 @@
 package fourfootnothing.structuresexpanded.enchant;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
-import fourfootnothing.structuresexpanded.event.CoppercaOrbitEvents;
-import fourfootnothing.structuresexpanded.event.StructureBosses;
+import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
