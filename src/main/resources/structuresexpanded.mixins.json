@@ -26,6 +26,8 @@
 		"block.PowderSnowBlockMixin",
 		"item.RangedWeaponItemMixin",
 		"world.ServerWorldMixin",
+		"world.SinglePoolElementAccessor",
+		"world.StructureMixin",
 		"world.StructureTemplateManagerMixin",
 		"world.StructureTemplateAccessor",
 		"world.StructureTemplateMixin",

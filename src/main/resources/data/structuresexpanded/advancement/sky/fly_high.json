@@ -8,7 +8,7 @@
       "text": "Fly High"
     },
     "description": {
-      "text": "Find every structure in the sky"
+      "text": "Find every hot air balloon, the balloon parade and both airships"
     },
     "frame": "goal",
     "show_toast": true,
@@ -16,18 +16,35 @@
     "hidden": true
   },
   "criteria": {
-    "hot_air_balloon": {
-      "trigger": "minecraft:location",
-      "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:location_check",
-            "predicate": {
-              "structures": "structuresexpanded:hot_air_balloon"
-            }
-          }
-        ]
-      }
+    "hot_air_balloon_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_8": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_9": {
+      "trigger": "minecraft:impossible"
+    },
+    "hot_air_balloon_10": {
+      "trigger": "minecraft:impossible"
     },
     "balloon_parade": {
       "trigger": "minecraft:location",

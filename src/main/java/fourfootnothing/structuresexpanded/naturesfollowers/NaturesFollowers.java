@@ -42,7 +42,7 @@ import java.util.Set;
 // The glow berry Nature's Followers: zombies tagged natures_followers_glow-berry or natures_followers_glow_berry (the house's own, placed
 // in its template; StructureEntityFixes gives them DeathLootTable).
 // Equipped the first time they load, after vanilla's spawn setup (which could swap the sword or enchant the armour): moss-green
-// leather, a glow-berry helmet, Fertiliser IV boots and a wooden Sharpness X + Nature's Wrath sword, none of it dropped
+// leather, a glow-berry helmet, Fertiliser I boots and a wooden Sharpness X + Nature's Wrath sword, none of it dropped
 // (their drops: loot_table/entities/natures_followers_glow_berry), 2x zombie health. Burning arrows and Fire Aspect hits do
 // 2x damage to them (LivingEntityMixin); their hits make players glow; their boots fertilise like a player's; hitting them sounds like
 // breaking leaves; each wears a glowing glow berry (an item display riding it) over its helmet.
@@ -67,7 +67,7 @@ public class NaturesFollowers {
         });
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             for (ZombieEntity zombie : world.getEntitiesByType(TypeFilter.instanceOf(ZombieEntity.class), NaturesFollowers::isFollower)) {
-                Fertiliser.tick(zombie); // their Fertiliser IV boots work like a player's
+                Fertiliser.tick(zombie); // their Fertiliser boots work like a player's
                 if (zombie.isAlive() && zombie.getPassengerList().isEmpty()) {
                     crown(world, zombie);
                 }
@@ -112,7 +112,7 @@ public class NaturesFollowers {
     private static void equip(ZombieEntity zombie, ServerWorld world) {
         Registry<Enchantment> enchantments = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
         ItemStack boots = leather(Items.LEATHER_BOOTS, MOSS);
-        boots.addEnchantment(enchantments.getOrThrow(Fertiliser.KEY), 4);
+        boots.addEnchantment(enchantments.getOrThrow(Fertiliser.KEY), 1);
         ItemStack sword = new ItemStack(Items.WOODEN_SWORD);
         sword.addEnchantment(enchantments.getOrThrow(Enchantments.SHARPNESS), 10);
         sword.addEnchantment(enchantments.getOrThrow(NATURES_WRATH), 1);
