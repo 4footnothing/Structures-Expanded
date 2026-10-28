@@ -1,0 +1,72 @@
+{
+  "parent": "structuresexpanded:sky/up_in_the_clouds",
+  "display": {
+    "icon": {
+      "id": "minecraft:firework_rocket"
+    },
+    "title": {
+      "text": "Fly High"
+    },
+    "description": {
+      "text": "Find every structure in the sky"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "hot_air_balloon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:hot_air_balloon"
+            }
+          }
+        ]
+      }
+    },
+    "balloon_parade": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:balloon_parade"
+            }
+          }
+        ]
+      }
+    },
+    "trading_airship": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:trading_airship"
+            }
+          }
+        ]
+      }
+    },
+    "illager_airship": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:illager_airship"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

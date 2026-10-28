@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:waterborne/out_on_the_water",
   "display": {
     "icon": {
       "id": "minecraft:water_bucket"

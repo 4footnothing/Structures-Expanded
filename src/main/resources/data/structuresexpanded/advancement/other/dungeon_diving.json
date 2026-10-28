@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:other/cave_crawler",
   "display": {
     "icon": {
       "id": "minecraft:iron_pickaxe"

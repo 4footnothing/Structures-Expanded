@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_boat"
+    },
+    "title": {
+      "text": "Out On The Water"
+    },
+    "description": {
+      "text": "Find a structure at sea"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": [
+                "structuresexpanded:raft/raft",
+                "structuresexpanded:trading_boat/trading_boat"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

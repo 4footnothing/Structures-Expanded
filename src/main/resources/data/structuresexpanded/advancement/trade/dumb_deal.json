@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:trade/trader",
+  "display": {
+    "icon": {
+      "id": "minecraft:charcoal"
+    },
+    "title": {
+      "text": "Dumb Deal"
+    },
+    "description": {
+      "text": "Pay the highest price a trade can possibly ask"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "trade": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -35,6 +35,8 @@
 	],
 	"client": [
 		"client.AdvancementsScreenMixin",
+		"client.AdvancementTabMixin",
+		"client.AdvancementTabTypeMixin",
 		"client.AdvancementWidgetMixin",
 		"client.render.ArmorFeatureRendererMixin",
 		"client.render.BufferBuilderStorageMixin",

@@ -22,10 +22,21 @@ public class StructureClearance {
     private static final int TREE_RADIUS = 5;  // how far a crown can spread from its trunk
     private static final int TREE_HEIGHT = 16;
     private static final int MARGIN = 1;       // extra gap around the structure
+    private static final ThreadLocal<Boolean> ALLOWED = ThreadLocal.withInitial(() -> false);
+
+    // Trees a structure grows on purpose (LushSurroundingsPiece) aren't kept out.
+    public static void allowing(Runnable grow) {
+        ALLOWED.set(true);
+        try {
+            grow.run();
+        } finally {
+            ALLOWED.set(false);
+        }
+    }
 
     // True if a tree at this spot (during world generation) could overlap one of our structures. Saplings are never blocked.
     public static boolean blocksTree(StructureWorldAccess world, BlockPos origin) {
-        if (!(world instanceof ChunkRegion region)) {
+        if (ALLOWED.get() || !(world instanceof ChunkRegion region)) {
             return false;
         }
         BlockBox tree = new BlockBox(origin.getX() - TREE_RADIUS, origin.getY(), origin.getZ() - TREE_RADIUS,
