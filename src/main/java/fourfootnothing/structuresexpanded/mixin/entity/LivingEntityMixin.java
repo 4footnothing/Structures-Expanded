@@ -18,6 +18,7 @@ import fourfootnothing.structuresexpanded.effect.HeatedUp;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
+import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -54,10 +55,10 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    // Heated Up: Freeze can't take hold.
+    // Heated Up: Freeze and Nature's Wrath can't take hold.
     @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$heatedUpNoFreeze(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
-        if (effect.getEffectType() == ModEffects.FREEZE && HeatedUp.isHeatedUp((LivingEntity) (Object) this)) {
+        if ((effect.getEffectType() == ModEffects.FREEZE || effect.getEffectType() == ModEffects.NATURES_WRATH) && HeatedUp.isHeatedUp((LivingEntity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }
@@ -121,6 +122,12 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
     private float structuresexpanded$pupilDamage(float amount, ServerWorld world, DamageSource source) {
         return PupilBoss.damage((LivingEntity) (Object) this, source, PupilBoss.attack(source, amount));
+    }
+
+    // Nature's Followers take double damage from burning arrows and Fire Aspect.
+    @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
+    private float structuresexpanded$naturesFollowersFire(float amount, ServerWorld world, DamageSource source) {
+        return NaturesFollowers.damage((LivingEntity) (Object) this, source, amount);
     }
 
     // Bosses hit harder the more players were online when their fight started.

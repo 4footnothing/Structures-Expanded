@@ -8,7 +8,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 // Status effects: Degradation (copper temple debuffs), Copper Cure (protects gear from Degradation), the two scout party Revenges
-// Freeze (the Illusioner's Pupil, Frozen), Heated Up (HeatedUp), Negotiator (Negotiator) and Bad Dealer (BadDealer).
+// Freeze (the Illusioner's Pupil, Frozen), Heated Up (HeatedUp), Negotiator (Negotiator), Bad Dealer (BadDealer) and Nature's Wrath.
 public class ModEffects {
 
     public static final RegistryEntry<StatusEffect> DEGRADATION = register("degradation", new DegradationEffect());
@@ -19,6 +19,7 @@ public class ModEffects {
     public static final RegistryEntry<StatusEffect> HEATED_UP = register("heated_up", new HeatedUpEffect());
     public static final RegistryEntry<StatusEffect> NEGOTIATOR = register("negotiator", new NegotiatorEffect());
     public static final RegistryEntry<StatusEffect> BAD_DEALER = register("bad_dealer", new BadDealerEffect());
+    public static final RegistryEntry<StatusEffect> NATURES_WRATH = register("natures_wrath", new NaturesWrathEffect());
 
     public static void register() {
         // loads the class (effects register in the static fields above)
