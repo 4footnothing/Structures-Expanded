@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:map"
+    },
+    "title": {
+      "text": "Explorer"
+    },
+    "description": {
+      "text": "Explore the world"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "explored": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

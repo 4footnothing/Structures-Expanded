@@ -1,0 +1,42 @@
+{
+  "parent": "structuresexpanded:potion/potion_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "structuresexpanded:negotiator"
+        }
+      }
+    },
+    "title": {
+      "text": "Equilibrium"
+    },
+    "description": {
+      "text": "Be a Negotiator and a Bad Dealer at once"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "both": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "effects": {
+                "structuresexpanded:negotiator": {},
+                "structuresexpanded:bad_dealer": {}
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

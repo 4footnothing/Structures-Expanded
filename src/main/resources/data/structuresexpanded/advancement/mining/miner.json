@@ -1,0 +1,53 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:wooden_pickaxe"
+    },
+    "title": {
+      "text": "Miner"
+    },
+    "description": {
+      "text": "Mine every kind of ore"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "coal": {
+      "trigger": "minecraft:impossible"
+    },
+    "iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "ancient_debris": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

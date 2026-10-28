@@ -7,10 +7,12 @@ import fourfootnothing.structuresexpanded.advancement.AdvancementLayout;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.advancement.AdvancementWidget;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,6 +22,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.List;
 
 // Our circular advancement tab (AdvancementLayout): straight lines from each advancement to its parent instead of vanilla's
 // right-angled ones (those assume every child sits to the right). Black 3px outline pass, then the white 1px pass, like vanilla.
@@ -31,6 +35,9 @@ public abstract class AdvancementWidgetMixin {
     private PlacedAdvancement advancement;
     @Shadow
     private AdvancementWidget parent;
+    @Shadow
+    @Final
+    private List<OrderedText> title;
     @Shadow
     @Final
     private int x;
@@ -83,16 +90,20 @@ public abstract class AdvancementWidgetMixin {
         if (goal == null || player == null) {
             return fraction;
         }
-        long count = Math.min(player.getStatHandler().getStat(Stats.CUSTOM, goal.stat()), goal.total());
-        return Text.literal(String.format("%,d/%,d", count, goal.total()));
+        long count = Math.min(player.getStatHandler().getStat(Stats.CUSTOM, goal.stat()) / goal.unit(), goal.total());
+        return Text.literal(ProgressAdvancements.shortCount(count) + "/" + ProgressAdvancements.shortCount(goal.total()));
     }
 
-    // ...and get room for it beside the title (vanilla sizes the box for "10/10").
+    // ...and get room for it beside the title (vanilla sizes the box for "10/10"), but never past the 200 pixels the title bar
+    // texture has (wider and the bar breaks up).
     @Inject(method = "getProgressWidth", at = @At("RETURN"), cancellable = true)
     private void structuresexpanded$countWidth(CallbackInfoReturnable<Integer> cir) {
         ProgressAdvancements.Goal goal = ProgressAdvancements.goal(advancement.getAdvancementEntry().id());
         if (goal != null) {
-            cir.setReturnValue(MinecraftClient.getInstance().textRenderer.getWidth(String.format("%,d/%,d", goal.total(), goal.total())) + 8);
+            TextRenderer text = MinecraftClient.getInstance().textRenderer;
+            String total = ProgressAdvancements.shortCount(goal.total());
+            int titleWidth = Math.max(80, title.stream().mapToInt(text::getWidth).max().orElse(0));
+            cir.setReturnValue(Math.min(text.getWidth(total + "/" + total) + 8, 200 - 8 - 29 - titleWidth));
         }
     }
 
