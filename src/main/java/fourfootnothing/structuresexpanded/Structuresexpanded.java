@@ -19,6 +19,7 @@ import fourfootnothing.structuresexpanded.effect.TempleDegradation;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.Replant;
+import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.item.BookOfIllagers;
 import fourfootnothing.structuresexpanded.item.MusicDiscs;
@@ -51,6 +52,7 @@ public class Structuresexpanded implements ModInitializer {
 		LevelFiveBooks.register();
 		Fertiliser.register();
 		Replant.register();
+		NaturesFollowers.register();
 		Fireball.register();
 		StructureBosses.register();
 		BossKillCredit.register();

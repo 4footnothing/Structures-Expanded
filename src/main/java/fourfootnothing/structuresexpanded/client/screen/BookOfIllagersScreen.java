@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-// The Book of Illagers guide, laid out like TerraFirmaCraft's field guide on vanilla book pages: two pages of the written
+// The Book of Factions guide (item id still book_of_illagers), laid out like TerraFirmaCraft's field guide on vanilla book pages: two pages of the written
 // book texture (the left one mirrored, bindings meeting in the middle), small dark-brown text. Contents spread: title +
 // intro on the left, the factions to pick on the right. A faction's spread lists its ranks over both pages (6 per spread, the right
 // arrow turns to the next); the left arrow goes back.
@@ -37,11 +37,11 @@ public class BookOfIllagersScreen extends Screen {
     private static final float SMALL = 0.75F; // body text scale
     private static final int RANKS_PER_SPREAD = 6; // 3 per page is what fits
     private static final int TITLE = 0xFF3B2412, INK = 0xFF4A3520, FAINT = 0xFF8C6E4A, HOVER = 0x22603A1A;
-    private static final int RED = 0xFFA01818, BLUE = 0xFF2B4C9E;
+    private static final int RED = 0xFFA01818, BLUE = 0xFF2B4C9E, GREEN = 0xFF3E7A22;
     private static final String GENERAL_BANNER = """
             {"id":"minecraft:red_banner","components":{"minecraft:banner_patterns":[{"pattern":"minecraft:skull","color":"black"},\
             {"pattern":"minecraft:triangles_bottom","color":"black"},{"pattern":"minecraft:triangles_top","color":"black"}]}}""";
-    private static final String INTRO = "Notes on the illager factions roaming the land: who leads them, who follows, "
+    private static final String INTRO = "Notes on the factions roaming the land: who leads them, who follows, "
             + "and what each rank can do. Choose a faction to read about its ranks.";
 
     private record Rank(ItemStack icon, String name, String description) {
@@ -201,7 +201,9 @@ public class BookOfIllagersScreen extends Screen {
                         new Rank(new ItemStack(Items.SADDLE), "Commander", "Commands scout parties and rides a ravager."),
                         new Rank(blue.copy(), "Conjurer", "Uses ancient magic to cast attacks and summon minions."),
                         new Rank(new ItemStack(Items.ICE), "Illusioner's Pupil", "A young evoker, tutored by the Illusioner."),
-                        new Rank(blue.copy(), "Warlock", "The Illusioner themself."))));
+                        new Rank(blue.copy(), "Warlock", "The Illusioner themself."))),
+                new Faction("The Greens", GREEN, new ItemStack(Items.GLOW_BERRIES), List.of(
+                        new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."))));
     }
 
     private static ItemStack banner(RegistryWrapper.WrapperLookup registries, String json) {
