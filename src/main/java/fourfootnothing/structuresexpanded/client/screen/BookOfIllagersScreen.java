@@ -41,6 +41,9 @@ public class BookOfIllagersScreen extends Screen {
     private static final String GENERAL_BANNER = """
             {"id":"minecraft:red_banner","components":{"minecraft:banner_patterns":[{"pattern":"minecraft:skull","color":"black"},\
             {"pattern":"minecraft:triangles_bottom","color":"black"},{"pattern":"minecraft:triangles_top","color":"black"}]}}""";
+    private static final String GREEN_BANNER = """
+            {"id":"minecraft:lime_banner","components":{"minecraft:banner_patterns":[{"pattern":"minecraft:border","color":"green"},\
+            {"pattern":"minecraft:rhombus","color":"green"},{"pattern":"minecraft:circle","color":"pink"},{"pattern":"minecraft:flower","color":"magenta"}]}}""";
     private static final String INTRO = "Notes on the factions roaming the land: who leads them, who follows, "
             + "and what each rank can do. Choose a faction to read about its ranks.";
 
@@ -188,13 +191,13 @@ public class BookOfIllagersScreen extends Screen {
         ItemStack blue = banner(registries, ScoutParties.ILLUSIONER_BANNER);
         ItemStack skull = banner(registries, ScoutParties.SKULL_BANNER);
         return List.of(
-                new Faction("Red Faction", RED, banner(registries, GENERAL_BANNER), List.of(
+                new Faction("Alexnoseder's Army", RED, banner(registries, GENERAL_BANNER), List.of(
                         new Rank(new ItemStack(Items.IRON_AXE), "Soldier", "Lowest rank in Alexnoseder's forces."),
                         new Rank(banner(registries, ScoutParties.STRIPED_BANNER), "Officer", "Controls 4 illagers, has improved strength and health."),
                         new Rank(skull.copy(), "Commander", "Controls 2 officers and a ravager."),
                         new Rank(banner(registries, IllagossaBoss.AIR_RIDERS_BANNER), "Air Riders", "Soldiers of Alexnoseder's air division."),
                         new Rank(banner(registries, GENERAL_BANNER), "General", "For Alexnoseder only."))),
-                new Faction("Blue Faction", BLUE, blue, List.of(
+                new Faction("Illusioner's Cult", BLUE, blue, List.of(
                         new Rank(PotionContentsComponent.createStack(Items.POTION, Potions.WATER), "Soldier", "Lowest rank in the Illusioner's cult."),
                         new Rank(new ItemStack(Items.BONE), "Handler", "Handles 4 wolves."),
                         new Rank(new ItemStack(Items.CHAINMAIL_HELMET), "Stray", "Undead archer summoned by a Conjurer."),
@@ -202,7 +205,7 @@ public class BookOfIllagersScreen extends Screen {
                         new Rank(blue.copy(), "Conjurer", "Uses ancient magic to cast attacks and summon minions."),
                         new Rank(new ItemStack(Items.ICE), "Illusioner's Pupil", "A young evoker, tutored by the Illusioner."),
                         new Rank(blue.copy(), "Warlock", "The Illusioner themself."))),
-                new Faction("The Greens", GREEN, new ItemStack(Items.GLOW_BERRIES), List.of(
+                new Faction("Nature's Followers", GREEN, banner(registries, GREEN_BANNER), List.of(
                         new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."))));
     }
 
