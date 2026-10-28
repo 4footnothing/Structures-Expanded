@@ -1,0 +1,361 @@
+{
+  "type": "structuresexpanded:grass_patch",
+  "config": {
+    "short_plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "tall_plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "1"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "north",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "east",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "south",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:wildflowers",
+            "Properties": {
+              "facing": "west",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "radius": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 1,
+          "weight": 1
+        },
+        {
+          "data": 2,
+          "weight": 2
+        },
+        {
+          "data": 3,
+          "weight": 1
+        }
+      ]
+    },
+    "centre_density": 0.7,
+    "edge_density": 0.2,
+    "tall_core": 0,
+    "tall_chance": 0,
+    "scatter": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 0,
+      "max_inclusive": 2
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["ACA", "EBE", "GTG"],
+  "key": {
+    "A": "minecraft:arrow",
+    "C": "minecraft:crossbow",
+    "E": "minecraft:emerald_block",
+    "B": "minecraft:writable_book",
+    "G": "minecraft:golden_carrot",
+    "T": "minecraft:totem_of_undying"
+  },
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": { "text": "Illager Camp Locator", "color": "dark_red", "italic": false },
+      "minecraft:item_model": "structuresexpanded:illager_camp_locator"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/tinted_cross_glowing_overlay",
+  "textures": {
+    "cross": "structuresexpanded:block/yellow_grass",
+    "overlay": "structuresexpanded:block/yellow_grass_overlay"
+  }
+}

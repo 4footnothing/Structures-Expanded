@@ -1,0 +1,44 @@
+package fourfootnothing.structuresexpanded.client;
+
+import fourfootnothing.structuresexpanded.block.ModBlocks;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.color.world.BiomeColors;
+import net.minecraft.client.render.BlockRenderLayer;
+import net.minecraft.world.biome.GrassColors;
+
+// Client startup (fabric.mod.json -> "client").
+public class StructuresExpandedClient implements ClientModInitializer {
+
+    @Override
+    public void onInitializeClient() {
+        CoppercaMusicClient.init();
+        JukeboxTunes.init();
+        CoppercaOrbClient.init();
+        BookOfIllagersScreen.register();
+
+        // All plants are see-through; tinted stems take the biome's grass colour (tint index 0), Lomandra, Dicksonia, Waratah and Orange Weeds keep their own colours.
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.LOMANDRA, ModBlocks.DICKSONIA, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.WARATAH, ModBlocks.BLUE_WEEDS, ModBlocks.ORANGE_WEEDS,
+                ModBlocks.LEPTOSPERMUM_GREEN, ModBlocks.LEPTOSPERMUM_WHITE, ModBlocks.LEPTOSPERMUM_PINK, ModBlocks.THICK_DRY_GRASS);
+        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> {
+            if (tintIndex != 0) {
+                return -1;
+            }
+            if (world == null || pos == null) {
+                return GrassColors.getDefaultColor();
+            }
+            boolean upper = state.contains(TallPlantBlock.HALF) && state.get(TallPlantBlock.HALF) == DoubleBlockHalf.UPPER;
+            return BiomeColors.getGrassColor(world, upper ? pos.down() : pos);
+        }, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.BLUE_WEEDS,
+                ModBlocks.LEPTOSPERMUM_GREEN, ModBlocks.LEPTOSPERMUM_WHITE, ModBlocks.LEPTOSPERMUM_PINK);
+        // Lily pad flowers: pad and grey stems take whatever colour the game gives lily pads.
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS);
+        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
+                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS);
+    }
+}

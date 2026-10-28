@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "natural_grass",
+    "enabled": {
+      "feature": "structuresexpanded:taiga_patch",
+      "placement": []
+    },
+    "enabled_chance": 0.43,
+    "disabled": {
+      "feature": "minecraft:patch_taiga_grass",
+      "placement": []
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/tinted_crop_glowing_overlay",
+  "textures": {
+    "crop": "structuresexpanded:block/blue_weeds",
+    "overlay": "structuresexpanded:block/blue_weeds_overlay"
+  }
+}

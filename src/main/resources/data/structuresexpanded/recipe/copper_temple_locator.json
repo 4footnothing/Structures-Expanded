@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["CNC", "RBR", "CMC"],
+  "key": {
+    "C": "minecraft:copper_block",
+    "N": "minecraft:netherite_ingot",
+    "R": "minecraft:raw_copper",
+    "B": "minecraft:writable_book",
+    "M": "minecraft:compass"
+  },
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": { "text": "Copper Temple Locator", "color": "dark_aqua", "bold": true, "italic": false },
+      "minecraft:item_model": "structuresexpanded:copper_temple_locator"
+    }
+  }
+}

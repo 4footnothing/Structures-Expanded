@@ -1,0 +1,33 @@
+{
+  "name": "structuresexpanded:tent/tent_ice/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:tent/tent_ice_1",
+        "processors": "minecraft:empty"
+      }
+    }, 
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:tent/tent_ice_2",
+        "processors": "minecraft:empty"
+      }
+    }, 
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:tent/tent_ice_3",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

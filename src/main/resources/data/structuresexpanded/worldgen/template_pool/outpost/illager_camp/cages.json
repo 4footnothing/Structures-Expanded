@@ -1,0 +1,35 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:cage/illager_camp_cage_1",
+        "processors": "structuresexpanded:ignore_air",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:cage/illager_camp_cage_2",
+        "processors": "structuresexpanded:ignore_air",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:cage/illager_camp_cage_3",
+        "processors": "structuresexpanded:ignore_air",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

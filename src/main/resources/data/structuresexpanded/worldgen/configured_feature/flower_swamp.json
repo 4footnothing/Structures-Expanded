@@ -1,0 +1,14 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "natural_grass",
+    "enabled": {
+      "feature": "structuresexpanded:swamp_flower_patch",
+      "placement": []
+    },
+    "disabled": {
+      "feature": "minecraft:flower_swamp",
+      "placement": []
+    }
+  }
+}

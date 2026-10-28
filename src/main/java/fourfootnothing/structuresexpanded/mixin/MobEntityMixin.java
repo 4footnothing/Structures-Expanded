@@ -1,0 +1,52 @@
+package fourfootnothing.structuresexpanded.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import fourfootnothing.structuresexpanded.enchant.Resistance;
+import fourfootnothing.structuresexpanded.event.IllagossaCrew;
+import fourfootnothing.structuresexpanded.event.ScoutParties;
+import fourfootnothing.structuresexpanded.event.StructureBossDrops;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.world.ServerWorld;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(MobEntity.class)
+public abstract class MobEntityMixin {
+
+    // Structure bosses drop their own loot instead of the vanilla loot table.
+    @Inject(method = "dropLoot", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$bossLoot(ServerWorld world, DamageSource source, boolean causedByPlayer, CallbackInfo ci) {
+        if (StructureBossDrops.drop(world, (MobEntity) (Object) this)) {
+            ci.cancel();
+        }
+    }
+
+    // The illager airship's own pillagers and vindicators drop their loot table twice (their axe / crossbow comes from dropEquipment, once).
+    @WrapMethod(method = "dropLoot")
+    private void structuresexpanded$airshipCrewLoot(ServerWorld world, DamageSource source, boolean causedByPlayer, Operation<Void> original) {
+        original.call(world, source, causedByPlayer);
+        if (IllagossaCrew.doublesLoot((MobEntity) (Object) this)) {
+            original.call(world, source, causedByPlayer);
+        }
+    }
+
+    // Resistance: a boss's extra attack knockback goes through it.
+    @WrapOperation(method = "tryAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;takeKnockback(DDD)V"))
+    private void structuresexpanded$bossAttackKnockback(LivingEntity target, double strength, double x, double z, Operation<Void> original) {
+        Resistance.knockback((MobEntity) (Object) this, () -> original.call(target, strength, x, z));
+    }
+
+    // A scout party (members, wolves, strays) never goes after itself.
+    @Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$scoutPeace(LivingEntity target, CallbackInfo ci) {
+        if (ScoutParties.sameParty((MobEntity) (Object) this, target)) {
+            ci.cancel();
+        }
+    }
+}

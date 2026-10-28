@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/cross_glowing_overlay",
+  "textures": {
+    "cross": "structuresexpanded:block/orange_weeds",
+    "overlay": "structuresexpanded:block/orange_weeds_overlay"
+  }
+}

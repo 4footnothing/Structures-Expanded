@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["RMB", "NAC", "SWS"],
+  "key": {
+    "R": "minecraft:red_mushroom_block",
+    "M": "minecraft:mushroom_stem",
+    "B": "minecraft:brown_mushroom_block",
+    "N": "minecraft:red_mushroom",
+    "A": "minecraft:writable_book",
+    "C": "minecraft:brown_mushroom",
+    "S": "minecraft:mushroom_stew",
+    "W": "minecraft:wooden_sword"
+  },
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": { "text": "Mushroom House Locator", "color": "red", "italic": false },
+      "minecraft:item_model": "structuresexpanded:mushroom_house_locator"
+    }
+  }
+}

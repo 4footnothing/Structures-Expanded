@@ -1,0 +1,42 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:log/log_cherry",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:log/log_dark",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:log/log_jungle",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:log/log_plains",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:log/log_savannah",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:log/log_birch",
+      "weight": 2
+    },
+    {
+      "structure": "structuresexpanded:log/log_taiga",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 10,
+    "separation": 3,
+    "salt": 364872,
+    "exclusion_zone": {
+      "other_set": "structuresexpanded:landmarks",
+      "chunk_count": 2
+    }
+  }
+}

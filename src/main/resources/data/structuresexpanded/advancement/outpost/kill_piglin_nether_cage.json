@@ -1,0 +1,80 @@
+{
+  "parent": "structuresexpanded:outpost/enter_nether_cage",
+  "display": {
+    "icon": { "id": "minecraft:golden_axe" },
+    "title": { "text": "Four Little Piggies" },
+    "description": { "text": "Kill all 4 Piglin siblings" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "piggy": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"piggy\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "porky": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"porky\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "pigspeare": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"pigspeare\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "pigticus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"pigticus\"]}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["piggy"],
+    ["porky"],
+    ["pigspeare"],
+    ["pigticus"]
+  ]
+}

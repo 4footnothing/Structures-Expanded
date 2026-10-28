@@ -1,0 +1,166 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_pickaxe"
+    },
+    "title": {
+      "text": "Dungeon Diving"
+    },
+    "description": {
+      "text": "Find all dungeons"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bogged": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_bogged"
+            }
+          }
+        ]
+      }
+    },
+    "husk": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_husk"
+            }
+          }
+        ]
+      }
+    },
+    "silverfish": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_silverfish"
+            }
+          }
+        ]
+      }
+    },
+    "slime": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_slime"
+            }
+          }
+        ]
+      }
+    },
+    "skeleton": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_skeleton"
+            }
+          }
+        ]
+      }
+    },
+    "stray": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_stray"
+            }
+          }
+        ]
+      }
+    },
+    "spider": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_spider"
+            }
+          }
+        ]
+      }
+    },
+    "guardian": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_guardian"
+            }
+          }
+        ]
+      }
+    },
+    "magma_cube": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:dungeon/dungeon_magma_cube"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bogged"
+    ],
+    [
+      "husk"
+    ],
+    [
+      "silverfish"
+    ],
+    [
+      "slime"
+    ],
+    [
+      "skeleton"
+    ],
+    [
+      "stray"
+    ],
+    [
+      "spider"
+    ],
+    [
+      "guardian"
+    ],
+    [
+      "magma_cube"
+    ]
+  ]
+}

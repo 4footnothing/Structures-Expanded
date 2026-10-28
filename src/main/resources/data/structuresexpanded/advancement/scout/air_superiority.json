@@ -1,0 +1,44 @@
+{
+  "parent": "structuresexpanded:scout/the_reds",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_banner",
+      "components": {
+        "minecraft:banner_patterns": [
+          {
+            "pattern": "minecraft:globe",
+            "color": "black"
+          },
+          {
+            "pattern": "minecraft:triangles_bottom",
+            "color": "black"
+          },
+          {
+            "pattern": "minecraft:triangles_top",
+            "color": "black"
+          }
+        ]
+      }
+    },
+    "title": {
+      "text": "Air Superiority"
+    },
+    "description": {
+      "text": "Defeat Illagossa"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "illagossa": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "nbt": "{Tags:[\"illagossa\"]}"
+        }
+      }
+    }
+  }
+}

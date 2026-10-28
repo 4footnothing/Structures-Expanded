@@ -1,0 +1,29 @@
+{
+  "parent": "structuresexpanded:outpost/enter_outpost_overworld",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_mushroom"
+    },
+    "title": { "text": "A Giant Shroom" },
+    "description": { "text": "Enter the Mushroom House" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:outpost/mushroom_house"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

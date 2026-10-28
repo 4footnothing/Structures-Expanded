@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.17,
+        "feature": "structuresexpanded:oak_large_leaf_litter"
+      },
+      {
+        "chance": 0.1,
+        "feature": "structuresexpanded:birch_large_leaf_litter"
+      },
+      {
+        "chance": 0.25,
+        "feature": "structuresexpanded:oak_template_leaf_litter"
+      }
+    ],
+    "default": {
+      "feature": "minecraft:trees_birch_and_oak_leaf_litter",
+      "placement": []
+    }
+  }
+}

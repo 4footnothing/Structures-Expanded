@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "structuresexpanded:dicksonia",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "structuresexpanded:dicksonia",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "structuresexpanded:blocks/dicksonia"
+}

@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/copper_ingot",
+      "sprite": "structuresexpanded:mob_effect/copper_cure"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/snow",
+      "sprite": "structuresexpanded:mob_effect/freeze"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:particle/flame",
+      "sprite": "structuresexpanded:mob_effect/heated_up"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/emerald",
+      "sprite": "structuresexpanded:mob_effect/negotiator"
+    }
+  ]
+}

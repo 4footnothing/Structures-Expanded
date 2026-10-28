@@ -1,0 +1,46 @@
+{
+  "parent": "structuresexpanded:potion/what_a_bargain",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "text": "What A Steal!"
+    },
+    "description": {
+      "text": "Trade with a villager with both Hero of the Village and Negotiator"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "trade": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "effects": {
+                "structuresexpanded:negotiator": {},
+                "minecraft:hero_of_the_village": {}
+              }
+            }
+          }
+        ],
+        "villager": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:villager"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

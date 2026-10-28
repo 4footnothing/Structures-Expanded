@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GLS", "BAF", "OKR"],
+  "key": {
+    "G": "minecraft:gunpowder",
+    "L": "minecraft:glowstone_dust",
+    "S": "minecraft:sugar",
+    "B": "minecraft:blaze_powder",
+    "A": "minecraft:writable_book",
+    "F": "minecraft:magma_cream",
+    "O": "minecraft:fermented_spider_eye",
+    "K": "minecraft:oak_sapling",
+    "R": "minecraft:rabbit_foot"
+  },
+  "result": {
+    "id": "minecraft:writable_book",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": { "text": "Witches Tree Locator", "color": "green", "italic": false },
+      "minecraft:item_model": "structuresexpanded:witches_tree_locator"
+    }
+  }
+}

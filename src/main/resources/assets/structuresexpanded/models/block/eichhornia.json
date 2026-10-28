@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/lily_pad_flower",
+  "textures": {
+    "cross": "structuresexpanded:block/eichhornia",
+    "overlay": "structuresexpanded:block/eichhornia_overlay"
+  }
+}

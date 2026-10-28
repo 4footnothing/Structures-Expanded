@@ -1,0 +1,34 @@
+{
+  "description": {
+    "translate": "enchantment.structuresexpanded.leap"
+  },
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 1,
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 40,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "legs"
+  ],
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "structuresexpanded:enchantment.leap",
+        "attribute": "minecraft:jump_strength",
+        "amount": {
+          "type": "minecraft:lookup",
+          "values": [0.1306, 0.2533, 0.3664],
+          "fallback": 0.3664
+        },
+        "operation": "add_multiplied_base"
+      }
+    ]
+  }
+}

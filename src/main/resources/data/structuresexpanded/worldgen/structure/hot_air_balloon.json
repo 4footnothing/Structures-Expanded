@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "structuresexpanded:hot_air_balloon/balloons",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": { "absolute": 175 },
+    "max_inclusive": { "absolute": 205 }
+  },
+  "max_distance_from_center": 16,
+  "use_expansion_hack": false
+}

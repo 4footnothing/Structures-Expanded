@@ -1,0 +1,27 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": { "id": "minecraft:beacon" },
+    "title": { "text": "The Worlds Wonders" },
+    "description": { "text": "Enter a monument" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "#structuresexpanded:monuments"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

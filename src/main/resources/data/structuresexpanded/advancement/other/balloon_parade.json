@@ -1,0 +1,27 @@
+{
+  "parent": "structuresexpanded:sky/up_in_the_clouds",
+  "display": {
+    "icon": { "id": "minecraft:lantern" },
+    "title": { "text": "Balloon Parade" },
+    "description": { "text": "Find a balloon parade" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:balloon_parade"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

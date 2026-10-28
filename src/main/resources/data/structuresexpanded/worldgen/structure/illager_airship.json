@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:plains"
+    ],
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "start_pool": "structuresexpanded:illager_airship/start",
+  "size": 2,
+  "start_height": {
+    "absolute": 198
+  },
+  "max_distance_from_center": 96,
+  "use_expansion_hack": false
+}

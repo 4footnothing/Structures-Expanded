@@ -1,0 +1,53 @@
+{
+  "type": "structuresexpanded:plant_clump",
+  "config": {
+    "plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:big_dripleaf",
+            "Properties": {
+              "facing": "north"
+            }
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:big_dripleaf",
+            "Properties": {
+              "facing": "east"
+            }
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:big_dripleaf",
+            "Properties": {
+              "facing": "south"
+            }
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:big_dripleaf",
+            "Properties": {
+              "facing": "west"
+            }
+          }
+        }
+      ]
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 3
+    },
+    "radius": 2,
+    "placement": "shore"
+  }
+}

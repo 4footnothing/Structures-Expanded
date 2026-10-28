@@ -1,0 +1,61 @@
+{
+  "parent": "structuresexpanded:outpost/enter_outpost_overworld",
+  "display": {
+    "icon": { "id": "minecraft:diamond" },
+    "title": { "text": "Overworld Explorer" },
+    "description": { "text": "Enter every overworld outpost" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "husks_hold": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          { "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/husks_hold" } }
+        ]
+      }
+    },
+    "mushroom_house": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          { "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/mushroom_house" } }
+        ]
+      }
+    },
+    "illager_camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          { "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/illager_camp" } }
+        ]
+      }
+    },
+    "villager_compound": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          { "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/villager_compound" } }
+        ]
+      }
+    },
+    "witches_tree": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          { "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/witches_tree" } }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["husks_hold"],
+    ["mushroom_house"],
+    ["illager_camp"],
+    ["villager_compound"],
+    ["witches_tree"]
+  ]
+}

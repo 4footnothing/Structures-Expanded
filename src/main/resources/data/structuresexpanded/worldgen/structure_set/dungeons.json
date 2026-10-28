@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_bogged",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_husk",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_silverfish",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_slime",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_stray",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:dungeon/dungeon_skeleton",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 10,
+    "separation": 2,
+    "salt": 188901980
+  }
+}

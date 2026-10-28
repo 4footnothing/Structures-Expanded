@@ -1,0 +1,65 @@
+{
+  "parent": "structuresexpanded:outpost/enter_outpost",
+  "display": {
+    "icon": { "id": "minecraft:nether_star" },
+    "title": { "text": "Outpost Master" },
+    "description": { "text": "Enter every outpost in the world" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "husks_hold": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/husks_hold" } }]
+      }
+    },
+    "mushroom_house": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/mushroom_house" } }]
+      }
+    },
+    "illager_camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/illager_camp" } }]
+      }
+    },
+    "villager_compound": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/villager_compound" } }]
+      }
+    },
+    "witches_tree": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/witches_tree" } }]
+      }
+    },
+    "nether_cage": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/nether_cage" } }]
+      }
+    },
+    "skeleton_skull": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:outpost/skeleton_skull" } }]
+      }
+    }
+  },
+  "requirements": [
+    ["husks_hold"],
+    ["mushroom_house"],
+    ["illager_camp"],
+    ["villager_compound"],
+    ["witches_tree"],
+    ["nether_cage"],
+    ["skeleton_skull"]
+  ]
+}

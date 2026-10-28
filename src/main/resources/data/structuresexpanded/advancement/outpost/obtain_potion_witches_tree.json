@@ -1,0 +1,31 @@
+{
+  "parent": "structuresexpanded:outpost/enter_witches_tree",
+  "display": {
+    "icon": { "id": "minecraft:potion" },
+    "title": { "text": "You'll die drinking it!" },
+    "description": { "text": "Obtain a God potion" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["minecraft:potion"],
+            "components": {
+              "minecraft:custom_name": {
+                "text": "God",
+                "color": "gold",
+                "italic": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

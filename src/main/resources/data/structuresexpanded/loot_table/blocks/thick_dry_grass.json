@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "structuresexpanded:thick_dry_grass",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "structuresexpanded:thick_dry_grass",
+              "properties": {
+                "half": "lower"
+              }
+            },
+            {
+              "condition": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:shears"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "structuresexpanded:blocks/thick_dry_grass"
+}

@@ -1,0 +1,89 @@
+package fourfootnothing.structuresexpanded.world;
+
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.foliage.FoliagePlacerType;
+import net.minecraft.world.gen.trunk.TrunkPlacerType;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+// Plant worldgen: the clump and grass patch feature types, and which biomes get each plant placed feature (data/.../worldgen/placed_feature).
+public class ModFeatures {
+
+    public static final PlantClumpFeature PLANT_CLUMP = new PlantClumpFeature();
+    public static final GrassPatchFeature GRASS_PATCH = new GrassPatchFeature();
+    public static final SettingToggleFeature SETTING_TOGGLE = new SettingToggleFeature();
+    public static final LushBushFeature LUSH_BUSH = new LushBushFeature();
+    public static final RiverBedFeature RIVER_BED = new RiverBedFeature();
+    public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
+    public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
+
+    static final List<RegistryKey<Biome>> SWAMPS = List.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
+    private static final List<RegistryKey<Biome>> PLAINS = List.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS);
+    private static final List<RegistryKey<Biome>> BIRCH_FORESTS = List.of(BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST);
+    private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, BiomeKeys.DARK_FOREST);
+    private static final List<RegistryKey<Biome>> MANGROVES = List.of(BiomeKeys.MANGROVE_SWAMP);
+    private static final List<RegistryKey<Biome>> SPRUCE_AND_SNOWY = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA,
+            BiomeKeys.SNOWY_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
+    private static final List<RegistryKey<Biome>> DESERTS = List.of(BiomeKeys.DESERT);
+    private static final List<RegistryKey<Biome>> RIVERS = List.of(BiomeKeys.RIVER, BiomeKeys.FROZEN_RIVER);
+    private static final List<RegistryKey<Biome>> SNOWY = List.of(BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE); // the ones with grass to grow on
+    private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA);
+    private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA);
+
+    public static void register() {
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "plant_clump"), PLANT_CLUMP);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "grass_patch"), GRASS_PATCH); // used by the vanilla grass overrides
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "setting_toggle"), SETTING_TOGGLE); // our grass/trees or vanilla, per world setting
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lush_bush"), LUSH_BUSH);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "river_bed"), RIVER_BED);
+        // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
+        Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
+        Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
+        add("yellow_grass_clump", SWAMPS);
+        add("cattail_clump", SWAMPS);
+        add("ficinia_clump", SWAMPS);
+        add("sparganium_clump", SWAMPS);
+        add("pink_grass_clump", PLAINS);
+        add("lomandra_clump", BIRCH_FORESTS);
+        add("dicksonia_clump", OAK_FORESTS);
+        add("yellow_bulb_grass_clump", BIRCH_FORESTS);
+        add("waratah", MANGROVES); // grows on the mud
+        add("small_dripleaf_clump", MANGROVES); // in shallow water by the land
+        add("big_dripleaf_water_clump", MANGROVES);
+        add("big_dripleaf_clump", MANGROVES); // on the mud at the water's edge
+        add("blue_weeds_clump", SNOWY);
+        add("orange_weeds_clump", BIRCH_FORESTS);
+        add("lush_bush", SWAMPS); // only where lush caves lie below (they need humid ground, which plains never are)
+        add("river_bed", RIVERS, GenerationStep.Feature.UNDERGROUND_ORES); // with vanilla's sand/clay disks, before seagrass
+        add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
+        add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
+        add("leptospermum_green_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest
+        add("leptospermum_white_patch", SPRUCE_AND_SNOWY);
+        add("leptospermum_pink_patch", SPRUCE_AND_SNOWY);
+        // Wild crop patches: 4-16 crops of one kind at random growth stages, each kind in 1 of 80 chunks of its biomes.
+        add("carrot_patch", PLAINS);
+        add("potato_patch", Stream.concat(PLAINS.stream(), BIRCH_FORESTS.stream()).toList());
+        add("beetroot_patch", TAIGAS);
+        add("sweet_berry_patch", TAIGAS);
+        add("wheat_patch", SAVANNAS);
+    }
+
+    private static void add(String name, List<RegistryKey<Biome>> biomes) {
+        add(name, biomes, GenerationStep.Feature.VEGETAL_DECORATION);
+    }
+
+    private static void add(String name, List<RegistryKey<Biome>> biomes, GenerationStep.Feature step) {
+        BiomeModifications.addFeature(BiomeSelectors.includeByKey(biomes), step,
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", name)));
+    }
+}
