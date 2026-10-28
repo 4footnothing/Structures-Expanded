@@ -1,14 +1,14 @@
 {
-  "parent": "structuresexpanded:trade/lancasters_trader",
+  "parent": "structuresexpanded:mining/drilling_machine",
   "display": {
     "icon": {
-      "id": "minecraft:lapis_lazuli"
+      "id": "minecraft:golden_pickaxe"
     },
     "title": {
-      "text": "Lancaster's Co-Trader"
+      "text": "Excavator"
     },
     "description": {
-      "text": "Make 75 trades with Lancaster"
+      "text": "Mine 500,000 blocks"
     },
     "frame": "goal",
     "show_toast": true,

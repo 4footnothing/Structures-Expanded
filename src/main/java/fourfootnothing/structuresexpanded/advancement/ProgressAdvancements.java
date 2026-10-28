@@ -5,116 +5,186 @@ import fourfootnothing.structuresexpanded.effect.ModEffects;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
-import net.minecraft.item.Item;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.StatFormatter;
+import net.minecraft.stat.StatHandler;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
+import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
-// Counting advancements: each has 10 "impossible" criteria (step_1..step_10) granted here as the count passes each tenth,
-// so the tab shows x/10 progress. The exact counts are custom statistics (Statistics > General):
-// blocks fertilised with Fertiliser boots (In The Fertilizing Business, 1,000) and logs picked up (Logging Co. 10,000,
-// Deforestation 100,000, No More Trees 1,000,000; the sum of vanilla's picked-up stats for #minecraft:logs, so old pickups count),
-// trades with Lancaster (Lancaster's Trader 25, Lancaster's Co-Trader 75) and seconds spent frozen (Freeze! Don't Move, 60 in all).
+// Counting advancements: each has 10 "impossible" criteria (step_1..step_10) granted here as the count passes each tenth (checked
+// every second), so the tab shows x/10 progress (AdvancementWidgetMixin shows the real count instead). The counts are statistics:
+// our own (Statistics > General: blocks fertilised, trades with Lancaster, seconds frozen, chests looted, ender pearl distance),
+// sums kept in one of ours (logs picked up, blocks mined, distance on foot, distance riding mobs) or vanilla's (swim, elytra, boat).
+// Distances are in cm, so their goals count in units of 100. Explorer comes with the first of its children; Miner needs every
+// vanilla ore mined once (stone and deepslate kinds count as one).
 public class ProgressAdvancements {
 
     public static final Identifier FERTILIZED = Structuresexpanded.id("blocks_fertilized");
     public static final Identifier LOGS = Structuresexpanded.id("logs_collected");
     public static final Identifier LANCASTER_TRADES = Structuresexpanded.id("lancaster_trades");
     public static final Identifier TIME_FROZEN = Structuresexpanded.id("time_frozen"); // seconds
-    private static final int STEPS = 10, LOG_CHECK_INTERVAL = 20;
+    public static final Identifier BLOCKS_MINED = Structuresexpanded.id("blocks_mined");
+    public static final Identifier CHESTS_LOOTED = Structuresexpanded.id("chests_looted");
+    public static final Identifier PEARL_DISTANCE = Structuresexpanded.id("pearl_one_cm");
+    public static final Identifier ON_FOOT = Structuresexpanded.id("on_foot_one_cm");
+    public static final Identifier RIDING = Structuresexpanded.id("ride_mob_one_cm");
+    private static final int STEPS = 10, INTERVAL = 20, CM = 100;
 
-    // The tab shows stat / total instead of x/10 (AdvancementWidgetMixin).
-    public record Goal(String advancement, Identifier stat, long total) {
+    // unit: stat points per counted thing (100 cm per block). The tab shows stat / unit out of total (AdvancementWidgetMixin).
+    public record Goal(String advancement, Identifier stat, long total, int unit) {
+        Goal(String advancement, Identifier stat, long total) {
+            this(advancement, stat, total, 1);
+        }
     }
 
-    private static final Goal FERTILIZING = new Goal("outpost/fertilizing_business", FERTILIZED, 1_000);
-    private static final Goal[] LOGGING = {new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 100_000),
-            new Goal("collection/no_more_trees", LOGS, 1_000_000)};
-    private static final Goal[] LANCASTER = {new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_co_trader", LANCASTER_TRADES, 75)};
-    private static final Goal FROZEN = new Goal("potion/freeze_dont_move", TIME_FROZEN, 60);
-    private static final Map<Identifier, Goal> GOALS = Stream.of(Stream.of(FERTILIZING, FROZEN), Stream.of(LOGGING), Stream.of(LANCASTER)).flatMap(goals -> goals)
-            .collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
+    private static final List<Goal> ALL = List.of(
+            new Goal("outpost/fertilizing_business", FERTILIZED, 1_000),
+            new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 100_000),
+            new Goal("collection/no_more_trees", LOGS, 1_000_000),
+            new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_partner", LANCASTER_TRADES, 75),
+            new Goal("potion/freeze_dont_move", TIME_FROZEN, 60),
+            new Goal("mining/drilling_machine", BLOCKS_MINED, 50_000), new Goal("mining/excavator", BLOCKS_MINED, 500_000),
+            new Goal("mining/tunnel_borer", BLOCKS_MINED, 5_000_000),
+            new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
+            new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 50_000, CM),
+            new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
+            new Goal("explorer/giddy_up", RIDING, 70_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM));
+    private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
+    private static final String EXPLORER = "explorer/explorer";
+
+    // Our stats that are sums of others, worked out again every second.
+    private static final Map<Identifier, ToLongFunction<StatHandler>> SUMS = Map.of(
+            LOGS, stats -> sum(StreamSupport.stream(Registries.ITEM.iterateEntries(ItemTags.LOGS).spliterator(), false).map(RegistryEntry::value),
+                    item -> stats.getStat(Stats.PICKED_UP, item)),
+            BLOCKS_MINED, stats -> sum(Registries.BLOCK.stream(), block -> stats.getStat(Stats.MINED, block)),
+            ON_FOOT, stats -> stats.getStat(Stats.CUSTOM, Stats.WALK_ONE_CM) + stats.getStat(Stats.CUSTOM, Stats.SPRINT_ONE_CM) + stats.getStat(Stats.CUSTOM, Stats.CROUCH_ONE_CM),
+            RIDING, stats -> stats.getStat(Stats.CUSTOM, Stats.HORSE_ONE_CM) + stats.getStat(Stats.CUSTOM, Stats.PIG_ONE_CM)
+                    + stats.getStat(Stats.CUSTOM, Stats.STRIDER_ONE_CM) + stats.getStat(Stats.CUSTOM, Stats.HAPPY_GHAST_ONE_CM));
+
+    // Miner's criteria: each ore with all its kinds.
+    private static final Map<String, List<Block>> ORES = Map.ofEntries(
+            Map.entry("coal", List.of(Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE)), Map.entry("iron", List.of(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE)),
+            Map.entry("copper", List.of(Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE)), Map.entry("gold", List.of(Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE)),
+            Map.entry("redstone", List.of(Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE)), Map.entry("lapis", List.of(Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE)),
+            Map.entry("diamond", List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE)), Map.entry("emerald", List.of(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE)),
+            Map.entry("nether_gold", List.of(Blocks.NETHER_GOLD_ORE)), Map.entry("quartz", List.of(Blocks.NETHER_QUARTZ_ORE)),
+            Map.entry("ancient_debris", List.of(Blocks.ANCIENT_DEBRIS)));
 
     @Nullable
     public static Goal goal(Identifier advancement) {
         return GOALS.get(advancement);
     }
 
+    // Counts shown in the tab: exact below 10,000, then short (12.5K, 523K, 2.5M) so the title box stays narrow.
+    public static String shortCount(long count) {
+        if (count < 10_000) {
+            return String.format("%,d", count);
+        }
+        String text = count < 1_000_000 ? String.format("%.1fK", count / 1_000.0) : String.format("%.1fM", count / 1_000_000.0);
+        return text.replace(".0K", "K").replace(".0M", "M");
+    }
+
     public static void register() {
-        for (Identifier stat : new Identifier[]{FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN}) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
+        for (Identifier stat : List.of(PEARL_DISTANCE, ON_FOOT, RIDING)) {
+            Registry.register(Registries.CUSTOM_STAT, stat, stat);
+            Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DISTANCE);
+        }
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % LOG_CHECK_INTERVAL == 0) {
-                server.getPlayerManager().getPlayerList().forEach(ProgressAdvancements::countLogs);
-                server.getPlayerManager().getPlayerList().forEach(ProgressAdvancements::countFrozen); // LOG_CHECK_INTERVAL is a second
+            if (server.getTicks() % INTERVAL == 0) {
+                server.getPlayerManager().getPlayerList().forEach(ProgressAdvancements::tick);
             }
         });
     }
 
-    // Fertiliser boots bone mealed this many blocks.
     public static void fertilized(ServerPlayerEntity player, int blocks) {
         player.increaseStat(FERTILIZED, blocks);
-        progress(player, FERTILIZING, player.getStatHandler().getStat(Stats.CUSTOM, FERTILIZED));
     }
 
     // A trade with Lancaster (LancasterBoss).
     public static void lancasterTrade(ServerPlayerEntity player) {
         player.increaseStat(LANCASTER_TRADES, 1);
-        long trades = player.getStatHandler().getStat(Stats.CUSTOM, LANCASTER_TRADES);
-        for (Goal goal : LANCASTER) {
-            progress(player, goal, trades);
-        }
     }
 
-    private static void countFrozen(ServerPlayerEntity player) {
+    // A loot chest (or barrel...) opened for the first time (PlayerGeneratesContainerLootCriterionMixin).
+    public static void chestLooted(ServerPlayerEntity player) {
+        player.increaseStat(CHESTS_LOOTED, 1);
+    }
+
+    // An ender pearl took the player this far (EnderPearlEntityMixin).
+    public static void pearl(ServerPlayerEntity player, double blocks) {
+        player.increaseStat(PEARL_DISTANCE, (int) Math.round(blocks * CM));
+    }
+
+    private static void tick(ServerPlayerEntity player) {
+        StatHandler stats = player.getStatHandler();
         if (player.hasStatusEffect(ModEffects.FREEZE)) {
-            player.increaseStat(TIME_FROZEN, 1);
-            progress(player, FROZEN, player.getStatHandler().getStat(Stats.CUSTOM, TIME_FROZEN));
+            player.increaseStat(TIME_FROZEN, 1); // once a second
         }
-    }
-
-    private static void countLogs(ServerPlayerEntity player) {
-        long logs = 0;
-        for (RegistryEntry<Item> log : Registries.ITEM.iterateEntries(ItemTags.LOGS)) {
-            logs += player.getStatHandler().getStat(Stats.PICKED_UP, log.value());
+        SUMS.forEach((stat, sum) -> {
+            int value = (int) Math.min(sum.applyAsLong(stats), Integer.MAX_VALUE);
+            if (stats.getStat(Stats.CUSTOM, stat) != value) {
+                stats.setStat(player, Stats.CUSTOM.getOrCreateStat(stat), value);
+            }
+        });
+        for (Goal goal : ALL) {
+            progress(player, goal, stats.getStat(Stats.CUSTOM, goal.stat()) / goal.unit());
         }
-        int shown = (int) Math.min(logs, Integer.MAX_VALUE);
-        if (player.getStatHandler().getStat(Stats.CUSTOM, LOGS) != shown) {
-            player.getStatHandler().setStat(player, Stats.CUSTOM.getOrCreateStat(LOGS), shown);
-        }
-        for (Goal goal : LOGGING) {
-            progress(player, goal, logs);
+        ORES.forEach((ore, blocks) -> {
+            if (blocks.stream().anyMatch(block -> stats.getStat(Stats.MINED, block) > 0)) {
+                grant(player, "mining/miner", ore);
+            }
+        });
+        if (ALL.stream().anyMatch(goal -> goal.advancement().startsWith("explorer/") && done(player, goal.advancement()))) {
+            grant(player, EXPLORER, "explored");
         }
     }
 
     // Grants every step the count has reached that isn't granted yet.
     private static void progress(ServerPlayerEntity player, Goal goal, long count) {
         int reached = (int) Math.min(STEPS, count * STEPS / goal.total());
-        if (reached == 0) {
-            return;
-        }
-        AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Structuresexpanded.id(goal.advancement()));
+        AdvancementEntry advancement = reached == 0 ? null : player.getServer().getAdvancementLoader().get(Structuresexpanded.id(goal.advancement()));
         if (advancement == null) {
             return;
         }
         AdvancementProgress progress = player.getAdvancementTracker().getProgress(advancement);
-        for (int step = 1; step <= reached; step++) {
-            String criterion = "step_" + step;
-            if (!progress.getCriterionProgress(criterion).isObtained()) {
-                player.getAdvancementTracker().grantCriterion(advancement, criterion);
+        for (int step = 1; step <= reached && !progress.isDone(); step++) {
+            if (!progress.getCriterionProgress("step_" + step).isObtained()) {
+                player.getAdvancementTracker().grantCriterion(advancement, "step_" + step);
             }
         }
+    }
+
+    private static void grant(ServerPlayerEntity player, String path, String criterion) {
+        AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Structuresexpanded.id(path));
+        if (advancement != null && !player.getAdvancementTracker().getProgress(advancement).getCriterionProgress(criterion).isObtained()) {
+            player.getAdvancementTracker().grantCriterion(advancement, criterion);
+        }
+    }
+
+    private static boolean done(ServerPlayerEntity player, String path) {
+        AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Structuresexpanded.id(path));
+        return advancement != null && player.getAdvancementTracker().getProgress(advancement).isDone();
+    }
+
+    private static <T> long sum(Stream<T> things, ToLongFunction<T> stat) {
+        return things.mapToLong(stat).sum();
     }
 }
