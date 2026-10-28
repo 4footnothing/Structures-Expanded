@@ -37,13 +37,14 @@ import java.util.Optional;
 // A jigsaw structure that only generates on dry, flat land. The pieces are laid out first so the check covers the
 // structure's real (rotated) outline: every sampled column must be land (no water on top) and the ground may not
 // rise or fall more than max_height_variance blocks. The structure then sits at the outline's average ground height.
-// project_start_to_heightmap set: the bottom layer replaces the top ground block (like vanilla jigsaw); unset: one lower.
+// project_start_to_heightmap unset: the bottom layer replaces the top ground block; set: it sits one higher, on the ground.
 // crowded_biome_chance: in #structuresexpanded:crowded biomes (big, common ones like plains) only this share of spots is used.
 // The roll is shared by every structure at a spot, so structures of one set that can appear there need the same value.
 // floating: optional pieces placed in the air around the structure afterwards (see FloatingPieces).
 // ground: optional groups of pieces set on the ground around it afterwards, in order (see GroundPieces).
 // lush_surroundings: trees, moss and azaleas grown around it (see LushSurroundingsPiece).
-// ground_layer: the template layer that replaces the top ground block (layers under it stay buried); overrides project_start_to_heightmap.
+// ground_layer: the template layer that replaces the top ground block (layers under it stay buried), with the terrain round it
+// blended to that layer instead of a block under it; overrides project_start_to_heightmap.
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
@@ -128,12 +129,12 @@ public final class FlatLandStructure extends Structure {
         if (ground == null) {
             return Optional.empty();
         }
-        // Laid out at y 0 (bottom layer at -1); move it so the bottom layer is at / just under the ground.
+        // Laid out with the bottom layer at y 0; move it so the bottom layer is at / just over the ground.
         int y = this.groundLayer.map(layer -> ground - layer).orElse(ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0));
-        // the terrain round it blends to the ground layer too, not the bottom one (else a buried bottom layer leaves a trench)
+        // the terrain round it blends to the ground layer (vanilla leaves it at bottom + delta - 2, delta 1: a ditch one block under)
         this.groundLayer.ifPresent(layer -> pieces.toList().pieces().forEach(piece -> {
             if (piece instanceof PoolStructurePiece pool) {
-                ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(layer + 1);
+                ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(layer + 2);
             }
         }));
         pieces.shift(y);
