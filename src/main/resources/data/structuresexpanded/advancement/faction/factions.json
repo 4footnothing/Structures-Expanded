@@ -1,0 +1,29 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:book"
+    },
+    "title": {
+      "text": "Factions"
+    },
+    "description": {
+      "text": "Come across a member of any faction"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "seen": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "structuresexpanded:book_of_illagers"
+    ],
+    "function": "structuresexpanded:give_book_of_factions"
+  }
+}

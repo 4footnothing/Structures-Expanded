@@ -1,0 +1,92 @@
+package fourfootnothing.structuresexpanded.mixin.client;
+
+import fourfootnothing.structuresexpanded.client.screen.AdvancementView;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.advancement.AdvancementTab;
+import net.minecraft.client.gui.screen.advancement.AdvancementWidget;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// A tab drawn on the bigger page (AdvancementView) and zoomed: the background tiles stay full size, the lines and icons are scaled.
+// Hovering, dragging and the pan limits work in the zoomed space; a tooltip is drawn full size over its zoomed icon.
+@Mixin(AdvancementTab.class)
+public abstract class AdvancementTabMixin {
+
+    @ModifyConstant(method = {"render", "drawWidgetTooltip"}, constant = @Constant(intValue = 234))
+    private int structuresexpanded$pageWidth(int width) {
+        return AdvancementView.pageWidth();
+    }
+
+    @ModifyConstant(method = {"render", "drawWidgetTooltip"}, constant = @Constant(intValue = 113))
+    private int structuresexpanded$pageHeight(int height) {
+        return AdvancementView.pageHeight();
+    }
+
+    // First view: the tree centred in the zoomed page.
+    @ModifyConstant(method = "render", constant = @Constant(intValue = 117))
+    private int structuresexpanded$centreX(int half) {
+        return Math.round(AdvancementView.pageWidth() / (2 * AdvancementView.zoom()));
+    }
+
+    @ModifyConstant(method = "render", constant = @Constant(intValue = 56))
+    private int structuresexpanded$centreY(int half) {
+        return Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom()));
+    }
+
+    // Background tiles across the bigger page.
+    @ModifyConstant(method = "render", constant = @Constant(intValue = 15))
+    private int structuresexpanded$tilesAcross(int tiles) {
+        return AdvancementView.pageWidth() / 16 + 2;
+    }
+
+    @ModifyConstant(method = "render", constant = @Constant(intValue = 8))
+    private int structuresexpanded$tilesDown(int tiles) {
+        return AdvancementView.pageHeight() / 16 + 2;
+    }
+
+    @Inject(method = "render", at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/client/gui/screen/advancement/AdvancementWidget;renderLines(Lnet/minecraft/client/gui/DrawContext;IIZ)V"))
+    private void structuresexpanded$zoom(DrawContext context, int x, int y, CallbackInfo ci) {
+        context.getMatrices().scale(AdvancementView.zoom(), AdvancementView.zoom()); // undone by vanilla's popMatrix
+    }
+
+    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private double structuresexpanded$dragX(double offsetX) {
+        return offsetX / AdvancementView.zoom();
+    }
+
+    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 1)
+    private double structuresexpanded$dragY(double offsetY) {
+        return offsetY / AdvancementView.zoom();
+    }
+
+    @ModifyConstant(method = "move", constant = @Constant(intValue = 234))
+    private int structuresexpanded$panWidth(int width) {
+        return Math.round(AdvancementView.pageWidth() / AdvancementView.zoom());
+    }
+
+    @ModifyConstant(method = "move", constant = @Constant(intValue = 113))
+    private int structuresexpanded$panHeight(int height) {
+        return Math.round(AdvancementView.pageHeight() / AdvancementView.zoom());
+    }
+
+    @Redirect(method = "drawWidgetTooltip", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screen/advancement/AdvancementWidget;shouldRender(IIII)Z"))
+    private boolean structuresexpanded$hover(AdvancementWidget widget, int originX, int originY, int mouseX, int mouseY) {
+        return widget.shouldRender(originX, originY, (int) (mouseX / AdvancementView.zoom()), (int) (mouseY / AdvancementView.zoom()));
+    }
+
+    @Redirect(method = "drawWidgetTooltip", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screen/advancement/AdvancementWidget;drawTooltip(Lnet/minecraft/client/gui/DrawContext;IIFII)V"))
+    private void structuresexpanded$tooltip(AdvancementWidget widget, DrawContext context, int originX, int originY, float alpha, int x, int y) {
+        float zoom = AdvancementView.zoom();
+        widget.drawTooltip(context, Math.round((originX + widget.getX()) * zoom) - widget.getX(),
+                Math.round((originY + widget.getY()) * zoom) - widget.getY(), alpha, x, y);
+    }
+}

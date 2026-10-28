@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:scout/scout_party",
+  "parent": "structuresexpanded:faction/factions",
   "display": {
     "icon": {
       "id": "minecraft:red_wool"

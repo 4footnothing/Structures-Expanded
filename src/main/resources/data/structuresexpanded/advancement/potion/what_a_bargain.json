@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:trade/trader",
   "display": {
     "icon": {
       "id": "minecraft:iron_ingot"

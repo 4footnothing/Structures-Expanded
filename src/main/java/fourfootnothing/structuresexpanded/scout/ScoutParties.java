@@ -5,6 +5,7 @@ import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -61,7 +62,8 @@ import java.util.Set;
 // and the leader, a vindicator with 4 leashed wolves that turn on any player who hits him.
 // A party (members, wolves, strays) never targets or hurts itself (MobEntityMixin.setTarget + ALLOW_DAMAGE here).
 // Advancements (granted here, criteria "impossible"): scout/scout_party for coming across one, and one per type for wiping
-// a whole party out (wolves and strays don't count).
+// a whole party out (wolves and strays don't count); faction/factions + the faction's own (The Reds / Blues / Greens) for coming
+// across any faction member (24 blocks, every SEEN_INTERVAL, overworld).
 // Killing Alexnoseder's leader gives Alexnoseder's Revenge, killing the Illusioner's ravager gives Illusioner's Revenge (RevengeRaids).
 // The spawning helpers here (illager, leashWolves, spot, surface) are shared with the revenge raids.
 // Testing: /structuresexpanded scout <alexnoseder|illusioner> spawns one 8 blocks in front of you, any biome.
@@ -141,7 +143,8 @@ public class ScoutParties {
                     }
                     String faction = faction(mob);
                     if (faction != null) {
-                        grant(player, faction, "seen"); // The Blues / The Reds
+                        grant(player, "faction/factions", "seen");
+                        grant(player, faction, "seen"); // The Blues / The Reds / The Greens
                     }
                 }
             }
@@ -355,10 +358,13 @@ public class ScoutParties {
         return group != null && other.getCommandTags().contains(group);
     }
 
-    // The faction advancement of an illager of the Illusioner's cult (blue: its scout party, its revenge raid, the Pupil) or
-    // Alexnoseder's army (red: his scout party, his revenge raid, Alexnoseder himself); null for anyone else.
+    // The faction advancement of an illager of the Illusioner's cult (blue: its scout party, its revenge raid, the Pupil),
+    // Alexnoseder's army (red: his scout party, his revenge raid, Alexnoseder himself) or a Nature's Follower (green); null for anyone else.
     @Nullable
     private static String faction(MobEntity mob) {
+        if (NaturesFollowers.isFollower(mob)) {
+            return "faction/the_greens";
+        }
         if (!(mob instanceof IllagerEntity)) {
             return null;
         }

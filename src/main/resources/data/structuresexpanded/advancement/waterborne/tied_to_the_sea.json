@@ -1,0 +1,46 @@
+{
+  "parent": "structuresexpanded:waterborne/out_on_the_water",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "text": "Tied To The Sea"
+    },
+    "description": {
+      "text": "Find every structure at sea"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "raft": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:raft/raft"
+            }
+          }
+        ]
+      }
+    },
+    "trading_boat": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:trading_boat/trading_boat"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

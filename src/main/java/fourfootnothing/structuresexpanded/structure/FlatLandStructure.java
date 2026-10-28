@@ -40,6 +40,7 @@ import java.util.Optional;
 // The roll is shared by every structure at a spot, so structures of one set that can appear there need the same value.
 // floating: optional pieces placed in the air around the structure afterwards (see FloatingPieces).
 // ground: optional groups of pieces set on the ground around it afterwards, in order (see GroundPieces).
+// lush_surroundings: trees, moss and azaleas grown around it (see LushSurroundingsPiece).
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
@@ -58,6 +59,7 @@ public final class FlatLandStructure extends Structure {
     private final float crowdedBiomeChance;
     private final Optional<FloatingPieces> floating;
     private final List<GroundPieces> ground;
+    private final boolean lushSurroundings;
 
     public static final MapCodec<FlatLandStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
@@ -72,7 +74,8 @@ public final class FlatLandStructure extends Structure {
                     Codec.intRange(0, 64).fieldOf("max_height_variance").forGetter(s -> s.maxHeightVariance),
                     Codec.floatRange(0, 1).optionalFieldOf("crowded_biome_chance", 1F).forGetter(s -> s.crowdedBiomeChance),
                     FloatingPieces.CODEC.optionalFieldOf("floating").forGetter(s -> s.floating),
-                    Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground)
+                    Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
+                    Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings)
             ).apply(instance, FlatLandStructure::new)
     );
 
@@ -80,7 +83,7 @@ public final class FlatLandStructure extends Structure {
                              Optional<Identifier> startJigsawName, int size, boolean useExpansionHack,
                              Optional<Heightmap.Type> projectStartToHeightmap, int maxDistanceFromCenter,
                              List<StructurePoolAliasBinding> poolAliasBindings, int maxHeightVariance, float crowdedBiomeChance,
-                             Optional<FloatingPieces> floating, List<GroundPieces> ground) {
+                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings) {
         super(config);
         this.startPool = startPool;
         this.startJigsawName = startJigsawName;
@@ -93,6 +96,7 @@ public final class FlatLandStructure extends Structure {
         this.crowdedBiomeChance = crowdedBiomeChance;
         this.floating = floating;
         this.ground = ground;
+        this.lushSurroundings = lushSurroundings;
     }
 
     @Override
@@ -121,6 +125,9 @@ public final class FlatLandStructure extends Structure {
         // Laid out at y 0 (bottom layer at -1); move it so the bottom layer is at / just under the ground.
         int y = ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0);
         pieces.shift(y);
+        if (this.lushSurroundings) {
+            pieces.addPiece(new LushSurroundingsPiece(pieces.getBoundingBox(), context.seed() ^ chunkPos.toLong()));
+        }
         this.floating.ifPresent(floating -> floating.addTo(context, pieces)); // not part of the flatness check
         List<BlockBox> taken = new ArrayList<>(List.of(box)); // only compared on x/z, so the unshifted outline does
         for (GroundPieces group : this.ground) {
