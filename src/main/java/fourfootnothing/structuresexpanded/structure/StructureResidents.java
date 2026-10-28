@@ -1,7 +1,6 @@
 package fourfootnothing.structuresexpanded.structure;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
-import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.structure.StructureTemplate;
@@ -20,7 +19,7 @@ import java.util.function.Function;
 
 // Mobs living in our structures, added to a template's entities as it spawns them (vanilla puts villagers in houses with extra
 // mob pieces), on free floor spots under the roof: 1-3 pillagers / vindicators in the illager camp's tents (equipped like natural
-// ones), 4-6 Nature's Followers in the glow berry house. Same world seed + spot always gives the same ones, so every chunk agrees.
+// ones). Same world seed + spot always gives the same ones, so every chunk agrees.
 public class StructureResidents {
 
     private record Residents(int min, int max, Function<Random, NbtCompound> mob) {
@@ -35,8 +34,7 @@ public class StructureResidents {
     private static final Map<Identifier, Residents> RESIDENTS = Map.of(
             Structuresexpanded.id("tent/illager_camp_tent_beds"), TENT,
             Structuresexpanded.id("tent/illager_camp_tent_lab"), TENT,
-            Structuresexpanded.id("tent/illager_camp_tent_library"), TENT,
-            Structuresexpanded.id("natures_followers/natures_followers_glow_berry"), new Residents(4, 6, random -> NaturesFollowers.resident()));
+            Structuresexpanded.id("tent/illager_camp_tent_library"), TENT);
     private static final long SALT = 0x7E47L;
 
     public static List<StructureTemplate.StructureEntityInfo> add(List<StructureTemplate.StructureEntityInfo> entities, Identifier template,
