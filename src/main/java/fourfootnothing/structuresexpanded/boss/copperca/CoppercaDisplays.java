@@ -1,0 +1,333 @@
+package fourfootnothing.structuresexpanded.boss.copperca;
+
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.decoration.Brightness;
+import net.minecraft.entity.decoration.DisplayEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BundleS2CPacket;
+import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.TypeFilter;
+import net.minecraft.util.math.AffineTransformation;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+// Shared effects for the Copperca fight: display entities, sounds, batched particles and small helpers.
+public final class CoppercaDisplays {
+
+    private CoppercaDisplays() {
+    }
+
+    public static final int COPPER = 0xB87333;
+    public static final DustParticleEffect COPPER_DUST = dust(COPPER, 1.0F);
+    public static final DustParticleEffect WHITE_DUST = dust(0xFFFFFF, 0.9F);
+
+    // Static warning visuals (lines/outlines/wall) redraw every this many ticks. Was 2; raise to cut particles.
+    public static final int STATIC_FX_INTERVAL = 4;
+
+    // Vanilla particle send range (same as ServerWorld.spawnParticles).
+    private static final double PARTICLE_RANGE = 32.0;
+    private static final double FORCED_PARTICLE_RANGE = 512.0;
+    // Client limit per bundle is 4096 packets.
+    private static final int MAX_BUNDLE = 4000;
+
+    private static final Quaternionf NO_ROTATION = new Quaternionf();
+    private static final Brightness FULL_BRIGHT = new Brightness(15, 15);
+
+    // Every tag used on fight displays, and the displays currently in use (for the orphan sweep).
+    private static final Set<String> TAGS = new HashSet<>();
+    private static final Set<UUID> live = new HashSet<>();
+
+    private record QueuedParticle(ParticleS2CPacket packet, double x, double y, double z, boolean force) {
+    }
+
+    private static final Map<ServerWorld, List<QueuedParticle>> particles = new IdentityHashMap<>();
+    private static final Map<String, RegistryEntry<SoundEvent>> sounds = new HashMap<>();
+
+    // ---------- display entities ----------
+
+    // Block display with a custom transformation.
+    public static UUID summonBlock(ServerWorld world, Vec3d pos, BlockState state, String tag, AffineTransformation transform, int teleportTicks) {
+        DisplayEntity.BlockDisplayEntity display = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, world);
+        display.setBlockState(state);
+        return spawn(world, display, pos, tag, transform, teleportTicks);
+    }
+
+    // Block display scaled and offset (no spin).
+    public static UUID summonBlock(ServerWorld world, Vec3d pos, BlockState state, String tag, float[] scale, float[] translation) {
+        return summonBlock(world, pos, state, tag, transform(scale, translation, 0.0), 1);
+    }
+
+    // Item display of a block item; centred on its position so it spins around its middle.
+    public static UUID summonItem(ServerWorld world, Vec3d pos, Item item, String tag, float size) {
+        DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
+        display.setItemStack(new ItemStack(item));
+        return spawn(world, display, pos, tag, transform(cube(size), NO_OFFSET, 0.0), 1);
+    }
+
+    // Item display with a custom transformation (item models are centred on the position).
+    public static UUID summonItem(ServerWorld world, Vec3d pos, ItemStack stack, String tag, AffineTransformation transform, int teleportTicks) {
+        DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
+        display.setItemStack(stack);
+        return spawn(world, display, pos, tag, transform, teleportTicks);
+    }
+
+    // Lightning rod centred on pos with its tip pointing along direction.
+    public static UUID summonRod(ServerWorld world, Vec3d pos, Vec3d direction, String tag) {
+        return summonBlock(world, pos, Blocks.LIGHTNING_ROD.getDefaultState(), tag, rodTransform(direction, 1.0F), 1);
+    }
+
+    private static UUID spawn(ServerWorld world, DisplayEntity display, Vec3d pos, String tag, AffineTransformation transform, int teleportTicks) {
+        display.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+        display.addCommandTag(tag);
+        display.setBrightness(FULL_BRIGHT);
+        display.setTeleportDuration(teleportTicks);
+        display.setTransformation(transform);
+        world.spawnEntity(display);
+        TAGS.add(tag);
+        live.add(display.getUuid());
+        return display.getUuid();
+    }
+
+    // Resizes / spins an item display from summonItem.
+    public static void animateItem(ServerWorld world, UUID id, float size, double yaw, int duration) {
+        animate(world, id, transform(cube(size), NO_OFFSET, yaw), duration);
+    }
+
+    // Smoothly changes a display's size / offset / spin over duration ticks.
+    public static void animate(ServerWorld world, UUID id, float[] scale, float[] translation, double yaw, int duration) {
+        animate(world, id, transform(scale, translation, yaw), duration);
+    }
+
+    public static void animate(ServerWorld world, UUID id, AffineTransformation transform, int duration) {
+        if (id != null && world.getEntity(id) instanceof DisplayEntity display) {
+            display.setTransformation(transform);
+            display.setInterpolationDuration(duration);
+            display.setStartInterpolation(0);
+        }
+    }
+
+    // Always turned to face the viewer (flat items like snowballs look round from every side).
+    public static void billboard(ServerWorld world, UUID id) {
+        if (id != null && world.getEntity(id) instanceof DisplayEntity display) {
+            display.setBillboardMode(DisplayEntity.BillboardMode.CENTER);
+        }
+    }
+
+    public static void move(ServerWorld world, UUID id, Vec3d pos) {
+        Entity display = id == null ? null : world.getEntity(id);
+        if (display != null) {
+            display.setPosition(pos.x, pos.y, pos.z);
+        }
+    }
+
+    public static void discard(ServerWorld world, UUID id) {
+        if (id == null) {
+            return;
+        }
+        live.remove(id);
+        Entity display = world.getEntity(id);
+        if (display != null) {
+            display.discard();
+        }
+    }
+
+    // Removes fight displays nobody is using any more (e.g. left over after a restart).
+    public static void sweepOrphans(ServerWorld world) {
+        if (TAGS.isEmpty()) {
+            return;
+        }
+        world.getEntitiesByType(
+                TypeFilter.instanceOf(DisplayEntity.class),
+                display -> !live.contains(display.getUuid()) && !Collections.disjoint(display.getCommandTags(), TAGS)
+        ).forEach(Entity::discard);
+    }
+
+    // Makes the sweep also catch displays with this tag before any have been spawned this session.
+    public static void registerTag(String tag) {
+        TAGS.add(tag);
+    }
+
+    // ---------- transformations ----------
+
+    private static final float[] NO_OFFSET = {0.0F, 0.0F, 0.0F};
+
+    private static float[] cube(float size) {
+        return new float[] {size, size, size};
+    }
+
+    // Scale + translation, rotated by yaw (radians) around the vertical axis.
+    public static AffineTransformation transform(float[] scale, float[] translation, double yaw) {
+        return new AffineTransformation(
+                new Vector3f(translation[0], translation[1], translation[2]),
+                new Quaternionf(0.0F, (float) Math.sin(yaw / 2.0), 0.0F, (float) Math.cos(yaw / 2.0)),
+                new Vector3f(scale[0], scale[1], scale[2]),
+                new Quaternionf(NO_ROTATION)
+        );
+    }
+
+    // Turns an upright lightning rod so its tip points along direction, centred on the display position.
+    public static AffineTransformation rodTransform(Vec3d direction, float scale) {
+        Vec3d dir = direction.normalize();
+        double qx = dir.z, qy = 0.0, qz = -dir.x, qw = 1.0 + dir.y;
+        if (qw < 1.0E-6) { // pointing straight down: flip 180 degrees
+            qx = 1.0;
+            qz = 0.0;
+            qw = 0.0;
+        } else {
+            double length = Math.sqrt(qx * qx + qz * qz + qw * qw);
+            qx /= length;
+            qz /= length;
+            qw /= length;
+        }
+        // Rotate the block centre so the rod can be shifted back onto the entity position.
+        double h = 0.5 * scale;
+        double tx = 2 * (qy * h - qz * h), ty = 2 * (qz * h - qx * h), tz = 2 * (qx * h - qy * h);
+        double rx = h + qw * tx + (qy * tz - qz * ty);
+        double ry = h + qw * ty + (qz * tx - qx * tz);
+        double rz = h + qw * tz + (qx * ty - qy * tx);
+        return new AffineTransformation(
+                new Vector3f((float) -rx, (float) -ry, (float) -rz),
+                new Quaternionf((float) qx, (float) qy, (float) qz, (float) qw),
+                new Vector3f(scale, scale, scale),
+                new Quaternionf(NO_ROTATION)
+        );
+    }
+
+    // Offset that keeps a block of the given size centred on its position when spun by yaw.
+    public static float[] centred(float size, double yaw) {
+        float h = size / 2.0F;
+        double cos = Math.cos(yaw), sin = Math.sin(yaw);
+        return new float[] {(float) -(h * cos + h * sin), -h, (float) -(h * cos - h * sin)};
+    }
+
+    // ---------- particles (batched: one bundle per player per tick) ----------
+
+    public static DustParticleEffect dust(int rgb, float size) {
+        return new DustParticleEffect(0xFF000000 | rgb, size);
+    }
+
+    // Same as world.spawnParticles(...), but sent at the end of the tick in one bundle.
+    public static void particle(ServerWorld world, ParticleEffect effect, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+        queue(world, effect, false, x, y, z, count, dx, dy, dz, speed);
+    }
+
+    // One particle at an exact point.
+    public static void particle(ServerWorld world, ParticleEffect effect, double x, double y, double z) {
+        queue(world, effect, false, x, y, z, 1, 0, 0, 0, 0.0);
+    }
+
+    // Like the particle command's "force" mode (seen from up to 512 blocks).
+    public static void forcedParticle(ServerWorld world, ParticleEffect effect, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+        queue(world, effect, true, x, y, z, count, dx, dy, dz, speed);
+    }
+
+    // Evenly spaced points from 'from' to 'to' (both ends included).
+    public static void line(ServerWorld world, ParticleEffect effect, Vec3d from, Vec3d to, double spacing) {
+        Vec3d delta = to.subtract(from);
+        int count = Math.max(1, (int) Math.ceil(delta.length() / spacing));
+        for (int i = 0; i <= count; i++) {
+            Vec3d p = from.add(delta.multiply(i / (double) count));
+            particle(world, effect, p.x, p.y, p.z);
+        }
+    }
+
+    private static void queue(ServerWorld world, ParticleEffect effect, boolean force, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+        ParticleS2CPacket packet = new ParticleS2CPacket(effect, force, false, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count);
+        particles.computeIfAbsent(world, w -> new ArrayList<>()).add(new QueuedParticle(packet, x, y, z, force));
+    }
+
+    // Sends this world's queued particles: one bundle per nearby player instead of one packet per particle.
+    public static void flush(ServerWorld world) {
+        List<QueuedParticle> queued = particles.remove(world); // removed so old worlds aren't kept in memory
+        if (queued == null) {
+            return;
+        }
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            List<Packet<? super ClientPlayPacketListener>> bundle = new ArrayList<>();
+            for (QueuedParticle p : queued) {
+                if (player.getBlockPos().isWithinDistance(new Vec3d(p.x, p.y, p.z), p.force ? FORCED_PARTICLE_RANGE : PARTICLE_RANGE)) {
+                    bundle.add(p.packet);
+                    if (bundle.size() >= MAX_BUNDLE) {
+                        send(player, bundle);
+                        bundle = new ArrayList<>();
+                    }
+                }
+            }
+            send(player, bundle);
+        }
+    }
+
+    private static void send(ServerPlayerEntity player, List<Packet<? super ClientPlayPacketListener>> packets) {
+        if (packets.size() == 1) {
+            player.networkHandler.sendPacket(packets.get(0));
+        } else if (!packets.isEmpty()) {
+            player.networkHandler.sendPacket(new BundleS2CPacket(packets));
+        }
+    }
+
+    // ---------- sounds / commands / misc ----------
+
+    // Same as "playsound <id> hostile @a <pos> <volume> <pitch>", without parsing a command.
+    public static void playSound(ServerWorld world, Vec3d pos, String id, float volume, float pitch) {
+        RegistryEntry<SoundEvent> sound = sounds.computeIfAbsent(id, key -> {
+            Identifier identifier = Identifier.of(key);
+            return Registries.SOUND_EVENT.getEntry(identifier)
+                    .<RegistryEntry<SoundEvent>>map(entry -> entry)
+                    .orElseGet(() -> RegistryEntry.of(SoundEvent.of(identifier)));
+        });
+        world.playSound(null, pos.x, pos.y, pos.z, sound, SoundCategory.HOSTILE, volume, pitch);
+    }
+
+    public static void run(ServerWorld world, Vec3d pos, String command) {
+        world.getServer().getCommandManager().executeWithPrefix(
+                world.getServer().getCommandSource().withWorld(world).withPosition(pos).withSilent(),
+                command
+        );
+    }
+
+    // Survival/adventure player who can be hit by the fight's attacks.
+    public static boolean isFighter(ServerPlayerEntity player) {
+        return player.isAlive() && !player.isSpectator() && !player.isCreative();
+    }
+
+    public static int lerpColor(int from, int to, double t) {
+        int r = (int) Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * t);
+        int g = (int) Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * t);
+        int b = (int) Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * t);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    public static double easeOut(double t) {
+        return 1.0 - (1.0 - t) * (1.0 - t);
+    }
+
+    public static double smooth(double t) {
+        return t * t * (3.0 - 2.0 * t);
+    }
+}

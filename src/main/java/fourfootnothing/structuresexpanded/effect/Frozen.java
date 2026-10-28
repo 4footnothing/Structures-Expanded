@@ -1,7 +1,7 @@
 package fourfootnothing.structuresexpanded.effect;
 
-import fourfootnothing.structuresexpanded.event.CoppercaDisplays;
-import fourfootnothing.structuresexpanded.event.PupilPull;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilPull;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;

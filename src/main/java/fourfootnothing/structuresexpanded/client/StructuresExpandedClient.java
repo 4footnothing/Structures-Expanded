@@ -1,6 +1,10 @@
 package fourfootnothing.structuresexpanded.client;
 
 import fourfootnothing.structuresexpanded.block.ModBlocks;
+import fourfootnothing.structuresexpanded.client.music.CoppercaMusicClient;
+import fourfootnothing.structuresexpanded.client.music.JukeboxTunes;
+import fourfootnothing.structuresexpanded.client.render.CoppercaOrbClient;
+import fourfootnothing.structuresexpanded.client.screen.BookOfIllagersScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;

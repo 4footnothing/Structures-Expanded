@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.effect;
 
-import fourfootnothing.structuresexpanded.event.RevengeRaids;
+import fourfootnothing.structuresexpanded.scout.RevengeRaids;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
