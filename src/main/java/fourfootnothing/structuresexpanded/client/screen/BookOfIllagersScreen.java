@@ -149,7 +149,7 @@ public class BookOfIllagersScreen extends Screen {
                     context.fill(link.x(), link.y(), link.x() + link.width(), link.y() + link.height(), HOVER);
                 }
                 context.drawItem(choice.icon(), rightPage, row);
-                context.drawText(textRenderer, Text.literal(choice.name()), rightPage + 20, row + 4, choice.colour(), false);
+                line(context, Text.literal(choice.name()), rightPage + 20, row + 4, TEXT_WIDTH - 20, choice.colour());
                 row += 22;
             }
             return;
@@ -176,15 +176,25 @@ public class BookOfIllagersScreen extends Screen {
     private void ranks(DrawContext context, List<Rank> ranks, int x, int y) {
         for (Rank rank : ranks) {
             context.drawItem(rank.icon(), x, y);
-            context.drawText(textRenderer, Text.literal(rank.name()).formatted(Formatting.BOLD), x + 20, y + 4, faction.colour(), false);
+            line(context, Text.literal(rank.name()).formatted(Formatting.BOLD), x + 20, y + 4, TEXT_WIDTH - 20, faction.colour());
             y = paragraph(context, rank.description(), x, y + 19, INK) + 7;
         }
     }
 
     // A page title, centred, with a thin rule under it.
     private void header(DrawContext context, Text text, int x, int y) {
-        context.drawText(textRenderer, text, x + (TEXT_WIDTH - textRenderer.getWidth(text)) / 2, y, TITLE, false);
+        line(context, text, x + Math.max(0, TEXT_WIDTH - textRenderer.getWidth(text)) / 2, y, TEXT_WIDTH, TITLE);
         context.drawHorizontalLine(x + 8, x + TEXT_WIDTH - 8, y + 12, FAINT);
+    }
+
+    // One line of text, shrunk (kept vertically centred) when it's wider than 'width', so it stays on the page.
+    private void line(DrawContext context, Text text, int x, int y, int width, int colour) {
+        float scale = Math.min(1, (float) width / textRenderer.getWidth(text));
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(x, y + (1 - scale) * 4);
+        context.getMatrices().scale(scale, scale);
+        context.drawText(textRenderer, text, 0, 0, colour, false);
+        context.getMatrices().popMatrix();
     }
 
     // Small wrapped body text; returns the y below it.

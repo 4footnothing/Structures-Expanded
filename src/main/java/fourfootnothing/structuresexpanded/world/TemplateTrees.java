@@ -51,8 +51,9 @@ public class TemplateTrees {
         }
         BlockMirror mirror = pick.nextBoolean() ? BlockMirror.NONE : BlockMirror.FRONT_BACK;
         BlockRotation rotation = BlockRotation.random(pick);
+        BlockPos turnedTrunk = StructureTemplate.transformAround(trunk, mirror, rotation, trunk); // mirroring flips around x 0, not the pivot
         for (StructureTemplate.StructureBlockInfo info : blocks) {
-            BlockPos pos = trunkBase.add(StructureTemplate.transformAround(info.pos(), mirror, rotation, trunk).subtract(trunk));
+            BlockPos pos = trunkBase.add(StructureTemplate.transformAround(info.pos(), mirror, rotation, trunk).subtract(turnedTrunk));
             block.accept(pos, info.state().mirror(mirror).rotate(rotation));
         }
     }
