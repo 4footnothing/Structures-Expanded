@@ -14,5 +14,8 @@
     "trigger": {
       "trigger": "minecraft:tick"
     }
+  },
+  "rewards": {
+    "recipes": ["structuresexpanded:book_of_crafting_and_brewery"]
   }
 }

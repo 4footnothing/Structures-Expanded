@@ -1,7 +1,14 @@
 package fourfootnothing.structuresexpanded.mixin.world;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.advancement.UnopenedContainer;
 import fourfootnothing.structuresexpanded.settings.StructureEntityFilter;
+import net.minecraft.block.entity.BarrelBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.storage.ReadView;
 import fourfootnothing.structuresexpanded.settings.TemplateIdHolder;
 import fourfootnothing.structuresexpanded.structure.StructureEntityFixes;
 import fourfootnothing.structuresexpanded.structure.StructureResidents;
@@ -56,5 +63,15 @@ public class StructureTemplateMixin implements TemplateIdHolder {
         }
         List<StructureTemplate.StructureEntityInfo> all = StructureResidents.add(entities, structuresexpanded$id, blockInfoLists, world, pos);
         return StructureEntityFixes.fix(StructureEntityFilter.filter(all, structuresexpanded$id, world, pos), structuresexpanded$id, pos, mirror, rotation, pivot);
+    }
+
+    // Chests and barrels from any template are marked, so their first opening counts as looting even with items saved in the template.
+    @WrapOperation(method = "place(Lnet/minecraft/world/ServerWorldAccess;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/structure/StructurePlacementData;Lnet/minecraft/util/math/random/Random;I)Z",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/block/entity/BlockEntity;read(Lnet/minecraft/storage/ReadView;)V"))
+    private void structuresexpanded$markContainers(BlockEntity blockEntity, ReadView view, Operation<Void> original) {
+        original.call(blockEntity, view);
+        if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity) {
+            ((UnopenedContainer) blockEntity).structuresexpanded$markUnopened();
+        }
     }
 }

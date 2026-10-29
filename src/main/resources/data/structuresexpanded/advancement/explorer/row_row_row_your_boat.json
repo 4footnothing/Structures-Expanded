@@ -46,5 +46,8 @@
     "step_10": {
       "trigger": "minecraft:impossible"
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/rower"]
   }
 }

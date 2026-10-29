@@ -381,5 +381,21 @@
   "gamerule.structuresexpandedNaturalGrass": "Structures Expanded: natural grass",
   "gamerule.structuresexpandedNaturalGrass.description": "Grass, ferns and flowers generate in natural patches, bushes in smaller clumps (off = vanilla)",
   "gamerule.structuresexpandedTreeVariants": "Structures Expanded: tree variants",
-  "gamerule.structuresexpandedTreeVariants.description": "Large oak/birch variants and denser forests (off = vanilla)"
+  "gamerule.structuresexpandedTreeVariants.description": "Large oak/birch variants and denser forests (off = vanilla)",
+  "enchantment.structuresexpanded.logger": "Logger",
+  "enchantment.structuresexpanded.hasty": "Hasty",
+  "enchantment.structuresexpanded.hasty.level_up": "Hasty: your pickaxe now has %s",
+  "enchantment.structuresexpanded.rocketry": "Rocketry",
+  "item.structuresexpanded.boosted_carrot": "Boosted Carrot",
+  "item.structuresexpanded.enderman_pearl": "Enderman Pearl",
+  "item.structuresexpanded.book_of_crafting_and_brewery": "Book of Crafting and Brewery",
+  "effect.structuresexpanded.rower": "Rower",
+  "item.minecraft.potion.effect.everlasting_speed": "Everlasting Speed",
+  "item.minecraft.splash_potion.effect.everlasting_speed": "Splash Everlasting Speed",
+  "item.minecraft.lingering_potion.effect.everlasting_speed": "Lingering Everlasting Speed",
+  "item.minecraft.tipped_arrow.effect.everlasting_speed": "Arrow of Everlasting Speed",
+  "item.minecraft.potion.effect.rower": "Rower",
+  "item.minecraft.splash_potion.effect.rower": "Splash Rower",
+  "item.minecraft.lingering_potion.effect.rower": "Lingering Rower",
+  "item.minecraft.tipped_arrow.effect.rower": "Arrow of Rowing"
 }

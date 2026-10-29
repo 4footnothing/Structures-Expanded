@@ -49,5 +49,9 @@
     "ancient_debris": {
       "trigger": "minecraft:impossible"
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/hasty_1"],
+    "recipes": ["structuresexpanded:hasty_book"]
   }
 }

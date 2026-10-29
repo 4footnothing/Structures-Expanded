@@ -126,5 +126,9 @@
         ]
       }
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/logger_1"],
+    "recipes": ["structuresexpanded:logger_book"]
   }
 }
