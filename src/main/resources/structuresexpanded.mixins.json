@@ -31,6 +31,7 @@
 		"entity.PersistentProjectileEntityMixin",
 		"entity.PlayerEntityMixin",
 		"entity.PlayerGeneratesContainerLootCriterionMixin",
+		"item.PotionContentsComponentMixin",
 		"block.PowderSnowBlockMixin",
 		"item.RangedWeaponItemMixin",
 		"world.ServerWorldMixin",
@@ -40,11 +41,13 @@
 		"world.StructureTemplateManagerMixin",
 		"world.StructureTemplateAccessor",
 		"world.StructureTemplateMixin",
+		"entity.TickCriterionMixin",
 		"world.TreeFeatureMixin",
 		"entity.VillagerEntityMixin",
 		"world.WorldMixin"
 	],
 	"client": [
+		"client.AbstractClientPlayerEntityMixin",
 		"client.AdvancementsScreenMixin",
 		"client.AdvancementTabMixin",
 		"client.AdvancementTabTypeMixin",

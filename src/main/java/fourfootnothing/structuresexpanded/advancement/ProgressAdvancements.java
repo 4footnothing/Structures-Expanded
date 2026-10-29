@@ -7,6 +7,8 @@ import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -60,9 +62,9 @@ public class ProgressAdvancements {
             new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
             new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
-            new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 50_000, CM),
+            new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 30_000, CM),
             new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
-            new Goal("explorer/giddy_up", RIDING, 70_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM));
+            new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM));
     private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
     private static final String EXPLORER = "explorer/explorer";
 
@@ -155,6 +157,10 @@ public class ProgressAdvancements {
         });
         if (ALL.stream().anyMatch(goal -> goal.advancement().startsWith("explorer/") && done(player, goal.advancement()))) {
             grant(player, EXPLORER, "explored");
+        }
+        StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
+        if (speed != null && speed.isInfinite() && player.hasStatusEffect(ModEffects.ROWER)) {
+            grant(player, "potion/enhanced_abilities", "lifelong"); // both lifelong potions: Everlasting Speed + Rower
         }
     }
 

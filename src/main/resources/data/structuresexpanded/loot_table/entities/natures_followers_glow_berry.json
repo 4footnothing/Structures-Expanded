@@ -55,6 +55,15 @@
       "entries": [
         { "type": "minecraft:item", "name": "minecraft:wooden_sword", "functions": [{ "function": "minecraft:set_enchantments", "enchantments": { "minecraft:sharpness": 10, "structuresexpanded:natures_wrath": 1 } }] }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.01 }],
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:leather_helmet", "functions": [{ "function": "minecraft:set_components", "components": {
+          "minecraft:dyed_color": 16359487, "minecraft:item_name": { "text": "Glow Berry Helmet" }, "minecraft:rarity": "rare",
+          "minecraft:custom_data": { "structuresexpanded:glow_berry_helmet": true } } }] }
+      ]
     }
   ]
 }

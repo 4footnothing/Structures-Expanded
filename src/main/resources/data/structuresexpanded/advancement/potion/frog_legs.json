@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:potion/potion_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:frogspawn"
+    },
+    "title": {
+      "text": "Frog Legs"
+    },
+    "description": {
+      "text": "Jump as high as you can: Leap III leggings and Jump Boost II"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "jump": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

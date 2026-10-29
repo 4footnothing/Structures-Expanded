@@ -13,15 +13,15 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.Map;
 
-// Boss kill advancements (Copper Clean-up, Camp Cleared, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
+// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
 // Otherwise a group splitting the four piglins (or the camp pair) between players could never get them.
 public class BossKillCredit {
 
     // boss tag -> advancement; each criterion is named after the tag
     private static final Map<String, String> KILLS = Map.of(
             CoppercaOrbitEvents.COPPERCA_TAG, "copper_temple/killed_copperca",
-            IllagerCampBosses.ALEXNOSEDER_TAG, "outpost/kill_vindicator_illager_camp",
-            IllagerCampBosses.RAVERPHALAS_TAG, "outpost/kill_vindicator_illager_camp",
+            IllagerCampBosses.ALEXNOSEDER_TAG, "scout/army_with_no_leader",
+            IllagerCampBosses.RAVERPHALAS_TAG, "scout/army_with_no_leader",
             NetherCageBosses.PORKY_TAG, "outpost/kill_piglin_nether_cage",
             NetherCageBosses.PIGGY_TAG, "outpost/kill_piglin_nether_cage",
             NetherCageBosses.PIGSPEARE_TAG, "outpost/kill_piglin_nether_cage",

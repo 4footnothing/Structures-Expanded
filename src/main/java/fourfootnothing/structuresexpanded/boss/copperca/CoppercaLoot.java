@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -8,6 +9,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+
+import java.util.Arrays;
+import java.util.List;
 
 // Extra loot Copperca bursts into at the end of his death animation (on top of his normal skeleton drops).
 public class CoppercaLoot {
@@ -24,6 +28,11 @@ public class CoppercaLoot {
     };
     private static final int PER_ENTITY = 8;   // split into small stacks so it sprays out
     private static final double SPREAD = 0.25;
+
+    // For the Book of Crafting and Brewery's Drops pages.
+    public static List<StructureBossDrops.Shown> shown() {
+        return Arrays.stream(DROPS).map(drop -> new StructureBossDrops.Shown(new ItemStack(drop.item()), drop.min(), drop.max())).toList();
+    }
 
     public static void drop(ServerWorld world, Vec3d pos) {
         Random random = world.getRandom();

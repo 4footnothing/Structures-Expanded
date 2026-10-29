@@ -5,9 +5,21 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaLoot;
+import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
+import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
+import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
+import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
+import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.enchant.Featherweight;
+import fourfootnothing.structuresexpanded.enchant.Fertiliser;
+import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.LoggerEnchant;
+import fourfootnothing.structuresexpanded.enchant.Replant;
 import fourfootnothing.structuresexpanded.item.CraftingBook;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -38,17 +50,20 @@ import org.jetbrains.annotations.Nullable;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 // The Book of Crafting and Brewery (layout from GuideBookScreen). Contents spread: title + intro, then Crafting / Brewery. Crafting lists
 // the kinds of custom recipes; a kind shows one recipe a page (3x3 grid read from the recipe file in the mod jar, tag ingredients cycle
 // each second, hover for tooltips) or an anvil combination, then the advancement that unlocks it (read from its file). Brewery: each
-// potion's brewing steps. New recipes: add a page in kinds(), new potions in brews().
+// potion's brewing steps. Drops: what each boss / special mob drops (boss loot from StructureBossDrops / CoppercaLoot, the Glow Berry
+// Followers' read from their loot table). New recipes: add a page in kinds(), new potions in brews(), new drops in drops().
 public class CraftingBookScreen extends GuideBookScreen {
 
     private static final int SLOT = 18, GAP = 12; // a slot, and the room for "+" / "->" between slots
@@ -59,8 +74,16 @@ public class CraftingBookScreen extends GuideBookScreen {
             + "and what unlocks it. Hover over an item to see what it is.";
     private static final String OUT_AND_ABOUT = "outpost/enter_outpost";
 
-    // One page: a 3x3 grid + result, or rows of first + second -> made (anvil / brewing stand), an optional note, what unlocks it.
-    private record Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, @Nullable String note, List<String> advancements) {
+    // One page: a 3x3 grid + result, or rows of first + second -> made (anvil / brewing stand), or item rows with a line of text
+    // (drops), an optional note, what unlocks it.
+    private record Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, List<Row> rows, @Nullable String note, List<String> advancements) {
+        Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, @Nullable String note, List<String> advancements) {
+            this(title, grid, result, steps, List.of(), note, advancements);
+        }
+    }
+
+    // An item (cycling through 'stacks') with a line of text beside it.
+    private record Row(List<ItemStack> stacks, Text text) {
     }
 
     // advancement: shown on one line under the row (anvil levels that each need their own).
@@ -73,7 +96,9 @@ public class CraftingBookScreen extends GuideBookScreen {
     private record Kind(String name, List<Page> pages) {
     }
 
-    private enum Section {CRAFTING, BREWERY}
+    private enum Section {CRAFTING, BREWERY, DROPS}
+
+    private static final int ROWS_PER_PAGE = 6;
 
     @Nullable
     private Section section; // null = the contents spread
@@ -82,12 +107,13 @@ public class CraftingBookScreen extends GuideBookScreen {
     private int spread;
     private List<Kind> kinds;
     private List<Page> brews;
+    private List<Page> drops;
     private final Map<String, Text[]> advancementText = new HashMap<>(); // path -> title, description
     @Nullable
     private ItemStack hovered;
 
     public CraftingBookScreen() {
-        super(Text.translatable("item.structuresexpanded.book_of_crafting_and_brewery"));
+        super(Text.translatable("item.structuresexpanded.book_of_crafting"));
     }
 
     // Client side: using the book opens this screen.
@@ -107,6 +133,7 @@ public class CraftingBookScreen extends GuideBookScreen {
             RegistryWrapper.WrapperLookup registries = client.world.getRegistryManager();
             kinds = kinds(registries);
             brews = brews();
+            drops = drops(registries);
         }
         List<Page> pages = pages();
         if (section == null) {
@@ -122,7 +149,7 @@ public class CraftingBookScreen extends GuideBookScreen {
 
     @Nullable
     private List<Page> pages() {
-        return section == Section.BREWERY ? brews : kind == null ? null : kind.pages();
+        return section == Section.BREWERY ? brews : section == Section.DROPS ? drops : kind == null ? null : kind.pages();
     }
 
     private void show(@Nullable Section section, @Nullable Kind kind, int spread) {
@@ -142,6 +169,7 @@ public class CraftingBookScreen extends GuideBookScreen {
             header(context, Text.literal("Contents"), rightPage, y);
             link(context, rightPage, y + 24, new ItemStack(Items.CRAFTING_TABLE), Text.literal("Crafting"), TITLE, mouseX, mouseY, () -> show(Section.CRAFTING, null, 0));
             link(context, rightPage, y + 46, new ItemStack(Items.BREWING_STAND), Text.literal("Brewery"), TITLE, mouseX, mouseY, () -> show(Section.BREWERY, null, 0));
+            link(context, rightPage, y + 68, new ItemStack(Items.BUNDLE), Text.literal("Drops"), TITLE, mouseX, mouseY, () -> show(Section.DROPS, null, 0));
         } else if (pages == null) {
             header(context, Text.literal("Crafting"), leftPage, y);
             int row = y + 24;
@@ -186,12 +214,17 @@ public class CraftingBookScreen extends GuideBookScreen {
                 at += 9;
             }
         }
+        for (Row row : page.rows()) {
+            slot(context, cycle(row.stacks()), x, at, mouseX, mouseY);
+            line(context, row.text(), x + SLOT + 4, at + 6, TEXT_WIDTH - SLOT - 4, INK, SMALL);
+            at += SLOT + 1;
+        }
         at += 4;
         if (page.note() != null) {
             at = paragraph(context, Text.literal(page.note()), x, at, INK) + 4;
         }
         if (page.advancements().isEmpty()) {
-            if (page.steps().stream().allMatch(step -> step.advancement() == null)) {
+            if (page.rows().isEmpty() && page.steps().stream().allMatch(step -> step.advancement() == null)) {
                 paragraph(context, Text.literal("No advancement needed."), x, at, FAINT);
             }
             return;
@@ -254,32 +287,45 @@ public class CraftingBookScreen extends GuideBookScreen {
                         recipe(registries, "skeleton_skull_locator", OUT_AND_ABOUT), recipe(registries, "illager_camp_locator", "scout/defensive_win"))),
                 new Kind("Enchanted Books", List.of(
                         recipe(registries, "logger_book", "collection/logger"),
-                        levels(registries, "Logger II - IV", LoggerEnchant.KEY, logger),
+                        levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4, logger),
                         recipe(registries, "hasty_book", "mining/miner"),
-                        levels(registries, "Hasty II - IV", Hasty.KEY, hasty),
+                        levels(registries, "Hasty II - IV", Hasty.KEY, 4, hasty),
                         recipe(registries, "rocketry_book", "explorer/mile_high_club"),
                         new Page(Text.literal("Depth Strider IV"), List.of(), ItemStack.EMPTY,
                                 List.of(new Step(book(registries, Enchantments.DEPTH_STRIDER, 3), book(registries, Enchantments.DEPTH_STRIDER, 3),
                                         book(registries, Enchantments.DEPTH_STRIDER, 4))),
                                 "Combine two Depth Strider III books on an anvil.", List.of("explorer/olympic_swimmer")),
                         recipe(registries, "fertiliser_book", "outpost/natures_gift_witches_tree"),
-                        recipe(registries, "replant_book", null), recipe(registries, "random_tip_book", null))),
+                        levels(registries, "Fertilizer II - IV", Fertiliser.KEY, 4, null),
+                        recipe(registries, "replant_book", null),
+                        levels(registries, "Replant II - III", Replant.KEY, 3, null),
+                        recipe(registries, "leap_book", null), recipe(registries, "random_tip_book", null))),
                 new Kind("Items", List.of(
                         recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "boosted_carrot", "explorer/giddy_up"),
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "iceolite_block", null),
-                        recipe(registries, "iceolite_block_uncrafting", null), recipe(registries, "red_dye_from_waratah", null))),
+                        recipe(registries, "iceolite_block_uncrafting", null))),
+                new Kind("Flora", List.of(
+                        recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),
+                        recipe(registries, "yellow_dye_from_yellow_bulb_grass", null), recipe(registries, "yellow_dye_from_yellow_grass", null),
+                        recipe(registries, "yellow_dye_from_lomandra", null), recipe(registries, "orange_dye_from_orange_weeds", null),
+                        recipe(registries, "blue_dye_from_blue_weeds", null), recipe(registries, "pink_dye_from_pink_grass", null),
+                        recipe(registries, "pink_dye_from_leptospermum_pink", null), recipe(registries, "white_dye_from_leptospermum_white", null),
+                        recipe(registries, "white_dye_from_water_lily", null), recipe(registries, "brown_dye_from_ficinia", null),
+                        recipe(registries, "purple_dye_from_eichhornia", null))),
                 new Kind("Guide Books", List.of(
-                        recipe(registries, "book_of_illagers", "faction/factions"), recipe(registries, "book_of_crafting_and_brewery", null))));
+                        recipe(registries, "book_of_illagers", "faction/factions"), recipe(registries, "book_of_crafting", null))));
     }
 
-    // Levels II-IV of a crafted book: two equal books make the next level on an anvil, each once its advancement is done.
-    private static Page levels(RegistryWrapper.WrapperLookup registries, String title, RegistryKey<Enchantment> enchantment, List<String> advancements) {
+    // A book's higher levels: two equal books make the next level on an anvil (each once its advancement is done, if 'advancements'
+    // is given: one per level from II up).
+    private static Page levels(RegistryWrapper.WrapperLookup registries, String title, RegistryKey<Enchantment> enchantment, int max, @Nullable List<String> advancements) {
         List<Step> steps = new ArrayList<>();
-        for (int level = 1; level <= advancements.size(); level++) {
+        for (int level = 1; level < max; level++) {
             steps.add(new Step(book(registries, enchantment, level), book(registries, enchantment, level), book(registries, enchantment, level + 1),
-                    advancements.get(level - 1)));
+                    advancements == null ? null : advancements.get(level - 1)));
         }
-        return new Page(Text.literal(title), List.of(), ItemStack.EMPTY, steps, "Two books of the same level make the next on an anvil, once you have the advancement under it.", List.of());
+        return new Page(Text.literal(title), List.of(), ItemStack.EMPTY, steps, advancements == null ? "Two books of the same level make the next on an anvil."
+                : "Two books of the same level make the next on an anvil, once you have the advancement under it.", List.of());
     }
 
     private static List<Page> brews() {
@@ -295,7 +341,102 @@ public class CraftingBookScreen extends GuideBookScreen {
                 brew(ModPotions.ROWER, "Boats you row go 1.5x as fast, until you die (milk doesn't clear it).", "explorer/row_row_row_your_boat",
                         step(Potions.AWKWARD, Items.SUGAR, Potions.SWIFTNESS), step(Potions.SWIFTNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SWIFTNESS),
                         step(Potions.STRONG_SWIFTNESS, Items.WATER_BUCKET, ModPotions.ROWER)),
-                brew(ModPotions.NEGOTIATOR, "Can't be brewed: wandering traders sell it.", null));
+                new Page(Text.literal(potion(ModPotions.NEGOTIATOR).getName().getString()), List.of(), potion(ModPotions.NEGOTIATOR), List.of(),
+                        List.of(new Row(List.of(potion(ModPotions.NEGOTIATOR)), Text.literal("Tradable from wandering trader."))), null, List.of()));
+    }
+
+    private static List<Page> drops(RegistryWrapper.WrapperLookup registries) {
+        List<Page> pages = new ArrayList<>(rowPages("Copperca", bossRows(CoppercaLoot.shown()), "On top of a skeleton's drops, every kill."));
+        for (String[] boss : new String[][]{{"Golem", GolemBoss.TAG}, {"Alexnoseder The Great", IllagerCampBosses.ALEXNOSEDER_TAG},
+                {"Raverphalas", IllagerCampBosses.RAVERPHALAS_TAG}, {"Pigticus", NetherCageBosses.PIGTICUS_TAG}, {"Illusioner's Pupil", PupilBoss.TAG},
+                {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}}) {
+            pages.addAll(rowPages(boss[0], bossRows(StructureBossDrops.shown(registries, boss[1])), "Dropped on every kill."));
+        }
+        pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
+        pages.addAll(rowPages("Witch", List.of(new Row(List.of(book(registries, Fertiliser.KEY, 1)), Text.literal("Fertilizer I: 1-3"))),
+                "Witches killed inside the Witches Tree."));
+        pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%, +1% per Looting level"))),
+                "Killed by a player."));
+        pages.addAll(rowPages("Scout Evoker", List.of(new Row(List.of(book(registries, Featherweight.KEY, 1)), Text.literal("Featherweight: 1"))),
+                "The evoker of an Illusioner's scout party."));
+        return pages;
+    }
+
+    // Rows split over as many pages as they need, the note on the last.
+    private static List<Page> rowPages(String title, List<Row> rows, String note) {
+        List<Page> pages = new ArrayList<>();
+        for (int from = 0; from < Math.max(1, rows.size()); from += ROWS_PER_PAGE) {
+            boolean last = from + ROWS_PER_PAGE >= rows.size();
+            pages.add(new Page(Text.literal(from == 0 ? title : title + " (2)"), List.of(), ItemStack.EMPTY, List.of(),
+                    rows.subList(from, Math.min(rows.size(), from + ROWS_PER_PAGE)), last ? note : null, List.of()));
+        }
+        return pages;
+    }
+
+    private static List<Row> bossRows(List<StructureBossDrops.Shown> shown) {
+        return shown.stream().map(drop -> new Row(List.of(drop.stack()), Text.literal(name(drop.stack()).getString() + ": "
+                + (drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max())))).toList();
+    }
+
+    // One row per pool of a loot table: its item(s), how many and how likely (random_chance condition).
+    private static List<Row> lootRows(RegistryWrapper.WrapperLookup registries, String table) {
+        List<Row> rows = new ArrayList<>();
+        JsonObject json = read("loot_table/" + table);
+        if (!json.has("pools")) {
+            return rows;
+        }
+        for (JsonElement poolJson : json.getAsJsonArray("pools")) {
+            JsonObject pool = poolJson.getAsJsonObject();
+            List<JsonElement> entries = pool.getAsJsonArray("entries").asList();
+            List<ItemStack> stacks = entries.stream().map(entry -> lootStack(registries, entry.getAsJsonObject())).toList();
+            String chance = "";
+            if (pool.has("conditions")) {
+                for (JsonElement condition : pool.getAsJsonArray("conditions")) {
+                    if (condition.getAsJsonObject().get("condition").getAsString().equals("minecraft:random_chance")) {
+                        chance = new DecimalFormat("0.#").format(condition.getAsJsonObject().get("chance").getAsDouble() * 100) + "%";
+                    }
+                }
+            }
+            String what = entries.size() > 1 ? "One of " + entries.size() : name(stacks.getFirst()).getString();
+            String amount = String.join(", ", Stream.of(lootCount(entries.getFirst().getAsJsonObject()), chance).filter(part -> !part.isEmpty()).toList());
+            rows.add(new Row(stacks, Text.literal(what + ": " + (amount.isEmpty() ? "1" : amount))));
+        }
+        return rows;
+    }
+
+    // A loot entry's item with what its set_enchantments / set_components functions give it.
+    private static ItemStack lootStack(RegistryWrapper.WrapperLookup registries, JsonObject entry) {
+        String id = entry.get("name").getAsString();
+        JsonObject components = new JsonObject();
+        for (JsonElement functionJson : entry.has("functions") ? entry.getAsJsonArray("functions").asList() : List.<JsonElement>of()) {
+            JsonObject function = functionJson.getAsJsonObject();
+            switch (function.get("function").getAsString()) {
+                case "minecraft:set_enchantments" -> {
+                    boolean book = id.equals("minecraft:book");
+                    id = book ? "minecraft:enchanted_book" : id;
+                    components.add(book ? "minecraft:stored_enchantments" : "minecraft:enchantments", function.get("enchantments"));
+                }
+                case "minecraft:set_components" -> function.getAsJsonObject("components").entrySet().forEach(component -> components.add(component.getKey(), component.getValue()));
+                default -> {
+                }
+            }
+        }
+        JsonObject stack = new JsonObject();
+        stack.addProperty("id", id);
+        stack.add("components", components);
+        return stack(registries, stack);
+    }
+
+    // set_count as "n" or "min-max" ("" without one, i.e. 1).
+    private static String lootCount(JsonObject entry) {
+        for (JsonElement functionJson : entry.has("functions") ? entry.getAsJsonArray("functions").asList() : List.<JsonElement>of()) {
+            JsonObject function = functionJson.getAsJsonObject();
+            if (function.get("function").getAsString().equals("minecraft:set_count")) {
+                JsonElement count = function.get("count");
+                return count.isJsonPrimitive() ? count.getAsString() : count.getAsJsonObject().get("min").getAsInt() + "-" + count.getAsJsonObject().get("max").getAsInt();
+            }
+        }
+        return "";
     }
 
     private static Page brew(RegistryEntry<Potion> potion, @Nullable String note, @Nullable String advancement, Step... steps) {

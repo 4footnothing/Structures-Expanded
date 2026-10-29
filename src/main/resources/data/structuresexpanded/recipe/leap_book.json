@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OVP",
+    "FBF",
+    "MMM"
+  ],
+  "key": {
+    "O": "minecraft:ochre_froglight",
+    "V": "minecraft:verdant_froglight",
+    "P": "minecraft:pearlescent_froglight",
+    "F": "minecraft:frogspawn",
+    "B": "minecraft:book",
+    "M": "minecraft:mud"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:leap": 1
+      }
+    }
+  }
+}

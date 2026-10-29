@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.effect;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -16,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -25,11 +27,13 @@ import java.util.UUID;
 // Heated Up (potion: Fire Resistance + magma cream 0:15, + blaze powder 0:45, + blaze rod 2:00): can't be frozen (Freeze is refused
 // and removed, LivingEntityMixin; powder snow never freezes them, canFreeze), snow under and around the feet melts, a torch-bright
 // light follows them (an invisible light block at head height, only in air) and a little flame burns on top of their head.
+// Gliding with elytra, both wing tips leave a fire trail and they get The Phoenix.
 public class HeatedUp {
 
     private static final int LIGHT_LEVEL = 14; // a torch
     private static final BlockState LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, LIGHT_LEVEL);
     private static final int FLAME_INTERVAL = 4;
+    private static final double WING_TIP = 0.75, BEHIND = 0.4; // trail start from the body, sideways and back
 
     private record Light(ServerWorld world, BlockPos pos) {
     }
@@ -58,7 +62,10 @@ public class HeatedUp {
             }
             melt(world, player);
             moveLight(world, player);
-            if (server.getTicks() % FLAME_INTERVAL == 0) {
+            if (player.isGliding()) {
+                fireTrail(world, player);
+                ScoutParties.grant(player, "potion/the_phoenix", "flew");
+            } else if (server.getTicks() % FLAME_INTERVAL == 0) {
                 CoppercaDisplays.particle(world, ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getHeight() + 0.15, player.getZ(), 1, 0.04, 0.02, 0.04, 0.005);
             }
         }
@@ -68,6 +75,22 @@ public class HeatedUp {
             if (server.getPlayerManager().getPlayer(entry.getKey()) == null) {
                 clear(entry.getValue());
                 it.remove();
+            }
+        }
+    }
+
+    // Flames (with a few lava sparks and soul flames) left in the air behind each wing tip, so a glide draws two burning lines.
+    private static void fireTrail(ServerWorld world, ServerPlayerEntity player) {
+        Vec3d back = player.getRotationVector().multiply(-BEHIND);
+        Vec3d side = player.getRotationVector().crossProduct(new Vec3d(0, 1, 0)).normalize().multiply(WING_TIP);
+        Vec3d middle = player.getPos().add(0, player.getHeight() / 2, 0).add(back);
+        for (Vec3d tip : new Vec3d[]{middle.add(side), middle.subtract(side)}) {
+            CoppercaDisplays.particle(world, ParticleTypes.FLAME, tip.x, tip.y, tip.z, 2, 0.05, 0.05, 0.05, 0.002);
+            if (world.getRandom().nextInt(3) == 0) {
+                CoppercaDisplays.particle(world, ParticleTypes.SOUL_FIRE_FLAME, tip.x, tip.y, tip.z, 1, 0.08, 0.08, 0.08, 0.002);
+            }
+            if (world.getRandom().nextInt(8) == 0) {
+                CoppercaDisplays.particle(world, ParticleTypes.LAVA, tip.x, tip.y, tip.z, 1, 0.05, 0.05, 0.05, 0);
             }
         }
     }

@@ -8,14 +8,6 @@
           {
             "pattern": "minecraft:skull",
             "color": "black"
-          },
-          {
-            "pattern": "minecraft:triangles_bottom",
-            "color": "black"
-          },
-          {
-            "pattern": "minecraft:triangles_top",
-            "color": "black"
           }
         ]
       }
@@ -37,6 +29,8 @@
     }
   },
   "rewards": {
-    "recipes": ["structuresexpanded:illager_camp_locator"]
+    "recipes": [
+      "structuresexpanded:illager_camp_locator"
+    ]
   }
 }
