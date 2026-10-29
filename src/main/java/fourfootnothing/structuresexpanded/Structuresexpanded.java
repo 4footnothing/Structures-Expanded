@@ -19,10 +19,15 @@ import fourfootnothing.structuresexpanded.effect.Negotiator;
 import fourfootnothing.structuresexpanded.effect.TempleDegradation;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
+import fourfootnothing.structuresexpanded.enchant.Hasty;
+import fourfootnothing.structuresexpanded.enchant.LoggerEnchant;
 import fourfootnothing.structuresexpanded.enchant.Replant;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.item.BookOfIllagers;
+import fourfootnothing.structuresexpanded.item.BoostedCarrot;
+import fourfootnothing.structuresexpanded.item.CraftingBook;
+import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.item.MusicDiscs;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
 import fourfootnothing.structuresexpanded.map.StructureMap;
@@ -57,6 +62,8 @@ public class Structuresexpanded implements ModInitializer {
 		Replant.register();
 		NaturesFollowers.register();
 		Fireball.register();
+		LoggerEnchant.register();
+		Hasty.register();
 		StructureBosses.register();
 		BossKillCredit.register();
 		ProgressAdvancements.register();
@@ -75,6 +82,9 @@ public class Structuresexpanded implements ModInitializer {
 		ScoutParties.register();
 		RevengeRaids.register();
 		BookOfIllagers.register();
+		CraftingBook.register();
+		BoostedCarrot.register();
+		EndermanPearl.register();
 		MusicDiscs.register();
 		HelpCommand.register();
 	}

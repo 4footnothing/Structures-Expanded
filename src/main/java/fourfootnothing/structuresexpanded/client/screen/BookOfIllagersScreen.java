@@ -8,35 +8,24 @@ import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.BookScreen;
-import net.minecraft.client.gui.widget.PageTurnWidget;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.Potions;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
-// The Book of Factions guide (item id still book_of_illagers), laid out like TerraFirmaCraft's field guide on vanilla book pages: two pages of the written
-// book texture (the left one mirrored, bindings meeting in the middle), small dark-brown text. Contents spread: title +
+// The Book of Factions guide (item id still book_of_illagers; layout from GuideBookScreen). Contents spread: title +
 // intro on the left, the factions to pick on the right. A faction's first page is about the faction, then its ranks (sects for
 // Nature's Followers) follow 3 to a page; the right arrow turns to the next spread, the left arrow goes back.
-public class BookOfIllagersScreen extends Screen {
+public class BookOfIllagersScreen extends GuideBookScreen {
 
-    private static final int PAGE_U = 20, PAGE_WIDTH = 146, PAGE_HEIGHT = 182; // the page inside vanilla's book.png (binding on its left)
-    private static final int MARGIN = 16, TEXT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
-    private static final float SMALL = 0.75F; // body text scale
     private static final int RANKS_PER_PAGE = 3; // what fits
-    private static final int TITLE = 0xFF3B2412, INK = 0xFF4A3520, FAINT = 0xFF8C6E4A, HOVER = 0x22603A1A;
     private static final int RED = 0xFFA01818, BLUE = 0xFF2B4C9E, GREEN = 0xFF3E7A22;
     private static final String GENERAL_BANNER = """
             {"id":"minecraft:red_banner","components":{"minecraft:banner_patterns":[{"pattern":"minecraft:skull","color":"black"},\
@@ -67,17 +56,10 @@ public class BookOfIllagersScreen extends Screen {
         }
     }
 
-    private record Link(int x, int y, int width, int height, Faction faction) {
-        boolean contains(double mouseX, double mouseY) {
-            return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
-        }
-    }
-
     private List<Faction> factions;
     @Nullable
     private Faction faction; // null = the contents spread
     private int spread;      // a faction's ranks go 6 per spread
-    private final List<Link> links = new ArrayList<>();
 
     public BookOfIllagersScreen() {
         super(Text.translatable("item.structuresexpanded.book_of_illagers"));
@@ -94,26 +76,13 @@ public class BookOfIllagersScreen extends Screen {
         });
     }
 
-    private int left() {
-        return width / 2 - PAGE_WIDTH;
-    }
-
-    private int top() {
-        return (height - PAGE_HEIGHT) / 2;
-    }
-
     @Override
     protected void init() {
         if (factions == null) {
             factions = factions(client.world.getRegistryManager());
         }
         if (faction != null) {
-            addDrawableChild(new PageTurnWidget(left() + MARGIN, top() + PAGE_HEIGHT + 6, false,
-                    button -> show(spread > 0 ? faction : null, spread - 1), true));
-            if ((spread + 1) * 2 < faction.pages()) {
-                addDrawableChild(new PageTurnWidget(left() + 2 * PAGE_WIDTH - MARGIN - 23, top() + PAGE_HEIGHT + 6, true,
-                        button -> show(faction, spread + 1), true));
-            }
+            arrows(() -> show(spread > 0 ? faction : null, spread - 1), (spread + 1) * 2 < faction.pages() ? () -> show(faction, spread + 1) : null);
         }
     }
 
@@ -124,32 +93,14 @@ public class BookOfIllagersScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.renderBackground(context, mouseX, mouseY, delta);
-        int x = left(), y = top();
-        // Left page: the same page read right to left (a negative region width mirrors it), so both bindings meet at the spine.
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BookScreen.BOOK_TEXTURE, x, y, PAGE_U + PAGE_WIDTH, 0, PAGE_WIDTH, PAGE_HEIGHT, -PAGE_WIDTH, PAGE_HEIGHT, 256, 256);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BookScreen.BOOK_TEXTURE, x + PAGE_WIDTH, y, PAGE_U, 0, PAGE_WIDTH, PAGE_HEIGHT, PAGE_WIDTH, PAGE_HEIGHT, 256, 256);
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        links.clear();
-        int leftPage = left() + MARGIN, rightPage = left() + PAGE_WIDTH + MARGIN, y = top() + MARGIN;
+    protected void drawPages(DrawContext context, int leftPage, int rightPage, int y, int mouseX, int mouseY) {
         if (faction == null) {
             header(context, title, leftPage, y);
-            paragraph(context, INTRO, leftPage, y + 24, INK);
+            paragraph(context, Text.literal(INTRO), leftPage, y + 24, INK);
             header(context, Text.literal("Factions"), rightPage, y);
             int row = y + 24;
             for (Faction choice : factions) {
-                Link link = new Link(rightPage - 2, row - 2, TEXT_WIDTH + 4, 20, choice);
-                links.add(link);
-                if (link.contains(mouseX, mouseY)) {
-                    context.fill(link.x(), link.y(), link.x() + link.width(), link.y() + link.height(), HOVER);
-                }
-                context.drawItem(choice.icon(), rightPage, row);
-                line(context, Text.literal(choice.name()), rightPage + 20, row + 4, TEXT_WIDTH - 20, choice.colour());
+                link(context, rightPage, row, choice.icon(), Text.literal(choice.name()), choice.colour(), mouseX, mouseY, () -> show(choice, 0));
                 row += 22;
             }
             return;
@@ -162,7 +113,7 @@ public class BookOfIllagersScreen extends Screen {
     private void page(DrawContext context, int page, int x, int y) {
         if (page == 0) {
             header(context, Text.literal(faction.name()), x, y);
-            paragraph(context, faction.info(), x, y + 24, INK);
+            paragraph(context, Text.literal(faction.info()), x, y + 24, INK);
             return;
         }
         List<Rank> all = faction.ranks();
@@ -177,48 +128,8 @@ public class BookOfIllagersScreen extends Screen {
         for (Rank rank : ranks) {
             context.drawItem(rank.icon(), x, y);
             line(context, Text.literal(rank.name()).formatted(Formatting.BOLD), x + 20, y + 4, TEXT_WIDTH - 20, faction.colour());
-            y = paragraph(context, rank.description(), x, y + 19, INK) + 7;
+            y = paragraph(context, Text.literal(rank.description()), x, y + 19, INK) + 7;
         }
-    }
-
-    // A page title, centred, with a thin rule under it.
-    private void header(DrawContext context, Text text, int x, int y) {
-        line(context, text, x + Math.max(0, TEXT_WIDTH - textRenderer.getWidth(text)) / 2, y, TEXT_WIDTH, TITLE);
-        context.drawHorizontalLine(x + 8, x + TEXT_WIDTH - 8, y + 12, FAINT);
-    }
-
-    // One line of text, shrunk (kept vertically centred) when it's wider than 'width', so it stays on the page.
-    private void line(DrawContext context, Text text, int x, int y, int width, int colour) {
-        float scale = Math.min(1, (float) width / textRenderer.getWidth(text));
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(x, y + (1 - scale) * 4);
-        context.getMatrices().scale(scale, scale);
-        context.drawText(textRenderer, text, 0, 0, colour, false);
-        context.getMatrices().popMatrix();
-    }
-
-    // Small wrapped body text; returns the y below it.
-    private int paragraph(DrawContext context, String text, int x, int y, int colour) {
-        List<OrderedText> lines = textRenderer.wrapLines(Text.literal(text), (int) (TEXT_WIDTH / SMALL));
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(x, y);
-        context.getMatrices().scale(SMALL, SMALL);
-        for (int i = 0; i < lines.size(); i++) {
-            context.drawText(textRenderer, lines.get(i), 0, i * 10, colour, false);
-        }
-        context.getMatrices().popMatrix();
-        return y + (int) Math.ceil(lines.size() * 10 * SMALL);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        for (Link link : links) {
-            if (link.contains(mouseX, mouseY)) {
-                show(link.faction(), 0);
-                return true;
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private static List<Faction> factions(RegistryWrapper.WrapperLookup registries) {

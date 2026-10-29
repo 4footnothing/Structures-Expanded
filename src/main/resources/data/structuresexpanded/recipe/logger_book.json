@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "LEL",
+    "GGG"
+  ],
+  "key": {
+    "A": "minecraft:stone_axe",
+    "B": "minecraft:iron_axe",
+    "C": "minecraft:diamond_axe",
+    "L": "#minecraft:logs",
+    "E": "minecraft:book",
+    "G": "#minecraft:leaves"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:logger": 1
+      }
+    }
+  }
+}

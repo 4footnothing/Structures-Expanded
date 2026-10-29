@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DED",
+    "SID"
+  ],
+  "key": {
+    "A": "minecraft:stone_pickaxe",
+    "B": "minecraft:iron_pickaxe",
+    "C": "minecraft:diamond_pickaxe",
+    "D": "minecraft:diamond",
+    "E": "minecraft:book",
+    "S": "minecraft:stone",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:hasty": 1
+      }
+    }
+  }
+}

@@ -8,12 +8,12 @@
       "text": "Deforestation"
     },
     "description": {
-      "text": "Collect 100,000 logs"
+      "text": "Collect 25,000 logs"
     },
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": true
   },
   "criteria": {
     "step_1": {
@@ -46,5 +46,8 @@
     "step_10": {
       "trigger": "minecraft:impossible"
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/logger_3"]
   }
 }

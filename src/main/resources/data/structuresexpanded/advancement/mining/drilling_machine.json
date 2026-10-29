@@ -8,7 +8,7 @@
       "text": "Drilling Machine"
     },
     "description": {
-      "text": "Mine 50,000 blocks"
+      "text": "Mine 25,000 blocks"
     },
     "frame": "task",
     "show_toast": true,
@@ -46,5 +46,8 @@
     "step_10": {
       "trigger": "minecraft:impossible"
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/hasty_2"]
   }
 }
