@@ -23,6 +23,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
@@ -86,8 +87,39 @@ public class StructureBossDrops {
                     List.of(), null),
             IllagossaBoss.TAG, new Loot(List.of(new Drop(Items.TOTEM_OF_UNDYING, 1, 1), new Drop(Items.TNT, 6, 12),
                     new Drop(Items.TNT_MINECART, 1, 1), new Drop(Items.TNT_MINECART, 1, 1)), // minecarts don't stack: two drops
-                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)
+                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.LEVEL, 1, 1),
+                            new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)
     );
+
+    // One line of a boss's loot for the Book of Crafting and Brewery's Drops pages: the item and how many drop.
+    public record Shown(ItemStack stack, int min, int max) {
+    }
+
+    // What a boss drops (all of it, every kill); empty for a tag without loot here.
+    public static List<Shown> shown(RegistryWrapper.WrapperLookup registries, String tag) {
+        Loot loot = LOOT.get(tag);
+        List<Shown> shown = new ArrayList<>();
+        if (loot == null) {
+            return shown;
+        }
+        for (Drop drop : loot.items()) {
+            Shown last = shown.isEmpty() ? null : shown.getLast();
+            if (last != null && last.stack().isOf(drop.item())) { // two drops of one unstackable item (Illagossa's minecarts) show as one line
+                shown.set(shown.size() - 1, new Shown(last.stack(), last.min() + drop.min(), last.max() + drop.max()));
+            } else {
+                shown.add(new Shown(new ItemStack(drop.item()), drop.min(), drop.max()));
+            }
+        }
+        loot.books().forEach(books -> shown.add(new Shown(LevelFiveBooks.book(registries, books.enchantment(), books.level()), books.min(), books.max())));
+        if (loot.unique() != null) {
+            ItemStack.CODEC.parse(registries.getOps(JsonOps.INSTANCE), JsonParser.parseString(loot.unique())).result()
+                    .ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
+        }
+        if (tag.equals(IllagossaBoss.TAG)) {
+            LocatorBooks.stack(registries, IllagossaBoss.LOCATOR).ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
+        }
+        return shown;
+    }
 
     // True if the mob is a structure boss (its loot was dropped here instead). The Pupil's loot comes later, out of its ice cube (PupilDeath).
     public static boolean drop(ServerWorld world, MobEntity mob) {

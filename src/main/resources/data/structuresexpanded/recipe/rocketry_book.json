@@ -7,15 +7,7 @@
     "GGG"
   ],
   "key": {
-    "R": {
-      "fabric:type": "fabric:components",
-      "base": "minecraft:firework_rocket",
-      "components": {
-        "minecraft:fireworks": {
-          "flight_duration": 1
-        }
-      }
-    },
+    "R": "minecraft:firework_rocket",
     "E": "minecraft:elytra",
     "P": "minecraft:paper",
     "B": "minecraft:book",

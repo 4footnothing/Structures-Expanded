@@ -1,48 +1,23 @@
 {
   "parent": "structuresexpanded:outpost/enter_illager_camp",
   "display": {
-    "icon": { "id": "minecraft:iron_axe" },
-    "title": { "text": "Camp Cleared" },
-    "description": { "text": "Kill Alexnoseder and his beast" },
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "text": "Camp Cleared"
+    },
+    "description": {
+      "text": "Defeat every illager in the Illager Camp, Alexnoseder and his beast included"
+    },
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": true
   },
   "criteria": {
-    "alexnoseder": {
-      "trigger": "minecraft:player_killed_entity",
-      "conditions": {
-        "entity": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "minecraft:vindicator",
-              "nbt": "{Tags:[\"alexnoseder\"]}"
-            }
-          }
-        ]
-      }
-    },
-    "raverphalas": {
-      "trigger": "minecraft:player_killed_entity",
-      "conditions": {
-        "entity": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "minecraft:ravager",
-              "nbt": "{Tags:[\"raverphalas\"]}"
-            }
-          }
-        ]
-      }
+    "cleared": {
+      "trigger": "minecraft:impossible"
     }
-  },
-  "requirements": [
-    ["alexnoseder"],
-    ["raverphalas"]
-  ]
+  }
 }

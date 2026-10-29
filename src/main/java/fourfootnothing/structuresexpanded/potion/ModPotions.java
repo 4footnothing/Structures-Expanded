@@ -51,8 +51,9 @@ public class ModPotions {
         return register(id, "copper_cure", ModEffects.COPPER_CURE, seconds);
     }
 
+    // No particles round the drinker (AbstractClientPlayerEntityMixin keeps never-ending Speed off the FOV too).
     private static RegistryEntry<Potion> forever(String id, RegistryEntry<StatusEffect> effect) {
-        return Registry.registerReference(Registries.POTION, Identifier.of("structuresexpanded", id), new Potion(id, new StatusEffectInstance(effect, StatusEffectInstance.INFINITE)));
+        return Registry.registerReference(Registries.POTION, Identifier.of("structuresexpanded", id), new Potion(id, new StatusEffectInstance(effect, StatusEffectInstance.INFINITE, 0, false, false, true)));
     }
 
     // name = the shared translation name (item.minecraft.potion.effect.<name>).
