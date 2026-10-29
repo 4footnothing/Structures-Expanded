@@ -8,12 +8,12 @@
       "text": "No More Trees"
     },
     "description": {
-      "text": "Collect 1,000,000 logs"
+      "text": "Collect 50,000 logs"
     },
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": true
   },
   "criteria": {
     "step_1": {
@@ -46,5 +46,8 @@
     "step_10": {
       "trigger": "minecraft:impossible"
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/logger_4"]
   }
 }

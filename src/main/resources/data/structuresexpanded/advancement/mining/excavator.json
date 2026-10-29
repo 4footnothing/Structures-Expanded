@@ -8,7 +8,7 @@
       "text": "Excavator"
     },
     "description": {
-      "text": "Mine 500,000 blocks"
+      "text": "Mine 50,000 blocks"
     },
     "frame": "goal",
     "show_toast": true,
@@ -46,5 +46,8 @@
     "step_10": {
       "trigger": "minecraft:impossible"
     }
+  },
+  "rewards": {
+    "loot": ["structuresexpanded:reward/hasty_3"]
   }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "SGS",
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:carrot",
+    "S": "minecraft:sugar",
+    "G": "minecraft:golden_carrot"
+  },
+  "result": {
+    "id": "structuresexpanded:boosted_carrot",
+    "count": 1
+  }
+}

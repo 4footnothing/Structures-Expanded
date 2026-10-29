@@ -53,12 +53,12 @@ public class ProgressAdvancements {
 
     private static final List<Goal> ALL = List.of(
             new Goal("outpost/fertilizing_business", FERTILIZED, 1_000),
-            new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 100_000),
-            new Goal("collection/no_more_trees", LOGS, 1_000_000),
+            new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 25_000),
+            new Goal("collection/no_more_trees", LOGS, 50_000),
             new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_partner", LANCASTER_TRADES, 75),
             new Goal("potion/freeze_dont_move", TIME_FROZEN, 60),
-            new Goal("mining/drilling_machine", BLOCKS_MINED, 50_000), new Goal("mining/excavator", BLOCKS_MINED, 500_000),
-            new Goal("mining/tunnel_borer", BLOCKS_MINED, 5_000_000),
+            new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
+            new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
             new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 50_000, CM),
             new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
@@ -123,7 +123,8 @@ public class ProgressAdvancements {
         player.increaseStat(LANCASTER_TRADES, 1);
     }
 
-    // A loot chest (or barrel...) opened for the first time (PlayerGeneratesContainerLootCriterionMixin).
+    // A loot chest (or barrel...) opened for the first time (PlayerGeneratesContainerLootCriterionMixin), or a structure chest / barrel
+    // with items placed in its template (LockableContainerBlockEntityMixin).
     public static void chestLooted(ServerPlayerEntity player) {
         player.increaseStat(CHESTS_LOOTED, 1);
     }
@@ -179,7 +180,8 @@ public class ProgressAdvancements {
         }
     }
 
-    private static boolean done(ServerPlayerEntity player, String path) {
+    // path: one of ours, e.g. "explorer/teleporter" (also used for unlocked enchantment levels and brews).
+    public static boolean done(ServerPlayerEntity player, String path) {
         AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Structuresexpanded.id(path));
         return advancement != null && player.getAdvancementTracker().getProgress(advancement).isDone();
     }

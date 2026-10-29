@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RER",
+    "PBP",
+    "GGG"
+  ],
+  "key": {
+    "R": {
+      "fabric:type": "fabric:components",
+      "base": "minecraft:firework_rocket",
+      "components": {
+        "minecraft:fireworks": {
+          "flight_duration": 1
+        }
+      }
+    },
+    "E": "minecraft:elytra",
+    "P": "minecraft:paper",
+    "B": "minecraft:book",
+    "G": "minecraft:gunpowder"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:rocketry": 1
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@
   ],
   "key": {
     "B": "minecraft:book",
-    "C": "minecraft:crossbow"
+    "C": "minecraft:wooden_sword"
   },
   "result": {
     "id": "structuresexpanded:book_of_illagers",

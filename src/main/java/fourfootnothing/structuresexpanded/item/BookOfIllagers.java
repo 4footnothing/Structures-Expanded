@@ -10,7 +10,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Rarity;
 
-// The Book of Factions (id book_of_illagers): crafted from a book and 4 crossbows; the Factions advancement unlocks the recipe and
+// The Book of Factions (id book_of_illagers): crafted from a book and 4 wooden swords; the Factions advancement unlocks the recipe and
 // gives one (function give_book_of_factions).
 // Using it opens the illager guide (client/BookOfIllagersScreen); the item itself does nothing on the server.
 public class BookOfIllagers {

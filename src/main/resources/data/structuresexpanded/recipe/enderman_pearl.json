@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ECE",
+    "OPO",
+    "ECE"
+  ],
+  "key": {
+    "E": "minecraft:ender_eye",
+    "C": "minecraft:end_crystal",
+    "O": "minecraft:obsidian",
+    "P": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "structuresexpanded:enderman_pearl",
+    "count": 1
+  }
+}
