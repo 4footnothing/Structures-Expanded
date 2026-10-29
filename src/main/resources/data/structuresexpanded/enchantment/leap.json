@@ -3,7 +3,7 @@
     "translate": "enchantment.structuresexpanded.leap"
   },
   "supported_items": "#minecraft:enchantable/leg_armor",
-  "weight": 1,
+  "weight": 2,
   "max_level": 3,
   "min_cost": {
     "base": 10,
@@ -24,7 +24,11 @@
         "attribute": "minecraft:jump_strength",
         "amount": {
           "type": "minecraft:lookup",
-          "values": [0.1306, 0.2533, 0.3664],
+          "values": [
+            0.1306,
+            0.2533,
+            0.3664
+          ],
           "fallback": 0.3664
         },
         "operation": "add_multiplied_base"

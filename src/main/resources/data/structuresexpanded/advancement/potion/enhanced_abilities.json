@@ -1,0 +1,28 @@
+{
+  "parent": "structuresexpanded:potion/potion_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "custom_color": 16766720
+        }
+      }
+    },
+    "title": {
+      "text": "Enhanced Abilities"
+    },
+    "description": {
+      "text": "Have Everlasting Speed and Rower at the same time"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "lifelong": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -17,10 +17,12 @@ import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.effect.HeatedUp;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
+import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffect;
@@ -35,6 +37,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
@@ -87,6 +90,14 @@ public abstract class LivingEntityMixin {
     private void structuresexpanded$restoreCurses(CallbackInfoReturnable<Boolean> cir, @Share("curses") LocalRef<List<StatusEffectInstance>> kept) {
         for (StatusEffectInstance curse : kept.get()) {
             ((LivingEntity) (Object) this).addStatusEffect(new StatusEffectInstance(curse));
+        }
+    }
+
+    // Frog Legs (Leap): the server sees a player's jump here.
+    @Inject(method = "jump", at = @At("HEAD"))
+    private void structuresexpanded$frogLegs(CallbackInfo ci) {
+        if ((Object) this instanceof ServerPlayerEntity player) {
+            Leap.jumped(player);
         }
     }
 

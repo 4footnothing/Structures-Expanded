@@ -145,6 +145,9 @@ public class ScoutParties {
                     if (faction != null) {
                         grant(player, "faction/factions", "seen");
                         grant(player, faction, "seen"); // The Blues / The Reds / The Greens
+                        if (NaturesFollowers.isFollower(mob)) {
+                            grant(player, "faction/youre_glowing", "seen"); // every follower so far is a Glow Berry Follower
+                        }
                     }
                 }
             }

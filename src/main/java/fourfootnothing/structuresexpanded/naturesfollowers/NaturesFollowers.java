@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
@@ -18,6 +19,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.Brightness;
 import net.minecraft.entity.decoration.DisplayEntity;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -30,6 +32,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -37,6 +41,7 @@ import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.AffineTransformation;
 import org.joml.Vector3f;
 
+import java.util.List;
 import java.util.Set;
 
 // The glow berry Nature's Followers: zombies tagged natures_followers_glow-berry or natures_followers_glow_berry (the house's own, placed
@@ -46,6 +51,8 @@ import java.util.Set;
 // (their drops: loot_table/entities/natures_followers_glow_berry), 2x zombie health. Burning arrows and Fire Aspect hits do
 // 2x damage to them (LivingEntityMixin); their hits make players glow; their boots fertilise like a player's; hitting them sounds like
 // breaking leaves; each wears a glowing glow berry (an item display riding it) over its helmet.
+// 1% drop a Glow Berry Helmet (custom data structuresexpanded:glow_berry_helmet): a player wearing it gets the same berry over
+// their head and Health Boost I + Regeneration I for as long as it's on (infinite + ambient, which marks them as the helmet's).
 public class NaturesFollowers {
 
     private static final Set<String> TAGS = Set.of("natures_followers_glow-berry", "natures_followers_glow_berry");
@@ -58,6 +65,8 @@ public class NaturesFollowers {
     private static final float FIRE_MULTIPLIER = 2.0F;
     private static final String CROWN_TAG = "natures_followers_crown";
     private static final float CROWN_SIZE = 0.5F, CROWN_LIFT = 0.3F;
+    private static final String HELMET = "structuresexpanded:glow_berry_helmet";
+    private static final List<RegistryEntry<StatusEffect>> HELMET_EFFECTS = List.of(StatusEffects.HEALTH_BOOST, StatusEffects.REGENERATION);
 
     public static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
@@ -72,7 +81,10 @@ public class NaturesFollowers {
                     crown(world, zombie);
                 }
             }
-            // a crown left behind (its zombie died, was removed or converted) goes too
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                helmet(world, player);
+            }
+            // a crown left behind (its zombie or player died, was removed or converted) goes too
             world.getEntitiesByType(TypeFilter.instanceOf(DisplayEntity.ItemDisplayEntity.class), display -> display.getCommandTags().contains(CROWN_TAG)
                     && !display.hasVehicle()).forEach(Entity::discard);
         });
@@ -87,17 +99,37 @@ public class NaturesFollowers {
         });
     }
 
+    // A player's Glow Berry Helmet: the crown and its two effects while worn, both gone once it's off.
+    private static void helmet(ServerWorld world, ServerPlayerEntity player) {
+        NbtComponent data = player.getEquippedStack(EquipmentSlot.HEAD).get(DataComponentTypes.CUSTOM_DATA);
+        boolean worn = data != null && data.contains(HELMET) && player.isAlive() && !player.isSpectator();
+        List<Entity> crowns = player.getPassengerList().stream().filter(passenger -> passenger.getCommandTags().contains(CROWN_TAG)).toList();
+        if (!worn) {
+            crowns.forEach(Entity::discard);
+        } else if (crowns.isEmpty()) {
+            crown(world, player);
+        }
+        for (RegistryEntry<StatusEffect> type : HELMET_EFFECTS) {
+            StatusEffectInstance effect = player.getStatusEffect(type);
+            if (worn && effect == null) {
+                player.addStatusEffect(new StatusEffectInstance(type, StatusEffectInstance.INFINITE, 0, true, false, true));
+            } else if (!worn && effect != null && effect.isInfinite() && effect.isAmbient()) {
+                player.removeStatusEffect(type);
+            }
+        }
+    }
+
     // A glowing glow berry riding on the head, just above the helmet; it faces whoever looks at it.
-    private static void crown(ServerWorld world, ZombieEntity zombie) {
+    private static void crown(ServerWorld world, LivingEntity wearer) {
         DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
         display.setItemStack(new ItemStack(Items.GLOW_BERRIES));
         display.setTransformation(new AffineTransformation(new Vector3f(0, CROWN_LIFT, 0), null, new Vector3f(CROWN_SIZE, CROWN_SIZE, CROWN_SIZE), null));
         display.setBillboardMode(DisplayEntity.BillboardMode.VERTICAL);
         display.setBrightness(new Brightness(15, 15));
         display.addCommandTag(CROWN_TAG);
-        display.refreshPositionAndAngles(zombie.getX(), zombie.getY() + zombie.getHeight(), zombie.getZ(), 0, 0);
+        display.refreshPositionAndAngles(wearer.getX(), wearer.getY() + wearer.getHeight(), wearer.getZ(), 0, 0);
         world.spawnEntity(display);
-        display.startRiding(zombie, true);
+        display.startRiding(wearer, true);
     }
 
     public static boolean isFollower(Entity entity) {

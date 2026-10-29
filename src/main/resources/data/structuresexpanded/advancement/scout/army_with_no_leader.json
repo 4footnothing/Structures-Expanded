@@ -1,0 +1,74 @@
+{
+  "parent": "structuresexpanded:scout/air_superiority",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_banner",
+      "components": {
+        "minecraft:banner_patterns": [
+          {
+            "pattern": "minecraft:skull",
+            "color": "black"
+          },
+          {
+            "pattern": "minecraft:triangles_bottom",
+            "color": "black"
+          },
+          {
+            "pattern": "minecraft:triangles_top",
+            "color": "black"
+          }
+        ]
+      }
+    },
+    "title": {
+      "text": "Army With No Leader"
+    },
+    "description": {
+      "text": "Defeat Alexnoseder and his beast"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "alexnoseder": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:vindicator",
+              "nbt": "{Tags:[\"alexnoseder\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "raverphalas": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:ravager",
+              "nbt": "{Tags:[\"raverphalas\"]}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "alexnoseder"
+    ],
+    [
+      "raverphalas"
+    ]
+  ]
+}

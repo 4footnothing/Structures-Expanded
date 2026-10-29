@@ -388,7 +388,7 @@
   "enchantment.structuresexpanded.rocketry": "Rocketry",
   "item.structuresexpanded.boosted_carrot": "Boosted Carrot",
   "item.structuresexpanded.enderman_pearl": "Enderman Pearl",
-  "item.structuresexpanded.book_of_crafting_and_brewery": "Book of Crafting and Brewery",
+  "item.structuresexpanded.book_of_crafting": "Book of Crafting and Brewery",
   "effect.structuresexpanded.rower": "Rower",
   "item.minecraft.potion.effect.everlasting_speed": "Everlasting Speed",
   "item.minecraft.splash_potion.effect.everlasting_speed": "Splash Everlasting Speed",
@@ -397,5 +397,15 @@
   "item.minecraft.potion.effect.rower": "Rower",
   "item.minecraft.splash_potion.effect.rower": "Splash Rower",
   "item.minecraft.lingering_potion.effect.rower": "Lingering Rower",
-  "item.minecraft.tipped_arrow.effect.rower": "Arrow of Rowing"
+  "item.minecraft.tipped_arrow.effect.rower": "Arrow of Rowing",
+  "effect.structuresexpanded.copper_cure.when_applied": "Degradation can't wear down your gear",
+  "effect.structuresexpanded.heated_up.when_applied": "Can't freeze, melts snow, lights your way",
+  "effect.structuresexpanded.negotiator.when_applied": "Villager trades 25% cheaper",
+  "effect.structuresexpanded.rower.when_applied": "Boats you row go 1.5x as fast",
+  "effect.structuresexpanded.degradation.when_applied": "Can't mine, gear wears down",
+  "effect.structuresexpanded.freeze.when_applied": "Frozen in place",
+  "effect.structuresexpanded.bad_dealer.when_applied": "Nobody will trade with you",
+  "effect.structuresexpanded.natures_wrath.when_applied": "Hurts and slows you on nature",
+  "effect.structuresexpanded.alexnoseders_revenge.when_applied": "Entering a village starts a revenge raid",
+  "effect.structuresexpanded.illusioners_revenge.when_applied": "Entering a village starts a revenge raid"
 }

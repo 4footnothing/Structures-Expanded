@@ -151,8 +151,7 @@ public class BookOfIllagersScreen extends GuideBookScreen {
                         new Rank(new ItemStack(Items.ICE), "Illusioner's Pupil", "A young evoker, tutored by the Illusioner."),
                         new Rank(blue.copy(), "Warlock", "The Illusioner themself."))),
                 new Faction("Nature's Followers", GREEN, banner(registries, GREEN_BANNER), GREEN_INFO, "Sects", List.of(
-                        new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."),
-                        new Rank(new ItemStack(Items.COPPER_INGOT), "Copper Creatures", "Mobs who previously praised the utility of copper, now cursed by its degrading effects."))));
+                        new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."))));
     }
 
     private static ItemStack banner(RegistryWrapper.WrapperLookup registries, String json) {

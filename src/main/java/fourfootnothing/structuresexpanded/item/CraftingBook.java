@@ -14,7 +14,7 @@ import net.minecraft.util.Rarity;
 // client/screen/CraftingBookScreen (every custom recipe and brew, and the advancement that unlocks it); nothing happens on the server.
 public class CraftingBook {
 
-    public static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("book_of_crafting_and_brewery"));
+    public static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("book_of_crafting"));
     public static final Item ITEM = new Item(new Item.Settings().registryKey(KEY).maxCount(1).rarity(Rarity.UNCOMMON));
 
     public static void register() {
