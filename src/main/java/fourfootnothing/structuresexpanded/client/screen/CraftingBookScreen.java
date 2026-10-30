@@ -17,6 +17,7 @@ import fourfootnothing.structuresexpanded.enchant.Featherweight;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
+import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.LoggerEnchant;
 import fourfootnothing.structuresexpanded.enchant.Replant;
@@ -299,7 +300,9 @@ public class CraftingBookScreen extends GuideBookScreen {
                         levels(registries, "Fertilizer II - IV", Fertiliser.KEY, 4, null),
                         recipe(registries, "replant_book", null),
                         levels(registries, "Replant II - III", Replant.KEY, 3, null),
-                        recipe(registries, "leap_book", null), recipe(registries, "random_tip_book", null))),
+                        recipe(registries, "leap_book", null),
+                        levels(registries, "Leap II - III", Leap.KEY, 3, null),
+                        recipe(registries, "random_tip_book", null))),
                 new Kind("Items", List.of(
                         recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "boosted_carrot", "explorer/giddy_up"),
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "iceolite_block", null),
@@ -355,7 +358,7 @@ public class CraftingBookScreen extends GuideBookScreen {
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
         pages.addAll(rowPages("Witch", List.of(new Row(List.of(book(registries, Fertiliser.KEY, 1)), Text.literal("Fertilizer I: 1-3"))),
                 "Witches killed inside the Witches Tree."));
-        pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%, +1% per Looting level"))),
+        pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
                 "Killed by a player."));
         pages.addAll(rowPages("Scout Evoker", List.of(new Row(List.of(book(registries, Featherweight.KEY, 1)), Text.literal("Featherweight: 1"))),
                 "The evoker of an Illusioner's scout party."));

@@ -205,6 +205,7 @@ public class CoppercaOrbitEvents {
         ServerTickEvents.END_SERVER_TICK.register(CoppercaOrbitEvents::serverTick);
         CoppercaFightEffects.register();
         CoppercaHiddenGear.register();
+        CoppercaRooftop.register();
         CoppercaMusic.register();
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CoppercaRipple.revertAll(); // never leave ripple copper behind
@@ -238,6 +239,7 @@ public class CoppercaOrbitEvents {
             CoppercaSkyDrops.worldTick(world);
             CoppercaCrush.worldTick(world);
             CoppercaRipple.tick(world);
+            CoppercaRooftop.worldTick(world);
             if (sweep) {
                 sweepOrphans(world);
             }
@@ -457,6 +459,7 @@ public class CoppercaOrbitEvents {
             lastWatched.remove(uuid);
             return;
         }
+        CoppercaRooftop.tick(world, copperca);
         if (resetIfUnwatched(world, copperca)) {
             return;
         }
@@ -579,6 +582,7 @@ public class CoppercaOrbitEvents {
     private static void resetFight(ServerWorld world, SkeletonEntity copperca) {
         UUID uuid = copperca.getUuid();
         cleanup(world, copperca); // orbs, trials (shows him again), ring, attacks, flight home, boss music
+        CoppercaRooftop.reset(world, copperca);
         shieldBroken.remove(uuid);
         copperca.removeCommandTag(PHASE_THREE_TAG);
         copperca.setNoGravity(false);
@@ -832,6 +836,7 @@ public class CoppercaOrbitEvents {
         triggerShieldBreakBurst(world, copperca.getPos());
         CoppercaTempleRestore.restoreStage(world, copperca, Oxidizable.OxidationLevel.EXPOSED); // exposed -> waxed copper
         CoppercaRipple.start(world, copperca.getPos());
+        CoppercaRooftop.start(world, copperca);
     }
 
     // ---------- phase 1 -> 2 animation ----------

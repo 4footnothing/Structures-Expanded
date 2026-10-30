@@ -20,14 +20,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-// The Illusioner's Pupil dies: everyone on the circle is pulled back onto the tower, an ice cube rises from the middle and draws
+// The Illusioner's Pupil dies: everyone on the circle is pulled back onto the tower and kept there, an ice cube rises from the middle and draws
 // the circle in ring by ring until it's gone, then bursts into the loot (next to the nearest player) and 50 levels of XP,
 // and the tower's roof builds itself back layer by layer.
 final class PupilDeath {
 
     private static final int PULL_END = 30, RISE_TICKS = 30, RING_TICKS = 2, SHAKE_TICKS = 20, REBUILD_DELAY = 20, LAYER_TICKS = 2;
     private static final float CUBE_START = 1F, CUBE_END = 3.2F;
-    private static final double CUBE_HEIGHT = 3, LOOT_DISTANCE = 2.5;
+    private static final double CUBE_HEIGHT = 3, LOOT_DISTANCE = 2.5, PULL_DISTANCE = 3;
     private static final int XP = 5345; // level 0 -> 50
 
     private static final class Ending {
@@ -50,11 +50,24 @@ final class PupilDeath {
 
     static void start(ServerWorld world, PupilArena arena, String tag) {
         for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 24)) {
-            Vec3d spot = arena.towerSpot(player.getPos(), 3);
-            PupilPull.start(player, 0.9, new Vec3d(player.getX(), Math.max(player.getY(), spot.y + 1.5), player.getZ()), spot.add(0, 1, 0), spot);
+            pullIn(player, arena);
         }
         CoppercaDisplays.playSound(world, arena.centre, "minecraft:entity.evoker.death", 3F, 0.6F);
         ENDINGS.add(new Ending(world, arena, tag));
+    }
+
+    private static void pullIn(ServerPlayerEntity player, PupilArena arena) {
+        Vec3d spot = arena.towerSpot(player.getPos(), PULL_DISTANCE);
+        PupilPull.start(player, 0.9, new Vec3d(player.getX(), Math.max(player.getY(), spot.y + 1.5), player.getZ()), spot.add(0, 1, 0), spot);
+    }
+
+    // Until the circle is gone, anyone walking back out onto it is pulled in again.
+    private static void keepIn(ServerWorld world, PupilArena arena) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 24)) {
+            if (!PupilPull.isPulled(player) && arena.onCircle(player.getPos()) && arena.horizontalDistance(player.getPos()) > PULL_DISTANCE + 1) {
+                pullIn(player, arena);
+            }
+        }
     }
 
     static void tick(ServerWorld world) {
@@ -80,6 +93,9 @@ final class PupilDeath {
         int age = ++ending.age;
         PupilArena arena = ending.arena;
         Vec3d bottom = arena.surface(arena.centre.x, arena.centre.z);
+        if (ending.ring >= 1) {
+            keepIn(world, arena);
+        }
         if (age == PULL_END) {
             ending.cube = CoppercaDisplays.summonBlock(world, bottom, Blocks.ICE.getDefaultState(), PupilBoss.FX_TAG, cubeTransform(CUBE_START, 0), 1);
             CoppercaDisplays.animate(world, ending.cube, cubeTransform(CUBE_START, CUBE_HEIGHT), RISE_TICKS);

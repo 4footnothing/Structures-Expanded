@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.AffineTransformation;
@@ -15,7 +16,8 @@ import java.util.Map;
 import java.util.UUID;
 
 // Nature's Wrath grabbing: while the effect hurts someone standing on nature, an upside-down glow berry vine tip (no berries) grows
-// out of the ground round their feet and follows them; it goes as soon as they're off nature or the effect ends.
+// out of the ground round their feet; it goes as soon as they're off nature or the effect ends. The display rides them, so every
+// client moves it with them (teleporting it from the server always lagged behind); it's shifted down from their head to their feet.
 public class NaturesWrathVines {
 
     private static final String TAG = "natures_wrath_vine";
@@ -23,7 +25,7 @@ public class NaturesWrathVines {
     private static final float SIZE = 1.0F, SPROUT = 0.05F;
     private static final int GROW_TICKS = 6;
 
-    private record Vine(ServerWorld world, UUID display, long lastGrab) {
+    private record Vine(ServerWorld world, UUID display, long lastGrab, float rideHeight) {
     }
 
     private static final Map<UUID, Vine> VINES = new HashMap<>(); // grabbed entity -> its vine
@@ -42,21 +44,34 @@ public class NaturesWrathVines {
     // Called every tick the effect holds them on nature.
     public static void grab(ServerWorld world, LivingEntity entity) {
         Vine vine = VINES.get(entity.getUuid());
-        if (vine != null && vine.world() == world) {
-            CoppercaDisplays.move(world, vine.display(), entity.getPos());
-            VINES.put(entity.getUuid(), new Vine(world, vine.display(), world.getTime()));
+        Entity display = vine == null ? null : world.getEntity(vine.display());
+        if (display != null && display.getVehicle() == entity) {
+            float height = rideHeight(entity, display);
+            if (Math.abs(height - vine.rideHeight()) > 0.01F) { // sneaking or swimming changes where riders sit
+                CoppercaDisplays.animate(world, vine.display(), upsideDown(SIZE, height), 1);
+            }
+            VINES.put(entity.getUuid(), new Vine(world, vine.display(), world.getTime(), height));
             return;
         }
         if (vine != null) {
             CoppercaDisplays.discard(vine.world(), vine.display());
         }
-        UUID display = CoppercaDisplays.summonBlock(world, entity.getPos(), VINE, TAG, upsideDown(SPROUT), 1);
-        CoppercaDisplays.animate(world, display, upsideDown(SIZE), GROW_TICKS);
-        VINES.put(entity.getUuid(), new Vine(world, display, world.getTime()));
+        UUID id = CoppercaDisplays.summonBlock(world, entity.getPos(), VINE, TAG, upsideDown(SPROUT, 0), 1);
+        display = world.getEntity(id);
+        display.startRiding(entity, true);
+        float height = rideHeight(entity, display);
+        CoppercaDisplays.animate(world, id, upsideDown(SIZE, height), GROW_TICKS);
+        VINES.put(entity.getUuid(), new Vine(world, id, world.getTime(), height));
     }
 
-    // Flipped over (tip pointing up), standing on the display's position and centred on it.
-    private static AffineTransformation upsideDown(float size) {
-        return new AffineTransformation(new Vector3f(-size / 2, size, size / 2), new Quaternionf().rotateX((float) Math.PI), new Vector3f(size), null);
+    // How far above their feet a rider sits.
+    private static float rideHeight(LivingEntity entity, Entity display) {
+        entity.updatePassengerPosition(display);
+        return (float) (display.getY() - entity.getY());
+    }
+
+    // Flipped over (tip pointing up), standing on their feet and centred on them.
+    private static AffineTransformation upsideDown(float size, float rideHeight) {
+        return new AffineTransformation(new Vector3f(-size / 2, size - rideHeight, size / 2), new Quaternionf().rotateX((float) Math.PI), new Vector3f(size), null);
     }
 }
