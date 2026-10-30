@@ -1,6 +1,9 @@
 package fourfootnothing.structuresexpanded.world;
 
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
@@ -17,11 +20,15 @@ import net.minecraft.world.gen.structure.Structure;
 import java.util.Map;
 
 // Keeps worldgen trees from growing into (or being cut off by) Structures Expanded structures.
+// The Copper Temple is the exception: its grass is meant to grow over like the jungle around it (ChunkRegionMixin), except the open
+// middle, which is his arena.
 public class StructureClearance {
 
     private static final int TREE_RADIUS = 5;  // how far a crown can spread from its trunk
     private static final int TREE_HEIGHT = 16;
     private static final int MARGIN = 1;       // extra gap around the structure
+    private static final int TEMPLE_ARENA_INSET = 8; // the open middle starts this far in from the temple's sides
+    private static final RegistryKey<Structure> COPPER_TEMPLE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("copper_temple"));
     private static final ThreadLocal<Boolean> ALLOWED = ThreadLocal.withInitial(() -> false);
 
     // Trees a structure grows on purpose (LushSurroundingsPiece) aren't kept out.
@@ -36,7 +43,7 @@ public class StructureClearance {
 
     // True if a tree at this spot (during world generation) could overlap one of our structures. Saplings are never blocked.
     public static boolean blocksTree(StructureWorldAccess world, BlockPos origin) {
-        if (ALLOWED.get() || !(world instanceof ChunkRegion region)) {
+        if (ALLOWED.get() || !(world instanceof ChunkRegion region) || growsOnTemple(region, origin.getX(), origin.getZ())) {
             return false;
         }
         BlockBox tree = new BlockBox(origin.getX() - TREE_RADIUS, origin.getY(), origin.getZ() - TREE_RADIUS,
@@ -52,9 +59,35 @@ public class StructureClearance {
         return false;
     }
 
+    // This column is on a Copper Temple, outside its open middle.
+    public static boolean growsOnTemple(ChunkRegion region, int x, int z) {
+        Map<Structure, LongSet> references = region.getChunk(x >> 4, z >> 4).getStructureReferences();
+        if (references.isEmpty()) {
+            return false;
+        }
+        Structure temple = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(COPPER_TEMPLE);
+        LongSet starts = references.get(temple);
+        if (starts == null) {
+            return false;
+        }
+        for (long startChunk : starts) {
+            StructureStart start = getStart(region, startChunk, temple);
+            if (start != null) {
+                for (StructurePiece piece : start.getChildren()) {
+                    BlockBox box = piece.getBoundingBox();
+                    if (x >= box.getMinX() && x <= box.getMaxX() && z >= box.getMinZ() && z <= box.getMaxZ()) {
+                        return x < box.getMinX() + TEMPLE_ARENA_INSET || x > box.getMaxX() - TEMPLE_ARENA_INSET
+                                || z < box.getMinZ() + TEMPLE_ARENA_INSET || z > box.getMaxZ() - TEMPLE_ARENA_INSET;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     // A chunk lists every structure whose bounds reach into it; check those bounds against the tree.
     private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree) {
-        for (Map.Entry<Structure, it.unimi.dsi.fastutil.longs.LongSet> entry : chunk.getStructureReferences().entrySet()) {
+        for (Map.Entry<Structure, LongSet> entry : chunk.getStructureReferences().entrySet()) {
             Identifier id = structures.getId(entry.getKey());
             if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
                 continue; // fallen logs belong among trees, like vanilla's
