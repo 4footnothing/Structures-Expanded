@@ -15,7 +15,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-// Phase 1 (once engaged): 5 copper skeletons every 15s, max 10. Phase 4: 6 every 10s, max 12. Evoker sounds on cast and summon.
+// Phase 1 (once engaged): 5 copper skeletons, phases 4-5: 6, one lot at a time: the next comes once the interval (15s / 10s) is over
+// and the last lot is dead. Evoker sounds on cast and summon.
 public class CoppercaMinions {
 
     public static final String MINION_TAG = "copperca_minion";
@@ -23,11 +24,11 @@ public class CoppercaMinions {
     private static final int CAST_TICKS = 30; // cast sound -> skeletons appear
     private static final int SUMMON_INTERVAL = 300;
     private static final int MINIONS_PER_SUMMON = 5;
-    private static final int MAX_MINIONS = 10;
     private static final int SUMMON_INTERVAL_PHASE_FOUR = 200;
     private static final int MINIONS_PER_SUMMON_PHASE_FOUR = 6;
-    private static final int MAX_MINIONS_PHASE_FOUR = 12;
+    private static final int LAST_LOT_CHECK = 20;
     private static final double SUMMON_RADIUS = 3.0;
+    private static final double MINION_RANGE = 48.0, MINION_HEIGHT = 8.0; // ones left below the rooftop can't reach anyone, so they don't hold up the next lot
     private static final int LEATHER_COLOR = 2651988;
     private static final int[] FLOOR_SEARCH = {0, 1, -1, 2, -2, 3, -3};
     private static final BlockStateParticleEffect COPPER_BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COPPER_BLOCK.getDefaultState());
@@ -58,12 +59,12 @@ public class CoppercaMinions {
             if (++summoner.timer < (phaseFour ? SUMMON_INTERVAL_PHASE_FOUR : SUMMON_INTERVAL)) {
                 return;
             }
-            summoner.timer = 0;
-            int room = (phaseFour ? MAX_MINIONS_PHASE_FOUR : MAX_MINIONS) - countMinions(world, copperca);
-            if (room <= 0) {
+            if (minionsLeft(world, copperca)) {
+                summoner.timer -= LAST_LOT_CHECK;
                 return;
             }
-            summoner.spots = findSpots(world, copperca.getPos(), Math.min(room, phaseFour ? MINIONS_PER_SUMMON_PHASE_FOUR : MINIONS_PER_SUMMON), SUMMON_RADIUS);
+            summoner.timer = 0;
+            summoner.spots = findSpots(world, copperca.getPos(), phaseFour ? MINIONS_PER_SUMMON_PHASE_FOUR : MINIONS_PER_SUMMON, SUMMON_RADIUS);
             summoner.castAge = 0;
             CoppercaDisplays.playSound(world, copperca.getPos(), "minecraft:entity.evoker.prepare_attack", 1.0F, 0.9F);
             return;
@@ -134,9 +135,9 @@ public class CoppercaMinions {
         return new Vec3d(x, y, z);
     }
 
-    private static int countMinions(ServerWorld world, LivingEntity copperca) {
-        return world.getEntitiesByType(EntityType.SKELETON, new Box(copperca.getBlockPos()).expand(48),
-                skeleton -> skeleton.isAlive() && skeleton.getCommandTags().contains(MINION_TAG)).size();
+    private static boolean minionsLeft(ServerWorld world, LivingEntity copperca) {
+        return !world.getEntitiesByType(EntityType.SKELETON, new Box(copperca.getBlockPos()).expand(MINION_RANGE, MINION_HEIGHT, MINION_RANGE),
+                skeleton -> skeleton.isAlive() && skeleton.getCommandTags().contains(MINION_TAG)).isEmpty();
     }
 
     private static String fmt(double value) {
