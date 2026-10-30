@@ -17,6 +17,7 @@
 		"entity.EndermanPickUpBlockGoalMixin",
 		"entity.EntityMixin",
 		"entity.EvokerFangsEntityMixin",
+		"world.ChunkRegionMixin",
 		"world.ExplosionImplMixin",
 		"entity.FireworkRocketEntityMixin",
 		"screen.ForgingScreenHandlerAccessor",

@@ -362,6 +362,9 @@ public class CoppercaOrbitEvents {
                 stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(ARMOR_COPPER_COLOR));
             }
         }
+        // the temple cleans up as the orbs go; the slam does the last stage
+        CoppercaTempleRestore.restoreStage(world, copperca, Oxidizable.OxidationLevel.OXIDIZED);
+        CoppercaTempleRestore.restoreStage(world, copperca, Oxidizable.OxidationLevel.WEATHERED);
         shieldBroken.add(copperca.getUuid());
         startTransition(world, copperca);
     }
