@@ -44,7 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-// Copperca fight controller. Phase 1: above 50%. Phase 2: three orbs + trials (immune). Phase 3: rod ring + lightning. Phase 4: from 25%.
+// Copperca fight controller. Phase 1: above 75%. Phase 2: three orbs + trials (immune). Phase 3: rod ring + lightning, on the rooftop. Phase 4: from 50%. Phase 5: from 25%, phase 4 + the guards.
 public class CoppercaOrbitEvents {
 
     public static final String COPPERCA_TAG = "copperca";
@@ -108,7 +108,8 @@ public class CoppercaOrbitEvents {
     private static final double ATTACK_SPIN_END = 1.4;
     private static final int ATTACK_SHARDS = 10;
     private static final int SECOND_BURST_DELAY = 20;
-    private static final float PHASE_FOUR_HEALTH = 0.25F;
+    public static final float SHIELD_HEALTH = 0.75F;
+    private static final float PHASE_FOUR_HEALTH = 0.5F, PHASE_FIVE_HEALTH = 0.25F;
 
     // Phase 2 -> 3 animation: rise with helix, 10 rods appear, slam.
     private static final double RISE_HEIGHT = 3.0;
@@ -173,6 +174,7 @@ public class CoppercaOrbitEvents {
     private static final Map<UUID, Transition> transitions = new HashMap<>();      // Coppercas playing the phase 3 animation
     private static final Set<UUID> shieldBroken = new HashSet<>();
     private static final Set<UUID> phaseFour = new HashSet<>();
+    private static final Set<UUID> phaseFive = new HashSet<>();
     private static final Map<UUID, Integer> hitCounts = new HashMap<>();       // orb -> hits taken
     private static final Map<UUID, UUID> orbOwner = new HashMap<>();           // orb -> Copperca
     private static final Map<UUID, EquipmentSlot> orbSlot = new HashMap<>();   // orb -> armour slot it controls
@@ -206,6 +208,7 @@ public class CoppercaOrbitEvents {
         CoppercaFightEffects.register();
         CoppercaHiddenGear.register();
         CoppercaRooftop.register();
+        CoppercaGuards.register();
         CoppercaMusic.register();
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CoppercaRipple.revertAll(); // never leave ripple copper behind
@@ -261,6 +264,8 @@ public class CoppercaOrbitEvents {
         }
         transitions.remove(uuid);
         phaseFour.remove(uuid);
+        phaseFive.remove(uuid);
+        CoppercaGuards.clear(world, uuid);
         CoppercaTempleRestore.clear(uuid);
         CoppercaLeash.clear(uuid);
         CoppercaMinions.clear(uuid);
@@ -295,7 +300,7 @@ public class CoppercaOrbitEvents {
         return shieldBroken.contains(entity.getUuid());
     }
 
-    // Phase 1: above 50% health, no shield yet.
+    // Phase 1: above 75% health, no shield yet.
     public static boolean isPhaseOne(LivingEntity entity) {
         UUID uuid = entity.getUuid();
         return isCopperca(entity) && !activeOrbits.containsKey(uuid) && !shieldBroken.contains(uuid) && !transitions.containsKey(uuid) && !CoppercaLeash.isReturning(entity);
@@ -306,7 +311,7 @@ public class CoppercaOrbitEvents {
         return isCopperca(entity) && isShieldBroken(entity) && !isTransitioning(entity);
     }
 
-    // Phase 4: phase 3 from 25% health.
+    // Phase 4: phase 3 from 50% health.
     public static boolean isPhaseFour(LivingEntity entity) {
         return isPhaseThree(entity) && phaseFour.contains(entity.getUuid());
     }
@@ -494,16 +499,24 @@ public class CoppercaOrbitEvents {
                 phaseFour.add(uuid);
                 enterPhaseFour(world, copperca);
             }
+            if (!phaseFive.contains(uuid) && copperca.getHealth() <= copperca.getMaxHealth() * PHASE_FIVE_HEALTH) {
+                phaseFive.add(uuid);
+                enterPhaseFour(world, copperca);
+                CoppercaGuards.start(world, copperca);
+            }
             if (phaseFour.contains(uuid)) {
                 CoppercaCrush.tick(world, copperca);
+            }
+            if (phaseFive.contains(uuid)) {
+                CoppercaGuards.tick(world, copperca);
             }
             tickOrbAttack(world, copperca, phaseThreeAttacks.computeIfAbsent(uuid, id -> new OrbitData()), 2);
             CoppercaSkyDrops.tick(world, copperca);
         }
 
-        // Shield starts at 50% (the damage mixin handles the exact crossing).
+        // Shield starts at 75% (the damage mixin handles the exact crossing).
         OrbitData data = activeOrbits.get(uuid);
-        if (data == null && copperca.getHealth() / copperca.getMaxHealth() <= 0.5 && !shieldBroken.contains(uuid)) {
+        if (data == null && copperca.getHealth() / copperca.getMaxHealth() <= SHIELD_HEALTH && !shieldBroken.contains(uuid)) {
             activateShield(world, copperca);
             data = activeOrbits.get(uuid);
         }
@@ -595,7 +608,7 @@ public class CoppercaOrbitEvents {
                 stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(ARMOR_BASE_COLOR));
             }
         }
-        CoppercaDisplays.run(world, copperca.getPos(), "execute as " + uuid + " run scoreboard players reset @s copperca_firework_done"); // 50% firework can play again
+        CoppercaDisplays.run(world, copperca.getPos(), "execute as " + uuid + " run scoreboard players reset @s copperca_firework_done"); // 75% firework can play again
     }
 
     private static void extinguishOrbs() {
@@ -735,7 +748,7 @@ public class CoppercaOrbitEvents {
 
     // ---------- shockwave + temple cleared ----------
 
-    // Copper firework + thud + expanding shockwave (shield break and phase 4).
+    // Copper firework + thud + expanding shockwave (shield break and phases 4 and 5).
     private static void triggerShieldBreakBurst(ServerWorld world, Vec3d pos) {
         CoppercaDisplays.run(world, pos, "summon minecraft:firework_rocket " + pos.x + " " + (pos.y + 1) + " " + pos.z
                 + " {LifeTime:0,FireworksItem:{id:firework_rocket,count:1,components:{fireworks:{explosions:["

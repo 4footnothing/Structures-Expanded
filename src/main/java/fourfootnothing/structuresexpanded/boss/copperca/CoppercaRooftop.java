@@ -21,19 +21,23 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 // Phase 3 moves up: after the slam a stone brick floor spreads across the temple's open top, level with the copper ring around the
 // dome (one block below the top grass), then he and everyone in the temple are teleported onto it. Anyone getting under it again is
-// lifted back up. A second after his death burst, the players, drops and XP go back down to where the trials happen, his loot lands
-// there and the floor is gone. A reset takes it down too. The placed blocks are saved on him, so a restart can't leave it behind.
+// lifted back up, and the floor under him turns to copper, weathers and returns to stone bricks. He dies up there and his loot lands
+// there; once no item lies on it (picked up or despawned) the players and XP go down to where the trials happen and the floor is
+// gone. A reset takes it down too. The placed blocks are saved on him, so a restart can't leave it behind.
 public class CoppercaRooftop {
 
     private static final int RING_LAYER = 47;         // the copper ring's layer in the temple's bottom piece
@@ -42,25 +46,29 @@ public class CoppercaRooftop {
     private static final int HEADROOM = 16;
     private static final double SPREAD_SPEED = 1.0;   // blocks per tick
     private static final double TOP_DISTANCE = 10.0, FLOOR_DISTANCE = 3.0; // players land this far from the middle
-    private static final int DOWN_DELAY = 20;
+    private static final int STAIN_RADIUS = 1, STAGE_TICKS = 30, LOOT_CHECK = 20;
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS; // no neighbour updates or drops
     private static final BlockState FLOOR = Blocks.STONE_BRICKS.getDefaultState();
+    private static final List<BlockState> STAGES = List.of(Blocks.COPPER_BLOCK.getDefaultState(), Blocks.EXPOSED_COPPER.getDefaultState(),
+            Blocks.WEATHERED_COPPER.getDefaultState(), Blocks.OXIDIZED_COPPER.getDefaultState());
     private static final AttachmentType<List<BlockPos>> PLACED = AttachmentRegistry.createPersistent(Structuresexpanded.id("copperca_rooftop"), BlockPos.CODEC.listOf());
 
     private static final class Rooftop {
         final ServerWorld world;
         final Vec3d floor, top;     // the middle of the trials' floor / of the rooftop, at standing height
         final List<BlockPos> cells; // nearest the middle first
+        final Set<BlockPos> floorCells;
+        final Map<BlockPos, Integer> stained = new HashMap<>(); // copper under him -> ticks since it turned
         final BlockBox area;
         int age, next;
-        boolean raised;
-        int downIn = -1;            // -1 = he's still alive
+        boolean raised, looted;
 
         Rooftop(ServerWorld world, Vec3d floor, Vec3d top, List<BlockPos> cells, BlockBox area) {
             this.world = world;
             this.floor = floor;
             this.top = top;
             this.cells = cells;
+            this.floorCells = new HashSet<>(cells);
             this.area = area;
         }
     }
@@ -108,7 +116,41 @@ public class CoppercaRooftop {
             }
         } else if (rooftop.raised && copperca.getY() < rooftop.top.y - 1) { // off the rooftop: he flies back
             CoppercaLeash.recall(world, copperca);
+        } else if (rooftop.raised) {
+            stain(world, rooftop, copperca.getBlockPos().down());
         }
+    }
+
+    // The floor under his feet turns to copper (blocks already weathering carry on).
+    private static void stain(ServerWorld world, Rooftop rooftop, BlockPos feet) {
+        for (BlockPos pos : BlockPos.iterate(feet.add(-STAIN_RADIUS, 0, -STAIN_RADIUS), feet.add(STAIN_RADIUS, 0, STAIN_RADIUS))) {
+            if (rooftop.floorCells.contains(pos) && !rooftop.stained.containsKey(pos)) {
+                rooftop.stained.put(pos.toImmutable(), 0);
+                world.setBlockState(pos, STAGES.getFirst(), FLAGS);
+                CoppercaDisplays.particle(world, ParticleTypes.SCRAPE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 2, 0.3, 0.05, 0.3, 0.0);
+            }
+        }
+    }
+
+    // One stage every STAGE_TICKS, then back to stone bricks.
+    private static void weather(ServerWorld world, Rooftop rooftop) {
+        rooftop.stained.entrySet().removeIf(cell -> {
+            int age = cell.getValue() + 1;
+            cell.setValue(age);
+            if (age % STAGE_TICKS != 0) {
+                return false;
+            }
+            int stage = age / STAGE_TICKS;
+            world.setBlockState(cell.getKey(), stage < STAGES.size() ? STAGES.get(stage) : FLOOR, FLAGS);
+            return stage >= STAGES.size();
+        });
+    }
+
+    // The middle of his rooftop, at standing height (null without one).
+    @Nullable
+    public static Vec3d top(UUID copperca) {
+        Rooftop rooftop = rooftops.get(copperca);
+        return rooftop == null ? null : rooftop.top;
     }
 
     // Fight over without a winner: floor gone, him back at his spawn.
@@ -123,14 +165,12 @@ public class CoppercaRooftop {
         }
     }
 
-    // His death burst: everyone goes down in a moment. False if the fight never went up (the loot stays with the burst).
-    public static boolean bringDown(UUID copperca) {
+    // His death burst: the floor stays until the loot is gone.
+    public static void lootDropped(UUID copperca) {
         Rooftop rooftop = rooftops.get(copperca);
-        if (rooftop == null) {
-            return false;
+        if (rooftop != null) {
+            rooftop.looted = true;
         }
-        rooftop.downIn = DOWN_DELAY;
-        return true;
     }
 
     // Every tick per world.
@@ -142,10 +182,10 @@ public class CoppercaRooftop {
             if (rooftop.world != world) {
                 continue;
             }
-            if (rooftop.downIn >= 0) {
-                if (rooftop.downIn-- == 0) {
+            weather(world, rooftop);
+            if (rooftop.looted) {
+                if (lootGone(world, rooftop)) {
                     takeDown(world, rooftop.cells, rooftop.floor);
-                    CoppercaLoot.drop(world, rooftop.floor.add(0, 1.5, 0));
                     iterator.remove();
                 }
             } else if (rooftop.next < rooftop.cells.size()) {
@@ -156,6 +196,12 @@ public class CoppercaRooftop {
                 liftBack(world, rooftop);
             }
         }
+    }
+
+    // Only checked while the rooftop is loaded: unloaded items aren't found, but they're still up there.
+    private static boolean lootGone(ServerWorld world, Rooftop rooftop) {
+        return world.getTime() % LOOT_CHECK == 0 && world.shouldTickEntityAt(BlockPos.ofFloored(rooftop.top))
+                && world.getEntitiesByClass(ItemEntity.class, above(rooftop.area), item -> true).isEmpty();
     }
 
     private static void spread(ServerWorld world, Rooftop rooftop) {
@@ -174,7 +220,7 @@ public class CoppercaRooftop {
         }
     }
 
-    // The floor is down: he and the players go up. Waits while his chunk isn't loaded (if he died, bringDown ends it).
+    // The floor is down: he and the players go up. Waits while his chunk isn't loaded (if he died, the loot check ends it).
     private static void raise(ServerWorld world, Rooftop rooftop, Entity entity) {
         if (!(entity instanceof LivingEntity copperca) || !copperca.isAlive()) {
             return;
@@ -207,7 +253,7 @@ public class CoppercaRooftop {
         if (area == null) {
             return;
         }
-        Box above = Box.from(area).expand(RING_WIDTH, 0, RING_WIDTH).stretch(0, HEADROOM, 0);
+        Box above = above(area);
         for (ServerPlayerEntity player : world.getPlayers(player -> CoppercaDisplays.isFighter(player) && above.contains(player.getPos()))) {
             put(world, player, floor, FLOOR_DISTANCE);
         }
@@ -216,10 +262,16 @@ public class CoppercaRooftop {
             entity.setVelocity(Vec3d.ZERO);
         }
         for (BlockPos pos : placed) {
-            if (world.getBlockState(pos).isOf(Blocks.STONE_BRICKS)) {
+            BlockState state = world.getBlockState(pos);
+            if (state == FLOOR || STAGES.contains(state)) {
                 world.setBlockState(pos, Blocks.AIR.getDefaultState(), FLAGS);
             }
         }
+    }
+
+    // The rooftop, the walls and grass around it and the air over them.
+    private static Box above(BlockBox area) {
+        return Box.from(area).expand(RING_WIDTH, 0, RING_WIDTH).stretch(0, HEADROOM, 0);
     }
 
     // On the side of the spot they're on, keeping their view; no fall damage.

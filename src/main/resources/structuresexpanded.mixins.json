@@ -55,6 +55,7 @@
 		"client.AdvancementWidgetMixin",
 		"client.StatusEffectsDisplayMixin",
 		"client.render.ArmorFeatureRendererMixin",
+		"client.render.CameraMixin",
 		"client.render.BufferBuilderStorageMixin",
 		"client.CreateWorldMoreTabMixin",
 		"client.render.EntityRenderDispatcherMixin",
