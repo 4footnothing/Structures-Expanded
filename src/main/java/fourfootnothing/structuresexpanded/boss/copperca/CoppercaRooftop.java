@@ -36,8 +36,8 @@ import java.util.UUID;
 // Phase 3 moves up: after the slam a stone brick floor spreads across the temple's open top, level with the copper ring around the
 // dome (one block below the top grass), then he and everyone in the temple are teleported onto it. Anyone getting under it again is
 // lifted back up, and the floor under him turns to copper, weathers and returns to stone bricks. He dies up there and his loot lands
-// there; once no item lies on it (picked up or despawned) the players and XP go down to where the trials happen and the floor is
-// gone. A reset takes it down too. The placed blocks are saved on him, so a restart can't leave it behind.
+// there; 30s later the players, XP and any loot left go down to where the trials happen and the floor is gone. A reset takes it down
+// too. The placed blocks are saved on him, so a restart can't leave it behind.
 public class CoppercaRooftop {
 
     private static final int RING_LAYER = 47;         // the copper ring's layer in the temple's bottom piece
@@ -46,7 +46,7 @@ public class CoppercaRooftop {
     private static final int HEADROOM = 16;
     private static final double SPREAD_SPEED = 1.0;   // blocks per tick
     private static final double TOP_DISTANCE = 10.0, FLOOR_DISTANCE = 3.0; // players land this far from the middle
-    private static final int STAIN_RADIUS = 1, STAGE_TICKS = 30, LOOT_CHECK = 20;
+    private static final int STAIN_RADIUS = 1, STAGE_TICKS = 30, REMOVE_TICKS = 600;
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS; // no neighbour updates or drops
     private static final BlockState FLOOR = Blocks.STONE_BRICKS.getDefaultState();
     private static final List<BlockState> STAGES = List.of(Blocks.COPPER_BLOCK.getDefaultState(), Blocks.EXPOSED_COPPER.getDefaultState(),
@@ -61,7 +61,8 @@ public class CoppercaRooftop {
         final Map<BlockPos, Integer> stained = new HashMap<>(); // copper under him -> ticks since it turned
         final BlockBox area;
         int age, next;
-        boolean raised, looted;
+        boolean raised;
+        int removeIn = -1;          // -1 = he's alive
 
         Rooftop(ServerWorld world, Vec3d floor, Vec3d top, List<BlockPos> cells, BlockBox area) {
             this.world = world;
@@ -165,11 +166,11 @@ public class CoppercaRooftop {
         }
     }
 
-    // His death burst: the floor stays until the loot is gone.
-    public static void lootDropped(UUID copperca) {
+    // His death burst: the floor goes in 30s.
+    public static void defeated(UUID copperca) {
         Rooftop rooftop = rooftops.get(copperca);
         if (rooftop != null) {
-            rooftop.looted = true;
+            rooftop.removeIn = REMOVE_TICKS;
         }
     }
 
@@ -183,8 +184,10 @@ public class CoppercaRooftop {
                 continue;
             }
             weather(world, rooftop);
-            if (rooftop.looted) {
-                if (lootGone(world, rooftop)) {
+            if (rooftop.removeIn >= 0) {
+                if (rooftop.removeIn > 0) {
+                    rooftop.removeIn--;
+                } else if (world.shouldTickEntityAt(BlockPos.ofFloored(rooftop.top))) { // waits while unloaded: items there couldn't be moved down
                     takeDown(world, rooftop.cells, rooftop.floor);
                     iterator.remove();
                 }
@@ -196,12 +199,6 @@ public class CoppercaRooftop {
                 liftBack(world, rooftop);
             }
         }
-    }
-
-    // Only checked while the rooftop is loaded: unloaded items aren't found, but they're still up there.
-    private static boolean lootGone(ServerWorld world, Rooftop rooftop) {
-        return world.getTime() % LOOT_CHECK == 0 && world.shouldTickEntityAt(BlockPos.ofFloored(rooftop.top))
-                && world.getEntitiesByClass(ItemEntity.class, above(rooftop.area), item -> true).isEmpty();
     }
 
     private static void spread(ServerWorld world, Rooftop rooftop) {
@@ -220,7 +217,7 @@ public class CoppercaRooftop {
         }
     }
 
-    // The floor is down: he and the players go up. Waits while his chunk isn't loaded (if he died, the loot check ends it).
+    // The floor is down: he and the players go up. Waits while his chunk isn't loaded (if he died, defeated() ends it).
     private static void raise(ServerWorld world, Rooftop rooftop, Entity entity) {
         if (!(entity instanceof LivingEntity copperca) || !copperca.isAlive()) {
             return;

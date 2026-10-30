@@ -106,7 +106,7 @@ public class CoppercaDeathAnimation {
             CoppercaShards.burst(world, middle, SHARD_COUNT, 0.25, 0.55, false);
             spawnXp(world, middle, XP_BURST_ORBS, XP_BURST_ORB); // big burst, like the Ender Dragon
             CoppercaLoot.drop(world, middle);
-            CoppercaRooftop.lootDropped(death.boss); // it stays up until this is picked up
+            CoppercaRooftop.defeated(death.boss);
             body.discard();
             iterator.remove();
         }
