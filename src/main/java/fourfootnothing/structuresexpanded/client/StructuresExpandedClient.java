@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.client;
 import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.client.music.CoppercaMusicClient;
 import fourfootnothing.structuresexpanded.client.music.JukeboxTunes;
+import fourfootnothing.structuresexpanded.client.render.CameraShake;
 import fourfootnothing.structuresexpanded.client.render.CoppercaOrbClient;
 import fourfootnothing.structuresexpanded.client.screen.BookOfIllagersScreen;
 import fourfootnothing.structuresexpanded.client.screen.CraftingBookScreen;
@@ -25,6 +26,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
         CoppercaMusicClient.init();
         JukeboxTunes.init();
         CoppercaOrbClient.init();
+        CameraShake.init();
         BookOfIllagersScreen.register();
         CraftingBookScreen.register();
 
