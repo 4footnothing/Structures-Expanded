@@ -9,8 +9,8 @@ execute as @e[type=minecraft:area_effect_cloud, tag=copper_temple_zone] at @s as
 
 # Boss bar: the mod (one per Copperca)
 
-# 50% firework (once, at half his max health; player scaling raises the max)
+# 75% firework (once, at 75% of his max health; player scaling raises the max)
 execute as @e[type=minecraft:skeleton, tag=copperca] store result score @s copperca_hp run data get entity @s Health
-execute as @e[type=minecraft:skeleton, tag=copperca] store result score @s copperca_half run attribute @s minecraft:max_health get 0.5
+execute as @e[type=minecraft:skeleton, tag=copperca] store result score @s copperca_half run attribute @s minecraft:max_health get 0.75
 execute as @e[type=minecraft:skeleton, tag=copperca] if score @s copperca_hp <= @s copperca_half unless score @s copperca_firework_done matches 1 at @s run function structuresexpanded:copper_temple/copperca_firework
 execute as @e[type=minecraft:skeleton, tag=copperca] if score @s copperca_hp <= @s copperca_half run scoreboard players set @s copperca_firework_done 1

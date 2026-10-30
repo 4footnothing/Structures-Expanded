@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.AffineTransformation;
 import org.joml.Quaternionf;
@@ -20,9 +21,9 @@ import java.util.UUID;
 // client moves it with them (teleporting it from the server always lagged behind); it's shifted down from their head to their feet.
 public class NaturesWrathVines {
 
-    private static final String TAG = "natures_wrath_vine";
+    public static final String TAG = "natures_wrath_vine";
     private static final BlockState VINE = Blocks.CAVE_VINES.getDefaultState(); // the tip block, berries off
-    private static final float SIZE = 1.0F, SPROUT = 0.05F;
+    private static final float SIZE = 1.0F, SPROUT = 0.05F, VIEW_SIZE = 3.0F;
     private static final int GROW_TICKS = 6;
 
     private record Vine(ServerWorld world, UUID display, long lastGrab, float rideHeight) {
@@ -57,9 +58,11 @@ public class NaturesWrathVines {
             CoppercaDisplays.discard(vine.world(), vine.display());
         }
         UUID id = CoppercaDisplays.summonBlock(world, entity.getPos(), VINE, TAG, upsideDown(SPROUT, 0), 1);
-        display = world.getEntity(id);
-        display.startRiding(entity, true);
-        float height = rideHeight(entity, display);
+        DisplayEntity vineDisplay = (DisplayEntity) world.getEntity(id);
+        vineDisplay.setDisplayWidth(VIEW_SIZE); // only drawn while this box is on screen; it sits on their head, the vine is at their feet
+        vineDisplay.setDisplayHeight(-VIEW_SIZE);
+        vineDisplay.startRiding(entity, true);
+        float height = rideHeight(entity, vineDisplay);
         CoppercaDisplays.animate(world, id, upsideDown(SIZE, height), GROW_TICKS);
         VINES.put(entity.getUuid(), new Vine(world, id, world.getTime(), height));
     }

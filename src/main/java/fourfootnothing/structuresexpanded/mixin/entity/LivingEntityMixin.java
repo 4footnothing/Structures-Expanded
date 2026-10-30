@@ -210,8 +210,8 @@ public abstract class LivingEntityMixin {
         if (CoppercaOrbitEvents.isShieldBroken(entity)) {
             return;
         }
-        // 50%: stop exactly at half health and raise the shield (a big hit can't skip the phase).
-        float shieldHealth = entity.getMaxHealth() * 0.5F;
+        // 75%: stop exactly there and raise the shield (a big hit can't skip the phase).
+        float shieldHealth = entity.getMaxHealth() * CoppercaOrbitEvents.SHIELD_HEALTH;
         if (entity.getHealth() <= shieldHealth || entity.getHealth() - amount <= shieldHealth) {
             entity.setHealth(shieldHealth);
             CoppercaOrbitEvents.activateShield(world, entity);
