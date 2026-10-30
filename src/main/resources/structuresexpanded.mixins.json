@@ -5,6 +5,7 @@
 	"mixins": [
 		"entity.AbstractBoatEntityMixin",
 		"entity.AbstractSkeletonEntityMixin",
+		"screen.AdvancementDisplaysMixin",
 		"screen.AdvancementPositionerMixin",
 		"screen.AnvilScreenHandlerMixin",
 		"item.BlockItemMixin",

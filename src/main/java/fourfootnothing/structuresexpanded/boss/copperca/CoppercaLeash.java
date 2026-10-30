@@ -65,6 +65,11 @@ public class CoppercaLeash {
         return spawnPoints.computeIfAbsent(copperca.getUuid(), id -> findSpawn(world, copperca));
     }
 
+    // Where he flies back to from now on (the rooftop in phase 3).
+    public static void moveSpawn(LivingEntity copperca, Vec3d spawn) {
+        spawnPoints.put(copperca.getUuid(), spawn);
+    }
+
     // Flies him back to his spawn now, wherever he is (orb trials).
     public static void recall(ServerWorld world, LivingEntity copperca) {
         Vec3d spawn = getSpawn(world, copperca);
