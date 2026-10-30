@@ -17,7 +17,6 @@ import fourfootnothing.structuresexpanded.effect.BadDealer;
 import fourfootnothing.structuresexpanded.effect.Frozen;
 import fourfootnothing.structuresexpanded.effect.HeatedUp;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
-import fourfootnothing.structuresexpanded.effect.NaturesWrathVines;
 import fourfootnothing.structuresexpanded.effect.Negotiator;
 import fourfootnothing.structuresexpanded.effect.TempleDegradation;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
@@ -81,7 +80,6 @@ public class Structuresexpanded implements ModInitializer {
 		Frozen.register();
 		HeatedUp.register();
 		Negotiator.register();
-		NaturesWrathVines.register();
 		BadDealer.register();
 		DegradationArrows.register();
 		StructureMap.register();

@@ -1,14 +1,10 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
-import fourfootnothing.structuresexpanded.effect.NaturesWrathVines;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -20,12 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
-
-    // Vanilla lets nothing ride a player (their entity type isn't saveable); the Nature's Wrath vine has to.
-    @WrapOperation(method = "startRiding(Lnet/minecraft/entity/Entity;Z)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityType;isSaveable()Z"))
-    private boolean structuresexpanded$vineRidesPlayers(EntityType<?> type, Operation<Boolean> original) {
-        return original.call(type) || ((Entity) (Object) this).getCommandTags().contains(NaturesWrathVines.TAG);
-    }
 
     // Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang, Alexnoseder, Lancaster and Deflection wearers behind a totem.
     @Inject(method = "getProjectileDeflection", at = @At("HEAD"), cancellable = true)
