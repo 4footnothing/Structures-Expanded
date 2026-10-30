@@ -77,6 +77,7 @@ public class NetherCageBosses {
         final Map<UUID, Perch> members = new HashMap<>(); // living piglins
         boolean active;
         @Nullable UUID current; // the one out fighting
+        int startAt;            // index in ORDER the next fight starts from (bossphase command), the ones before come last
         int delay;
         int empty;
 
@@ -301,6 +302,17 @@ public class NetherCageBosses {
         }
     }
 
+    // /structuresexpanded bossphase: the fight stops and the next one starts from this piglin. False if it isn't in a cage.
+    public static boolean startFrom(MobEntity piglin, int index) {
+        Cage cage = CAGE_OF.get(piglin.getUuid());
+        if (cage == null) {
+            return false;
+        }
+        reset(cage);
+        cage.startAt = index;
+        return true;
+    }
+
     // Victory: every other mob in the outpost dies too (players' tamed pets are spared).
     private static void killTheRest(ServerWorld world, Cage cage) {
         for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, Box.from(cage.box), mob -> mob.isAlive()
@@ -353,7 +365,7 @@ public class NetherCageBosses {
 
     // The next piglin in order breaks the block under it and drops into the cage.
     private static void release(ServerWorld world, Cage cage) {
-        for (String tag : ORDER) {
+        for (String tag : ORDER.subList(cage.startAt, ORDER.size())) {
             for (Map.Entry<UUID, Perch> member : cage.members.entrySet()) {
                 if (world.getEntity(member.getKey()) instanceof MobEntity piglin && piglin.getCommandTags().contains(tag)) {
                     cage.current = piglin.getUuid();
@@ -372,6 +384,10 @@ public class NetherCageBosses {
                     return;
                 }
             }
+        }
+        if (cage.startAt > 0) { // the rest were skipped
+            cage.startAt = 0;
+            release(world, cage);
         }
     }
 

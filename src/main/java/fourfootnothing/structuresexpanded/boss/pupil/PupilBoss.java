@@ -227,6 +227,17 @@ public class PupilBoss {
         return attacker != null && (isPupil(attacker) || attacker.getCommandTags().contains(PupilClones.TAG)) ? amount * ATTACK_MULTIPLIER : amount;
     }
 
+    // /structuresexpanded bossphase: its health for that phase. A running fight can't go back, so that restarts it (off the circle first).
+    public static void setPhase(MobEntity pupil, int phase) {
+        Fight fight = FIGHTS.get(pupil.getUuid());
+        if (fight != null && fight.phase.ordinal() > phase) {
+            StructureBosses.fighters(fight.world, fight.arena.centre, FIGHT_RANGE).stream()
+                    .filter(player -> fight.arena.onCircle(player.getPos())).forEach(player -> lift(player, fight.arena));
+            reset(fight, pupil);
+        }
+        pupil.setHealth(phase == 1 ? pupil.getMaxHealth() : pupil.getMaxHealth() * (phase == 2 ? 0.5F : 0.25F) - 1);
+    }
+
     // Double damage while its ice ball lies on the ground; phase 1 always stops at exactly half (a big hit can't skip phase 2).
     public static float damage(LivingEntity entity, DamageSource source, float amount) {
         Fight fight = isPupil(entity) ? FIGHTS.get(entity.getUuid()) : null;

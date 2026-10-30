@@ -20,11 +20,13 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureTemplate;
-import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,7 +38,7 @@ import java.util.UUID;
 // shake to a tomb door's grind, then they circle it. Every 7s they lose a stage of oxidation; bare, their froglights turn ochre. After
 // 3s more they fire one by one: a boom, then a giant copper block at a player per stage until they're fully oxidized, then it starts over.
 // The blocks smash into the ground and make it bounce (RaverphalasRoar.popAround). Each guard's blocks ride one of them, so moving a
-// guard is one entity update, not 100.
+// guard is one entity update, not 100; they sit on its axis, offset by their transformation, so turning them all turns the guard.
 public class CoppercaGuards {
 
     private static final String TAG = "copperca_guard";
@@ -46,7 +48,7 @@ public class CoppercaGuards {
     private static final int LEVELS = 4;                                 // oxidation: 0 = oxidized ... 3 = bare copper
     private static final double ORBIT_RADIUS = 26, ORBIT_SPEED = 2 * Math.PI / 900; // from the temple's middle; 45s a lap
     private static final double RISE_FROM = -16, HOVER = 12, MUZZLE = 12; // heights: feet from the rooftop, shots from their feet
-    private static final int RISE_TICKS = 120;
+    private static final int RISE_TICKS = 120, TURN_TICKS = 10;
     private static final int STAGE_TICKS = 140, FIRE_WAIT = 60, BOOM_TICKS = 15, SHOT_TICKS = 16;
     private static final int FIRE_AT = (LEVELS - 1) * STAGE_TICKS + FIRE_WAIT, GUARD_TICKS = BOOM_TICKS + (LEVELS - 1) * SHOT_TICKS;
     private static final float BLOCK_SIZE = 3F, BLOCK_SPIN = 0.15F, SMASH_DAMAGE = 14F;
@@ -58,7 +60,7 @@ public class CoppercaGuards {
     private static final int BOOM_SHAKE_TICKS = 12;
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COPPER_BLOCK.getDefaultState());
 
-    private record Part(UUID id, List<BlockState> levels) {
+    private record Part(UUID id, List<BlockState> levels, Vector3f offset) {
     }
 
     private static final class Guard {
@@ -120,12 +122,11 @@ public class CoppercaGuards {
     private static Guard build(ServerWorld world, Group group, List<StructureTemplate.StructureBlockInfo> blocks, int index) {
         Guard guard = new Guard(index * 2 * Math.PI / GUARDS);
         guard.at = spot(group, guard, RISE_FROM);
-        BlockRotation rotation = BlockRotation.values()[(index + 1) % GUARDS]; // the template's south face towards the temple
         Entity root = null;
         for (StructureTemplate.StructureBlockInfo info : blocks) {
-            BlockPos offset = info.pos().subtract(CORE).rotate(rotation);
-            BlockState state = info.state().rotate(rotation);
-            UUID id = CoppercaDisplays.summonBlock(world, guard.at, state, TAG, new float[] {1F, 1F, 1F}, new float[] {offset.getX() - 0.5F, offset.getY(), offset.getZ() - 0.5F});
+            BlockPos block = info.pos().subtract(CORE);
+            Vector3f offset = new Vector3f(block.getX() - 0.5F, block.getY(), block.getZ() - 0.5F);
+            UUID id = CoppercaDisplays.summonBlock(world, guard.at, info.state(), TAG, facing(offset, guard.angle), 1);
             DisplayEntity display = (DisplayEntity) world.getEntity(id);
             display.setBrightness(null); // lit by the world, not full bright
             display.setDisplayWidth(VIEW_WIDTH);
@@ -136,9 +137,15 @@ public class CoppercaGuards {
             } else {
                 display.startRiding(root, true);
             }
-            guard.parts.add(new Part(id, levels(state)));
+            guard.parts.add(new Part(id, levels(info.state()), offset));
         }
         return guard;
+    }
+
+    // A block's place in the guard, turned so the template's south face (its face) looks at the temple's middle from this orbit angle.
+    private static AffineTransformation facing(Vector3f offset, double angle) {
+        Quaternionf turn = new Quaternionf().rotateY((float) Math.atan2(-Math.cos(angle), -Math.sin(angle)));
+        return new AffineTransformation(turn.transform(new Vector3f(offset)), turn, new Vector3f(1F), new Quaternionf());
     }
 
     // This block at each level of oxidation; a froglight only turns ochre on bare copper.
@@ -167,6 +174,10 @@ public class CoppercaGuards {
         for (Guard guard : group.guards) {
             guard.angle += ORBIT_SPEED;
             moveTo(world, group, guard, HOVER);
+            if (group.age % TURN_TICKS == 0) { // eased over the time it takes to get there
+                double next = guard.angle + ORBIT_SPEED * TURN_TICKS;
+                guard.parts.forEach(part -> CoppercaDisplays.animate(world, part.id(), facing(part.offset(), next), TURN_TICKS));
+            }
         }
         int timer = ++group.timer;
         if (timer < FIRE_AT) {
