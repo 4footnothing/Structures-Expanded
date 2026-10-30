@@ -345,6 +345,27 @@ public class CoppercaOrbitEvents {
         return true;
     }
 
+    // /structuresexpanded bossphase: his fight restarts and goes to this phase the way a real one does (phases 3-5 through the slam).
+    public static void setPhase(ServerWorld world, SkeletonEntity copperca, int phase) {
+        resetFight(world, copperca);
+        if (phase == 1) {
+            return;
+        }
+        copperca.setHealth(copperca.getMaxHealth() * (phase <= 3 ? SHIELD_HEALTH : phase == 4 ? PHASE_FOUR_HEALTH : PHASE_FIVE_HEALTH));
+        if (phase == 2) {
+            activateShield(world, copperca);
+            return;
+        }
+        for (EquipmentSlot slot : ORB_ARMOR_SLOTS) {
+            ItemStack stack = copperca.getEquippedStack(slot);
+            if (!stack.isEmpty()) {
+                stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(ARMOR_COPPER_COLOR));
+            }
+        }
+        shieldBroken.add(copperca.getUuid());
+        startTransition(world, copperca);
+    }
+
     // ---------- orb hits ----------
 
     // From PlayerEntityMixin: only reacts to our orbit armor stands, using a precise ray against the copper block.
