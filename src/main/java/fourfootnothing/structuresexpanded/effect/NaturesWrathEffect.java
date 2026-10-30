@@ -15,8 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 
 // Nature's Wrath (3 s per hit from a Nature's Wrath sword, enchantment/natures_wrath.json): only while standing on nature
 // (#structuresexpanded:natures_wrath_ground: grass, moss, leaves..., not wood) it hurts like Poison (1 every 25 ticks, never below
-// 1 health) and gives Slowness I, with a vine grabbing at their feet (NaturesWrathVines). Leaf particles. Heated Up ends it and keeps
-// it off (LivingEntityMixin).
+// 1 health) and gives Slowness I. Leaf particles. Heated Up ends it and keeps it off (LivingEntityMixin).
 public class NaturesWrathEffect extends StatusEffect {
 
     public static final int COLOUR = 0x4F7A28; // leaf green
@@ -41,7 +40,6 @@ public class NaturesWrathEffect extends StatusEffect {
         if (!entity.isOnGround() || !world.getBlockState(entity.getSteppingPos()).isIn(GROUND)) {
             return true;
         }
-        NaturesWrathVines.grab(world, entity);
         StatusEffectInstance slowness = entity.getStatusEffect(StatusEffects.SLOWNESS);
         if (slowness == null || slowness.getDuration() < SLOWNESS_TICKS / 2) {
             entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, SLOWNESS_TICKS, 0, false, false, true));
