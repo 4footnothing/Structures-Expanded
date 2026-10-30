@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.UUID;
 
 // Death: a stand-in body floats up with the helix and XP, then bursts into copper shards and his loot (the real body also drops normal skeleton loot).
+// From the rooftop (phase 3) the loot lands back down where the trials happen, with the players (CoppercaRooftop).
 public class CoppercaDeathAnimation {
 
     public static final String CORPSE_TAG = "copperca_corpse";
@@ -38,12 +39,14 @@ public class CoppercaDeathAnimation {
     private static class Death {
         final ServerWorld world;
         final SkeletonEntity body;
+        final UUID boss;
         final Vec3d start;
         int age = 0;
 
-        Death(ServerWorld world, SkeletonEntity body, Vec3d start) {
+        Death(ServerWorld world, SkeletonEntity body, UUID boss, Vec3d start) {
             this.world = world;
             this.body = body;
+            this.boss = boss;
             this.start = start;
         }
     }
@@ -73,7 +76,7 @@ public class CoppercaDeathAnimation {
         copperca.setInvisible(true);
         copperca.setCustomNameVisible(false);
         world.spawnEntity(body);
-        deaths.add(new Death(world, body, body.getPos()));
+        deaths.add(new Death(world, body, copperca.getUuid(), body.getPos()));
     }
 
     public static void tick(ServerWorld world) {
@@ -103,7 +106,9 @@ public class CoppercaDeathAnimation {
             }
             CoppercaShards.burst(world, middle, SHARD_COUNT, 0.25, 0.55, false);
             spawnXp(world, middle, XP_BURST_ORBS, XP_BURST_ORB); // big burst, like the Ender Dragon
-            CoppercaLoot.drop(world, middle);
+            if (!CoppercaRooftop.bringDown(death.boss)) {
+                CoppercaLoot.drop(world, middle);
+            }
             body.discard();
             iterator.remove();
         }

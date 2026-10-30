@@ -87,8 +87,7 @@ public class StructureBossDrops {
                     List.of(), null),
             IllagossaBoss.TAG, new Loot(List.of(new Drop(Items.TOTEM_OF_UNDYING, 1, 1), new Drop(Items.TNT, 6, 12),
                     new Drop(Items.TNT_MINECART, 1, 1), new Drop(Items.TNT_MINECART, 1, 1)), // minecarts don't stack: two drops
-                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.LEVEL, 1, 1),
-                            new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)
+                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)
     );
 
     // One line of a boss's loot for the Book of Crafting and Brewery's Drops pages: the item and how many drop.

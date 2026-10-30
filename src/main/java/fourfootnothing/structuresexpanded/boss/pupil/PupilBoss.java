@@ -27,17 +27,13 @@ import net.minecraft.entity.mob.EvokerEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerPosition;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
@@ -66,7 +62,7 @@ import java.util.UUID;
 // It wears the Illusioner's banner (the one it drops); the banner laser flies it up off its head.
 // Phases 2-3: snowballs along warning lines across the circle every 8s, 4s in phase 3 (PupilSnowballs).
 // Phase 3 (<= 25%): beams and banner 20% faster, splits into 8 (PupilClones), snow falls on the circle (PupilSnowfall).
-// Only hits with a tool (sword, axe, pickaxe, shovel, hoe, mace, trident) or arrows hurt it. Nobody within 45 blocks for 5s: reset
+// Only melee hurts it (anything in hand), no projectiles. Nobody within 45 blocks for 5s: reset
 // (circle gone, roof back, full HP). The taken-down roof is saved on the Pupil until it's back, so a crash can't lose the tower top.
 public class PupilBoss {
 
@@ -208,14 +204,14 @@ public class PupilBoss {
         return CoppercaMusicPayload.NONE;
     }
 
-    // True if this hit can't hurt it: no fight yet, the intro, its shield up, or not a tool / arrow. (/kill still works.)
+    // True if this hit can't hurt it: no fight yet, the intro, its shield up, or not melee. (/kill still works.)
     public static boolean blocksDamage(LivingEntity entity, DamageSource source) {
         if (!isPupil(entity) || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
         Fight fight = FIGHTS.get(entity.getUuid());
         boolean shielded = fight != null && fight.phase == Phase.ONE && !PupilIceShield.isOpen(fight.shield);
-        if (fight != null && fight.phase != Phase.INTRO && !shielded && rightWeapon(source)) {
+        if (fight != null && fight.phase != Phase.INTRO && !shielded && isMelee(source)) {
             return false;
         }
         if (shielded && entity.getWorld() instanceof ServerWorld world) {
@@ -241,18 +237,9 @@ public class PupilBoss {
         return Math.min(doubled, Math.max(0, entity.getHealth() - entity.getMaxHealth() * 0.5F));
     }
 
-    // Melee with a tool in hand, or an arrow from a bow / crossbow.
-    private static boolean rightWeapon(DamageSource source) {
-        if (!(source.getAttacker() instanceof PlayerEntity player)) {
-            return false;
-        }
-        Entity direct = source.getSource();
-        if (direct instanceof PersistentProjectileEntity && !(direct instanceof TridentEntity)) {
-            return true;
-        }
-        ItemStack held = player.getMainHandStack();
-        return direct == player && (held.isIn(ItemTags.SWORDS) || held.isIn(ItemTags.AXES) || held.isIn(ItemTags.PICKAXES)
-                || held.isIn(ItemTags.SHOVELS) || held.isIn(ItemTags.HOES) || held.isOf(Items.MACE) || held.isOf(Items.TRIDENT));
+    // A player's own melee hit, with anything in hand. Projectiles, potions and the like come from another entity.
+    private static boolean isMelee(DamageSource source) {
+        return source.getAttacker() instanceof PlayerEntity && source.getSource() == source.getAttacker();
     }
 
     // Every tick from StructureBosses while it's loaded and alive.
