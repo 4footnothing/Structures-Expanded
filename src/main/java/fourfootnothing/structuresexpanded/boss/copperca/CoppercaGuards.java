@@ -58,7 +58,7 @@ public class CoppercaGuards {
     private static final double SHAKE_RANGE = 64;
     private static final float RISE_SHAKE = 1.2F, BOOM_SHAKE = 0.8F;
     private static final int BOOM_SHAKE_TICKS = 12;
-    private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COPPER_BLOCK.getDefaultState());
+    private static final List<BlockState> SHOT_LEVELS = levels(Blocks.OXIDIZED_COPPER.getDefaultState());
 
     private record Part(UUID id, List<BlockState> levels, Vector3f offset) {
     }
@@ -226,8 +226,9 @@ public class CoppercaGuards {
         shake(world, group.centre, BOOM_SHAKE_TICKS, BOOM_SHAKE);
     }
 
-    // A giant copper block at a random player's feet; the shot weathers the guard.
+    // A giant copper block as weathered as the guard at a random player's feet; the shot weathers the guard.
     private static void shoot(ServerWorld world, Group group, Guard guard, UUID owner) {
+        BlockState shot = SHOT_LEVELS.get(guard.level);
         setLevel(world, guard, Math.max(0, guard.level - 1));
         List<ServerPlayerEntity> players = StructureBosses.fighters(world, group.centre, TARGET_RANGE);
         if (players.isEmpty()) {
@@ -239,17 +240,17 @@ public class CoppercaGuards {
             CoppercaDisplays.particle(world, CoppercaDisplays.COPPER_DUST, to.x + Math.cos(angle) * SMASH_RADIUS, to.y + 0.2, to.z + Math.sin(angle) * SMASH_RADIUS);
         }
         CoppercaDisplays.playSound(world, from, "minecraft:entity.firework_rocket.large_blast", 4F, 0.5F);
-        UUID block = BossProjectiles.summonBlock(world, from, Blocks.COPPER_BLOCK.getDefaultState(), BLOCK_SIZE);
+        UUID block = BossProjectiles.summonBlock(world, from, shot, BLOCK_SIZE);
         BossProjectiles.launch(world, block, true, BLOCK_SIZE, BLOCK_SPIN, from, BossProjectiles.aim(from, to, FLIGHT, GRAVITY), GRAVITY,
                 (w, player, impact) -> {
-                }, (w, impact) -> smash(w, owner, impact));
+                }, (w, impact) -> smash(w, owner, impact, shot));
     }
 
     // Everyone close is hit (the block is 3 wide, more than the projectile's own hit check) and the ground bounces.
-    private static void smash(ServerWorld world, UUID owner, Vec3d at) {
+    private static void smash(ServerWorld world, UUID owner, Vec3d at, BlockState shot) {
         BlockPos ground = BlockPos.ofFloored(at);
         world.syncWorldEvent(WorldEvents.SMASH_ATTACK, ground.down(), 750);
-        CoppercaDisplays.particle(world, BITS, at.x, at.y + 0.5, at.z, 40, 1.2, 0.5, 1.2, 0.2);
+        CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, shot), at.x, at.y + 0.5, at.z, 40, 1.2, 0.5, 1.2, 0.2);
         CoppercaDisplays.playSound(world, at, "minecraft:item.mace.smash_ground_heavy", 3F, 0.6F);
         CoppercaDisplays.playSound(world, at, "minecraft:block.anvil.land", 2F, 0.5F);
         RaverphalasRoar.popAround(world, ground, POP_RADIUS);
@@ -295,7 +296,7 @@ public class CoppercaGuards {
         Group group = groups.remove(copperca);
         if (group != null) {
             for (Guard guard : group.guards) {
-                CoppercaDisplays.particle(world, BITS, guard.at.x, guard.at.y + 5, guard.at.z, 60, 1.5, 3, 1.5, 0.2);
+                CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, SHOT_LEVELS.get(guard.level)), guard.at.x, guard.at.y + 5, guard.at.z, 60, 1.5, 3, 1.5, 0.2);
             }
             CoppercaDisplays.playSound(world, group.centre, "minecraft:block.copper.break", 4F, 0.5F);
             remove(group);
