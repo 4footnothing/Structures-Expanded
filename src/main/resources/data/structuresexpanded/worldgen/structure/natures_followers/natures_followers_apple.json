@@ -13,5 +13,5 @@
   "use_expansion_hack": false,
   "max_height_variance": 8,
   "lush_surroundings": true,
-  "ground_layer": 1
+  "ground_layer": 0
 }
