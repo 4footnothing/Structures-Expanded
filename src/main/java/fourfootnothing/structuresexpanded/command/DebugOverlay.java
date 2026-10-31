@@ -1,0 +1,123 @@
+package fourfootnothing.structuresexpanded.command;
+
+import fourfootnothing.structuresexpanded.boss.BossMobs;
+import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
+import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.ChunkPos;
+
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
+import java.util.stream.LongStream;
+
+// Debug mode's live numbers for ops: a bar on top with server tick time (last 5 s, the bar fills towards a full 50 ms tick) and the chunks
+// generated since debug went on, and the nearest bosses' phase + HP over the hotbar.
+public class DebugOverlay {
+
+    private static final int INTERVAL = 10;
+    private static final double BOSS_RANGE = 64;
+    private static final int BOSSES_SHOWN = 2; // the illager camp's pair
+    private static final double NANOS_PER_MS = 1_000_000.0;
+    private static final float MS_PER_TICK = 50;
+    private static final ServerBossBar BAR = new ServerBossBar(Text.empty(), BossBar.Color.WHITE, BossBar.Style.PROGRESS);
+
+    // shortcut: keyed by chunk alone, so the same chunk generating in two dimensions at once adds up, split by dimension if that ever matters
+    private static final Map<Long, Long> GENERATING = new ConcurrentHashMap<>();
+    private static final AtomicLong CHUNKS = new AtomicLong(), TOTAL = new AtomicLong(), SLOWEST = new AtomicLong();
+
+    static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(DebugOverlay::tick);
+    }
+
+    static void reset() {
+        BAR.clearPlayers();
+        GENERATING.clear();
+        CHUNKS.set(0);
+        TOTAL.set(0);
+        SLOWEST.set(0);
+    }
+
+    // A generation step ended (ChunkGenerationStepMixin). A chunk's time is its steps added up, each from being started to done, so it
+    // includes time queued behind other chunks.
+    public static void step(ChunkPos pos, long nanos, boolean last) {
+        long total = GENERATING.merge(pos.toLong(), nanos, Long::sum);
+        if (last) {
+            GENERATING.remove(pos.toLong());
+            CHUNKS.incrementAndGet();
+            TOTAL.addAndGet(total);
+            SLOWEST.accumulateAndGet(total, Math::max);
+        }
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (!DebugCommand.isOn() || server.getTicks() % INTERVAL != 0) {
+            return;
+        }
+        BAR.setName(Text.literal(stats(server)));
+        BAR.setPercent(Math.min(server.getAverageNanosPerTick() / (float) NANOS_PER_MS / MS_PER_TICK, 1F));
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (player.hasPermissionLevel(2)) {
+                BAR.addPlayer(player);
+                String bosses = bosses(player);
+                if (!bosses.isEmpty()) {
+                    player.sendMessage(Text.literal(bosses).formatted(Formatting.GRAY), true);
+                }
+            }
+        }
+    }
+
+    private static String stats(MinecraftServer server) {
+        long chunks = CHUNKS.get();
+        return String.format(Locale.ROOT, "tick %.1f ms, peak %.1f | %d chunks, avg %.0f ms, slowest %.0f", server.getAverageNanosPerTick() / NANOS_PER_MS,
+                LongStream.of(server.getTickTimes()).max().orElse(0) / NANOS_PER_MS, chunks, chunks == 0 ? 0 : TOTAL.get() / NANOS_PER_MS / chunks, SLOWEST.get() / NANOS_PER_MS);
+    }
+
+    private static String bosses(ServerPlayerEntity player) {
+        return ((ServerWorld) player.getWorld()).getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(BOSS_RANGE), DebugOverlay::isBoss).stream()
+                .sorted(Comparator.comparingDouble(boss -> boss.squaredDistanceTo((Entity) player))).limit(BOSSES_SHOWN).map(DebugOverlay::describe).collect(Collectors.joining(" | "));
+    }
+
+    private static boolean isBoss(LivingEntity entity) {
+        return entity.isAlive() && (CoppercaOrbitEvents.isCopperca(entity) || StructureBosses.isStructureBoss(entity) || BossMobs.isBoss(entity));
+    }
+
+    private static String describe(LivingEntity boss) {
+        int phase = phase(boss);
+        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth());
+    }
+
+    // -1: no phases. 0: the Pupil before its fight.
+    private static int phase(LivingEntity boss) {
+        if (CoppercaOrbitEvents.isCopperca(boss)) {
+            return CoppercaOrbitEvents.phase(boss);
+        }
+        if (!(boss instanceof MobEntity mob)) {
+            return -1;
+        }
+        if (PupilBoss.isPupil(mob)) {
+            return PupilBoss.phase(mob);
+        }
+        if (IllagossaBoss.isIllagossa(mob)) {
+            return IllagossaBoss.phase(mob) + 1;
+        }
+        StructureBosses.Spec spec = StructureBosses.spec(mob);
+        boolean halfway = spec == StructureBosses.GOLEM || spec == StructureBosses.ALEXNOSEDER || spec == StructureBosses.RAVERPHALAS;
+        return !halfway ? -1 : StructureBosses.isHalfHealth(mob) ? 2 : 1;
+    }
+}

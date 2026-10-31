@@ -161,6 +161,12 @@ public class PupilBoss {
         return entity instanceof EvokerEntity && entity.getCommandTags().contains(TAG);
     }
 
+    // 1-3, for debug mode; 0 before the fight and in its intro.
+    public static int phase(MobEntity pupil) {
+        Fight fight = FIGHTS.get(pupil.getUuid());
+        return fight == null ? 0 : fight.phase.ordinal();
+    }
+
     public static boolean isFighting(MobEntity pupil) {
         return FIGHTS.containsKey(pupil.getUuid());
     }

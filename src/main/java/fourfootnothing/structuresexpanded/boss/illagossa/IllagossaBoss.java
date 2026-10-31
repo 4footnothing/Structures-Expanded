@@ -143,7 +143,7 @@ public class IllagossaBoss {
         return CoppercaMusicPayload.ILLAGOSSA_1 + phase(boss);
     }
 
-    static int phase(MobEntity boss) {
+    public static int phase(MobEntity boss) {
         float health = boss.getHealth() / boss.getMaxHealth();
         return health > 0.75F ? 0 : health > 0.5F ? 1 : health > 0.25F ? 2 : 3;
     }

@@ -15,7 +15,6 @@ import net.minecraft.util.Rarity;
 import java.util.List;
 
 // Music discs music_disc_<name> playing jukebox song <name> (data/structuresexpanded/jukebox_song); the note block tunes are client/DiscTunes.
-// All use vanilla's disc 13 look for now.
 public class MusicDiscs {
 
     private static final List<String> SONGS = List.of("thick_ice", "safety", "retreating_army", "marching_army");
