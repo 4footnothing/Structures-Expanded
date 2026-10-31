@@ -28,6 +28,7 @@ public class StructureClearance {
     private static final int TREE_HEIGHT = 16;
     private static final int MARGIN = 1;       // extra gap around the structure
     private static final int TEMPLE_ARENA_INSET = 8; // the open middle starts this far in from the temple's sides
+    private static final int TEMPLE_SIZE = 48;       // the temple's templates are this wide and long
     private static final RegistryKey<Structure> COPPER_TEMPLE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("copper_temple"));
     private static final ThreadLocal<Boolean> ALLOWED = ThreadLocal.withInitial(() -> false);
 
@@ -57,6 +58,12 @@ public class StructureClearance {
             }
         }
         return false;
+    }
+
+    // A spot in the temple's templates (their own coordinates) lies in its open middle.
+    public static boolean inTempleArena(BlockPos template) {
+        int end = TEMPLE_SIZE - TEMPLE_ARENA_INSET;
+        return template.getX() >= TEMPLE_ARENA_INSET && template.getX() < end && template.getZ() >= TEMPLE_ARENA_INSET && template.getZ() < end;
     }
 
     // This column is on a Copper Temple, outside its open middle.

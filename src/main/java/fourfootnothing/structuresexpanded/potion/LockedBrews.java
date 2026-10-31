@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 // Brews that need an advancement: a brewing stand only makes them for the last player who opened it, if they have it
-// (BrewingStandBlockEntityMixin). Everlasting Speed: Ultra Marathon; Rower: Row Row Row Your Boat (splash / lingering ones too).
+// (BrewingStandBlockEntityMixin). Everlasting Swiftness: Ultra Marathon; Rower: Row Row Row Your Boat (splash / lingering ones too).
 public class LockedBrews {
 
     private static final Map<RegistryEntry<Potion>, String> LOCKED = Map.of(

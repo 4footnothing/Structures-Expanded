@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-// Our guide books (Book of Factions, Book of Crafting and Brewery), laid out like TerraFirmaCraft's field guide on vanilla book pages: two
+// Our guide books (Book of Factions, Book of Utility, Book of Structures), laid out like TerraFirmaCraft's field guide on vanilla book pages: two
 // pages of the written book texture (the left one mirrored, bindings meeting in the middle), small dark-brown text, clickable icon links.
 public abstract class GuideBookScreen extends Screen {
 

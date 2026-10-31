@@ -90,7 +90,7 @@ public class StructureBossDrops {
                     List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)
     );
 
-    // One line of a boss's loot for the Book of Crafting and Brewery's Drops pages: the item and how many drop.
+    // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.
     public record Shown(ItemStack stack, int min, int max) {
     }
 

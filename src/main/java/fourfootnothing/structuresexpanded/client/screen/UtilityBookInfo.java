@@ -1,0 +1,164 @@
+package fourfootnothing.structuresexpanded.client.screen;
+
+import com.google.gson.JsonParser;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
+import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
+import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
+import fourfootnothing.structuresexpanded.item.BoostedCarrot;
+import fourfootnothing.structuresexpanded.item.EndermanPearl;
+import fourfootnothing.structuresexpanded.potion.ModPotions;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
+
+import java.util.List;
+
+// The Book of Utility's Item Info pages: where each special item, potion and enchanted book comes from and what it does. Items that live
+// in a template (chests, barrels, Harold's trade) are copied here as JSON for their icon and tooltip. Keep a page's text short: From and
+// does together get about 12 lines.
+// shortcut: these copies won't follow edits to the templates, read them from the NBT if those items start changing.
+class UtilityBookInfo {
+
+    record Info(String name, ItemStack icon, String from, String does) {
+    }
+
+    private static final String COPPER_HELMET = """
+            {"id":"minecraft:player_head","components":{"minecraft:profile":{"properties":[{"name":"textures","value":\
+            "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzczYmEwMDYwZTM3MzE3NzA1ODM5MzcyN2M4YjM2MGU2OTE2MTAzOWM4ZmFjMTZjOTM3MGI3NWQ0MWVlZDczMiJ9fX0="}]},\
+            "minecraft:custom_name":{"text":"Copper Helmet","italic":false,"bold":true,"color":"gold"},\
+            "minecraft:lore":[{"text":"Used by the copper guards","color":"dark_purple"}],"minecraft:enchantments":{"minecraft:thorns":10}}}""";
+    private static final String INDIANAS_IRON = """
+            {"id":"minecraft:iron_pickaxe","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
+            "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false}],\
+            "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:fortune":5,"minecraft:efficiency":5}}}""";
+    private static final String MUSHROOM_MOVER = """
+            {"id":"minecraft:wooden_sword","components":{"minecraft:custom_name":{"text":"","extra":[{"text":"Mushroom","italic":false,"color":"dark_red"},\
+            {"text":" ","italic":false},{"text":"Mover","italic":false,"color":"white"}]},"minecraft:rarity":"epic",\
+            "minecraft:lore":[{"text":"Forged in mold and mush.","italic":false},{"text":"Keeps intruders away.","italic":false}],\
+            "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:knockback":10,"minecraft:unbreaking":5}}}""";
+    private static final String HAROLDS_HOE = """
+            {"id":"minecraft:golden_hoe","components":{"minecraft:custom_name":{"text":"Harold's Hoe","italic":false,"color":"gold"},"minecraft:rarity":"epic",\
+            "minecraft:lore":[{"text":"Passed down 15 generations of farmers.","italic":false},{"text":"Grants more fruitful harvests.","italic":false}],\
+            "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:efficiency":5,"minecraft:fortune":5,"minecraft:unbreaking":3}}}""";
+
+    private static final String FOLLOWER = "entities/natures_followers_glow_berry";
+
+    static List<Info> specialItems(RegistryWrapper.WrapperLookup registries) {
+        return List.of(
+                new Info("The Bow Of Copperca", UtilityBookScreen.lootItem(registries, "copperca", "minecraft:bow"), "Copperca, on every kill.",
+                        "Power X, Punch V and Infinity. Curse of Vanishing."),
+                new Info("Copper Helmet", json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
+                        "A head with Thorns X. Hurts whoever hits you, but gives no armour."),
+                new Info("The Blade of Alexnoseder", bossItem(registries, IllagerCampBosses.ALEXNOSEDER_TAG), "Alexnoseder The Great, on every kill.",
+                        "Sharpness XII, Sweeping Edge V and Knockback II. Curse of Vanishing."),
+                new Info("Pigticus's Axe", bossItem(registries, NetherCageBosses.PIGTICUS_TAG), "Pigticus, on every kill.",
+                        "Looting X and Unbreaking III. Curse of Vanishing. Can't take Mending."),
+                new Info("Indiana's Iron", json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
+                        "Fortune V and Efficiency V. Curse of Vanishing."),
+                new Info("Mushroom Mover", json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House. Its zombies carry it too.",
+                        "Knockback X and Unbreaking V. Curse of Vanishing."),
+                new Info("Harold's Hoe", json(registries, HAROLDS_HOE), "Harold's trade in the Villager Compound: 10 gold blocks and 30 emerald blocks.",
+                        "Efficiency V, Fortune V and Unbreaking III. Curse of Vanishing."),
+                new Info("Glow Berry Helmet", UtilityBookScreen.lootItem(registries, FOLLOWER, "minecraft:leather_helmet"), "Glow Berry Followers: 1%.",
+                        "While worn: a glow berry crown, Health Boost I and Regeneration I."),
+                new Info("Follower's Sword", UtilityBookScreen.lootItem(registries, FOLLOWER, "minecraft:wooden_sword"), "Glow Berry Followers: 0.5%.",
+                        "A wooden sword with Sharpness X and Nature's Wrath."),
+                new Info("Boosted Carrot", new ItemStack(BoostedCarrot.ITEM), "The Giddy Up advancement gives one and unlocks its recipe.",
+                        "Feed it to a horse: +40% speed for good. Once per horse."),
+                new Info("Enderman Pearl", new ItemStack(EndermanPearl.ITEM), "The Teleporter advancement gives one and unlocks its recipe.",
+                        "Never used up and thrown 1.5x as far. Landing doesn't hurt and brings no endermites."),
+                new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting). Lancaster sells them too.",
+                        "Lists the nearest structures of its kind, with coordinates and distance."));
+    }
+
+    static List<Info> potions(RegistryWrapper.WrapperLookup registries) {
+        return List.of(
+                new Info("Copper Cure", UtilityBookScreen.potion(ModPotions.COPPER_CURE), "Brewed (see Brewery). 0:15, 0:45 or 2:00.",
+                        "Degradation can't wear down your gear, which gets a copper shimmer. Mining is still slowed."),
+                new Info("Heated Up", UtilityBookScreen.potion(ModPotions.HEATED_UP), "Brewed (see Brewery). 0:15, 0:45 or 2:00.",
+                        "You can't freeze, snow melts around you, and you glow with a flame on your head. Gliding leaves a fire trail."),
+                new Info("Negotiator", UtilityBookScreen.potion(ModPotions.NEGOTIATOR), "Wandering traders: 3 emerald blocks and 3 gold ingots. 5:00.",
+                        "Villager trades are 25% cheaper."),
+                new Info("Everlasting Swiftness", UtilityBookScreen.potion(ModPotions.EVERLASTING_SPEED), "Brewed, once you have Ultra Marathon.",
+                        "Speed I until you die. Milk doesn't clear it, and it doesn't widen your view."),
+                new Info("Rower", UtilityBookScreen.potion(ModPotions.ROWER), "Brewed, once you have Row Row Row Your Boat.",
+                        "Boats you row go 1.5x as fast until you die. Milk doesn't clear it."),
+                new Info("The Potion Of Copperca", potion(registries, 6403972, "The Potion Of Copperca", "gold", """
+                        {"id":"minecraft:speed","amplifier":1,"duration":6000},{"id":"minecraft:strength","amplifier":1,"duration":6000},\
+                        {"id":"minecraft:absorption","amplifier":1,"duration":6000}"""), "Chests in the Copper Temple.",
+                        "Speed II, Strength II and Absorption II for 5:00."),
+                new Info("Speed", potion(registries, 13303754, "Speed", "aqua", """
+                        {"id":"minecraft:speed","amplifier":3,"duration":600},{"id":"minecraft:weakness","amplifier":1,"duration":600}"""),
+                        "The Witches Tree.", "Speed IV and Weakness II for 0:30."),
+                new Info("God", potion(registries, 16693821, "God", "gold", """
+                        {"id":"minecraft:speed","amplifier":4,"duration":300},{"id":"minecraft:strength","amplifier":4,"duration":300},\
+                        {"id":"minecraft:glowing","amplifier":1,"duration":300},{"id":"minecraft:resistance","amplifier":3,"duration":300},\
+                        {"id":"minecraft:instant_damage","amplifier":5,"duration":60}"""), "The Witches Tree.",
+                        "Speed V, Strength V and Resistance IV for 0:15, but you glow and take Instant Damage VI. Only survivable in the strongest armour."),
+                new Info("Giants Strength", potion(registries, 16711485, "Giants Strength", "yellow", """
+                        {"id":"minecraft:strength","amplifier":4,"duration":600},{"id":"minecraft:slowness","amplifier":2,"duration":600}"""),
+                        "The Witches Tree.", "Strength V and Slowness III for 0:30."),
+                new Info("Obsidian", potion(registries, 1908001, "Obsidian", "dark_gray", """
+                        {"id":"minecraft:fire_resistance","amplifier":3,"duration":1200},{"id":"minecraft:resistance","amplifier":5,"duration":1200},\
+                        {"id":"minecraft:slowness","amplifier":2,"duration":1200}"""), "The Witches Tree.",
+                        "Fire Resistance IV, Resistance VI and Slowness III for 1:00."));
+    }
+
+    static List<Info> enchantedBooks(RegistryWrapper.WrapperLookup registries) {
+        return List.of(
+                new Info("Logger", book(registries, "logger"), "Logger advancements. I can be crafted.",
+                        "Axes, I-IV. Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
+                new Info("Hasty", book(registries, "hasty"), "Mining advancements. I can be crafted.",
+                        "Pickaxes, I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
+                new Info("Rocketry", book(registries, "rocketry"), "Mile High Club, then crafted.", "Elytra. Firework rockets boost you twice as hard."),
+                new Info("Fertilizer", book(registries, "fertiliser"), "Witches in the Witches Tree, then crafted.",
+                        "Boots, I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
+                new Info("Replant", book(registries, "replant"), "Crafted.",
+                        "Hoes, I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),
+                new Info("Leap", book(registries, "leap"), "Crafted, or the enchanting table.", "Leggings, I-III. You jump higher."),
+                new Info("Random Tip", book(registries, "random_tip"), "Crafted.",
+                        "Bows and crossbows. Each arrow becomes one of 8 kinds at random. Not with Infinity or Fireball."),
+                new Info("Fireball", book(registries, "fireball"), "Ghasts you kill: 1%, +1% per Looting level.",
+                        "Bows and crossbows. Fires fire charges, which explode where they land without breaking blocks. Not with Infinity or Random Tip."),
+                new Info("Deflection", book(registries, "deflection"), "Alexnoseder The Great and Illagossa.",
+                        "Chestplates. Projectiles bounce off you behind a totem, and it works alongside Protection."),
+                new Info("Resistance", book(registries, "resistance"), "Treasure: loot and villager trades.",
+                        "Any armour. +25% knockback resistance per piece. Bosses still knock you back."),
+                new Info("Immunity", book(registries, "immunity"), "Not obtainable yet.",
+                        "Any armour. Harmful effects last 12.5% shorter per piece. Infinite and instant ones don't change."),
+                new Info("Featherweight", book(registries, "featherweight"), "The Illusioner's Pupil and the evoker of an Illusioner's scout party.",
+                        "Boots. You walk on powder snow."),
+                new Info("Frostspark", book(registries, "frostspark"), "The Illusioner's Pupil (III). Treasure: loot and villager trades.",
+                        "Boots, I-III. Soul Speed for snow and powder snow."),
+                new Info("Nature's Wrath", book(registries, "natures_wrath"), "Glow Berry Followers: 1%.",
+                        "Swords. For 3 s after a hit, a target standing on nature is hurt and slowed. Heated Up ends it."),
+                new Info("Level V Books", UtilityBookScreen.book(registries, Enchantments.PROTECTION, LevelFiveBooks.LEVEL), "Boss drops (see Drops).",
+                        "One level above vanilla's best: Protection, Fire Protection and Blast Protection. Illagossa also drops Feather Falling VI."),
+                new Info("Depth Strider IV", UtilityBookScreen.book(registries, Enchantments.DEPTH_STRIDER, 4), "Two Depth Strider III books on an anvil, once you have Olympic Swimmer.",
+                        "One level above vanilla's best."));
+    }
+
+    private static ItemStack bossItem(RegistryWrapper.WrapperLookup registries, String tag) {
+        return StructureBossDrops.shown(registries, tag).getLast().stack(); // a boss's unique item is listed last
+    }
+
+    private static ItemStack book(RegistryWrapper.WrapperLookup registries, String enchantment) {
+        return UtilityBookScreen.book(registries, RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id(enchantment)), 1);
+    }
+
+    private static ItemStack json(RegistryWrapper.WrapperLookup registries, String stack) {
+        return UtilityBookScreen.stack(registries, JsonParser.parseString(stack));
+    }
+
+    // A chest potion: custom colour, name and effects.
+    private static ItemStack potion(RegistryWrapper.WrapperLookup registries, int colour, String name, String nameColour, String effects) {
+        String stack = "{\"id\":\"minecraft:potion\",\"components\":{\"minecraft:custom_name\":{\"text\":\"" + name + "\",\"italic\":false,\"color\":\"" + nameColour + "\"},"
+                + "\"minecraft:potion_contents\":{\"custom_color\":" + colour + ",\"custom_effects\":[" + effects + "]}}}";
+        return json(registries, stack);
+    }
+}

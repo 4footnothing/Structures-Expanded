@@ -19,7 +19,7 @@ import net.minecraft.util.Identifier;
 // Copper Cure: awkward + raw copper = 0:15, + copper ingot = 0:45, + copper block = 2:00 (splash/lingering/arrows work as usual).
 // Heated Up: same steps from Fire Resistance (awkward + magma cream is vanilla's Fire Resistance): + magma cream, + blaze powder, + blaze rod.
 // Negotiator: 5:00, not brewable (wandering traders sell it, effect/Negotiator).
-// Everlasting Speed (Speed I) and Rower last until death (milk-proof, LivingEntityMixin) and only brew for players with their advancement
+// Everlasting Swiftness (Speed I) and Rower last until death (milk-proof, LivingEntityMixin) and only brew for players with their advancement
 // (LockedBrews): long Swiftness + a Swiftness II potion as the ingredient; Swiftness II + a water bucket.
 public class ModPotions {
 
@@ -51,7 +51,8 @@ public class ModPotions {
         return register(id, "copper_cure", ModEffects.COPPER_CURE, seconds);
     }
 
-    // No particles round the drinker (AbstractClientPlayerEntityMixin keeps never-ending Speed off the FOV too).
+    // No particles round the drinker (AbstractClientPlayerEntityMixin keeps never-ending Speed off the FOV too). The bottle would lose its colour
+    // with them, so PotionContentsComponentMixin gives Everlasting Swiftness Swiftness' colour.
     private static RegistryEntry<Potion> forever(String id, RegistryEntry<StatusEffect> effect) {
         return Registry.registerReference(Registries.POTION, Identifier.of("structuresexpanded", id), new Potion(id, new StatusEffectInstance(effect, StatusEffectInstance.INFINITE, 0, false, false, true)));
     }

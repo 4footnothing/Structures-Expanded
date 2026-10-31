@@ -19,13 +19,13 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-// Hasty (pickaxes, I-IV; data/structuresexpanded/enchantment/hasty.json): every 10,000 / 9,000 / 7,000 / 5,000 blocks that pickaxe
+// Hasty (pickaxes, I-IV; data/structuresexpanded/enchantment/hasty.json): every 7,500 / 6,500 / 5,000 / 3,000 blocks that pickaxe
 // mines, it gains a level of Efficiency. The count is kept on the pickaxe (custom data). Books: Miner, Drilling Machine, Excavator,
 // Tunnel Borer (rewards), crafted Hasty I (Miner), higher levels on an anvil once unlocked (UnlockedLevels).
 public class Hasty {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("hasty"));
-    private static final int[] BLOCKS_PER_LEVEL = {0, 10_000, 9_000, 7_000, 5_000};
+    private static final int[] BLOCKS_PER_LEVEL = {0, 7_500, 6_500, 5_000, 3_000};
     private static final String MINED = "structuresexpanded_hasty_mined";
 
     public static void register() {
