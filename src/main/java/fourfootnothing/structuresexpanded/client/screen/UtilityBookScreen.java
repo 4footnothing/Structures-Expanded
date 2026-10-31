@@ -388,10 +388,10 @@ public class UtilityBookScreen extends GuideBookScreen {
         return pages;
     }
 
-    // A kind of Item Info: one page per item, its icon in a slot (hover for the tooltip).
+    // A kind of Item Info: one page per item, its icon in a slot (hover for the tooltip), a set's pieces named beside theirs.
     private static Kind infoKind(String name, List<UtilityBookInfo.Info> items) {
         return new Kind(name, items.stream().map(item -> new Page(Text.literal(item.name()), List.of(), ItemStack.EMPTY, List.of(),
-                List.of(new Row(List.of(item.icon()), Text.empty())), item.does(), List.of(), item.from())).toList());
+                item.icons().stream().map(icon -> new Row(List.of(icon), item.icons().size() > 1 ? icon.getName() : Text.empty())).toList(), item.does(), List.of(), item.from())).toList());
     }
 
     // Rows split over as many pages as they need, the note on the last.

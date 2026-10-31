@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.world;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.command.DebugCommand;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.CommandManager;
@@ -12,6 +13,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -27,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 // /locate biome structuresexpanded/lush_cave_tops: nearest swamp, mangrove swamp or jungle with lush caves below, where LushBushFeature grows its bushes.
 // Not a real biome, just an extra word under vanilla's /locate biome (a literal wins over the biome argument).
 // Same search shape as vanilla: square rings around the player every 32 blocks, the closest hit of the first ring that has one.
-// Runs on its own thread (a search that finds nothing checks ~66k columns), the answer comes back in chat.
+// Runs on its own thread (a search that finds nothing checks ~66k columns), the answer comes back in chat in vanilla's own words.
 public class LushCaveTops {
 
     private static final String NAME = "structuresexpanded/lush_cave_tops";
@@ -51,7 +53,6 @@ public class LushCaveTops {
         }
         ServerWorld world = source.getWorld();
         BlockPos origin = BlockPos.ofFloored(source.getPosition());
-        source.sendFeedback(() -> Text.literal("Searching for the nearest " + NAME + "...").formatted(Formatting.GRAY), false);
         Thread thread = new Thread(() -> {
             try {
                 long started = System.currentTimeMillis();
@@ -67,6 +68,7 @@ public class LushCaveTops {
         }, "Lush cave tops search");
         thread.setDaemon(true);
         thread.start();
+        DebugCommand.reportsLater();
         return 1;
     }
 
@@ -98,16 +100,16 @@ public class LushCaveTops {
 
     private static void report(ServerCommandSource source, BlockPos origin, @Nullable BlockPos found, long took) {
         if (found == null) {
-            source.sendError(Text.literal("Could not find a " + NAME + " within " + RADIUS + " blocks"));
+            source.sendError(Text.translatable("commands.locate.biome.not_found", NAME));
             return;
         }
-        int distance = (int) Math.round(Math.hypot(found.getX() - origin.getX(), found.getZ() - origin.getZ()));
-        Text coords = Texts.bracketed(Text.translatable("chat.coordinates", found.getX(), "~", found.getZ())).styled(style -> style
+        int distance = MathHelper.floor(MathHelper.sqrt((float) origin.getSquaredDistance(found)));
+        Text coords = Texts.bracketed(Text.translatable("chat.coordinates", found.getX(), found.getY(), found.getZ())).styled(style -> style
                 .withColor(Formatting.GREEN)
-                .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + found.getX() + " ~ " + found.getZ()))
+                .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + found.getX() + " " + found.getY() + " " + found.getZ()))
                 .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.coordinates.tooltip"))));
-        source.sendFeedback(() -> Text.literal("The nearest " + NAME + " is at ").append(coords)
-                .append(" (" + distance + " blocks away, " + took + " ms)"), false);
+        source.sendFeedback(() -> Text.translatable("commands.locate.biome.success", NAME, coords, distance), false);
+        DebugCommand.report(source, "/locate biome " + NAME, took);
     }
 
     // The column's ground if it's a lush bush biome with lush caves somewhere under it, else null.

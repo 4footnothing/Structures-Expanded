@@ -29,34 +29,48 @@ class StructureBookEntries {
             new Entry("Spider Dungeon", Items.SPIDER_SPAWN_EGG, "dungeon/dungeon_spider", NONE, "Spiders"),
             new Entry("Stray Dungeon", Items.STRAY_SPAWN_EGG, "dungeon/dungeon_stray", BARRELS, "Strays"));
 
-    static final List<Entry> GROUND = List.of(
-            new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Degradation Arrows, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"),
-            new Entry("Copper Temple Ruins", Items.WEATHERED_COPPER, "ruin/copper_temple_ruin", NONE, NONE),
+    static final List<Entry> MONUMENTS = List.of(
+            new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Degradation Arrows, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"));
+
+    static final List<Entry> OUTPOSTS = List.of(
             new Entry("Illager Camp", Items.CROSSBOW, "outpost/illager_camp", "Chests, Barrels, Mob Drops, Trading, The Blade of Alexnoseder, Deflection Book, Blast Protection V Book", "Alexnoseder The Great (Boss), Raverphalas (Boss), Pillagers, Vindicators, Allays, Slimes, Donkeys, Villagers, Wandering Traders"),
             new Entry("Villager Compound", Items.IRON_BLOCK, "outpost/villager_compound", "Chests, Barrels, Mob Drops, Trading, Harold's Hoe, Protection V Book", "Golem (Boss), Harold, Villagers, Pigs, Horses"),
             new Entry("Husks Hold", Items.SANDSTONE, "outpost/husks_hold", "Chests, Indiana's Iron", "Husks"),
             new Entry("Mushroom House", Items.RED_MUSHROOM_BLOCK, "outpost/mushroom_house", "Chests, Barrels, Mushroom Mover", "Mushroom Movers"),
             new Entry("Witches Tree", Items.CAULDRON, "outpost/witches_tree", "Chests, Barrels, Mob Drops, Speed, God, Giants Strength, Obsidian, Fertilizer Book", "Witches"),
-            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book", "Glow Berry Followers"),
             new Entry("Nether Cage", Items.NETHER_BRICKS, "outpost/nether_cage", "Chests, Mob Drops, Pigticus's Axe, Fire Protection V Book", "Porky (Boss), Piggy (Boss), Pigspeare (Boss), Pigticus (Boss), Blazes, Magma Cubes"),
-            new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"),
+            new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"));
+
+    static final List<Entry> NATURES_FOLLOWERS = List.of(
+            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book", "Glow Berry Followers"));
+
+    static final List<Entry> TOWERS = List.of(
             new Entry("Plains Tower", Items.STONE_BRICKS, "tower/tower_plains", BOTH, NONE),
             new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/tower_snow", "Barrels, Mob Drops, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),
-            new Entry("Dock Tower", Items.ANVIL, "tower/tower_dock", BARRELS, NONE),
+            new Entry("Dock Tower", Items.ANVIL, "tower/tower_dock", BARRELS, NONE));
+
+    static final List<Entry> WATCHTOWERS = List.of(
             new Entry("Oak Watchtower", Items.OAK_LOG, "watchtower/watchtower_oak", CHESTS, NONE),
-            new Entry("Spruce Watchtower", Items.SPRUCE_LOG, "watchtower/watchtower_spruce", CHESTS, NONE),
+            new Entry("Spruce Watchtower", Items.SPRUCE_LOG, "watchtower/watchtower_spruce", CHESTS, NONE));
+
+    static final List<Entry> TENTS = List.of(
             new Entry("Plains Tent", Items.WHITE_WOOL, "tent/tent_plains", BOTH, "Wolves, Bees"),
             new Entry("Cherry Tent", Items.PINK_WOOL, "tent/tent_cherry", CHESTS, "Bees"),
             new Entry("Desert Tent", Items.YELLOW_WOOL, "tent/tent_desert", BOTH, "Camels, Cows"),
             new Entry("Ice Tent", Items.LIGHT_BLUE_WOOL, "tent/tent_ice", BOTH, "Wolves"),
             new Entry("Jungle Tent", Items.GREEN_WOOL, "tent/tent_jungle", CHESTS, "Parrots"),
-            new Entry("Mesa Tent", Items.ORANGE_WOOL, "tent/tent_mesa", CHESTS, "Llamas"),
+            new Entry("Mesa Tent", Items.ORANGE_WOOL, "tent/tent_mesa", CHESTS, "Llamas"));
+
+    static final List<Entry> RUINS = List.of(
+            new Entry("Copper Temple Ruins", Items.WEATHERED_COPPER, "ruin/copper_temple_ruin", NONE, NONE),
             new Entry("Beach Ruins", Items.SAND, "ruin/ruin_beach", CHESTS, NONE),
             new Entry("Desert Ruins", Items.CHISELED_SANDSTONE, "ruin/ruin_desert", CHESTS, NONE),
             new Entry("Jungle Ruins", Items.MOSSY_COBBLESTONE, "ruin/ruin_jungle", CHESTS, NONE),
             new Entry("Mesa Ruins", Items.TERRACOTTA, "ruin/ruin_mesa", CHESTS, NONE),
             new Entry("Plains Ruins", Items.COBBLESTONE, "ruin/ruin_plains", BOTH, NONE),
-            new Entry("Taiga Ruins", Items.COBBLED_DEEPSLATE, "ruin/ruin_taiga", BOTH, NONE),
+            new Entry("Taiga Ruins", Items.COBBLED_DEEPSLATE, "ruin/ruin_taiga", BOTH, NONE));
+
+    static final List<Entry> WELLS = List.of(
             new Entry("Plains Well", Items.WATER_BUCKET, "well/well_plains", NONE, NONE),
             new Entry("Jungle Well", Items.WATER_BUCKET, "well/well_jungle", NONE, NONE),
             new Entry("Savannah Well", Items.WATER_BUCKET, "well/well_savannah", NONE, NONE),
