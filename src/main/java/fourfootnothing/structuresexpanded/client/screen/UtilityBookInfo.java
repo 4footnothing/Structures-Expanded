@@ -18,6 +18,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 // The Book of Utility's Item Info pages: where each special item, potion and enchanted book comes from and what it does. Items that live
 // in a template (chests, barrels, Harold's trade) are copied here as JSON for their icon and tooltip. Keep a page's text short: From and
@@ -25,7 +26,10 @@ import java.util.List;
 // shortcut: these copies won't follow edits to the templates, read them from the NBT if those items start changing.
 class UtilityBookInfo {
 
-    record Info(String name, ItemStack icon, String from, String does) {
+    record Info(String name, List<ItemStack> icons, String from, String does) {
+        Info(String name, ItemStack icon, String from, String does) {
+            this(name, List.of(icon), from, does);
+        }
     }
 
     private static final String COPPER_HELMET = """
@@ -53,7 +57,7 @@ class UtilityBookInfo {
         return List.of(
                 new Info("The Bow Of Copperca", UtilityBookScreen.lootItem(registries, "copperca", "minecraft:bow"), "Copperca, on every kill.",
                         "Power X, Punch V and Infinity. Curse of Vanishing."),
-                new Info("Copperca's Armour", UtilityBookScreen.lootItem(registries, "copperca", "minecraft:leather_chestplate"), "Copperca, on every kill.",
+                new Info("Copperca's Armour", Stream.of("chestplate", "leggings", "boots").map(piece -> UtilityBookScreen.lootItem(registries, "copperca", "minecraft:leather_" + piece)).toList(), "Copperca, on every kill.",
                         "A leather chestplate, leggings and boots with Unbreaking X and Thorns V."),
                 new Info("Degradation Arrows", DegradationArrows.arrow(10, 1), "Copper Skeletons: 25% for 0:10 ones, 8% for 0:30 ones.",
                         "Tipped arrows that give Degradation: no mining, and gear wears down."),

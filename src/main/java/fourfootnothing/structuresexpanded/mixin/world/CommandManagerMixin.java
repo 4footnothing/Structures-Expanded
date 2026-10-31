@@ -21,7 +21,7 @@ public abstract class CommandManagerMixin {
         long started = System.currentTimeMillis();
         original.call(parsed, command);
         long took = System.currentTimeMillis() - started;
-        if (took > 0 && parsed.getContext().getSource().isExecutedByPlayer()) {
+        if (!DebugCommand.takeReportsLater() && took > 0 && parsed.getContext().getSource().isExecutedByPlayer()) {
             DebugCommand.report(parsed.getContext().getSource(), "/" + command, took);
         }
     }
