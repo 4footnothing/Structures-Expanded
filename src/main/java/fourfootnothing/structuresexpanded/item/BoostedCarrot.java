@@ -23,7 +23,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
-// Boosted Carrot (golden carrot look): fed to a horse (any horse-like mount), it gets Speed II's +40% movement speed for good (a saved
+// Boosted Carrot: fed to a horse (any horse-like mount), it gets Speed II's +40% movement speed for good (a saved
 // attribute modifier on top of its own speed). Once per horse. Giddy Up gives one and unlocks its recipe.
 public class BoostedCarrot {
 

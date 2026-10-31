@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fourfootnothing.structuresexpanded.advancement.AdvancementLayout;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import fourfootnothing.structuresexpanded.client.screen.AdvancementLines;
 import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -60,7 +61,7 @@ public abstract class AdvancementWidgetMixin {
         if (steps == 0) {
             return;
         }
-        int pad = border ? 1 : 0, colour = border ? 0xFF000000 : 0xFFFFFFFF;
+        int pad = border ? 1 : 0;
         boolean wide = Math.abs(dx) >= Math.abs(dy);
         int runStart = 0;
         for (int i = 1; i <= steps + 1; i++) { // one rectangle per run of pixels on the same row (wide) or column (tall)
@@ -73,11 +74,19 @@ public abstract class AdvancementWidgetMixin {
             int b = (wide ? x1 : y1) + Math.round((wide ? dx : dy) * (i - 1) / (float) steps);
             int low = Math.min(a, b), high = Math.max(a, b);
             if (wide) {
-                context.fill(low - pad, prev - pad, high + 1 + pad, prev + 1 + pad, colour);
+                AdvancementLines.add(high + 1 + pad, prev + 1 + pad, low - pad, prev - pad);
             } else {
-                context.fill(prev - pad, low - pad, prev + 1 + pad, high + 1 + pad, colour);
+                AdvancementLines.add(prev + 1 + pad, high + 1 + pad, prev - pad, low - pad);
             }
             runStart = i;
+        }
+    }
+
+    // The whole tree's lines have been gathered once the root's call ends.
+    @Inject(method = "renderLines", at = @At("TAIL"))
+    private void structuresexpanded$drawLines(DrawContext context, int originX, int originY, boolean border, CallbackInfo ci) {
+        if (parent == null && structuresexpanded$ours()) {
+            AdvancementLines.draw(context, border ? 0xFF000000 : 0xFFFFFFFF);
         }
     }
 

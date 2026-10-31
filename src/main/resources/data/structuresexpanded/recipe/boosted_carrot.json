@@ -9,7 +9,7 @@
   "key": {
     "C": "minecraft:carrot",
     "S": "minecraft:sugar",
-    "G": "minecraft:golden_carrot"
+    "G": "minecraft:diamond"
   },
   "result": {
     "id": "structuresexpanded:boosted_carrot",

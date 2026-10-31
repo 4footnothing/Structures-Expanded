@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "natural_grass",
+    "enabled": {
+      "feature": "structuresexpanded:lily_pad_colony",
+      "placement": []
+    },
+    "enabled_chance": 0.2,
+    "disabled": {
+      "feature": "minecraft:patch_waterlily",
+      "placement": []
+    }
+  }
+}
