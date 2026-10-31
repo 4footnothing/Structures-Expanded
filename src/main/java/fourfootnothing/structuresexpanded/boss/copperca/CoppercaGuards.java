@@ -283,7 +283,7 @@ public class CoppercaGuards {
         CoppercaDisplays.particle(world, ParticleTypes.SCRAPE, guard.at.x, guard.at.y + 5, guard.at.z, 30, 1.2, 3, 1.2, 0.1);
     }
 
-    private static void shake(ServerWorld world, Vec3d at, int ticks, float strength) {
+    public static void shake(ServerWorld world, Vec3d at, int ticks, float strength) {
         for (ServerPlayerEntity player : StructureBosses.fighters(world, at, SHAKE_RANGE)) {
             if (ServerPlayNetworking.canSend(player, CoppercaShakePayload.ID)) {
                 ServerPlayNetworking.send(player, new CoppercaShakePayload(ticks, strength));

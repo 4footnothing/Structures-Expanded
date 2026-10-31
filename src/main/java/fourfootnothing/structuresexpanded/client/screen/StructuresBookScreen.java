@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.client.screen;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import fourfootnothing.structuresexpanded.item.StructuresBook;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
@@ -18,10 +19,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 // The Book of Structures (layout from GuideBookScreen). Contents spread: title + intro, then Underground / Ground / Air / Water, each
-// a page per structure: its biomes (read from the structure's file), loot and mobs. New structures: add an entry in StructureBookEntries.
+// a page per structure: its biomes and Y levels (read from the structure's file), loot and mobs. New structures: add an entry in StructureBookEntries.
 public class StructuresBookScreen extends GuideBookScreen {
 
     private static final String INTRO = "Every structure Structures Expanded adds: the biomes it generates in, and any custom loot or mobs inside.";
+    private static final String SURFACE = "Surface (63 and up)", SEA_LEVEL = "63 (sea level)";
     private static final Map<String, String> BIOME_TAGS = Map.of("#minecraft:is_overworld", "All Overworld biomes",
             "#minecraft:is_ocean", "All oceans", "#minecraft:is_nether", "All Nether biomes");
 
@@ -38,6 +40,7 @@ public class StructuresBookScreen extends GuideBookScreen {
     private Group group; // null = the contents spread
     private int spread;
     private Map<String, String> biomes; // structure id -> its biomes' names
+    private Map<String, String> levels; // structure id -> the Y levels it starts at
 
     public StructuresBookScreen() {
         super(Text.translatable("item.structuresexpanded.book_of_structures"));
@@ -59,6 +62,7 @@ public class StructuresBookScreen extends GuideBookScreen {
         if (biomes == null) {
             biomes = GROUPS.stream().flatMap(choice -> choice.entries().stream()).map(StructureBookEntries.Entry::id).distinct()
                     .collect(Collectors.toMap(id -> id, StructuresBookScreen::biomes));
+            levels = biomes.keySet().stream().collect(Collectors.toMap(id -> id, StructuresBookScreen::levels));
         }
         if (group != null) {
             arrows(spread > 0 ? () -> show(group, spread - 1) : () -> show(null, 0),
@@ -94,6 +98,7 @@ public class StructuresBookScreen extends GuideBookScreen {
         header(context, Text.literal(entry.name()), x, y);
         context.drawItem(new ItemStack(entry.icon()), x + (TEXT_WIDTH - 16) / 2, y + 16);
         int at = field(context, "Biomes: ", biomes.get(entry.id()), x, y + 38);
+        at = field(context, "Y Level: ", levels.get(entry.id()), x, at);
         at = field(context, "Loot: ", entry.loot(), x, at);
         field(context, "Mobs: ", entry.mobs(), x, at);
     }
@@ -110,6 +115,27 @@ public class StructuresBookScreen extends GuideBookScreen {
         }
         return (biomes.isJsonArray() ? biomes.getAsJsonArray().asList() : List.of(biomes)).stream().map(JsonElement::getAsString)
                 .map(StructuresBookScreen::biomeName).collect(Collectors.joining(", "));
+    }
+
+    // start_height from the structure's file (a parade's balloons also spread by "vertical"). Without one it sits on the terrain, which sets
+    // no fixed upper limit; projected from a start_height of 0 it sits on the sea.
+    private static String levels(String id) {
+        JsonObject structure = UtilityBookScreen.read("worldgen/structure/" + id);
+        if (!structure.has("start_height")) {
+            return SURFACE;
+        }
+        if (structure.has("project_start_to_heightmap")) {
+            return SEA_LEVEL;
+        }
+        JsonObject start = structure.getAsJsonObject("start_height");
+        if (start.has("above_bottom")) {
+            return String.valueOf(start.get("above_bottom").getAsInt()); // both are in the Nether, whose bottom is 0
+        }
+        if (start.has("absolute")) {
+            return String.valueOf(start.get("absolute").getAsInt());
+        }
+        int spread = structure.has("vertical") ? structure.get("vertical").getAsInt() : 0;
+        return start.getAsJsonObject("min_inclusive").get("absolute").getAsInt() - spread + " to " + (start.getAsJsonObject("max_inclusive").get("absolute").getAsInt() + spread);
     }
 
     private static String biomeName(String biome) {
