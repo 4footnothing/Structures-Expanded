@@ -36,6 +36,8 @@ final class PupilArena {
     private static final int REACH_BELOW = 64, ABOVE = 24; // reach / circle space below and above the circle
     private static final int GUARD_MARGIN = 2;             // blocks around the tower that can't be broken either
     private static final int NO_TOWER_TRIGGER = 12;
+    private static final double SPOT_STEP = 1.5, SPOT_ROOM = 0.8; // free spots: tried this far apart, with this much room each way
+    private static final int SPOT_TURNS = 12;
     private static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/tower_snow"));
     private static final BlockState CIRCLE = Blocks.PACKED_ICE.getDefaultState(), RIM = Blocks.BLUE_ICE.getDefaultState();
     private static final int REMOVE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS; // no drops, no popping buttons
@@ -128,11 +130,26 @@ final class PupilArena {
         return pos.getY() >= floorY - 1 && pos.getY() <= floorY + ABOVE && horizontalDistance(Vec3d.ofCenter(pos)) <= RADIUS + 1;
     }
 
-    // A spot on the tower floor next to the Pupil, towards the given point.
+    // A free spot on the circle next to the Pupil, towards the given point, or the nearest free one around it (ice spikes stand on the circle).
     Vec3d towerSpot(Vec3d towards, double distance) {
         Vec3d away = new Vec3d(towards.x - centre.x, 0, towards.z - centre.z);
-        Vec3d direction = away.lengthSquared() < 0.01 ? new Vec3d(1, 0, 0) : away.normalize();
-        return surface(centre.x + direction.x * distance, centre.z + direction.z * distance);
+        double facing = away.lengthSquared() < 0.01 ? 0 : Math.atan2(away.z, away.x);
+        for (double out = distance; out <= RADIUS - 2; out += SPOT_STEP) {
+            for (int turn = 0; turn < SPOT_TURNS; turn++) {
+                double angle = facing + (turn % 2 == 0 ? 1 : -1) * ((turn + 1) / 2) * 2 * Math.PI / SPOT_TURNS;
+                Vec3d spot = surface(centre.x + Math.cos(angle) * out, centre.z + Math.sin(angle) * out);
+                if (isOpen(spot)) {
+                    return spot;
+                }
+            }
+        }
+        return surface(centre.x + Math.cos(facing) * distance, centre.z + Math.sin(facing) * distance);
+    }
+
+    // Room for a player here, with the circle under them.
+    private boolean isOpen(Vec3d spot) {
+        return world.isSpaceEmpty(new Box(spot.x - SPOT_ROOM, spot.y, spot.z - SPOT_ROOM, spot.x + SPOT_ROOM, spot.y + 2.2, spot.z + SPOT_ROOM))
+                && !world.getBlockState(BlockPos.ofFloored(spot).down()).isAir();
     }
 
     // Ring r of the circle (blocks with r - 1 < distance <= r), only where there's air. The outer ring is blue ice.

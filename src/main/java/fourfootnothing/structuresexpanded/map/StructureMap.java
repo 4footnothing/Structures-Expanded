@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.map;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.command.DebugCommand;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
@@ -200,7 +201,8 @@ public class StructureMap {
         }
 
         Path file = write(server, world, filter, radius, new ArrayList<>(found));
-        long seconds = (System.currentTimeMillis() - started) / 1000;
+        long took = System.currentTimeMillis() - started, seconds = took / 1000;
+        server.execute(() -> DebugCommand.report(source, "Structure map", took));
         int count = found.size(), failed = failures.get();
         server.execute(() -> {
             source.sendFeedback(() -> Text.literal("Structure map done: " + count + " structures in " + seconds + "s"

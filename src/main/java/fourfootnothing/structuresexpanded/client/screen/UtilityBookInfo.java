@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.client.screen;
 import com.google.gson.JsonParser;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
+import fourfootnothing.structuresexpanded.boss.copperca.DegradationArrows;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
@@ -52,6 +53,10 @@ class UtilityBookInfo {
         return List.of(
                 new Info("The Bow Of Copperca", UtilityBookScreen.lootItem(registries, "copperca", "minecraft:bow"), "Copperca, on every kill.",
                         "Power X, Punch V and Infinity. Curse of Vanishing."),
+                new Info("Copperca's Armour", UtilityBookScreen.lootItem(registries, "copperca", "minecraft:leather_chestplate"), "Copperca, on every kill.",
+                        "A leather chestplate, leggings and boots with Unbreaking X and Thorns V."),
+                new Info("Degradation Arrows", DegradationArrows.arrow(10, 1), "Copper Skeletons: 25% for 0:10 ones, 8% for 0:30 ones.",
+                        "Tipped arrows that give Degradation: no mining, and gear wears down."),
                 new Info("Copper Helmet", json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
                         "A head with Thorns X. Hurts whoever hits you, but gives no armour."),
                 new Info("The Blade of Alexnoseder", bossItem(registries, IllagerCampBosses.ALEXNOSEDER_TAG), "Alexnoseder The Great, on every kill.",
@@ -60,7 +65,7 @@ class UtilityBookInfo {
                         "Looting X and Unbreaking III. Curse of Vanishing. Can't take Mending."),
                 new Info("Indiana's Iron", json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "Fortune V and Efficiency V. Curse of Vanishing."),
-                new Info("Mushroom Mover", json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House. Its zombies carry it too.",
+                new Info("Mushroom Mover", json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",
                         "Knockback X and Unbreaking V. Curse of Vanishing."),
                 new Info("Harold's Hoe", json(registries, HAROLDS_HOE), "Harold's trade in the Villager Compound: 10 gold blocks and 30 emerald blocks.",
                         "Efficiency V, Fortune V and Unbreaking III. Curse of Vanishing."),
@@ -116,7 +121,7 @@ class UtilityBookInfo {
                 new Info("Hasty", book(registries, "hasty"), "Mining advancements. I can be crafted.",
                         "Pickaxes, I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
                 new Info("Rocketry", book(registries, "rocketry"), "Mile High Club, then crafted.", "Elytra. Firework rockets boost you twice as hard."),
-                new Info("Fertilizer", book(registries, "fertiliser"), "Witches in the Witches Tree, then crafted.",
+                new Info("Fertilizer", book(registries, "fertiliser"), "Witches in the Witches Tree, Glow Berry Followers: 5%, then crafted.",
                         "Boots, I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
                 new Info("Replant", book(registries, "replant"), "Crafted.",
                         "Hoes, I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),

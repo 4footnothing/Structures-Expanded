@@ -7,6 +7,7 @@ import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaLoot;
+import fourfootnothing.structuresexpanded.boss.copperca.DegradationArrows;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
@@ -368,7 +369,10 @@ public class UtilityBookScreen extends GuideBookScreen {
     }
 
     private static List<Page> drops(RegistryWrapper.WrapperLookup registries) {
-        List<Page> pages = new ArrayList<>(rowPages("Copperca", bossRows(CoppercaLoot.shown()), "On top of a skeleton's drops, every kill."));
+        List<Page> pages = new ArrayList<>(rowPages("Copperca", Stream.concat(bossRows(CoppercaLoot.shown()).stream(), lootRows(registries, "copperca").stream()).toList(),
+                "On top of a skeleton's drops, every kill."));
+        pages.addAll(rowPages("Copper Skeleton", List.of(new Row(List.of(DegradationArrows.arrow(10, 1)), Text.literal("Degradation Arrow (0:10): 1-2, 25%")),
+                new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 1, 8%"))), "Summoned by Copperca, killed by a player."));
         for (String[] boss : new String[][]{{"Golem", GolemBoss.TAG}, {"Alexnoseder The Great", IllagerCampBosses.ALEXNOSEDER_TAG},
                 {"Raverphalas", IllagerCampBosses.RAVERPHALAS_TAG}, {"Pigticus", NetherCageBosses.PIGTICUS_TAG}, {"Illusioner's Pupil", PupilBoss.TAG},
                 {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}}) {
