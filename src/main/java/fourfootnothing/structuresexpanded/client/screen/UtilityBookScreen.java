@@ -379,6 +379,7 @@ public class UtilityBookScreen extends GuideBookScreen {
             pages.addAll(rowPages(boss[0], bossRows(StructureBossDrops.shown(registries, boss[1])), "Dropped on every kill."));
         }
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
+        pages.addAll(rowPages("Apple Follower", lootRows(registries, "entities/natures_followers_apple"), "The zombies of the apple house."));
         pages.addAll(rowPages("Witch", List.of(new Row(List.of(book(registries, Fertiliser.KEY, 1)), Text.literal("Fertilizer I: 1-3"))),
                 "Witches killed inside the Witches Tree."));
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),

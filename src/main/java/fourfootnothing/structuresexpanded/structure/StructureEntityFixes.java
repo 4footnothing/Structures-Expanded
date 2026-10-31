@@ -1,7 +1,7 @@
 package fourfootnothing.structuresexpanded.structure;
 
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
-import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
+import fourfootnothing.structuresexpanded.naturesfollowers.FollowerSect;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -33,8 +33,9 @@ public class StructureEntityFixes {
         for (StructureTemplate.StructureEntityInfo info : entities) {
             NbtCompound nbt = info.nbt.copy(); // the template's own copy is shared by every placement
             nbt.putBoolean("PersistenceRequired", true); // ignored by non-mobs
-            if (NaturesFollowers.isFollower(nbt)) {
-                nbt.putString("DeathLootTable", NaturesFollowers.LOOT_TABLE);
+            FollowerSect sect = FollowerSect.of(nbt);
+            if (sect != null) {
+                nbt.putString("DeathLootTable", sect.lootTable());
             }
             if (airship && CREW.contains(nbt.getString("id", ""))) {
                 NbtList tags = nbt.getListOrEmpty("Tags");

@@ -1,0 +1,61 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:apple","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":3,"max":5}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:golden_apple","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":1}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:oak_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:spruce_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:birch_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:jungle_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:acacia_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:dark_oak_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:mangrove_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:cherry_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:pale_oak_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:azalea_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]},
+        {"type":"minecraft:item","name":"minecraft:flowering_azalea_leaves","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":5}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition":"minecraft:random_chance","chance":0.05}],
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:book","functions":[{"function":"minecraft:set_enchantments","enchantments":{"structuresexpanded:fertiliser":1}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition":"minecraft:random_chance","chance":0.02}],
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:book","functions":[{"function":"minecraft:set_enchantments","enchantments":{"structuresexpanded:natures_wrath":1}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition":"minecraft:random_chance","chance":0.005}],
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:wooden_sword","functions":[{"function":"minecraft:set_enchantments","enchantments":{"minecraft:sharpness":10,"structuresexpanded:natures_wrath":1}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition":"minecraft:random_chance","chance":0.01}],
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:leather_helmet","functions":[{"function":"minecraft:set_components","components":{"minecraft:dyed_color":13117482,"minecraft:item_name":{"text":"Apple Helmet"},"minecraft:rarity":"rare","minecraft:custom_data":{"structuresexpanded:apple_helmet":true}}}]}
+      ]
+    }
+  ]
+}

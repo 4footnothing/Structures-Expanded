@@ -42,7 +42,7 @@ public class AdvancementLayout {
             "scout/scout_party",
             "scout/the_reds", "scout/slowing_alexnoseders_conquest", "scout/air_superiority", "scout/army_with_no_leader",
             "scout/the_blues", "scout/eyes_of_the_illusioner", "tower/class_dismissed",
-            "faction/the_greens", "faction/youre_glowing",
+            "faction/the_greens", "faction/youre_glowing", "faction/an_apple_a_day",
             "waterborne/out_on_the_water", "waterborne/lost_at_sea", "waterborne/merchant_vessel", "waterborne/tied_to_the_sea",
             "sky/up_in_the_clouds", "other/balloon_parade", "sky/cloud_conqueror", "sky/scout_shootdown", "sky/bad_trade", "sky/fly_high",
             "other/cave_crawler", "other/dungeon_diving",
