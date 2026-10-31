@@ -24,13 +24,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-// /locate biome lush_cave_tops: nearest swamp, mangrove swamp or jungle with lush caves below, where LushBushFeature grows its bushes.
+// /locate biome structuresexpanded/lush_cave_tops: nearest swamp, mangrove swamp or jungle with lush caves below, where LushBushFeature grows its bushes.
 // Not a real biome, just an extra word under vanilla's /locate biome (a literal wins over the biome argument).
 // Same search shape as vanilla: square rings around the player every 32 blocks, the closest hit of the first ring that has one.
 // Runs on its own thread (a search that finds nothing checks ~66k columns), the answer comes back in chat.
 public class LushCaveTops {
 
-    private static final String NAME = "lush_cave_tops";
+    private static final String NAME = "structuresexpanded/lush_cave_tops";
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
     private static final int RADIUS = 4096;
     private static final int STEP = 32;
