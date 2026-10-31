@@ -160,7 +160,7 @@ public class ProgressAdvancements {
         }
         StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
         if (speed != null && speed.isInfinite() && player.hasStatusEffect(ModEffects.ROWER)) {
-            grant(player, "potion/enhanced_abilities", "lifelong"); // both lifelong potions: Everlasting Speed + Rower
+            grant(player, "potion/enhanced_abilities", "lifelong"); // both lifelong potions: Everlasting Swiftness + Rower
         }
     }
 

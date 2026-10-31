@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SBS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:stone",
+    "B": "minecraft:book"
+  },
+  "result": {
+    "id": "structuresexpanded:book_of_structures",
+    "count": 1
+  }
+}

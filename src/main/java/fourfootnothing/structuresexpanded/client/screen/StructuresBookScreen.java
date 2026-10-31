@@ -1,0 +1,118 @@
+package fourfootnothing.structuresexpanded.client.screen;
+
+import com.google.gson.JsonElement;
+import fourfootnothing.structuresexpanded.item.StructuresBook;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+// The Book of Structures (layout from GuideBookScreen). Contents spread: title + intro, then Underground / Ground / Air / Water, each
+// a page per structure: its biomes (read from the structure's file), loot and mobs. New structures: add an entry in StructureBookEntries.
+public class StructuresBookScreen extends GuideBookScreen {
+
+    private static final String INTRO = "Every structure Structures Expanded adds: the biomes it generates in, and any custom loot or mobs inside.";
+    private static final Map<String, String> BIOME_TAGS = Map.of("#minecraft:is_overworld", "All Overworld biomes",
+            "#minecraft:is_ocean", "All oceans", "#minecraft:is_nether", "All Nether biomes");
+
+    private record Group(String name, ItemStack icon, List<StructureBookEntries.Entry> entries) {
+    }
+
+    private static final List<Group> GROUPS = List.of(
+            new Group("Underground", new ItemStack(Items.SPAWNER), StructureBookEntries.UNDERGROUND),
+            new Group("Ground", new ItemStack(Items.GRASS_BLOCK), StructureBookEntries.GROUND),
+            new Group("Air", new ItemStack(Items.FEATHER), StructureBookEntries.AIR),
+            new Group("Water", new ItemStack(Items.WATER_BUCKET), StructureBookEntries.WATER));
+
+    @Nullable
+    private Group group; // null = the contents spread
+    private int spread;
+    private Map<String, String> biomes; // structure id -> its biomes' names
+
+    public StructuresBookScreen() {
+        super(Text.translatable("item.structuresexpanded.book_of_structures"));
+    }
+
+    // Client side: using the book opens this screen.
+    public static void register() {
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (world.isClient() && player.getStackInHand(hand).isOf(StructuresBook.ITEM)) {
+                MinecraftClient.getInstance().setScreen(new StructuresBookScreen());
+                return ActionResult.SUCCESS;
+            }
+            return ActionResult.PASS;
+        });
+    }
+
+    @Override
+    protected void init() {
+        if (biomes == null) {
+            biomes = GROUPS.stream().flatMap(choice -> choice.entries().stream()).map(StructureBookEntries.Entry::id).distinct()
+                    .collect(Collectors.toMap(id -> id, StructuresBookScreen::biomes));
+        }
+        if (group != null) {
+            arrows(spread > 0 ? () -> show(group, spread - 1) : () -> show(null, 0),
+                    (spread + 1) * 2 < group.entries().size() ? () -> show(group, spread + 1) : null);
+        }
+    }
+
+    private void show(@Nullable Group group, int spread) {
+        this.group = group;
+        this.spread = spread;
+        clearAndInit();
+    }
+
+    @Override
+    protected void drawPages(DrawContext context, int leftPage, int rightPage, int y, int mouseX, int mouseY) {
+        if (group == null) {
+            header(context, title, leftPage, y);
+            paragraph(context, Text.literal(INTRO), leftPage, y + 24, INK);
+            header(context, Text.literal("Contents"), rightPage, y);
+            int row = y + 24;
+            for (Group choice : GROUPS) {
+                link(context, rightPage, row, choice.icon(), Text.literal(choice.name()), TITLE, mouseX, mouseY, () -> show(choice, 0));
+                row += 22;
+            }
+            return;
+        }
+        for (int side = 0; side < 2 && spread * 2 + side < group.entries().size(); side++) {
+            page(context, group.entries().get(spread * 2 + side), side == 0 ? leftPage : rightPage, y);
+        }
+    }
+
+    private void page(DrawContext context, StructureBookEntries.Entry entry, int x, int y) {
+        header(context, Text.literal(entry.name()), x, y);
+        context.drawItem(new ItemStack(entry.icon()), x + (TEXT_WIDTH - 16) / 2, y + 16);
+        int at = field(context, "Biomes: ", biomes.get(entry.id()), x, y + 38);
+        at = field(context, "Loot: ", entry.loot(), x, at);
+        field(context, "Mobs: ", entry.mobs(), x, at);
+    }
+
+    private int field(DrawContext context, String label, String value, int x, int y) {
+        return paragraph(context, Text.empty().append(Text.literal(label).formatted(Formatting.BOLD)).append(value), x, y, INK) + 5;
+    }
+
+    // A structure's biomes as the game names them; a whole biome tag gets a short name.
+    private static String biomes(String id) {
+        JsonElement biomes = UtilityBookScreen.read("worldgen/structure/" + id).get("biomes");
+        if (biomes == null) {
+            return "Unknown";
+        }
+        return (biomes.isJsonArray() ? biomes.getAsJsonArray().asList() : List.of(biomes)).stream().map(JsonElement::getAsString)
+                .map(StructuresBookScreen::biomeName).collect(Collectors.joining(", "));
+    }
+
+    private static String biomeName(String biome) {
+        return biome.startsWith("#") ? BIOME_TAGS.getOrDefault(biome, biome) : Text.translatable(Identifier.of(biome).toTranslationKey("biome")).getString();
+    }
+}
