@@ -30,7 +30,7 @@ class StructureBookEntries {
             new Entry("Stray Dungeon", Items.STRAY_SPAWN_EGG, "dungeon/dungeon_stray", BARRELS, "Strays"));
 
     static final List<Entry> GROUND = List.of(
-            new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"),
+            new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Degradation Arrows, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"),
             new Entry("Copper Temple Ruins", Items.WEATHERED_COPPER, "ruin/copper_temple_ruin", NONE, NONE),
             new Entry("Illager Camp", Items.CROSSBOW, "outpost/illager_camp", "Chests, Barrels, Mob Drops, Trading, The Blade of Alexnoseder, Deflection Book, Blast Protection V Book", "Alexnoseder The Great (Boss), Raverphalas (Boss), Pillagers, Vindicators, Allays, Slimes, Donkeys, Villagers, Wandering Traders"),
             new Entry("Villager Compound", Items.IRON_BLOCK, "outpost/villager_compound", "Chests, Barrels, Mob Drops, Trading, Harold's Hoe, Protection V Book", "Golem (Boss), Harold, Villagers, Pigs, Horses"),
