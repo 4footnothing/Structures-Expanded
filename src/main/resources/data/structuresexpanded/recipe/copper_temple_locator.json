@@ -9,11 +9,7 @@
     "M": "minecraft:compass"
   },
   "result": {
-    "id": "minecraft:writable_book",
-    "count": 1,
-    "components": {
-      "minecraft:custom_name": { "text": "Copper Temple Locator", "color": "dark_aqua", "bold": true, "italic": false },
-      "minecraft:item_model": "structuresexpanded:copper_temple_locator"
-    }
+    "id": "structuresexpanded:copper_temple_locator",
+    "count": 1
   }
 }

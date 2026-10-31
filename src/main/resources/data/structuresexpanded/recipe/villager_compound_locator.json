@@ -10,11 +10,7 @@
     "F": "minecraft:golden_hoe"
   },
   "result": {
-    "id": "minecraft:writable_book",
-    "count": 1,
-    "components": {
-      "minecraft:custom_name": { "text": "Villager Compound Locator", "color": "gold", "italic": false },
-      "minecraft:item_model": "structuresexpanded:villager_compound_locator"
-    }
+    "id": "structuresexpanded:villager_compound_locator",
+    "count": 1
   }
 }
