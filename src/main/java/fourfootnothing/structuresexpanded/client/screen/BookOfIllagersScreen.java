@@ -152,7 +152,7 @@ public class BookOfIllagersScreen extends GuideBookScreen {
                         new Rank(blue.copy(), "Warlock", "The Illusioner themself."))),
                 new Faction("Nature's Followers", GREEN, banner(registries, GREEN_BANNER), GREEN_INFO, "Sects", List.of(
                         new Rank(new ItemStack(Items.GLOW_BERRIES), "Glowers", "Harnesses the glow of the berries."),
-                        new Rank(new ItemStack(Items.APPLE), "Apple Arisen", "Followers of the apple tree."))));
+                        new Rank(new ItemStack(Items.APPLE), "Apple Arisen", "It all began when an apple fell on one's head."))));
     }
 
     private static ItemStack banner(RegistryWrapper.WrapperLookup registries, String json) {
