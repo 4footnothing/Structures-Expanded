@@ -72,7 +72,7 @@ class UtilityBookInfo {
                         "Feed it to a horse: +40% speed for good. Once per horse."),
                 new Info("Enderman Pearl", new ItemStack(EndermanPearl.ITEM), "The Teleporter advancement gives one and unlocks its recipe.",
                         "Never used up and thrown 1.5x as far. Landing doesn't hurt and brings no endermites."),
-                new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting). Lancaster sells them too.",
+                new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }
 
@@ -82,7 +82,7 @@ class UtilityBookInfo {
                         "Degradation can't wear down your gear, which gets a copper shimmer. Mining is still slowed."),
                 new Info("Heated Up", UtilityBookScreen.potion(ModPotions.HEATED_UP), "Brewed (see Brewery). 0:15, 0:45 or 2:00.",
                         "You can't freeze, snow melts around you, and you glow with a flame on your head. Gliding leaves a fire trail."),
-                new Info("Negotiator", UtilityBookScreen.potion(ModPotions.NEGOTIATOR), "Wandering traders: 3 emerald blocks and 3 gold ingots. 5:00.",
+                new Info("Negotiator", UtilityBookScreen.potion(ModPotions.NEGOTIATOR), "Lancaster always sells it, other wandering traders sometimes. 5:00.",
                         "Villager trades are 25% cheaper."),
                 new Info("Everlasting Swiftness", UtilityBookScreen.potion(ModPotions.EVERLASTING_SPEED), "Brewed, once you have Ultra Marathon.",
                         "Speed I until you die. Milk doesn't clear it, and it doesn't widen your view."),

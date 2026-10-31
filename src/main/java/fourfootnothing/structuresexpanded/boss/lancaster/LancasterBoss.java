@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -30,6 +31,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradedItem;
@@ -44,7 +46,7 @@ import java.util.UUID;
 // Lancaster (wandering trader, tag lancaster, on the large airship). Stats + bar: StructureBosses; loot: StructureBossDrops; projectiles hit his totem (EntityMixin).
 // First load: fresh wandering trader trades, plus a Negotiator potion and two locator books (always Copper Temple) for sure.
 // Every trade can be made DAILY_USES times a Minecraft day, then waits for the next day.
-// Every 10th player hit calls a small, tough iron golem that hunts that player; whoever kills him gets Bad Dealer.
+// Every 10% of his health a player takes calls a small, tough iron golem that hunts that player; whoever kills him gets Bad Dealer.
 // His ship's containers open as people trade with him (LancasterShip).
 public class LancasterBoss {
 
@@ -57,11 +59,10 @@ public class LancasterBoss {
     private static final String TARGET_PREFIX = "lancaster_target:"; // + the hunted player's UUID, on the golem (survives a reload)
     private static final String COPPER_TEMPLE_BOOK = "copper_temple_locator";
     private static final int BOOK_PRICE = 16; // emeralds
-    private static final int HITS_PER_GOLEM = 10;
+    private static final int GOLEM_STEPS = 10; // one golem per this share of his max health
     private static final double GOLEM_HEALTH = 2, GOLEM_SCALE = 0.7, GOLEM_DAMAGE = 1.3; // x a normal iron golem
     private static final int HUNT_INTERVAL = 10;
 
-    private static final Map<UUID, Integer> HITS = new HashMap<>(); // per Lancaster, since the server started
     private static final Map<UUID, ServerWorld> GOLEMS = new HashMap<>(); // loaded golems
 
     public static boolean isLancaster(Entity entity) {
@@ -77,15 +78,16 @@ public class LancasterBoss {
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (isLancaster(entity) && entity.isAlive() && damage > 0 && source.getAttacker() instanceof ServerPlayerEntity player
-                    && entity.getWorld() instanceof ServerWorld world && HITS.merge(entity.getUuid(), 1, Integer::sum) % HITS_PER_GOLEM == 0) {
-                callGolem((WanderingTraderEntity) entity, world, player);
+                    && entity.getWorld() instanceof ServerWorld world) {
+                for (int golem = healthSteps(entity, entity.getHealth() + damage) - healthSteps(entity, entity.getHealth()); golem > 0; golem--) {
+                    callGolem((WanderingTraderEntity) entity, world, player);
+                }
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!isLancaster(entity)) {
                 return;
             }
-            HITS.remove(entity.getUuid());
             if (entity.getWorld() instanceof ServerWorld world) {
                 LancasterShip.onDeath((WanderingTraderEntity) entity, world);
             }
@@ -96,10 +98,13 @@ public class LancasterBoss {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(LancasterBoss::tickGolems);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            HITS.clear();
-            GOLEMS.clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> GOLEMS.clear());
+    }
+
+    // How many 10% steps of health are left, rounded up. A hit crossing several calls that many golems; worked out from his health, so a
+    // restart can't lose count or call one twice.
+    private static int healthSteps(LivingEntity lancaster, double health) {
+        return MathHelper.ceil(health * GOLEM_STEPS / lancaster.getMaxHealth());
     }
 
     // Every tick while he's loaded (StructureBosses).
