@@ -1,0 +1,38 @@
+{
+  "type": "structuresexpanded:lily_pad_colony",
+  "config": {
+    "radius": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 1,
+          "weight": 3
+        },
+        {
+          "data": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 2,
+            "max_inclusive": 3
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 4,
+            "max_inclusive": 6
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 7,
+            "max_inclusive": 9
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}
