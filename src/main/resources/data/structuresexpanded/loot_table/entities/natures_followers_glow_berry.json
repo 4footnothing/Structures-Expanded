@@ -44,7 +44,7 @@
     },
     {
       "rolls": 1,
-      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.01 }],
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.02 }],
       "entries": [
         { "type": "minecraft:item", "name": "minecraft:book", "functions": [{ "function": "minecraft:set_enchantments", "enchantments": { "structuresexpanded:natures_wrath": 1 } }] }
       ]

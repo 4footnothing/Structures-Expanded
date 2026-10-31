@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.mixin.entity;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
+import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,6 +35,12 @@ public abstract class PlayerEntityMixin {
         if (ammo != null) {
             cir.setReturnValue(ammo);
         }
+    }
+
+    // The Apple Helmet: everything that uses up hunger comes through here.
+    @ModifyVariable(method = "addExhaustion", at = @At("HEAD"), argsOnly = true)
+    private float structuresexpanded$appleHelmetHunger(float exhaustion) {
+        return NaturesFollowers.exhaustion((PlayerEntity) (Object) this, exhaustion);
     }
 
     // Golem (punches and thrown dirt/roses) wears armour down 3x as fast.
