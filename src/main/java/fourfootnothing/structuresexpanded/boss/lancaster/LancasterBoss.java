@@ -157,10 +157,10 @@ public class LancasterBoss {
         if (offers.stream().noneMatch(offer -> Negotiator.isPotion(offer.getSellItem()))) {
             offers.add(Negotiator.offer());
         }
-        List<String> others = new ArrayList<>(LocatorBooks.recipes());
+        List<String> others = new ArrayList<>(LocatorBooks.ids());
         others.remove(COPPER_TEMPLE_BOOK);
         for (String book : List.of(COPPER_TEMPLE_BOOK, Util.getRandom(others, trader.getRandom()))) {
-            LocatorBooks.stack(world.getRegistryManager(), book)
+            LocatorBooks.stack(book)
                     .ifPresent(stack -> offers.add(new TradeOffer(new TradedItem(Items.EMERALD, BOOK_PRICE), stack, 1, 10, 0.05F)));
         }
     }

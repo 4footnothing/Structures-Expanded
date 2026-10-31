@@ -10,18 +10,7 @@
     "D": "minecraft:diamond_block"
   },
   "result": {
-    "id": "minecraft:writable_book",
-    "count": 1,
-    "components": {
-      "minecraft:custom_name": [
-        "",
-        { "text": "Skeleton", "color": "red", "italic": false },
-        { "text": " ", "italic": false },
-        { "text": "Skull", "color": "dark_aqua", "italic": false },
-        { "text": " ", "italic": false },
-        { "text": "Locator", "color": "dark_aqua", "italic": false }
-      ],
-      "minecraft:item_model": "structuresexpanded:skeleton_skull_locator"
-    }
+    "id": "structuresexpanded:skeleton_skull_locator",
+    "count": 1
   }
 }

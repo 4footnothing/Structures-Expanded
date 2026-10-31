@@ -12,11 +12,7 @@
     "W": "minecraft:wooden_sword"
   },
   "result": {
-    "id": "minecraft:writable_book",
-    "count": 1,
-    "components": {
-      "minecraft:custom_name": { "text": "Mushroom House Locator", "color": "red", "italic": false },
-      "minecraft:item_model": "structuresexpanded:mushroom_house_locator"
-    }
+    "id": "structuresexpanded:mushroom_house_locator",
+    "count": 1
   }
 }

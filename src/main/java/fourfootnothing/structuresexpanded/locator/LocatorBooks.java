@@ -1,9 +1,6 @@
 package fourfootnothing.structuresexpanded.locator;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.command.DebugCommand;
 import fourfootnothing.structuresexpanded.map.StructureMap;
@@ -12,12 +9,13 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
@@ -37,9 +35,6 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -53,25 +48,28 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-// Renamed book-and-quills that list the 1-3 nearest structures of their kind (coordinates + distance; setting or /structuresexpanded locator).
+// Items that list the 1-3 nearest structures of their kind (coordinates + distance; setting or /structuresexpanded locator). A book is known by its
+// item, not its name, so a renamed book can't pass for one.
 // The search replays structure placement (StructureMap.locate) ring by ring outwards on a background thread, so the server never stalls.
 // Fast Structure Search setting: each ring is checked on several threads and checked spots are remembered until the server stops.
 // All 8 are in the creative Tools & Utilities tab.
 public class LocatorBooks {
 
-    // recipe: its crafting recipe (data/structuresexpanded/recipe/<recipe>.json), whose result is also the creative tab's copy.
-    private record Book(String name, String tag, String notFound, String recipe) {
+    // id: its item and crafting recipe (data/structuresexpanded/recipe/<id>.json).
+    private record Book(String name, String tag, String notFound, String id, Item item) {
     }
 
     private static final List<Book> BOOKS = List.of(
-            new Book("Copper Temple Locator", "copper_temple_only", "No temple found nearby.", "copper_temple_locator"),
-            new Book("Husks Hold Locator", "husks_hold_only", "No husks hold found nearby.", "husks_hold_locator"),
-            new Book("Mushroom House Locator", "mushroom_house_only", "No mushroom house found nearby.", "mushroom_house_locator"),
-            new Book("Nether Cage Locator", "nether_cage_only", "No nether cage found nearby.", "nether_cage_locator"),
-            new Book("Illager Camp Locator", "illager_camp_only", "No illager camp found nearby.", "illager_camp_locator"),
-            new Book("Skeleton Skull Locator", "skeleton_skull_only", "No skeleton skull found nearby.", "skeleton_skull_locator"),
-            new Book("Villager Compound Locator", "villager_compound_only", "No villager compound found nearby.", "villager_compound_locator"),
-            new Book("Witches Tree Locator", "witches_tree_only", "No witches tree found nearby.", "witches_tree_locator")
+            book(Text.literal("Copper Temple Locator").formatted(Formatting.DARK_AQUA, Formatting.BOLD), "copper_temple_only", "No temple found nearby.", "copper_temple_locator"),
+            book(Text.literal("Husks Hold Locator").formatted(Formatting.YELLOW), "husks_hold_only", "No husks hold found nearby.", "husks_hold_locator"),
+            book(Text.literal("Mushroom House Locator").formatted(Formatting.RED), "mushroom_house_only", "No mushroom house found nearby.", "mushroom_house_locator"),
+            book(Text.empty().append(Text.literal("Nether ").formatted(Formatting.DARK_RED)).append(Text.literal("Cage ").formatted(Formatting.GOLD))
+                    .append(Text.literal("Locator").formatted(Formatting.DARK_RED)), "nether_cage_only", "No nether cage found nearby.", "nether_cage_locator"),
+            book(Text.literal("Illager Camp Locator").formatted(Formatting.DARK_RED), "illager_camp_only", "No illager camp found nearby.", "illager_camp_locator"),
+            book(Text.empty().append(Text.literal("Skeleton ").formatted(Formatting.RED)).append(Text.literal("Skull Locator").formatted(Formatting.DARK_AQUA)),
+                    "skeleton_skull_only", "No skeleton skull found nearby.", "skeleton_skull_locator"),
+            book(Text.literal("Villager Compound Locator").formatted(Formatting.GOLD), "villager_compound_only", "No villager compound found nearby.", "villager_compound_locator"),
+            book(Text.literal("Witches Tree Locator").formatted(Formatting.GREEN), "witches_tree_only", "No witches tree found nearby.", "witches_tree_locator")
     );
 
     private static final int MAX_RADIUS = 8000; // blocks searched at most
@@ -84,7 +82,19 @@ public class LocatorBooks {
 
     private static final Map<Spot, Optional<StructureMap.Found>> SEEN = new ConcurrentHashMap<>(); // placement never changes within a world
 
+    private static Book book(Text title, String tag, String notFound, String id) {
+        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id(id));
+        Item item = new Item(new Item.Settings().registryKey(key).maxCount(1)) {
+            @Override
+            public Text getName(ItemStack stack) {
+                return title; // Settings can't colour an item's name
+            }
+        };
+        return new Book(title.getString(), tag, notFound, id, item);
+    }
+
     public static void register() {
+        BOOKS.forEach(book -> Registry.register(Registries.ITEM, Structuresexpanded.id(book.id()), book.item()));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> SEEN.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal(Structuresexpanded.MOD_ID).requires(source -> source.hasPermissionLevel(2))
@@ -101,20 +111,13 @@ public class LocatorBooks {
                                     context.getSource().sendFeedback(() -> Text.literal("Locator books now list the nearest " + results + " structures"), true);
                                     return results;
                                 })))));
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
-            RegistryWrapper.WrapperLookup registries = entries.getContext().lookup();
-            BOOKS.forEach(book -> creativeStack(registries, book).ifPresent(entries::add));
-        });
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> BOOKS.forEach(book -> entries.add(book.item())));
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (hand != Hand.MAIN_HAND) {
                 return ActionResult.PASS;
             }
             ItemStack stack = player.getStackInHand(hand);
-            if (!stack.isOf(Items.WRITABLE_BOOK)) {
-                return ActionResult.PASS;
-            }
-            String name = stack.getOrDefault(DataComponentTypes.CUSTOM_NAME, Text.empty()).getString();
-            Book book = BOOKS.stream().filter(b -> b.name().equals(name)).findFirst().orElse(null);
+            Book book = BOOKS.stream().filter(b -> stack.isOf(b.item())).findFirst().orElse(null);
             if (book == null) {
                 return ActionResult.PASS;
             }
@@ -132,30 +135,14 @@ public class LocatorBooks {
         });
     }
 
-    // Every book's recipe name (e.g. "copper_temple_locator").
-    public static List<String> recipes() {
-        return BOOKS.stream().map(Book::recipe).toList();
+    // Every book's id (e.g. "copper_temple_locator").
+    public static List<String> ids() {
+        return BOOKS.stream().map(Book::id).toList();
     }
 
-    // A book by its recipe name, as the recipe makes it (Lancaster sells them).
-    public static Optional<ItemStack> stack(RegistryWrapper.WrapperLookup registries, String recipe) {
-        return BOOKS.stream().filter(book -> book.recipe().equals(recipe)).findFirst().flatMap(book -> creativeStack(registries, book));
-    }
-
-    // The book exactly as its recipe makes it (name, colours, model), read from the recipe file in the mod.
-    private static Optional<ItemStack> creativeStack(RegistryWrapper.WrapperLookup registries, Book book) {
-        String path = "/data/" + Structuresexpanded.MOD_ID + "/recipe/" + book.recipe() + ".json";
-        try (InputStream in = LocatorBooks.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IOException("missing");
-            }
-            JsonElement result = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject().get("result");
-            return ItemStack.CODEC.parse(registries.getOps(JsonOps.INSTANCE), result)
-                    .resultOrPartial(error -> Structuresexpanded.LOGGER.error("Bad locator book recipe {}: {}", path, error));
-        } catch (IOException | RuntimeException e) {
-            Structuresexpanded.LOGGER.error("Can't read locator book recipe {}", path, e);
-            return Optional.empty();
-        }
+    // A book by its id (Lancaster sells them).
+    public static Optional<ItemStack> stack(String id) {
+        return BOOKS.stream().filter(book -> book.id().equals(id)).findFirst().map(book -> new ItemStack(book.item()));
     }
 
     private static void search(ServerWorld world, ServerPlayerEntity player, Book book) {
