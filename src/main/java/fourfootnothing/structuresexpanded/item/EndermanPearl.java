@@ -21,7 +21,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
 import net.minecraft.world.World;
 
-// Enderman Pearl (ender pearl look): never used up, thrown ~1.5x as far (1.29x the speed), same 1 s cooldown. Its pearl brings no endermite
+// Enderman Pearl: never used up, thrown ~1.5x as far (1.29x the speed), same 1 s cooldown. Its pearl brings no endermite
 // and doesn't hurt (EnderPearlEntityMixin). Teleporter gives one and unlocks its recipe.
 public class EndermanPearl extends Item {
 

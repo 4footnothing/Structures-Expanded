@@ -25,6 +25,8 @@ public class ModFeatures {
     public static final LushBushFeature LUSH_BUSH = new LushBushFeature();
     public static final RiverBedFeature RIVER_BED = new RiverBedFeature();
     public static final FrozenRiverIceFeature FROZEN_RIVER_ICE = new FrozenRiverIceFeature();
+    public static final LilyPadColonyFeature LILY_PAD_COLONY = new LilyPadColonyFeature();
+    public static final SnowDriftFeature SNOW_DRIFT = new SnowDriftFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -50,6 +52,8 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lush_bush"), LUSH_BUSH);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "river_bed"), RIVER_BED);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "frozen_river_ice"), FROZEN_RIVER_ICE);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lily_pad_colony"), LILY_PAD_COLONY); // vanilla's swamp lily pads override
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "snow_drift"), SNOW_DRIFT);
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
@@ -70,6 +74,8 @@ public class ModFeatures {
         add("lush_bush", LUSH_BUSH_BIOMES); // only where lush caves lie below (they need humid ground, which plains never are)
         add("river_bed", RIVERS, GenerationStep.Feature.UNDERGROUND_ORES); // with vanilla's sand/clay disks, before seagrass
         add("frozen_river_ice", List.of(BiomeKeys.FROZEN_RIVER), GenerationStep.Feature.TOP_LAYER_MODIFICATION); // after vanilla freezes the water
+        BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION,
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
         add("leptospermum_green_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest

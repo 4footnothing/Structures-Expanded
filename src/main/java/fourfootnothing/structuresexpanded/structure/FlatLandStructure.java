@@ -9,6 +9,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.pool.StructurePool;
@@ -22,9 +23,12 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.DimensionPadding;
 import net.minecraft.world.gen.structure.Structure;
@@ -43,6 +47,7 @@ import java.util.Optional;
 // floating: optional pieces placed in the air around the structure afterwards (see FloatingPieces).
 // ground: optional groups of pieces set on the ground around it afterwards, in order (see GroundPieces).
 // lush_surroundings: trees, moss and azaleas grown around it (see LushSurroundingsPiece).
+// grass_surroundings: patches of grass over sand and gravel round it (see GrassSurroundings).
 // ground_layer: the template layer that replaces the top ground block (layers under it stay buried), with the terrain round it
 // blended to that layer instead of a block under it; overrides project_start_to_heightmap.
 // ground_level_delta: the piece height the terrain round it blends to (vanilla's 1 pulls the ground up to the bottom layer, burying it; 0
@@ -66,6 +71,7 @@ public final class FlatLandStructure extends Structure {
     private final Optional<FloatingPieces> floating;
     private final List<GroundPieces> ground;
     private final boolean lushSurroundings;
+    private final boolean grassSurroundings;
     private final Optional<Integer> groundLayer;
     private final Optional<Integer> groundLevelDelta;
 
@@ -84,6 +90,7 @@ public final class FlatLandStructure extends Structure {
                     FloatingPieces.CODEC.optionalFieldOf("floating").forGetter(s -> s.floating),
                     Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
                     Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings),
+                    Codec.BOOL.optionalFieldOf("grass_surroundings", false).forGetter(s -> s.grassSurroundings),
                     Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(s -> s.groundLayer),
                     Codec.intRange(0, 16).optionalFieldOf("ground_level_delta").forGetter(s -> s.groundLevelDelta)
             ).apply(instance, FlatLandStructure::new)
@@ -93,7 +100,7 @@ public final class FlatLandStructure extends Structure {
                              Optional<Identifier> startJigsawName, int size, boolean useExpansionHack,
                              Optional<Heightmap.Type> projectStartToHeightmap, int maxDistanceFromCenter,
                              List<StructurePoolAliasBinding> poolAliasBindings, int maxHeightVariance, float crowdedBiomeChance,
-                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, Optional<Integer> groundLayer,
+                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, boolean grassSurroundings, Optional<Integer> groundLayer,
                              Optional<Integer> groundLevelDelta) {
         super(config);
         this.startPool = startPool;
@@ -108,6 +115,7 @@ public final class FlatLandStructure extends Structure {
         this.floating = floating;
         this.ground = ground;
         this.lushSurroundings = lushSurroundings;
+        this.grassSurroundings = grassSurroundings;
         this.groundLayer = groundLayer;
         this.groundLevelDelta = groundLevelDelta;
     }
@@ -213,6 +221,14 @@ public final class FlatLandStructure extends Structure {
         total[0] += surface;
         total[1]++;
         return surface == floor && range[1] - range[0] <= this.maxHeightVariance;
+    }
+
+    @Override
+    public void postPlace(StructureWorldAccess world, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, Random random, BlockBox box,
+                          ChunkPos chunkPos, StructurePiecesList pieces) {
+        if (this.grassSurroundings) {
+            GrassSurroundings.grow(world, random, box, pieces.getBoundingBox());
+        }
     }
 
     @Override
