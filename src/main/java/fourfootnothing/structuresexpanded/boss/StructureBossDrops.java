@@ -115,7 +115,7 @@ public class StructureBossDrops {
                     .ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
         }
         if (tag.equals(IllagossaBoss.TAG)) {
-            LocatorBooks.stack(registries, IllagossaBoss.LOCATOR).ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
+            LocatorBooks.stack(IllagossaBoss.LOCATOR).ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
         }
         return shown;
     }
@@ -152,7 +152,7 @@ public class StructureBossDrops {
             }
         }
         if (tag.equals(IllagossaBoss.TAG)) { // + an Illager Camp Locator (her 50 levels of XP: IllagossaBoss)
-            LocatorBooks.stack(world.getRegistryManager(), IllagossaBoss.LOCATOR).ifPresent(stacks::add);
+            LocatorBooks.stack(IllagossaBoss.LOCATOR).ifPresent(stacks::add);
         }
         if (loot.unique() != null) {
             ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), JsonParser.parseString(loot.unique()))
