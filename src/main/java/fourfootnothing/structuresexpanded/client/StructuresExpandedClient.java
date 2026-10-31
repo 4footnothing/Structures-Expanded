@@ -6,7 +6,8 @@ import fourfootnothing.structuresexpanded.client.music.JukeboxTunes;
 import fourfootnothing.structuresexpanded.client.render.CameraShake;
 import fourfootnothing.structuresexpanded.client.render.CoppercaOrbClient;
 import fourfootnothing.structuresexpanded.client.screen.BookOfIllagersScreen;
-import fourfootnothing.structuresexpanded.client.screen.CraftingBookScreen;
+import fourfootnothing.structuresexpanded.client.screen.StructuresBookScreen;
+import fourfootnothing.structuresexpanded.client.screen.UtilityBookScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
@@ -28,7 +29,8 @@ public class StructuresExpandedClient implements ClientModInitializer {
         CoppercaOrbClient.init();
         CameraShake.init();
         BookOfIllagersScreen.register();
-        CraftingBookScreen.register();
+        UtilityBookScreen.register();
+        StructuresBookScreen.register();
 
         // All plants are see-through; tinted stems take the biome's grass colour (tint index 0), Lomandra, Dicksonia, Waratah and Orange Weeds keep their own colours.
         BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.LOMANDRA, ModBlocks.DICKSONIA, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.WARATAH, ModBlocks.BLUE_WEEDS, ModBlocks.ORANGE_WEEDS,

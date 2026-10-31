@@ -77,7 +77,7 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    // Bad Dealer, the two Revenges, Rower and never-ending Speed (Everlasting Speed) survive milk (and /effect clear without a type):
+    // Bad Dealer, the two Revenges, Rower and never-ending Speed (Everlasting Swiftness) survive milk (and /effect clear without a type):
     // kept aside here, put back below.
     @Inject(method = "clearStatusEffects", at = @At("HEAD"))
     private void structuresexpanded$keepCurses(CallbackInfoReturnable<Boolean> cir, @Share("curses") LocalRef<List<StatusEffectInstance>> kept) {

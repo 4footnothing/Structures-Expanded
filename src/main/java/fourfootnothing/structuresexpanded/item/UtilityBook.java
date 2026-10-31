@@ -10,11 +10,11 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Rarity;
 
-// The Book of Crafting and Brewery: crafted from a crafting table, a book and a brewing stand (not locked). Using it opens
-// client/screen/CraftingBookScreen (every custom recipe and brew, and the advancement that unlocks it); nothing happens on the server.
-public class CraftingBook {
+// The Book of Utility: crafted from a crafting table, a book and a brewing stand (not locked). Using it opens
+// client/screen/UtilityBookScreen (every custom recipe and brew, drops, what special items do); nothing happens on the server.
+public class UtilityBook {
 
-    public static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("book_of_crafting"));
+    public static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("book_of_utility"));
     public static final Item ITEM = new Item(new Item.Settings().registryKey(KEY).maxCount(1).rarity(Rarity.UNCOMMON));
 
     public static void register() {

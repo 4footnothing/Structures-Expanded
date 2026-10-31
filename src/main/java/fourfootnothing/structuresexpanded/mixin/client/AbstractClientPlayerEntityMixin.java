@@ -17,7 +17,7 @@ public abstract class AbstractClientPlayerEntityMixin {
     @Unique
     private static final double SPEED_PER_LEVEL = 0.2; // vanilla Speed's +20% per level
 
-    // Everlasting Speed (never-ending Speed) doesn't widen the view: its share is taken out of the speed the FOV is worked out from.
+    // Everlasting Swiftness (never-ending Speed) doesn't widen the view: its share is taken out of the speed the FOV is worked out from.
     @WrapOperation(method = "getFovMultiplier", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/AbstractClientPlayerEntity;getAttributeValue(Lnet/minecraft/registry/entry/RegistryEntry;)D"))
     private double structuresexpanded$everlastingSpeedFov(AbstractClientPlayerEntity player, RegistryEntry<EntityAttribute> attribute, Operation<Double> original) {
         StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
