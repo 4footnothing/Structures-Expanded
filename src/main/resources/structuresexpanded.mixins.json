@@ -17,6 +17,7 @@
 		"entity.EndermanPickUpBlockGoalMixin",
 		"entity.EntityMixin",
 		"entity.EvokerFangsEntityMixin",
+		"world.ChunkGenerationStepMixin",
 		"world.ChunkRegionMixin",
 		"world.CommandManagerMixin",
 		"world.ExplosionImplMixin",

@@ -120,6 +120,7 @@ public class StructureMap {
         }, "Structure map");
         thread.setDaemon(true);
         thread.start();
+        DebugCommand.reportsLater();
         return 1;
     }
 

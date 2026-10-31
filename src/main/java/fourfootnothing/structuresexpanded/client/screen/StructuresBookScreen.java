@@ -17,9 +17,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-// The Book of Structures (layout from GuideBookScreen). Contents spread: title + intro, then Underground / Ground / Air / Water, each
-// a page per structure: its biomes and Y levels (read from the structure's file), loot and mobs. New structures: add an entry in StructureBookEntries.
+// The Book of Structures (layout from GuideBookScreen). Contents spread: title + intro, then Underground / Ground / Air / Water (Ground
+// has its own list of parts), each a page per structure: its biomes and Y levels (read from the structure's file), loot and mobs. New structures: add an entry in StructureBookEntries.
 public class StructuresBookScreen extends GuideBookScreen {
 
     private static final String INTRO = "Every structure Structures Expanded adds: the biomes it generates in, and any custom loot or mobs inside.";
@@ -27,14 +28,26 @@ public class StructuresBookScreen extends GuideBookScreen {
     private static final Map<String, String> BIOME_TAGS = Map.of("#minecraft:is_overworld", "All Overworld biomes",
             "#minecraft:is_ocean", "All oceans", "#minecraft:is_nether", "All Nether biomes");
 
-    private record Group(String name, ItemStack icon, List<StructureBookEntries.Entry> entries) {
+    private record Group(String name, ItemStack icon, List<StructureBookEntries.Entry> entries, List<Group> parts) {
+        Group(String name, ItemStack icon, List<StructureBookEntries.Entry> entries) {
+            this(name, icon, entries, List.of());
+        }
     }
+
+    private static final Group GROUND = new Group("Ground", new ItemStack(Items.GRASS_BLOCK), List.of(), List.of(part("Towers", StructureBookEntries.TOWERS),
+            part("Watchtowers", StructureBookEntries.WATCHTOWERS), part("Outposts", StructureBookEntries.OUTPOSTS), part("Wells", StructureBookEntries.WELLS),
+            part("Tents", StructureBookEntries.TENTS), part("Nature's Followers", StructureBookEntries.NATURES_FOLLOWERS),
+            part("Monuments", StructureBookEntries.MONUMENTS), part("Ruins", StructureBookEntries.RUINS)));
 
     private static final List<Group> GROUPS = List.of(
             new Group("Underground", new ItemStack(Items.SPAWNER), StructureBookEntries.UNDERGROUND),
-            new Group("Ground", new ItemStack(Items.GRASS_BLOCK), StructureBookEntries.GROUND),
+            GROUND,
             new Group("Air", new ItemStack(Items.FEATHER), StructureBookEntries.AIR),
             new Group("Water", new ItemStack(Items.WATER_BUCKET), StructureBookEntries.WATER));
+
+    private static Group part(String name, List<StructureBookEntries.Entry> entries) {
+        return new Group(name, new ItemStack(entries.getFirst().icon()), entries);
+    }
 
     @Nullable
     private Group group; // null = the contents spread
@@ -60,12 +73,12 @@ public class StructuresBookScreen extends GuideBookScreen {
     @Override
     protected void init() {
         if (biomes == null) {
-            biomes = GROUPS.stream().flatMap(choice -> choice.entries().stream()).map(StructureBookEntries.Entry::id).distinct()
+            biomes = Stream.concat(GROUPS.stream(), GROUND.parts().stream()).flatMap(choice -> choice.entries().stream()).map(StructureBookEntries.Entry::id).distinct()
                     .collect(Collectors.toMap(id -> id, StructuresBookScreen::biomes));
             levels = biomes.keySet().stream().collect(Collectors.toMap(id -> id, StructuresBookScreen::levels));
         }
         if (group != null) {
-            arrows(spread > 0 ? () -> show(group, spread - 1) : () -> show(null, 0),
+            arrows(spread > 0 ? () -> show(group, spread - 1) : () -> show(GROUND.parts().contains(group) ? GROUND : null, 0),
                     (spread + 1) * 2 < group.entries().size() ? () -> show(group, spread + 1) : null);
         }
     }
@@ -86,6 +99,16 @@ public class StructuresBookScreen extends GuideBookScreen {
             for (Group choice : GROUPS) {
                 link(context, rightPage, row, choice.icon(), Text.literal(choice.name()), TITLE, mouseX, mouseY, () -> show(choice, 0));
                 row += 22;
+            }
+            return;
+        }
+        if (group == GROUND) {
+            header(context, Text.literal(group.name()), leftPage, y);
+            List<Group> parts = group.parts();
+            int half = (parts.size() + 1) / 2;
+            for (int i = 0; i < parts.size(); i++) {
+                Group part = parts.get(i);
+                link(context, i < half ? leftPage : rightPage, y + 24 + i % half * 22, part.icon(), Text.literal(part.name()), TITLE, mouseX, mouseY, () -> show(part, 0));
             }
             return;
         }

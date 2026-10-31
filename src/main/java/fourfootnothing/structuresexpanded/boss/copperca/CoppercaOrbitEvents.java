@@ -316,6 +316,12 @@ public class CoppercaOrbitEvents {
         return isPhaseThree(entity) && phaseFour.contains(entity.getUuid());
     }
 
+    // 1-5, for debug mode: 3 from the shield breaking.
+    public static int phase(LivingEntity entity) {
+        UUID uuid = entity.getUuid();
+        return phaseFive.contains(uuid) ? 5 : phaseFour.contains(uuid) ? 4 : shieldBroken.contains(uuid) ? 3 : activeOrbits.containsKey(uuid) ? 2 : 1;
+    }
+
     public static boolean isTransitioning(LivingEntity entity) {
         return transitions.containsKey(entity.getUuid());
     }
