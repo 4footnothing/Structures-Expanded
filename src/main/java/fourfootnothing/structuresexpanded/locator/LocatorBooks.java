@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.command.DebugCommand;
 import fourfootnothing.structuresexpanded.map.StructureMap;
 import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -173,6 +174,7 @@ public class LocatorBooks {
         boolean fast = world.getGameRules().getBoolean(StructureSettings.FAST_SEARCH);
         Thread thread = new Thread(() -> {
             List<StructureMap.Found> found = List.of();
+            long started = System.currentTimeMillis();
             try {
                 found = nearest(world, calculator, sets, paths, from, results, fast);
             } catch (RuntimeException e) {
@@ -181,9 +183,11 @@ public class LocatorBooks {
                 SEARCHING.remove(id);
             }
             List<StructureMap.Found> result = found;
+            long took = System.currentTimeMillis() - started;
             server.execute(() -> {
                 ServerPlayerEntity online = server.getPlayerManager().getPlayer(id);
                 if (online != null) {
+                    DebugCommand.report(online.getCommandSource(), book.name() + " search", took);
                     report(online, book, result, from);
                 }
             });
