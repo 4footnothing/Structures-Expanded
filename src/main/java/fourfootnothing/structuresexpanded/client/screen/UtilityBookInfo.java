@@ -52,6 +52,7 @@ class UtilityBookInfo {
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:efficiency":5,"minecraft:fortune":5,"minecraft:unbreaking":3}}}""";
 
     private static final String FOLLOWER = "entities/natures_followers_glow_berry";
+    private static final String APPLE_FOLLOWER = "entities/natures_followers_apple";
 
     static List<Info> specialItems(RegistryWrapper.WrapperLookup registries) {
         return List.of(
@@ -75,7 +76,9 @@ class UtilityBookInfo {
                         "Efficiency V, Fortune V and Unbreaking III. Curse of Vanishing."),
                 new Info("Glow Berry Helmet", UtilityBookScreen.lootItem(registries, FOLLOWER, "minecraft:leather_helmet"), "Glow Berry Followers: 1%.",
                         "While worn: a glow berry crown, Health Boost I and Regeneration I."),
-                new Info("Follower's Sword", UtilityBookScreen.lootItem(registries, FOLLOWER, "minecraft:wooden_sword"), "Glow Berry Followers: 0.5%.",
+                new Info("Apple Helmet", UtilityBookScreen.lootItem(registries, APPLE_FOLLOWER, "minecraft:leather_helmet"), "Apple Followers: 1%.",
+                        "While worn: an apple crown, Strength I and hunger lasts twice as long."),
+                new Info("Follower's Sword", UtilityBookScreen.lootItem(registries, FOLLOWER, "minecraft:wooden_sword"), "Glow Berry and Apple Followers: 0.5%.",
                         "A wooden sword with Sharpness X and Nature's Wrath."),
                 new Info("Boosted Carrot", new ItemStack(BoostedCarrot.ITEM), "The Giddy Up advancement gives one and unlocks its recipe.",
                         "Feed it to a horse: +40% speed for good. Once per horse."),
@@ -125,7 +128,7 @@ class UtilityBookInfo {
                 new Info("Hasty", book(registries, "hasty"), "Mining advancements. I can be crafted.",
                         "Pickaxes, I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
                 new Info("Rocketry", book(registries, "rocketry"), "Mile High Club, then crafted.", "Elytra. Firework rockets boost you twice as hard."),
-                new Info("Fertilizer", book(registries, "fertiliser"), "Witches in the Witches Tree, Glow Berry Followers: 5%, then crafted.",
+                new Info("Fertilizer", book(registries, "fertiliser"), "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.",
                         "Boots, I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
                 new Info("Replant", book(registries, "replant"), "Crafted.",
                         "Hoes, I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),
@@ -144,7 +147,7 @@ class UtilityBookInfo {
                         "Boots. You walk on powder snow."),
                 new Info("Frostspark", book(registries, "frostspark"), "The Illusioner's Pupil (III). Treasure: loot and villager trades.",
                         "Boots, I-III. Soul Speed for snow and powder snow."),
-                new Info("Nature's Wrath", book(registries, "natures_wrath"), "Glow Berry Followers: 1%.",
+                new Info("Nature's Wrath", book(registries, "natures_wrath"), "Glow Berry and Apple Followers: 2%.",
                         "Swords. For 3 s after a hit, a target standing on nature is hurt and slowed. Heated Up ends it."),
                 new Info("Level V Books", UtilityBookScreen.book(registries, Enchantments.PROTECTION, LevelFiveBooks.LEVEL), "Boss drops (see Drops).",
                         "One level above vanilla's best: Protection, Fire Protection and Blast Protection. Illagossa also drops Feather Falling VI."),

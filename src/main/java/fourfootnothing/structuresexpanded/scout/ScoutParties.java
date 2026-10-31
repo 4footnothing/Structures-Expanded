@@ -5,6 +5,7 @@ import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.naturesfollowers.FollowerSect;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -145,8 +146,9 @@ public class ScoutParties {
                     if (faction != null) {
                         grant(player, "faction/factions", "seen");
                         grant(player, faction, "seen"); // The Blues / The Reds / The Greens
-                        if (NaturesFollowers.isFollower(mob)) {
-                            grant(player, "faction/youre_glowing", "seen"); // every follower so far is a Glow Berry Follower
+                        FollowerSect sect = FollowerSect.of(mob);
+                        if (sect != null) {
+                            grant(player, sect.advancement(), "seen");
                         }
                     }
                 }
