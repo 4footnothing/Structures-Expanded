@@ -45,6 +45,8 @@ import java.util.Optional;
 // lush_surroundings: trees, moss and azaleas grown around it (see LushSurroundingsPiece).
 // ground_layer: the template layer that replaces the top ground block (layers under it stay buried), with the terrain round it
 // blended to that layer instead of a block under it; overrides project_start_to_heightmap.
+// ground_level_delta: the piece height the terrain round it blends to (vanilla's 1 pulls the ground up to the bottom layer, burying it; 0
+// keeps the ground under it). Raising the structure alone can't do that: the ground just follows it up.
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
@@ -65,6 +67,7 @@ public final class FlatLandStructure extends Structure {
     private final List<GroundPieces> ground;
     private final boolean lushSurroundings;
     private final Optional<Integer> groundLayer;
+    private final Optional<Integer> groundLevelDelta;
 
     public static final MapCodec<FlatLandStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
@@ -81,7 +84,8 @@ public final class FlatLandStructure extends Structure {
                     FloatingPieces.CODEC.optionalFieldOf("floating").forGetter(s -> s.floating),
                     Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
                     Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings),
-                    Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(s -> s.groundLayer)
+                    Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(s -> s.groundLayer),
+                    Codec.intRange(0, 16).optionalFieldOf("ground_level_delta").forGetter(s -> s.groundLevelDelta)
             ).apply(instance, FlatLandStructure::new)
     );
 
@@ -89,7 +93,8 @@ public final class FlatLandStructure extends Structure {
                              Optional<Identifier> startJigsawName, int size, boolean useExpansionHack,
                              Optional<Heightmap.Type> projectStartToHeightmap, int maxDistanceFromCenter,
                              List<StructurePoolAliasBinding> poolAliasBindings, int maxHeightVariance, float crowdedBiomeChance,
-                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, Optional<Integer> groundLayer) {
+                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, Optional<Integer> groundLayer,
+                             Optional<Integer> groundLevelDelta) {
         super(config);
         this.startPool = startPool;
         this.startJigsawName = startJigsawName;
@@ -104,6 +109,7 @@ public final class FlatLandStructure extends Structure {
         this.ground = ground;
         this.lushSurroundings = lushSurroundings;
         this.groundLayer = groundLayer;
+        this.groundLevelDelta = groundLevelDelta;
     }
 
     @Override
@@ -132,9 +138,9 @@ public final class FlatLandStructure extends Structure {
         // Laid out with the bottom layer at y 0; move it so the bottom layer is at / just over the ground.
         int y = this.groundLayer.map(layer -> ground - layer).orElse(ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0));
         // the terrain round it blends to the ground layer (vanilla leaves it at bottom + delta - 2, delta 1: a ditch one block under)
-        this.groundLayer.ifPresent(layer -> pieces.toList().pieces().forEach(piece -> {
+        this.groundLayer.map(layer -> layer + 2).or(() -> this.groundLevelDelta).ifPresent(delta -> pieces.toList().pieces().forEach(piece -> {
             if (piece instanceof PoolStructurePiece pool) {
-                ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(layer + 2);
+                ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(delta);
             }
         }));
         pieces.shift(y);
