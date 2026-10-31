@@ -8,13 +8,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.Brightness;
@@ -28,7 +28,6 @@ import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -42,43 +41,36 @@ import net.minecraft.util.math.AffineTransformation;
 import org.joml.Vector3f;
 
 import java.util.List;
-import java.util.Set;
 
-// The glow berry Nature's Followers: zombies tagged natures_followers_glow-berry or natures_followers_glow_berry (the house's own, placed
-// in its template; StructureEntityFixes gives them DeathLootTable).
+// Nature's Followers: zombies placed in their sect's house template (FollowerSect has what differs; StructureEntityFixes gives them DeathLootTable).
 // Equipped the first time they load, after vanilla's spawn setup (which could swap the sword or enchant the armour): moss-green
-// leather, a glow-berry helmet, Fertiliser I boots and a wooden Sharpness X + Nature's Wrath sword, none of it dropped
-// (their drops: loot_table/entities/natures_followers_glow_berry), 2x zombie health. Burning arrows and Fire Aspect hits do
-// 2x damage to them (LivingEntityMixin); their hits make players glow; their boots fertilise like a player's; hitting them sounds like
-// breaking leaves; each wears a glowing glow berry (an item display riding it) over its helmet.
-// 1% drop a Glow Berry Helmet (custom data structuresexpanded:glow_berry_helmet): a player wearing it gets the same berry over
-// their head and Health Boost I + Regeneration I for as long as it's on (infinite + ambient, which marks them as the helmet's).
+// leather, a helmet in their sect's colour, Fertiliser I boots and a wooden Sharpness X + Nature's Wrath sword, none of it dropped
+// (their drops: loot_table/entities/natures_followers_<sect>). Burning arrows and Fire Aspect hits do 2x damage to them (LivingEntityMixin);
+// their boots fertilise like a player's; hitting them sounds like breaking leaves; each wears its sect's fruit (an item display riding it)
+// over its helmet. 1% drop their sect's helmet: a player wearing it gets the same fruit over their head and its effects for as long
+// as it's on (infinite + ambient, which marks them as the helmet's). The Apple Helmet also halves hunger (PlayerEntityMixin).
 public class NaturesFollowers {
 
-    private static final Set<String> TAGS = Set.of("natures_followers_glow-berry", "natures_followers_glow_berry");
     private static final String EQUIPPED_TAG = "natures_followers_equipped";
     public static final RegistryKey<Enchantment> NATURES_WRATH = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("natures_wrath"));
-    public static final String LOOT_TABLE = "structuresexpanded:entities/natures_followers_glow_berry";
-    private static final int MOSS = 0x596E2D, GLOW_BERRY = 0xF9A03F;
-    private static final double HEALTH = 40; // twice a zombie's
+    private static final int MOSS = 0x596E2D;
     private static final int GLOWING_TICKS = 100;
     private static final float FIRE_MULTIPLIER = 2.0F;
-    private static final String CROWN_TAG = "natures_followers_crown";
-    private static final float CROWN_SIZE = 0.5F, CROWN_LIFT = 0.3F;
-    private static final String HELMET = "structuresexpanded:glow_berry_helmet";
-    private static final List<RegistryEntry<StatusEffect>> HELMET_EFFECTS = List.of(StatusEffects.HEALTH_BOOST, StatusEffects.REGENERATION);
+    public static final String CROWN_TAG = "natures_followers_crown";
+    private static final float CROWN_SIZE = 0.5F, CROWN_LIFT = 0.3F, PLAYER_CROWN_LIFT = 0.6F; // a player carries riders lower down
+    private static final float APPLE_HUNGER = 0.5F;
 
     public static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof ZombieEntity zombie && isFollower(zombie) && zombie.addCommandTag(EQUIPPED_TAG)) {
-                equip(zombie, world);
+                equip(zombie, world, FollowerSect.of(zombie));
             }
         });
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             for (ZombieEntity zombie : world.getEntitiesByType(TypeFilter.instanceOf(ZombieEntity.class), NaturesFollowers::isFollower)) {
                 Fertiliser.tick(zombie); // their Fertiliser boots work like a player's
                 if (zombie.isAlive() && zombie.getPassengerList().isEmpty()) {
-                    crown(world, zombie);
+                    crown(world, zombie, FollowerSect.of(zombie));
                 }
             }
             for (ServerPlayerEntity player : world.getPlayers()) {
@@ -89,7 +81,7 @@ public class NaturesFollowers {
                     && !display.hasVehicle()).forEach(Entity::discard);
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
-            if (!blocked && entity instanceof PlayerEntity && source.getAttacker() instanceof ZombieEntity zombie && isFollower(zombie)) {
+            if (!blocked && entity instanceof PlayerEntity && source.getAttacker() instanceof ZombieEntity zombie && FollowerSect.of(zombie) == FollowerSect.GLOW_BERRY) {
                 entity.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, GLOWING_TICKS), zombie);
             }
             if (isFollower(entity) && source.getAttacker() instanceof PlayerEntity) {
@@ -99,49 +91,51 @@ public class NaturesFollowers {
         });
     }
 
-    // A player's Glow Berry Helmet: the crown and its two effects while worn, both gone once it's off.
+    // A player's sect helmet: the crown and its effects while worn, both gone once it's off.
     private static void helmet(ServerWorld world, ServerPlayerEntity player) {
-        NbtComponent data = player.getEquippedStack(EquipmentSlot.HEAD).get(DataComponentTypes.CUSTOM_DATA);
-        boolean worn = data != null && data.contains(HELMET) && player.isAlive() && !player.isSpectator();
+        FollowerSect worn = player.isAlive() && !player.isSpectator() ? FollowerSect.worn(player) : null;
         List<Entity> crowns = player.getPassengerList().stream().filter(passenger -> passenger.getCommandTags().contains(CROWN_TAG)).toList();
-        if (!worn) {
-            crowns.forEach(Entity::discard);
-        } else if (crowns.isEmpty()) {
-            crown(world, player);
+        crowns.stream().filter(crown -> worn == null || !crown.getCommandTags().contains(worn.crownTag())).forEach(Entity::discard);
+        if (worn != null && crowns.stream().noneMatch(crown -> crown.getCommandTags().contains(worn.crownTag()))) {
+            crown(world, player, worn);
         }
-        for (RegistryEntry<StatusEffect> type : HELMET_EFFECTS) {
-            StatusEffectInstance effect = player.getStatusEffect(type);
-            if (worn && effect == null) {
-                player.addStatusEffect(new StatusEffectInstance(type, StatusEffectInstance.INFINITE, 0, true, false, true));
-            } else if (!worn && effect != null && effect.isInfinite() && effect.isAmbient()) {
-                player.removeStatusEffect(type);
+        for (FollowerSect sect : FollowerSect.values()) {
+            for (RegistryEntry<StatusEffect> type : sect.helmetEffects) {
+                StatusEffectInstance effect = player.getStatusEffect(type);
+                if (sect == worn && effect == null) {
+                    player.addStatusEffect(new StatusEffectInstance(type, StatusEffectInstance.INFINITE, 0, true, false, true));
+                } else if (sect != worn && effect != null && effect.isInfinite() && effect.isAmbient()) {
+                    player.removeStatusEffect(type);
+                }
             }
         }
     }
 
-    // A glowing glow berry riding on the head, just above the helmet; it faces whoever looks at it.
-    private static void crown(ServerWorld world, LivingEntity wearer) {
+    public static float exhaustion(PlayerEntity player, float exhaustion) {
+        return FollowerSect.worn(player) == FollowerSect.APPLE ? exhaustion * APPLE_HUNGER : exhaustion;
+    }
+
+    // The sect's fruit riding on the head, just above the helmet; it faces whoever looks at it.
+    private static void crown(ServerWorld world, LivingEntity wearer, FollowerSect sect) {
         DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
-        display.setItemStack(new ItemStack(Items.GLOW_BERRIES));
-        display.setTransformation(new AffineTransformation(new Vector3f(0, CROWN_LIFT, 0), null, new Vector3f(CROWN_SIZE, CROWN_SIZE, CROWN_SIZE), null));
+        display.setItemStack(new ItemStack(sect.crown));
+        display.setTransformation(new AffineTransformation(new Vector3f(0, wearer instanceof PlayerEntity ? PLAYER_CROWN_LIFT : CROWN_LIFT, 0), null, new Vector3f(CROWN_SIZE, CROWN_SIZE, CROWN_SIZE), null));
         display.setBillboardMode(DisplayEntity.BillboardMode.VERTICAL);
-        display.setBrightness(new Brightness(15, 15));
+        if (sect.glows) {
+            display.setBrightness(new Brightness(15, 15));
+        }
         display.addCommandTag(CROWN_TAG);
+        display.addCommandTag(sect.crownTag());
         display.refreshPositionAndAngles(wearer.getX(), wearer.getY() + wearer.getHeight(), wearer.getZ(), 0, 0);
         world.spawnEntity(display);
         display.startRiding(wearer, true);
     }
 
     public static boolean isFollower(Entity entity) {
-        return entity.getCommandTags().stream().anyMatch(TAGS::contains);
+        return FollowerSect.of(entity) != null;
     }
 
-    // A template's saved entity (StructureEntityFixes).
-    public static boolean isFollower(NbtCompound nbt) {
-        return nbt.getString("id", "").equals("minecraft:zombie") && nbt.getListOrEmpty("Tags").stream().anyMatch(tag -> tag.asString().filter(TAGS::contains).isPresent());
-    }
-
-    private static void equip(ZombieEntity zombie, ServerWorld world) {
+    private static void equip(ZombieEntity zombie, ServerWorld world, FollowerSect sect) {
         Registry<Enchantment> enchantments = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
         ItemStack boots = leather(Items.LEATHER_BOOTS, MOSS);
         boots.addEnchantment(enchantments.getOrThrow(Fertiliser.KEY), 1);
@@ -149,7 +143,7 @@ public class NaturesFollowers {
         sword.addEnchantment(enchantments.getOrThrow(Enchantments.SHARPNESS), 10);
         sword.addEnchantment(enchantments.getOrThrow(NATURES_WRATH), 1);
         zombie.setBaby(false);
-        zombie.equipStack(EquipmentSlot.HEAD, leather(Items.LEATHER_HELMET, GLOW_BERRY));
+        zombie.equipStack(EquipmentSlot.HEAD, leather(Items.LEATHER_HELMET, sect.helmetColour));
         zombie.equipStack(EquipmentSlot.CHEST, leather(Items.LEATHER_CHESTPLATE, MOSS));
         zombie.equipStack(EquipmentSlot.LEGS, leather(Items.LEATHER_LEGGINGS, MOSS));
         zombie.equipStack(EquipmentSlot.FEET, boots);
@@ -157,7 +151,9 @@ public class NaturesFollowers {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             zombie.setEquipmentDropChance(slot, 0.0F);
         }
-        zombie.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(HEALTH);
+        zombie.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(sect.health);
+        EntityAttributeInstance speed = zombie.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
+        speed.setBaseValue(speed.getBaseValue() * sect.speed);
         zombie.setHealth(zombie.getMaxHealth());
         zombie.setPersistent();
     }
@@ -168,8 +164,12 @@ public class NaturesFollowers {
         return stack;
     }
 
-    // Burning arrows (Flame) and Fire Aspect melee hits do double damage to them.
+    // Burning arrows (Flame) and Fire Aspect melee hits do double damage to them; a sect's own hits are scaled here so Sharpness counts too.
     public static float damage(LivingEntity target, DamageSource source, float amount) {
+        FollowerSect attacker = source.getAttacker() == null || source.getSource() != source.getAttacker() ? null : FollowerSect.of(source.getAttacker());
+        if (attacker != null) {
+            amount *= attacker.damage;
+        }
         if (!isFollower(target)) {
             return amount;
         }

@@ -1,9 +1,11 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
+import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+
+    // Vanilla lets nothing ride a player (their entity type isn't saved); a helmet's crown may.
+    @ModifyExpressionValue(method = "startRiding(Lnet/minecraft/entity/Entity;Z)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityType;isSaveable()Z"))
+    private boolean structuresexpanded$crownRidesPlayer(boolean saveable) {
+        return saveable || ((Entity) (Object) this).getCommandTags().contains(NaturesFollowers.CROWN_TAG);
+    }
 
     // Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang, Alexnoseder, Lancaster and Deflection wearers behind a totem.
     @Inject(method = "getProjectileDeflection", at = @At("HEAD"), cancellable = true)
