@@ -9,6 +9,7 @@
 		"screen.AdvancementPositionerMixin",
 		"screen.AnvilScreenHandlerMixin",
 		"item.BlockItemMixin",
+		"item.CrossbowItemMixin",
 		"block.BrewingStandBlockEntityMixin",
 		"block.CrafterBlockMixin",
 		"screen.CraftingScreenHandlerMixin",

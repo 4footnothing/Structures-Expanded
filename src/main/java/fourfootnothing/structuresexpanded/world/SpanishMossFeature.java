@@ -13,7 +13,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-// A clump of 3-8 Spanish moss vines of different lengths around a spot under a ceiling (cave roofs, pale oak canopies).
+// A clump of 3-8 Spanish moss vines of different lengths around a spot under a cave roof.
 public class SpanishMossFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int MIN_VINES = 3, MAX_VINES = 8, RADIUS = 3, MAX_LENGTH = 5;

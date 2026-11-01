@@ -8,12 +8,14 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
+import net.minecraft.block.FlowerbedBlock;
 import net.minecraft.block.TallPlantBlock;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.floatprovider.ConstantFloatProvider;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.floatprovider.FloatProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.random.Random;
@@ -54,7 +56,7 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
 
     // plant: block to place (tall plants get both halves), count: plants per clump, radius: clump size.
     // flower + flower_share: this share of the clump (rolled once per clump) is the flower instead (lily pads with flowers).
-    // outer_plant: replaces plant more often the further from the clump's middle (lily pad bunches).
+    // outer_plant: takes over from plant and flower towards the clump's rim, and a stacking plant gets smaller there (lily pad bunches).
     public record Config(BlockStateProvider plant, IntProvider count, int radius, Placement placement,
                          Optional<BlockStateProvider> flower, FloatProvider flowerShare, Optional<BlockStateProvider> outerPlant) implements FeatureConfig {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -71,7 +73,7 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
     private static final int START_SEARCH_TRIES = 16; // spots tried to find water / shore for the first plant
     private static final int START_SEARCH_RADIUS = 6;
     private static final int SHORE_DISTANCE = 2;      // "near the water's edge" = within this many blocks
-    private static final double OUTER_EDGE = 0.7;     // chance of outer_plant at radius away (more further out), none in the middle: about 1 plant in 3 overall
+    private static final double OUTER_FROM = 0.35, OUTER_ALL = 0.8; // share of the radius where outer_plant starts, and where nothing else is left
     private static final Set<Block> TILLABLE = Set.of(Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL); // ground a crop clump grows on
 
     public PlantClumpFeature() {
@@ -101,9 +103,16 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
             }
             BlockPos at = target(config.placement(), pos);
             double out = Math.hypot(pos.getX() - centre.getX(), pos.getZ() - centre.getZ()) / config.radius();
-            BlockStateProvider plant = config.flower().isPresent() && random.nextFloat() < flowerShare ? config.flower().get()
-                    : config.outerPlant().isPresent() && random.nextDouble() < OUTER_EDGE * out * out ? config.outerPlant().get() : config.plant();
-            if (fits(world, config.placement(), pos) && place(world, random, plant.get(random, at), at, config.placement())) {
+            BlockState state;
+            if (config.outerPlant().isPresent() && random.nextDouble() < (out - OUTER_FROM) / (OUTER_ALL - OUTER_FROM)) {
+                state = config.outerPlant().get().get(random, at);
+                if (state.contains(FlowerbedBlock.FLOWER_AMOUNT)) {
+                    state = state.with(FlowerbedBlock.FLOWER_AMOUNT, MathHelper.clamp(6 - (int) (out * 4) - random.nextInt(2), 1, 4));
+                }
+            } else {
+                state = (config.flower().isPresent() && random.nextFloat() < flowerShare ? config.flower().get() : config.plant()).get(random, at);
+            }
+            if (fits(world, config.placement(), pos) && place(world, random, state, at, config.placement())) {
                 placed++;
             }
         }
