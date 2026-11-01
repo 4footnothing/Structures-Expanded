@@ -51,6 +51,13 @@
     },
     {
       "rolls": 1,
+      "conditions": [{"condition":"minecraft:random_chance","chance":0.001}],
+      "entries": [
+        {"type":"minecraft:item","name":"minecraft:book","functions":[{"function":"minecraft:set_enchantments","enchantments":{"structuresexpanded:support":1}}]}
+      ]
+    },
+    {
+      "rolls": 1,
       "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.005 }],
       "entries": [
         { "type": "minecraft:item", "name": "minecraft:wooden_sword", "functions": [{ "function": "minecraft:set_enchantments", "enchantments": { "minecraft:sharpness": 10, "structuresexpanded:natures_wrath": 1 } }] }

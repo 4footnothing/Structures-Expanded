@@ -42,8 +42,8 @@ class StructureBookEntries {
             new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"));
 
     static final List<Entry> NATURES_FOLLOWERS = List.of(
-            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book", "Glow Berry Followers"),
-            new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book", "Apple Followers"));
+            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
+            new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
 
     static final List<Entry> TOWERS = List.of(
             new Entry("Plains Tower", Items.STONE_BRICKS, "tower/tower_plains", BOTH, NONE),

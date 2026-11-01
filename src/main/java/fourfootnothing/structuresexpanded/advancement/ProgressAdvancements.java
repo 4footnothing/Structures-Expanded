@@ -44,6 +44,7 @@ public class ProgressAdvancements {
     public static final Identifier PEARL_DISTANCE = Structuresexpanded.id("pearl_one_cm");
     public static final Identifier ON_FOOT = Structuresexpanded.id("on_foot_one_cm");
     public static final Identifier RIDING = Structuresexpanded.id("ride_mob_one_cm");
+    public static final Identifier SUPPORT_TIME = Structuresexpanded.id("support_time"); // seconds, per player reached
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
 
     // unit: stat points per counted thing (100 cm per block). The tab shows stat / unit out of total (AdvancementWidgetMixin).
@@ -58,7 +59,7 @@ public class ProgressAdvancements {
             new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 25_000),
             new Goal("collection/no_more_trees", LOGS, 50_000),
             new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_partner", LANCASTER_TRADES, 75),
-            new Goal("potion/freeze_dont_move", TIME_FROZEN, 60),
+            new Goal("potion/freeze_dont_move", TIME_FROZEN, 60), new Goal("potion/support_role", SUPPORT_TIME, 600),
             new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
             new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
@@ -101,7 +102,7 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
@@ -129,6 +130,11 @@ public class ProgressAdvancements {
     // with items placed in its template (LockableContainerBlockEntityMixin).
     public static void chestLooted(ServerPlayerEntity player) {
         player.increaseStat(CHESTS_LOOTED, 1);
+    }
+
+    // One second of Support reached one other player (Support).
+    public static void supported(ServerPlayerEntity wearer) {
+        wearer.increaseStat(SUPPORT_TIME, 1);
     }
 
     // An ender pearl took the player this far (EnderPearlEntityMixin).
