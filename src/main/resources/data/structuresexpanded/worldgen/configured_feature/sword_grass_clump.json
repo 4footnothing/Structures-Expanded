@@ -1,0 +1,18 @@
+{
+  "type": "structuresexpanded:plant_clump",
+  "config": {
+    "plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "structuresexpanded:sword_grass"
+      }
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 8
+    },
+    "radius": 3,
+    "placement": "river_bank"
+  }
+}
