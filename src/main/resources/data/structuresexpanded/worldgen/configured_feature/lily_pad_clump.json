@@ -2,14 +2,14 @@
   "type": "structuresexpanded:plant_clump",
   "config": {
     "plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:lily_pad"
+      }
+    },
+    "outer_plant": {
       "type": "minecraft:weighted_state_provider",
       "entries": [
-        {
-          "data": {
-            "Name": "minecraft:lily_pad"
-          },
-          "weight": 48
-        },
         {
           "data": {
             "Name": "structuresexpanded:lily_pad_bunch",

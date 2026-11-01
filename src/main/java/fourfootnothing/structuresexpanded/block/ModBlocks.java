@@ -8,7 +8,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.ShortPlantBlock;
 import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.effect.StatusEffects;
@@ -73,6 +75,8 @@ public class ModBlocks {
     public static final Block CATTAIL = registerPlant("cattail", CattailBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
     public static final Block FICINIA = registerPlant("ficinia", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     public static final Block SPARGANIUM = registerPlant("sparganium", TallPlantBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
+    // River banks: vanilla short grass in everything but looks (bone meal grows it into tall grass).
+    public static final Block SWORD_GRASS = registerPlant("sword_grass", ShortPlantBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     // Forest plants (no biome tint).
     public static final Block LOMANDRA = registerPlant("lomandra", TallPlantBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
     public static final Block DICKSONIA = registerPlant("dicksonia", TallPlantBlock::new, plantSettings().offset(AbstractBlock.OffsetType.XZ));
@@ -88,6 +92,7 @@ public class ModBlocks {
     public static final Block THICK_DRY_GRASS = registerPlant("thick_dry_grass", ThickDryGrassBlock::new, plantSettings().mapColor(MapColor.PALE_YELLOW).replaceable().offset(AbstractBlock.OffsetType.XZ));
     // Flower like a poppy; suspicious stew gives Fire Resistance (waratahs regrow after bushfires).
     public static final Block WARATAH = registerPlant("waratah", settings -> new FlowerBlock(StatusEffects.FIRE_RESISTANCE, 4.0F, settings), plantSettings().mapColor(MapColor.RED).offset(AbstractBlock.OffsetType.XZ));
+    public static final Block POTTED_WARATAH = registerBlock("potted_waratah", settings -> new FlowerPotBlock(WARATAH, settings), Blocks.createFlowerPotSettings());
     // Flowers that only grow on lily pads (the block is pad + flower, the item is placed onto a lily pad).
     public static final Block EICHHORNIA = registerPlant("eichhornia", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
     public static final Block WATER_LILY = registerPlant("water_lily", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
@@ -111,7 +116,7 @@ public class ModBlocks {
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
         for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,
-                LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK, THICK_DRY_GRASS}) {
+                LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK, THICK_DRY_GRASS, SWORD_GRASS}) {
             FlammableBlockRegistry.getDefaultInstance().add(plant, 60, 100);
             CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock ? 0.5F : 0.3F);
         }
@@ -122,7 +127,7 @@ public class ModBlocks {
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA, 15, 100); // like vines
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA_PLANT, 15, 100);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
-            entries.addAfter(Items.SHORT_GRASS, YELLOW_GRASS, PINK_GRASS, FICINIA, YELLOW_BULB_GRASS, BLUE_WEEDS, ORANGE_WEEDS);
+            entries.addAfter(Items.SHORT_GRASS, SWORD_GRASS, YELLOW_GRASS, PINK_GRASS, FICINIA, YELLOW_BULB_GRASS, BLUE_WEEDS, ORANGE_WEEDS);
             entries.addAfter(Items.POPPY, WARATAH);
             entries.addAfter(Items.TALL_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
             entries.addAfter(Items.LARGE_FERN, DICKSONIA);
