@@ -229,6 +229,9 @@ public final class FlatLandStructure extends Structure {
         if (this.grassSurroundings) {
             GrassSurroundings.grow(world, random, box, pieces.getBoundingBox());
         }
+        if (this.startPool.getKey().filter(pool -> pool.getValue().getPath().startsWith("log/")).isPresent()) {
+            LogMushrooms.grow(world, random, box, pieces.getBoundingBox());
+        }
     }
 
     @Override

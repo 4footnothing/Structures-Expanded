@@ -7,6 +7,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.DegradationArrows;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
+import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.item.BoostedCarrot;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
@@ -16,6 +17,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -26,7 +29,12 @@ import java.util.stream.Stream;
 // shortcut: these copies won't follow edits to the templates, read them from the NBT if those items start changing.
 class UtilityBookInfo {
 
-    record Info(String name, List<ItemStack> icons, String from, String does) {
+    // goesOn, notWith: enchanted books only.
+    record Info(String name, List<ItemStack> icons, String from, String does, @Nullable String goesOn, @Nullable String notWith) {
+        Info(String name, List<ItemStack> icons, String from, String does) {
+            this(name, icons, from, does, null, null);
+        }
+
         Info(String name, ItemStack icon, String from, String does) {
             this(name, List.of(icon), from, does);
         }
@@ -122,53 +130,60 @@ class UtilityBookInfo {
     }
 
     static List<Info> enchantedBooks(RegistryWrapper.WrapperLookup registries) {
+        String armour = "Helmets, chestplates, leggings and boots.", bows = "Bows and crossbows.";
         return List.of(
-                new Info("Logger", book(registries, "logger"), "Logger advancements. I can be crafted.",
-                        "Axes, I-IV. Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
-                new Info("Hasty", book(registries, "hasty"), "Mining advancements. I can be crafted.",
-                        "Pickaxes, I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
-                new Info("Rocketry", book(registries, "rocketry"), "Mile High Club, then crafted.", "Elytra. Firework rockets boost you twice as hard."),
-                new Info("Fertilizer", book(registries, "fertiliser"), "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.",
-                        "Boots, I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
-                new Info("Replant", book(registries, "replant"), "Crafted.",
-                        "Hoes, I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),
-                new Info("Leap", book(registries, "leap"), "Crafted, or the enchanting table.", "Leggings, I-III. You jump higher."),
-                new Info("Random Tip", book(registries, "random_tip"), "Crafted.",
-                        "Bows and crossbows. Each arrow becomes one of 8 kinds at random. Not with Infinity or Fireball."),
-                new Info("Fireball", book(registries, "fireball"), "Ghasts you kill: 1%, +1% per Looting level.",
-                        "Bows and crossbows. Fires fire charges, which explode where they land without breaking blocks. Not with Infinity or Random Tip."),
-                new Info("Deflection", book(registries, "deflection"), "Alexnoseder The Great and Illagossa.",
-                        "Chestplates. Projectiles bounce off you behind a totem, and it works alongside Protection."),
-                new Info("Resistance", book(registries, "resistance"), "Treasure: loot and villager trades.",
-                        "Any armour. +25% knockback resistance per piece. Bosses still knock you back."),
-                new Info("Immunity", book(registries, "immunity"), "Not obtainable yet.",
-                        "Any armour. Harmful effects last 12.5% shorter per piece. Infinite and instant ones don't change."),
-                new Info("Featherweight", book(registries, "featherweight"), "The Illusioner's Pupil and the evoker of an Illusioner's scout party.",
-                        "Boots. You walk on powder snow."),
-                new Info("Frostspark", book(registries, "frostspark"), "The Illusioner's Pupil (III). Treasure: loot and villager trades.",
-                        "Boots, I-III. Soul Speed for snow and powder snow."),
-                new Info("Nature's Wrath", book(registries, "natures_wrath"), "Glow Berry and Apple Followers: 2%.",
-                        "Swords. For 3 s after a hit, a target standing on nature is hurt and slowed. Heated Up ends it."),
-                new Info("No Gravity", book(registries, "no_gravity"), "Crafted. Pillagers you kill: 2%. Skeletons you kill: 0.5%.",
-                        "Bows and crossbows. Arrows fly straight with no drop for 10 s."),
-                new Info("Support", book(registries, "support"), "Glow Berry and Apple Followers: 0.1%.",
-                        "Chestplates. You and every player within 10 blocks get a golden heart (back every 30 s), Regeneration I and 10% less damage."),
-                new Info("Poison", book(registries, "poison"), "Witches you kill: 2%. Bogged you kill: 1%.",
-                        "Shields. Blocking a melee hit gives the attacker 3 s of Poison III, then a 10 s cooldown."),
-                new Info("Thorns", UtilityBookScreen.book(registries, Enchantments.THORNS, 3), "Vanilla.",
-                        "Also goes on shields, and hits back when the shield blocks a melee hit."),
-                new Info("Level V Books", UtilityBookScreen.book(registries, Enchantments.PROTECTION, LevelFiveBooks.LEVEL), "Boss drops (see Drops).",
-                        "One level above vanilla's best: Protection, Fire Protection and Blast Protection. Illagossa also drops Feather Falling VI."),
-                new Info("Depth Strider IV", UtilityBookScreen.book(registries, Enchantments.DEPTH_STRIDER, 4), "Two Depth Strider III books on an anvil, once you have Olympic Swimmer.",
-                        "One level above vanilla's best."));
+                ours(registries, "Logger", "logger", "Logger advancements. I can be crafted.", "Axes.",
+                        "I-IV. Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
+                ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
+                        "I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
+                ours(registries, "Rocketry", "rocketry", "Mile High Club, then crafted.", "Elytra.", "Firework rockets boost you twice as hard."),
+                ours(registries, "Fertilizer", "fertiliser", "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.", "Boots.",
+                        "I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
+                ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),
+                ours(registries, "Leap", "leap", "Crafted, or the enchanting table.", "Leggings.", "I-III. You jump higher."),
+                ours(registries, "Random Tip", "random_tip", "Crafted.", bows, "Each arrow becomes one of 8 kinds at random."),
+                ours(registries, "Fireball", "fireball", "Ghasts you kill: 1%, +1% per Looting level.", bows, "Fires fire charges, which explode where they land without breaking blocks."),
+                ours(registries, "No Gravity", "no_gravity", "Crafted. Pillagers you kill: 2%. Skeletons you kill: 0.5%.", bows, "Arrows fly straight with no drop for 10 s."),
+                ours(registries, "Support", "support", "Glow Berry and Apple Followers: 0.1%.", "Chestplates.",
+                        "You and every player within 10 blocks get a golden heart (back every 30 s), Regeneration I and 10% less damage."),
+                ours(registries, "Poison", "poison", "Witches you kill: 2%. Bogged you kill: 1%.", "Shields.", "Blocking a melee hit gives the attacker 3 s of Poison III, then a 10 s cooldown."),
+                vanilla(registries, "Thorns", Enchantments.THORNS, 3, "Vanilla.", armour + " Shields too.", "On a shield, hits back when it blocks a melee hit."),
+                ours(registries, "Deflection", "deflection", "Alexnoseder The Great and Illagossa.", "Chestplates.", "Projectiles bounce off you behind a totem, and it works alongside Protection."),
+                ours(registries, "Resistance", "resistance", "Treasure: loot and villager trades.", armour, "+25% knockback resistance per piece. Bosses still knock you back."),
+                ours(registries, "Immunity", "immunity", "Not obtainable yet.", armour, "Harmful effects last 12.5% shorter per piece. Infinite and instant ones don't change."),
+                ours(registries, "Featherweight", "featherweight", "The Illusioner's Pupil and the evoker of an Illusioner's scout party.", "Boots.", "You walk on powder snow."),
+                ours(registries, "Frostspark", "frostspark", "The Illusioner's Pupil (III). Treasure: loot and villager trades.", "Boots.", "I-III. Soul Speed for snow and powder snow."),
+                ours(registries, "Nature's Wrath", "natures_wrath", "Glow Berry and Apple Followers: 2%.", "Swords.", "For 3 s after a hit, a target standing on nature is hurt and slowed. Heated Up ends it."),
+                vanilla(registries, "Protection V", Enchantments.PROTECTION, LevelFiveBooks.LEVEL, "Golem: 1-2.", armour, "One level above vanilla's best."),
+                vanilla(registries, "Fire Protection V", Enchantments.FIRE_PROTECTION, LevelFiveBooks.LEVEL, "Pigticus: 1-3.", armour, "One level above vanilla's best."),
+                vanilla(registries, "Blast Protection V", Enchantments.BLAST_PROTECTION, LevelFiveBooks.LEVEL, "Raverphalas: 1-2.", armour, "One level above vanilla's best."),
+                vanilla(registries, "Projectile Protection V", Enchantments.PROJECTILE_PROTECTION, LevelFiveBooks.LEVEL, "Not obtainable yet.", armour, "One level above vanilla's best."),
+                vanilla(registries, "Feather Falling V", Enchantments.FEATHER_FALLING, LevelFiveBooks.LEVEL, "Not obtainable yet.", "Boots.", "One level above vanilla's best."),
+                vanilla(registries, "Feather Falling VI", Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, "Illagossa: 1.", "Boots.", "Two levels above vanilla's best."),
+                vanilla(registries, "Depth Strider IV", Enchantments.DEPTH_STRIDER, 4, "Two Depth Strider III books on an anvil, once you have Olympic Swimmer.", "Boots.", "One level above vanilla's best."),
+                vanilla(registries, "Quick Charge IV", Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED, "Pillagers riding a ravager, killed by you: 20%.", "Crossbows.", "One level above vanilla's best. Loads in 0.25 s."),
+                vanilla(registries, "Quick Charge V", Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX, "Two Quick Charge IV books on an anvil.", "Crossbows.", "Two levels above vanilla's best. Loads at once."));
+    }
+
+    private static Info ours(RegistryWrapper.WrapperLookup registries, String name, String id, String from, String goesOn, String does) {
+        return enchantment(registries, name, RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id(id)), 1, from, goesOn, does);
+    }
+
+    private static Info vanilla(RegistryWrapper.WrapperLookup registries, String name, RegistryKey<Enchantment> key, int level, String from, String goesOn, String does) {
+        return enchantment(registries, name, key, level, from, goesOn, does);
+    }
+
+    // What it can't go with comes from the game's own rules, so it can't fall behind the enchantment files.
+    private static Info enchantment(RegistryWrapper.WrapperLookup registries, String name, RegistryKey<Enchantment> key, int level, String from, String goesOn, String does) {
+        RegistryWrapper.Impl<Enchantment> all = registries.getOrThrow(RegistryKeys.ENCHANTMENT);
+        RegistryEntry<Enchantment> self = all.getOrThrow(key);
+        List<String> clashes = all.streamEntries().filter(other -> !other.equals(self) && !Enchantment.canBeCombined(self, other))
+                .map(other -> other.value().description().getString()).sorted().toList();
+        return new Info(name, List.of(UtilityBookScreen.book(registries, key, level)), from, does, goesOn, clashes.isEmpty() ? "nothing." : String.join(", ", clashes) + ".");
     }
 
     private static ItemStack bossItem(RegistryWrapper.WrapperLookup registries, String tag) {
         return StructureBossDrops.shown(registries, tag).getLast().stack(); // a boss's unique item is listed last
-    }
-
-    private static ItemStack book(RegistryWrapper.WrapperLookup registries, String enchantment) {
-        return UtilityBookScreen.book(registries, RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id(enchantment)), 1);
     }
 
     private static ItemStack json(RegistryWrapper.WrapperLookup registries, String stack) {

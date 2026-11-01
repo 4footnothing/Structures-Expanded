@@ -24,6 +24,7 @@ import fourfootnothing.structuresexpanded.effect.TempleDegradation;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.NoGravity;
+import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Support;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
@@ -72,6 +73,7 @@ public class Structuresexpanded implements ModInitializer {
 		NaturesFollowers.register();
 		Fireball.register();
 		NoGravity.register();
+		QuickChargeBooks.register();
 		ShieldEnchants.register();
 		Support.register();
 		LoggerEnchant.register();

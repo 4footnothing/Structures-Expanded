@@ -27,6 +27,7 @@ public class ModFeatures {
     public static final FrozenRiverIceFeature FROZEN_RIVER_ICE = new FrozenRiverIceFeature();
     public static final LilyPadColonyFeature LILY_PAD_COLONY = new LilyPadColonyFeature();
     public static final SnowDriftFeature SNOW_DRIFT = new SnowDriftFeature();
+    public static final SpanishMossFeature SPANISH_MOSS_CLUMP = new SpanishMossFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -54,6 +55,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "frozen_river_ice"), FROZEN_RIVER_ICE);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lily_pad_colony"), LILY_PAD_COLONY); // vanilla's swamp lily pads override
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "snow_drift"), SNOW_DRIFT);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "spanish_moss_clump"), SPANISH_MOSS_CLUMP);
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
@@ -81,7 +83,8 @@ public class ModFeatures {
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
         add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
         add("sword_grass_clump", List.of(BiomeKeys.RIVER));
-        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
+        add("spanish_moss_pale_oaks", List.of(BiomeKeys.PALE_GARDEN)); // added after the biome's trees
+        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom", "anthracophyllum_cave", "spanish_moss_caves")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
         }

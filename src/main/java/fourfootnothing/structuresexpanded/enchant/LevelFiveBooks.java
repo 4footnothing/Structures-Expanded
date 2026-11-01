@@ -34,6 +34,7 @@ public class LevelFiveBooks {
                 entries.addAfter(book(registries, enchantment, LEVEL - 1), create(registries, enchantment));
             }
             entries.addAfter(create(registries, Enchantments.FEATHER_FALLING), book(registries, Enchantments.FEATHER_FALLING, FEATHER_FALLING_SIX));
+            entries.addAfter(book(registries, Enchantments.QUICK_CHARGE, 3), book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED), book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX));
         });
     }
 

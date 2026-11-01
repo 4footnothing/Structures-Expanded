@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "gray_dye",
+  "ingredients": ["structuresexpanded:spanish_moss"],
+  "result": {
+    "count": 2,
+    "id": "minecraft:gray_dye"
+  }
+}

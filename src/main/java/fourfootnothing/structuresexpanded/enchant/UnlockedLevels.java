@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 // Anvil levels that need an advancement (AnvilScreenHandlerMixin): Logger and Hasty level n needs that level's advancement (else no
-// result), Depth Strider III + III = IV needs Olympic Swimmer. Checked on the server; it corrects the client's preview.
+// result), Depth Strider III + III = IV needs Olympic Swimmer, Quick Charge IV + IV = V needs nothing. Checked on the server; it corrects
+// the client's preview.
 public class UnlockedLevels {
 
     private static final Map<RegistryKey<Enchantment>, List<String>> LEVELS = Map.of(
@@ -31,6 +32,9 @@ public class UnlockedLevels {
 
     // The level cap for left + right: Depth Strider may reach IV once unlocked.
     public static int cap(PlayerEntity player, RegistryEntry<Enchantment> enchantment, int left, int right, int cap) {
+        if (enchantment.matchesKey(Enchantments.QUICK_CHARGE) && made(left, right) == QuickChargeBooks.MAX) {
+            return QuickChargeBooks.MAX;
+        }
         return enchantment.matchesKey(Enchantments.DEPTH_STRIDER) && made(left, right) == DEPTH_STRIDER_MAX
                 && player instanceof ServerPlayerEntity serverPlayer && ProgressAdvancements.done(serverPlayer, DEPTH_STRIDER_ADVANCEMENT)
                 ? DEPTH_STRIDER_MAX : cap;

@@ -1,0 +1,447 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "custom_plants",
+    "enabled": {
+      "feature": {
+        "type": "minecraft:fallen_tree",
+        "config": {
+          "log_decorators": [
+            {
+              "type": "minecraft:attached_to_logs",
+              "block_provider": {
+                "type": "minecraft:weighted_state_provider",
+                "entries": [
+                  {
+                    "data": {
+                      "Name": "minecraft:red_mushroom"
+                    },
+                    "weight": 2
+                  },
+                  {
+                    "data": {
+                      "Name": "minecraft:brown_mushroom"
+                    },
+                    "weight": 1
+                  }
+                ]
+              },
+              "directions": [
+                "up"
+              ],
+              "probability": 0.1
+            },
+            {
+              "type": "minecraft:attached_to_logs",
+              "block_provider": {
+                "type": "minecraft:weighted_state_provider",
+                "entries": [
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  }
+                ]
+              },
+              "directions": [
+                "up"
+              ],
+              "probability": 0.1
+            },
+            {
+              "type": "minecraft:place_on_ground",
+              "tries": 8,
+              "radius": 2,
+              "height": 1,
+              "block_state_provider": {
+                "type": "minecraft:weighted_state_provider",
+                "entries": [
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "log_length": {
+            "type": "minecraft:uniform",
+            "max_inclusive": 15,
+            "min_inclusive": 5
+          },
+          "stump_decorators": [],
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:birch_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      },
+      "placement": []
+    },
+    "disabled": {
+      "feature": {
+        "type": "minecraft:fallen_tree",
+        "config": {
+          "log_decorators": [
+            {
+              "type": "minecraft:attached_to_logs",
+              "block_provider": {
+                "type": "minecraft:weighted_state_provider",
+                "entries": [
+                  {
+                    "data": {
+                      "Name": "minecraft:red_mushroom"
+                    },
+                    "weight": 2
+                  },
+                  {
+                    "data": {
+                      "Name": "minecraft:brown_mushroom"
+                    },
+                    "weight": 1
+                  }
+                ]
+              },
+              "directions": [
+                "up"
+              ],
+              "probability": 0.1
+            }
+          ],
+          "log_length": {
+            "type": "minecraft:uniform",
+            "max_inclusive": 15,
+            "min_inclusive": 5
+          },
+          "stump_decorators": [],
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:birch_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      },
+      "placement": []
+    }
+  }
+}
