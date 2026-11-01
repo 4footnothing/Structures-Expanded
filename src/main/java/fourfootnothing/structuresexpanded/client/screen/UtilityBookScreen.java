@@ -331,7 +331,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "yellow_dye_from_yellow_bulb_grass", null), recipe(registries, "yellow_dye_from_yellow_grass", null),
                         recipe(registries, "yellow_dye_from_lomandra", null), recipe(registries, "orange_dye_from_orange_weeds", null),
                         recipe(registries, "blue_dye_from_blue_weeds", null), recipe(registries, "pink_dye_from_pink_grass", null),
-                        recipe(registries, "pink_dye_from_leptospermum_pink", null), recipe(registries, "white_dye_from_leptospermum_white", null),
+                        recipe(registries, "pink_dye_from_leptospermum_pink", null), recipe(registries, "pink_dye_from_bougainvillea", null),
+                        recipe(registries, "white_dye_from_leptospermum_white", null),
                         recipe(registries, "white_dye_from_water_lily", null), recipe(registries, "brown_dye_from_ficinia", null),
                         recipe(registries, "purple_dye_from_eichhornia", null))),
                 new Kind("Guide Books", List.of(

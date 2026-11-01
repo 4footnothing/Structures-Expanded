@@ -92,6 +92,10 @@ public class ModBlocks {
     public static final Block EICHHORNIA = registerPlant("eichhornia", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
     public static final Block WATER_LILY = registerPlant("water_lily", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
     public static final Block LYCORIS = registerPlant("lycoris", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
+    public static final Block LILY_PAD_BUNCH = registerPlant("lily_pad_bunch", LilyPadBunchBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadBunchItem::new);
+    // Upward vine: tip + the part below it, which has no item of its own.
+    public static final Block BOUGAINVILLEA = registerPlant("bougainvillea", BougainvilleaBlock::new, bougainvilleaSettings());
+    public static final Block BOUGAINVILLEA_PLANT = registerBlock("bougainvillea_plant", BougainvilleaPlantBlock::new, bougainvilleaSettings());
 
     public static void register() {
         Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);
@@ -111,9 +115,12 @@ public class ModBlocks {
             FlammableBlockRegistry.getDefaultInstance().add(plant, 60, 100);
             CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock ? 0.5F : 0.3F);
         }
-        for (Block flower : new Block[] {EICHHORNIA, WATER_LILY, LYCORIS}) {
+        for (Block flower : new Block[] {EICHHORNIA, WATER_LILY, LYCORIS, LILY_PAD_BUNCH}) {
             CompostingChanceRegistry.INSTANCE.add(flower, 0.65F);
         }
+        CompostingChanceRegistry.INSTANCE.add(BOUGAINVILLEA, 0.5F);
+        FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA, 15, 100); // like vines
+        FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA_PLANT, 15, 100);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
             entries.addAfter(Items.SHORT_GRASS, YELLOW_GRASS, PINK_GRASS, FICINIA, YELLOW_BULB_GRASS, BLUE_WEEDS, ORANGE_WEEDS);
             entries.addAfter(Items.POPPY, WARATAH);
@@ -121,13 +128,18 @@ public class ModBlocks {
             entries.addAfter(Items.LARGE_FERN, DICKSONIA);
             entries.addAfter(Items.BUSH, LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK);
             entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);
-            entries.addAfter(Items.LILY_PAD, EICHHORNIA, WATER_LILY, LYCORIS);
+            entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, LYCORIS);
+            entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
         });
     }
 
     private static AbstractBlock.Settings plantSettings() {
         return AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().breakInstantly()
                 .sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY);
+    }
+
+    private static AbstractBlock.Settings bougainvilleaSettings() {
+        return plantSettings().mapColor(MapColor.PINK).sounds(BlockSoundGroup.CAVE_VINES);
     }
 
     // Registers a block plus its block item.
@@ -137,11 +149,14 @@ public class ModBlocks {
 
     private static Block registerPlant(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings,
                                        BiFunction<Block, Item.Settings, Item> itemFactory) {
-        Identifier id = Identifier.of("structuresexpanded", name);
-        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, id);
-        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
-        Block block = Registry.register(Registries.BLOCK, blockKey, factory.apply(settings.registryKey(blockKey)));
+        Block block = registerBlock(name, factory, settings);
+        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("structuresexpanded", name));
         Registry.register(Registries.ITEM, itemKey, itemFactory.apply(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey()));
         return block;
+    }
+
+    private static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of("structuresexpanded", name));
+        return Registry.register(Registries.BLOCK, blockKey, factory.apply(settings.registryKey(blockKey)));
     }
 }
