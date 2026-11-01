@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:sword_grass"
+    "structuresexpanded:sword_grass",
+    "structuresexpanded:spanish_moss",
+    "structuresexpanded:spanish_moss_plant",
+    "structuresexpanded:mangrove_leaves_sparse"
   ]
 }

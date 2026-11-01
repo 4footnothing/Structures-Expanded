@@ -17,6 +17,9 @@ import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
+import fourfootnothing.structuresexpanded.enchant.NoGravity;
+import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
+import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
@@ -79,14 +82,14 @@ public class UtilityBookScreen extends GuideBookScreen {
     private static final String OUT_AND_ABOUT = "outpost/enter_outpost";
 
     // One page: a 3x3 grid + result, or rows of first + second -> made (anvil / brewing stand), or item rows with a line of text
-    // (drops), an optional note, what unlocks it, where it comes from (Item Info).
-    private record Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, List<Row> rows, @Nullable String note, List<String> advancements, @Nullable String from) {
+    // (drops), an optional note, what unlocks it, labelled facts (Item Info: where it comes from, what it goes on).
+    private record Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, List<Row> rows, @Nullable String note, List<String> advancements, List<Text> facts) {
         Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, @Nullable String note, List<String> advancements) {
             this(title, grid, result, steps, List.of(), note, advancements);
         }
 
         Page(Text title, List<List<ItemStack>> grid, ItemStack result, List<Step> steps, List<Row> rows, @Nullable String note, List<String> advancements) {
-            this(title, grid, result, steps, rows, note, advancements, null);
+            this(title, grid, result, steps, rows, note, advancements, List.of());
         }
 
         ItemStack icon() {
@@ -237,8 +240,8 @@ public class UtilityBookScreen extends GuideBookScreen {
             at += SLOT + 1;
         }
         at += 4;
-        if (page.from() != null) {
-            at = paragraph(context, Text.empty().append(Text.literal("From: ").formatted(Formatting.BOLD)).append(page.from()), x, at, INK) + 4;
+        for (Text fact : page.facts()) {
+            at = paragraph(context, fact, x, at, INK) + 3;
         }
         if (page.note() != null) {
             at = paragraph(context, Text.literal(page.note()), x, at, INK) + 4;
@@ -315,6 +318,10 @@ public class UtilityBookScreen extends GuideBookScreen {
                                 List.of(new Step(book(registries, Enchantments.DEPTH_STRIDER, 3), book(registries, Enchantments.DEPTH_STRIDER, 3),
                                         book(registries, Enchantments.DEPTH_STRIDER, 4))),
                                 "Combine two Depth Strider III books on an anvil.", List.of("explorer/olympic_swimmer")),
+                        new Page(Text.literal("Quick Charge V"), List.of(), ItemStack.EMPTY,
+                                List.of(new Step(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED), book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED),
+                                        book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX))),
+                                "Combine two Quick Charge IV books on an anvil.", List.of()),
                         recipe(registries, "fertiliser_book", "outpost/natures_gift_witches_tree"),
                         levels(registries, "Fertilizer II - IV", Fertiliser.KEY, 4, null),
                         recipe(registries, "replant_book", null),
@@ -328,6 +335,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "iceolite_block", null),
                         recipe(registries, "iceolite_block_uncrafting", null))),
                 new Kind("Flora", List.of(
+                        recipe(registries, "gray_dye_from_spanish_moss", null),
                         recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),
                         recipe(registries, "yellow_dye_from_yellow_bulb_grass", null), recipe(registries, "yellow_dye_from_yellow_grass", null),
                         recipe(registries, "yellow_dye_from_lomandra", null), recipe(registries, "orange_dye_from_orange_weeds", null),
@@ -382,8 +390,16 @@ public class UtilityBookScreen extends GuideBookScreen {
         }
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
         pages.addAll(rowPages("Apple Follower", lootRows(registries, "entities/natures_followers_apple"), "The zombies of the apple house."));
-        pages.addAll(rowPages("Witch", List.of(new Row(List.of(book(registries, Fertiliser.KEY, 1)), Text.literal("Fertilizer I: 1-3"))),
-                "Witches killed inside the Witches Tree."));
+        pages.addAll(rowPages("Pillager", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 2%")),
+                new Row(List.of(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED)), Text.literal("Quick Charge IV: 20%"))),
+                "Killed by a player. Quick Charge IV only from a pillager riding a ravager."));
+        pages.addAll(rowPages("Skeleton", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 0.5%"))),
+                "Killed by a player. Not strays, bogged or wither skeletons."));
+        pages.addAll(rowPages("Witch", List.of(new Row(List.of(book(registries, Fertiliser.KEY, 1)), Text.literal("Fertilizer I: 1-3")),
+                new Row(List.of(book(registries, ShieldEnchants.POISON, 1)), Text.literal("Poison: 2%"))),
+                "Fertilizer: witches killed inside the Witches Tree. Poison: any witch killed by a player."));
+        pages.addAll(rowPages("Bogged", List.of(new Row(List.of(book(registries, ShieldEnchants.POISON, 1)), Text.literal("Poison: 1%"))),
+                "Killed by a player."));
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
                 "Killed by a player."));
         pages.addAll(rowPages("Scout Evoker", List.of(new Row(List.of(book(registries, Featherweight.KEY, 1)), Text.literal("Featherweight: 1"))),
@@ -394,7 +410,15 @@ public class UtilityBookScreen extends GuideBookScreen {
     // A kind of Item Info: one page per item, its icon in a slot (hover for the tooltip), a set's pieces named beside theirs.
     private static Kind infoKind(String name, List<UtilityBookInfo.Info> items) {
         return new Kind(name, items.stream().map(item -> new Page(Text.literal(item.name()), List.of(), ItemStack.EMPTY, List.of(),
-                item.icons().stream().map(icon -> new Row(List.of(icon), item.icons().size() > 1 ? icon.getName() : Text.empty())).toList(), item.does(), List.of(), item.from())).toList());
+                item.icons().stream().map(icon -> new Row(List.of(icon), item.icons().size() > 1 ? icon.getName() : Text.empty())).toList(), item.does(), List.of(), facts(item))).toList());
+    }
+
+    private static List<Text> facts(UtilityBookInfo.Info item) {
+        return item.goesOn() == null ? List.of(fact("From", item.from())) : List.of(fact("From", item.from()), fact("Goes on", item.goesOn()), fact("Not with", item.notWith()));
+    }
+
+    private static Text fact(String label, String value) {
+        return Text.empty().append(Text.literal(label + ": ").formatted(Formatting.BOLD)).append(value);
     }
 
     // Rows split over as many pages as they need, the note on the last.
