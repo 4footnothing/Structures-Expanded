@@ -1,0 +1,30 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "custom_plants",
+    "enabled": {
+      "feature": "structuresexpanded:bougainvillea_column",
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:would_survive",
+            "state": {
+              "Name": "structuresexpanded:bougainvillea",
+              "Properties": {
+                "age": "0"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "disabled": {
+      "feature": {
+        "type": "minecraft:no_op",
+        "config": {}
+      },
+      "placement": []
+    }
+  }
+}

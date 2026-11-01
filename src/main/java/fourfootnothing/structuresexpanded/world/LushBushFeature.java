@@ -4,12 +4,15 @@ import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
@@ -25,6 +28,8 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
     private static final float CARPET = 0.25F;    // moss blocks that also get a moss carpet
     private static final int CAVE_SEARCH_STEP = 8; // biome samples down the column looking for lush caves
     private static final float TREE_CHANCE = 0.35F; // patches that also try an azalea tree
+    private static final float BOUGAINVILLEA_CHANCE = 0.2F; // patches that also try a bougainvillea vine
+    private static final RegistryKey<ConfiguredFeature<?, ?>> BOUGAINVILLEA = RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, Identifier.of("structuresexpanded", "bougainvillea"));
 
     public LushBushFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -47,6 +52,13 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
             if (at != null) { // vanilla's azalea tree; it gives up by itself where there isn't room
                 world.getRegistryManager().getOrThrow(RegistryKeys.CONFIGURED_FEATURE).getOptional(TreeConfiguredFeatures.AZALEA_TREE)
                         .ifPresent(tree -> tree.value().generate(world, context.getGenerator(), random, at.up()));
+            }
+        }
+        if (random.nextFloat() < BOUGAINVILLEA_CHANCE) {
+            BlockPos at = ground(world, centre.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
+            if (at != null) {
+                world.getRegistryManager().getOrThrow(RegistryKeys.CONFIGURED_FEATURE).getOptional(BOUGAINVILLEA)
+                        .ifPresent(vine -> vine.value().generate(world, context.getGenerator(), random, at.up()));
             }
         }
         int bushes = 1 + random.nextInt(3);

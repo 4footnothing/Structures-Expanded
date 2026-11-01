@@ -78,6 +78,8 @@ public class ModFeatures {
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
+        add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
+        add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
         add("leptospermum_green_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest
         add("leptospermum_white_patch", SPRUCE_AND_SNOWY);
         add("leptospermum_pink_patch", SPRUCE_AND_SNOWY);
