@@ -8,13 +8,26 @@
         {
           "type": "minecraft:block_predicate_filter",
           "predicate": {
-            "type": "minecraft:would_survive",
-            "state": {
-              "Name": "structuresexpanded:bougainvillea",
-              "Properties": {
-                "age": "0"
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "minecraft:air",
+                  "minecraft:short_grass",
+                  "minecraft:moss_carpet"
+                ]
+              },
+              {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "structuresexpanded:bougainvillea",
+                  "Properties": {
+                    "age": "0"
+                  }
+                }
               }
-            }
+            ]
           }
         }
       ]

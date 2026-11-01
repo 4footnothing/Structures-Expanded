@@ -80,6 +80,11 @@ public class ModFeatures {
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
         add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
+        add("sword_grass_clump", List.of(BiomeKeys.RIVER));
+        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
+            BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,
+                    RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
+        }
         add("leptospermum_green_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest
         add("leptospermum_white_patch", SPRUCE_AND_SNOWY);
         add("leptospermum_pink_patch", SPRUCE_AND_SNOWY);

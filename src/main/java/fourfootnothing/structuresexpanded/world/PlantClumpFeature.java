@@ -34,6 +34,7 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
         LAND("land"),                  // anywhere on the ground
         SHALLOW_WATER("shallow_water"), // in still water exactly 1 deep, first plant near the shore (cattails)
         SHORE("shore"),                // on land within SHORE_DISTANCE of water (ficinia)
+        RIVER_BANK("river_bank"),      // like shore, but the water may also lie one below the ground (sword grass)
         SHORE_WATER("shore_water"),    // like shallow_water, but every plant has land within SHORE_DISTANCE (dripleaves)
         SHORE_SURFACE("shore_surface"), // on top of still water of any depth with land within SHORE_DISTANCE (lily pads)
         CROP("crop");                  // wild crop patches: on grass or dirt, through grass that grew there, crops (CropBlock) get dry farmland under them
@@ -53,21 +54,24 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
 
     // plant: block to place (tall plants get both halves), count: plants per clump, radius: clump size.
     // flower + flower_share: this share of the clump (rolled once per clump) is the flower instead (lily pads with flowers).
+    // outer_plant: replaces plant more often the further from the clump's middle (lily pad bunches).
     public record Config(BlockStateProvider plant, IntProvider count, int radius, Placement placement,
-                         Optional<BlockStateProvider> flower, FloatProvider flowerShare) implements FeatureConfig {
+                         Optional<BlockStateProvider> flower, FloatProvider flowerShare, Optional<BlockStateProvider> outerPlant) implements FeatureConfig {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BlockStateProvider.TYPE_CODEC.fieldOf("plant").forGetter(Config::plant),
                 IntProvider.createValidatingCodec(1, 32).fieldOf("count").forGetter(Config::count),
                 Codec.intRange(1, 7).fieldOf("radius").forGetter(Config::radius),
                 Placement.CODEC.optionalFieldOf("placement", Placement.LAND).forGetter(Config::placement),
                 BlockStateProvider.TYPE_CODEC.optionalFieldOf("flower").forGetter(Config::flower),
-                FloatProvider.createValidatedCodec(0, 1).optionalFieldOf("flower_share", ConstantFloatProvider.ZERO).forGetter(Config::flowerShare)
+                FloatProvider.createValidatedCodec(0, 1).optionalFieldOf("flower_share", ConstantFloatProvider.ZERO).forGetter(Config::flowerShare),
+                BlockStateProvider.TYPE_CODEC.optionalFieldOf("outer_plant").forGetter(Config::outerPlant)
         ).apply(instance, Config::new));
     }
 
     private static final int START_SEARCH_TRIES = 16; // spots tried to find water / shore for the first plant
     private static final int START_SEARCH_RADIUS = 6;
     private static final int SHORE_DISTANCE = 2;      // "near the water's edge" = within this many blocks
+    private static final double OUTER_EDGE = 0.7;     // chance of outer_plant at radius away (more further out), none in the middle: about 1 plant in 3 overall
     private static final Set<Block> TILLABLE = Set.of(Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL); // ground a crop clump grows on
 
     public PlantClumpFeature() {
@@ -96,7 +100,9 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
                 pos = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos); // the ground under trees and the grass that grew there first
             }
             BlockPos at = target(config.placement(), pos);
-            BlockStateProvider plant = config.flower().isPresent() && random.nextFloat() < flowerShare ? config.flower().get() : config.plant();
+            double out = Math.hypot(pos.getX() - centre.getX(), pos.getZ() - centre.getZ()) / config.radius();
+            BlockStateProvider plant = config.flower().isPresent() && random.nextFloat() < flowerShare ? config.flower().get()
+                    : config.outerPlant().isPresent() && random.nextDouble() < OUTER_EDGE * out * out ? config.outerPlant().get() : config.plant();
             if (fits(world, config.placement(), pos) && place(world, random, plant.get(random, at), at, config.placement())) {
                 placed++;
             }
@@ -109,7 +115,7 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
         for (int i = 0; i < START_SEARCH_TRIES; i++) {
             BlockPos spot = surface(world, origin.add(random.nextInt(START_SEARCH_RADIUS * 2 + 1) - START_SEARCH_RADIUS, 0,
                     random.nextInt(START_SEARCH_RADIUS * 2 + 1) - START_SEARCH_RADIUS));
-            boolean ok = config.placement() == Placement.SHORE || config.placement() == Placement.SHORE_SURFACE
+            boolean ok = config.placement() == Placement.SHORE || config.placement() == Placement.RIVER_BANK || config.placement() == Placement.SHORE_SURFACE
                     ? fits(world, config.placement(), spot) : isShallowWater(world, spot) && nearLand(world, spot);
             BlockPos at = target(config.placement(), spot);
             if (ok && config.plant().get(random, at).canPlaceAt(world, at)) {
@@ -129,6 +135,7 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
             case LAND -> isOpen(world, pos);
             case SHALLOW_WATER -> isShallowWater(world, pos);
             case SHORE -> isOpen(world, pos) && nearWater(world, pos.down());
+            case RIVER_BANK -> isOpen(world, pos) && (nearWater(world, pos.down()) || nearWater(world, pos.down(2)));
             case SHORE_WATER -> isShallowWater(world, pos) && nearLand(world, pos);
             case SHORE_SURFACE -> world.getBlockState(pos).isOf(Blocks.WATER) && world.getFluidState(pos).isStill()
                     && world.isAir(pos.up()) && nearLand(world, pos);

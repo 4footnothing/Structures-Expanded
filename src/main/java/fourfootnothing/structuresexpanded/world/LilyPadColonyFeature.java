@@ -34,7 +34,7 @@ public class LilyPadColonyFeature extends Feature<LilyPadColonyFeature.Config> {
     private static final int START_TRIES = 8, START_RADIUS = 4;
     private static final double LOBES = 0.45, LOBE_SCALE = 0.3; // how far the edge wanders, and how tight its bends are
     private static final double PACKED = 0.97, THINNED = 0.55;  // chance of a pad at the middle, and how much of it is lost by the edge
-    private static final double BUNCHES = 0.25;                 // share of pads that are lily pad bunches (the river clumps' weights match)
+    private static final double BUNCH_EDGE = 1.55;              // bunches hug the edge (chance grows with out^4, sure at the rim): about 1 pad in 3 overall
 
     public LilyPadColonyFeature() {
         super(Config.CODEC);
@@ -60,7 +60,7 @@ public class LilyPadColonyFeature extends Feature<LilyPadColonyFeature.Config> {
                 continue;
             }
             if (random.nextDouble() < PACKED - THINNED * out * out) {
-                world.setBlockState(pos.up(), random.nextDouble() < BUNCHES ? ModBlocks.LILY_PAD_BUNCH.getDefaultState()
+                world.setBlockState(pos.up(), random.nextDouble() < BUNCH_EDGE * out * out * out * out ? ModBlocks.LILY_PAD_BUNCH.getDefaultState()
                         .with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4)).with(FlowerbedBlock.HORIZONTAL_FACING, Direction.Type.HORIZONTAL.random(random))
                         : Blocks.LILY_PAD.getDefaultState(), Block.NOTIFY_LISTENERS);
             }

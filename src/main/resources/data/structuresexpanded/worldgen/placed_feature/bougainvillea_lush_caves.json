@@ -16,7 +16,7 @@
           "above_bottom": 0
         },
         "max_inclusive": {
-          "absolute": 256
+          "absolute": 80
         }
       }
     },
@@ -29,7 +29,11 @@
       },
       "allowed_search_condition": {
         "type": "minecraft:matching_blocks",
-        "blocks": "minecraft:air"
+        "blocks": [
+          "minecraft:air",
+          "minecraft:short_grass",
+          "minecraft:moss_carpet"
+        ]
       }
     },
     {
