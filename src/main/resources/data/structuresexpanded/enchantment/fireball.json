@@ -2,9 +2,12 @@
   "description": {
     "translate": "enchantment.structuresexpanded.fireball"
   },
-  "supported_items": ["minecraft:bow", "minecraft:crossbow"],
+  "supported_items": [
+    "minecraft:bow",
+    "minecraft:crossbow"
+  ],
   "weight": 1,
-  "max_level": 1,
+  "max_level": 3,
   "min_cost": {
     "base": 25,
     "per_level_above_first": 0
@@ -17,5 +20,9 @@
   "slots": [
     "hand"
   ],
-  "exclusive_set": ["minecraft:infinity", "structuresexpanded:random_tip"]
+  "exclusive_set": [
+    "minecraft:infinity",
+    "minecraft:piercing",
+    "structuresexpanded:random_tip"
+  ]
 }

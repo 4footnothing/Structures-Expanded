@@ -5,7 +5,8 @@
         "model": "structuresexpanded:block/anthracophyllum_1"
       },
       "when": {
-        "facing": "north"
+        "facing": "north",
+        "wall": "false"
       }
     },
     {
@@ -14,7 +15,8 @@
         "y": 90
       },
       "when": {
-        "facing": "east"
+        "facing": "east",
+        "wall": "false"
       }
     },
     {
@@ -23,7 +25,8 @@
         "y": 180
       },
       "when": {
-        "facing": "south"
+        "facing": "south",
+        "wall": "false"
       }
     },
     {
@@ -32,7 +35,8 @@
         "y": 270
       },
       "when": {
-        "facing": "west"
+        "facing": "west",
+        "wall": "false"
       }
     },
     {
@@ -41,6 +45,7 @@
       },
       "when": {
         "facing": "north",
+        "wall": "false",
         "flower_amount": "2|3|4"
       }
     },
@@ -51,6 +56,7 @@
       },
       "when": {
         "facing": "east",
+        "wall": "false",
         "flower_amount": "2|3|4"
       }
     },
@@ -61,6 +67,7 @@
       },
       "when": {
         "facing": "south",
+        "wall": "false",
         "flower_amount": "2|3|4"
       }
     },
@@ -71,6 +78,7 @@
       },
       "when": {
         "facing": "west",
+        "wall": "false",
         "flower_amount": "2|3|4"
       }
     },
@@ -80,6 +88,7 @@
       },
       "when": {
         "facing": "north",
+        "wall": "false",
         "flower_amount": "3|4"
       }
     },
@@ -90,6 +99,7 @@
       },
       "when": {
         "facing": "east",
+        "wall": "false",
         "flower_amount": "3|4"
       }
     },
@@ -100,6 +110,7 @@
       },
       "when": {
         "facing": "south",
+        "wall": "false",
         "flower_amount": "3|4"
       }
     },
@@ -110,6 +121,7 @@
       },
       "when": {
         "facing": "west",
+        "wall": "false",
         "flower_amount": "3|4"
       }
     },
@@ -119,6 +131,7 @@
       },
       "when": {
         "facing": "north",
+        "wall": "false",
         "flower_amount": "4"
       }
     },
@@ -129,6 +142,7 @@
       },
       "when": {
         "facing": "east",
+        "wall": "false",
         "flower_amount": "4"
       }
     },
@@ -139,6 +153,7 @@
       },
       "when": {
         "facing": "south",
+        "wall": "false",
         "flower_amount": "4"
       }
     },
@@ -149,6 +164,191 @@
       },
       "when": {
         "facing": "west",
+        "wall": "false",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_1",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_1",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_1",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_1",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_2",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_2",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_2",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_2",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_3",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_3",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_3",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_3",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_4",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_4",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_4",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/anthracophyllum_4",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true",
         "flower_amount": "4"
       }
     }

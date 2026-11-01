@@ -104,8 +104,9 @@ public class ModBlocks {
     // Hanging vine: tip + the part above it, which has no item of its own.
     public static final Block SPANISH_MOSS = registerPlant("spanish_moss", SpanishMossBlock::new, spanishMossSettings());
     public static final Block SPANISH_MOSS_PLANT = registerBlock("spanish_moss_plant", SpanishMossPlantBlock::new, spanishMossSettings());
-    public static final Block MANGROVE_LEAVES_SPARSE = registerPlant("mangrove_leaves_sparse", MangroveLeavesSparseBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
-            .strength(0.2F).noCollision().nonOpaque().sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block MANGROVE_LEAVES_SPARSE = sparseLeaves("mangrove_leaves_sparse", Blocks.MANGROVE_LEAVES);
+    public static final Block OAK_LEAVES_SPARSE = sparseLeaves("oak_leaves_sparse", Blocks.OAK_LEAVES);
+    public static final Block PALE_OAK_LEAVES_SPARSE = sparseLeaves("pale_oak_leaves_sparse", Blocks.PALE_OAK_LEAVES);
     public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
 
     public static void register() {
@@ -131,11 +132,13 @@ public class ModBlocks {
         }
         CompostingChanceRegistry.INSTANCE.add(BOUGAINVILLEA, 0.5F);
         CompostingChanceRegistry.INSTANCE.add(SPANISH_MOSS, 0.3F);
-        CompostingChanceRegistry.INSTANCE.add(MANGROVE_LEAVES_SPARSE, 0.3F);
+        for (Block leaves : new Block[] {MANGROVE_LEAVES_SPARSE, OAK_LEAVES_SPARSE, PALE_OAK_LEAVES_SPARSE}) {
+            CompostingChanceRegistry.INSTANCE.add(leaves, 0.3F);
+            FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60); // like leaves
+        }
         CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM, 0.65F);
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS, 15, 100); // like vines
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS_PLANT, 15, 100);
-        FlammableBlockRegistry.getDefaultInstance().add(MANGROVE_LEAVES_SPARSE, 30, 60); // like leaves
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA, 15, 100); // like vines
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA_PLANT, 15, 100);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
@@ -149,6 +152,8 @@ public class ModBlocks {
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             entries.addAfter(Items.MANGROVE_LEAVES, MANGROVE_LEAVES_SPARSE);
+            entries.addAfter(Items.OAK_LEAVES, OAK_LEAVES_SPARSE);
+            entries.addAfter(Items.PALE_OAK_LEAVES, PALE_OAK_LEAVES_SPARSE);
             entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM);
         });
     }
@@ -160,6 +165,11 @@ public class ModBlocks {
 
     private static AbstractBlock.Settings bougainvilleaSettings() {
         return plantSettings().mapColor(MapColor.PINK).sounds(BlockSoundGroup.CAVE_VINES);
+    }
+
+    private static Block sparseLeaves(String name, Block leaves) {
+        return registerPlant(name, SparseLeavesBlock::new, AbstractBlock.Settings.create().mapColor(leaves.getDefaultMapColor())
+                .strength(0.2F).noCollision().nonOpaque().sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY));
     }
 
     private static AbstractBlock.Settings spanishMossSettings() {
