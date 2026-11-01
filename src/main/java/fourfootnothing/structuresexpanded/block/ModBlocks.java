@@ -101,6 +101,12 @@ public class ModBlocks {
     // Upward vine: tip + the part below it, which has no item of its own.
     public static final Block BOUGAINVILLEA = registerPlant("bougainvillea", BougainvilleaBlock::new, bougainvilleaSettings());
     public static final Block BOUGAINVILLEA_PLANT = registerBlock("bougainvillea_plant", BougainvilleaPlantBlock::new, bougainvilleaSettings());
+    // Hanging vine: tip + the part above it, which has no item of its own.
+    public static final Block SPANISH_MOSS = registerPlant("spanish_moss", SpanishMossBlock::new, spanishMossSettings());
+    public static final Block SPANISH_MOSS_PLANT = registerBlock("spanish_moss_plant", SpanishMossPlantBlock::new, spanishMossSettings());
+    public static final Block MANGROVE_LEAVES_SPARSE = registerPlant("mangrove_leaves_sparse", MangroveLeavesSparseBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN)
+            .strength(0.2F).noCollision().nonOpaque().sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
 
     public static void register() {
         Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);
@@ -124,6 +130,12 @@ public class ModBlocks {
             CompostingChanceRegistry.INSTANCE.add(flower, 0.65F);
         }
         CompostingChanceRegistry.INSTANCE.add(BOUGAINVILLEA, 0.5F);
+        CompostingChanceRegistry.INSTANCE.add(SPANISH_MOSS, 0.3F);
+        CompostingChanceRegistry.INSTANCE.add(MANGROVE_LEAVES_SPARSE, 0.3F);
+        CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM, 0.65F);
+        FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS, 15, 100); // like vines
+        FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS_PLANT, 15, 100);
+        FlammableBlockRegistry.getDefaultInstance().add(MANGROVE_LEAVES_SPARSE, 30, 60); // like leaves
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA, 15, 100); // like vines
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA_PLANT, 15, 100);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
@@ -135,6 +147,9 @@ public class ModBlocks {
             entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);
             entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, LYCORIS);
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
+            entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
+            entries.addAfter(Items.MANGROVE_LEAVES, MANGROVE_LEAVES_SPARSE);
+            entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM);
         });
     }
 
@@ -145,6 +160,10 @@ public class ModBlocks {
 
     private static AbstractBlock.Settings bougainvilleaSettings() {
         return plantSettings().mapColor(MapColor.PINK).sounds(BlockSoundGroup.CAVE_VINES);
+    }
+
+    private static AbstractBlock.Settings spanishMossSettings() {
+        return plantSettings().mapColor(MapColor.LIGHT_GRAY).sounds(BlockSoundGroup.VINE);
     }
 
     // Registers a block plus its block item.

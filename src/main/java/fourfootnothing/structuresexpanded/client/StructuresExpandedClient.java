@@ -47,8 +47,13 @@ public class StructuresExpandedClient implements ClientModInitializer {
         }, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.SWORD_GRASS, ModBlocks.BLUE_WEEDS,
                 ModBlocks.LEPTOSPERMUM_GREEN, ModBlocks.LEPTOSPERMUM_WHITE, ModBlocks.LEPTOSPERMUM_PINK);
         // Lily pad flowers: pad and grey stems take whatever colour the game gives lily pads.
-        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT);
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT,
+                ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.ANTHRACOPHYLLUM);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
                 : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH);
+        // Sparse mangrove leaves look and tint like the leaves they hang from.
+        BlockRenderLayerMap.putBlock(ModBlocks.MANGROVE_LEAVES_SPARSE, BlockRenderLayer.CUTOUT_MIPPED);
+        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
+                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.MANGROVE_LEAVES.getDefaultState(), world, pos, 0), ModBlocks.MANGROVE_LEAVES_SPARSE);
     }
 }
