@@ -2,8 +2,10 @@ package fourfootnothing.structuresexpanded.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.block.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowerbedBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.intprovider.IntProvider;
@@ -32,6 +34,7 @@ public class LilyPadColonyFeature extends Feature<LilyPadColonyFeature.Config> {
     private static final int START_TRIES = 8, START_RADIUS = 4;
     private static final double LOBES = 0.45, LOBE_SCALE = 0.3; // how far the edge wanders, and how tight its bends are
     private static final double PACKED = 0.97, THINNED = 0.55;  // chance of a pad at the middle, and how much of it is lost by the edge
+    private static final double BUNCHES = 0.25;                 // share of pads that are lily pad bunches (the river clumps' weights match)
 
     public LilyPadColonyFeature() {
         super(Config.CODEC);
@@ -57,7 +60,9 @@ public class LilyPadColonyFeature extends Feature<LilyPadColonyFeature.Config> {
                 continue;
             }
             if (random.nextDouble() < PACKED - THINNED * out * out) {
-                world.setBlockState(pos.up(), Blocks.LILY_PAD.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(pos.up(), random.nextDouble() < BUNCHES ? ModBlocks.LILY_PAD_BUNCH.getDefaultState()
+                        .with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4)).with(FlowerbedBlock.HORIZONTAL_FACING, Direction.Type.HORIZONTAL.random(random))
+                        : Blocks.LILY_PAD.getDefaultState(), Block.NOTIFY_LISTENERS);
             }
             for (Direction direction : Direction.Type.HORIZONTAL) {
                 BlockPos next = pos.offset(direction);

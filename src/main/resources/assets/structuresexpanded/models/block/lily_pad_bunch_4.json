@@ -1,0 +1,43 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "structuresexpanded:block/lily_pad_bunch",
+    "texture": "structuresexpanded:block/lily_pad_bunch"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        0.25,
+        0
+      ],
+      "to": [
+        16,
+        0.25,
+        8
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            8,
+            8,
+            16,
+            0
+          ],
+          "texture": "#texture",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            8
+          ],
+          "texture": "#texture",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

@@ -47,8 +47,8 @@ public class StructuresExpandedClient implements ClientModInitializer {
         }, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.BLUE_WEEDS,
                 ModBlocks.LEPTOSPERMUM_GREEN, ModBlocks.LEPTOSPERMUM_WHITE, ModBlocks.LEPTOSPERMUM_PINK);
         // Lily pad flowers: pad and grey stems take whatever colour the game gives lily pads.
-        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS);
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
-                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS);
+                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH);
     }
 }
