@@ -1,0 +1,59 @@
+package fourfootnothing.structuresexpanded.enchant;
+
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.effect.EnchantmentEffectTarget;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.BoggedEntity;
+import net.minecraft.entity.mob.WitchEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.world.ServerWorld;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+// Hits a shield blocks (LivingEntityMixin; melee only, same as a shield's vanilla knockback). A blocked hit never reaches post_attack,
+// so a shield's Thorns (vanilla's chance and damage, tag structuresexpanded:thorns_items) is run from here.
+// Poison (shields, I; data/structuresexpanded/enchantment/poison.json): a player's block gives the attacker 3 s of Poison III, then
+// 10 s cooldown (undead and bosses can't be poisoned, so they don't start it). Book: witches 2%, bogged 1%, player kills only.
+public class ShieldEnchants {
+
+    public static final RegistryKey<Enchantment> POISON = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("poison"));
+    private static final int POISON_TICKS = 60, POISON_AMPLIFIER = 2, POISON_COOLDOWN = 200;
+    private static final float WITCH_CHANCE = 0.02F, BOGGED_CHANCE = 0.01F;
+    private static final Map<LivingEntity, Long> POISON_READY = new WeakHashMap<>(); // blocker -> game time Poison works again. shortcut: per player, not per shield, store it on the stack if shields should cool down apart
+
+    public static void register() {
+        LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+            Object mob = context.get(LootContextParameters.THIS_ENTITY);
+            float chance = mob instanceof WitchEntity ? WITCH_CHANCE : mob instanceof BoggedEntity ? BOGGED_CHANCE : 0;
+            if (context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && context.getRandom().nextFloat() < chance) {
+                drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), POISON, 1));
+            }
+        });
+    }
+
+    public static void blocked(ServerWorld world, LivingEntity blocker, ItemStack shield, DamageSource source) {
+        // thorns coming back from a shield doesn't count as a hit, or two blocking players would bounce it between them
+        if (source.isIn(DamageTypeTags.IS_PROJECTILE) || source.isOf(DamageTypes.THORNS) || !(source.getSource() instanceof LivingEntity attacker)) {
+            return;
+        }
+        EnchantmentHelper.forEachEnchantment(shield, LivingEntity.getSlotForHand(blocker.getActiveHand()), blocker, (enchantment, level, context) ->
+                enchantment.value().onTargetDamaged(world, level, context, EnchantmentEffectTarget.VICTIM, blocker, source));
+        if (blocker instanceof PlayerEntity && EnchantLevels.level(shield, POISON) > 0 && world.getTime() >= POISON_READY.getOrDefault(blocker, 0L)
+                && attacker.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, POISON_TICKS, POISON_AMPLIFIER), blocker)) {
+            POISON_READY.put(blocker, world.getTime() + POISON_COOLDOWN);
+        }
+    }
+}

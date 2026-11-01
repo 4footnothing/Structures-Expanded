@@ -321,7 +321,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         levels(registries, "Replant II - III", Replant.KEY, 3, null),
                         recipe(registries, "leap_book", null),
                         levels(registries, "Leap II - III", Leap.KEY, 3, null),
-                        recipe(registries, "random_tip_book", null))),
+                        recipe(registries, "random_tip_book", null),
+                        recipe(registries, "no_gravity_book", null))),
                 new Kind("Items", List.of(
                         recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "boosted_carrot", "explorer/giddy_up"),
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "iceolite_block", null),
