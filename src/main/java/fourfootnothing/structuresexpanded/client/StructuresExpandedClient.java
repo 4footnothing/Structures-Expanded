@@ -19,6 +19,8 @@ import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.world.biome.GrassColors;
 
+import java.util.Map;
+
 // Client startup (fabric.mod.json -> "client").
 public class StructuresExpandedClient implements ClientModInitializer {
 
@@ -51,9 +53,11 @@ public class StructuresExpandedClient implements ClientModInitializer {
                 ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.ANTHRACOPHYLLUM);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
                 : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH);
-        // Sparse mangrove leaves look and tint like the leaves they hang from.
-        BlockRenderLayerMap.putBlock(ModBlocks.MANGROVE_LEAVES_SPARSE, BlockRenderLayer.CUTOUT_MIPPED);
-        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
-                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.MANGROVE_LEAVES.getDefaultState(), world, pos, 0), ModBlocks.MANGROVE_LEAVES_SPARSE);
+        // Sparse leaves look and tint like the leaves they hang from.
+        Map.of(ModBlocks.MANGROVE_LEAVES_SPARSE, Blocks.MANGROVE_LEAVES, ModBlocks.OAK_LEAVES_SPARSE, Blocks.OAK_LEAVES, ModBlocks.PALE_OAK_LEAVES_SPARSE, Blocks.PALE_OAK_LEAVES).forEach((sparse, leaves) -> {
+            BlockRenderLayerMap.putBlock(sparse, BlockRenderLayer.CUTOUT_MIPPED);
+            ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
+                    : MinecraftClient.getInstance().getBlockColors().getColor(leaves.getDefaultState(), world, pos, 0), sparse);
+        });
     }
 }

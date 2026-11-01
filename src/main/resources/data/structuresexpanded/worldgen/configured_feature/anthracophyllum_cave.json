@@ -6,8 +6,8 @@
       "feature": {
         "type": "minecraft:random_patch",
         "config": {
-          "tries": 4,
-          "xz_spread": 2,
+          "tries": 16,
+          "xz_spread": 3,
           "y_spread": 1,
           "feature": {
             "feature": {

@@ -322,6 +322,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                                 List.of(new Step(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED), book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED),
                                         book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX))),
                                 "Combine two Quick Charge IV books on an anvil.", List.of()),
+                        levels(registries, "Fireball II - III", Fireball.KEY, 3, null),
                         recipe(registries, "fertiliser_book", "outpost/natures_gift_witches_tree"),
                         levels(registries, "Fertilizer II - IV", Fertiliser.KEY, 4, null),
                         recipe(registries, "replant_book", null),

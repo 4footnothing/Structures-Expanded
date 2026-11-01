@@ -1,0 +1,142 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "custom_plants",
+    "enabled": {
+      "feature": {
+        "type": "minecraft:tree",
+        "config": {
+          "decorators": [
+            {
+              "type": "minecraft:leave_vine",
+              "probability": 0.25
+            },
+            {
+              "type": "minecraft:attached_to_leaves",
+              "block_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "structuresexpanded:oak_leaves_sparse"
+                }
+              },
+              "directions": [
+                "down"
+              ],
+              "exclusion_radius_xz": 0,
+              "exclusion_radius_y": 0,
+              "probability": 0.2,
+              "required_empty_blocks": 3
+            }
+          ],
+          "dirt_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          },
+          "foliage_placer": {
+            "type": "minecraft:blob_foliage_placer",
+            "height": 3,
+            "offset": 0,
+            "radius": 3
+          },
+          "foliage_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:oak_leaves",
+              "Properties": {
+                "distance": "7",
+                "persistent": "false",
+                "waterlogged": "false"
+              }
+            }
+          },
+          "force_dirt": false,
+          "ignore_vines": false,
+          "minimum_size": {
+            "type": "minecraft:two_layers_feature_size",
+            "limit": 1,
+            "lower_size": 0,
+            "upper_size": 1
+          },
+          "trunk_placer": {
+            "type": "minecraft:straight_trunk_placer",
+            "base_height": 5,
+            "height_rand_a": 3,
+            "height_rand_b": 0
+          },
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:oak_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      },
+      "placement": []
+    },
+    "disabled": {
+      "feature": {
+        "type": "minecraft:tree",
+        "config": {
+          "decorators": [
+            {
+              "type": "minecraft:leave_vine",
+              "probability": 0.25
+            }
+          ],
+          "dirt_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          },
+          "foliage_placer": {
+            "type": "minecraft:blob_foliage_placer",
+            "height": 3,
+            "offset": 0,
+            "radius": 3
+          },
+          "foliage_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:oak_leaves",
+              "Properties": {
+                "distance": "7",
+                "persistent": "false",
+                "waterlogged": "false"
+              }
+            }
+          },
+          "force_dirt": false,
+          "ignore_vines": false,
+          "minimum_size": {
+            "type": "minecraft:two_layers_feature_size",
+            "limit": 1,
+            "lower_size": 0,
+            "upper_size": 1
+          },
+          "trunk_placer": {
+            "type": "minecraft:straight_trunk_placer",
+            "base_height": 5,
+            "height_rand_a": 3,
+            "height_rand_b": 0
+          },
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:oak_log",
+              "Properties": {
+                "axis": "y"
+              }
+            }
+          }
+        }
+      },
+      "placement": []
+    }
+  }
+}
