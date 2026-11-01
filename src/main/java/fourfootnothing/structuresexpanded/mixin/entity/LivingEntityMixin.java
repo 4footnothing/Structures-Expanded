@@ -19,6 +19,8 @@ import fourfootnothing.structuresexpanded.effect.ModEffects;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
+import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
+import fourfootnothing.structuresexpanded.enchant.Support;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -30,6 +32,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
@@ -151,6 +154,21 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
     private float structuresexpanded$bossScaling(float amount, ServerWorld world, DamageSource source) {
         return BossScaling.damage(source, amount);
+    }
+
+    // Support: 10% less damage.
+    @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
+    private float structuresexpanded$support(float amount, ServerWorld world, DamageSource source) {
+        return Support.damage((LivingEntity) (Object) this, amount);
+    }
+
+    // A shield with Thorns or Poison hits back (only when it really blocked: from behind this is 0, though vanilla's knockback still runs).
+    @ModifyExpressionValue(method = "getDamageBlockedAmount", at = @At(value = "INVOKE", target = "Lnet/minecraft/component/type/BlocksAttacksComponent;getDamageReductionAmount(Lnet/minecraft/entity/damage/DamageSource;FD)F"))
+    private float structuresexpanded$shieldEnchants(float blocked, @Local(argsOnly = true) ServerWorld world, @Local(argsOnly = true) DamageSource source, @Local ItemStack shield) {
+        if (blocked > 0) {
+            ShieldEnchants.blocked(world, (LivingEntity) (Object) this, shield, source);
+        }
+        return blocked;
     }
 
     // Alexnoseder survives his first death with a totem (not /kill or the void).

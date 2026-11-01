@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "WBW",
+    "SSS"
+  ],
+  "key": {
+    "A": "minecraft:arrow",
+    "W": "minecraft:water_bucket",
+    "B": "minecraft:book",
+    "S": "minecraft:soul_sand"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:no_gravity": 1
+      }
+    }
+  }
+}
