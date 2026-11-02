@@ -25,6 +25,7 @@ public class StructuresSettingsScreen extends Screen {
     private boolean customWorldgen;
     private boolean naturalGrass;
     private boolean treeVariants;
+    private boolean sparseLeaves;
     private boolean customPlants;
     private EntityAmount amount;
     private boolean paintings;
@@ -42,6 +43,7 @@ public class StructuresSettingsScreen extends Screen {
         this.customWorldgen = rules.getBoolean(StructureSettings.CUSTOM_WORLDGEN);
         this.naturalGrass = rules.getBoolean(StructureSettings.NATURAL_GRASS);
         this.treeVariants = rules.getBoolean(StructureSettings.TREE_VARIANTS);
+        this.sparseLeaves = rules.getBoolean(StructureSettings.SPARSE_LEAVES);
         this.customPlants = rules.getBoolean(StructureSettings.CUSTOM_PLANTS);
         this.amount = rules.get(StructureSettings.ENTITY_AMOUNT).get();
         this.paintings = rules.getBoolean(StructureSettings.PAINTINGS);
@@ -77,6 +79,8 @@ public class StructuresSettingsScreen extends Screen {
                         .build(x, TOP, WIDTH, 20, Text.translatable("structuresexpanded.settings.custom_worldgen"), (button, value) -> grass.active = trees.active = customWorldgen = value));
                 addDrawableChild(grass);
                 addDrawableChild(trees);
+                addDrawableChild(CyclingButtonWidget.onOffBuilder(sparseLeaves).tooltip(value -> Tooltip.of(Text.translatable("structuresexpanded.settings.sparse_leaves.tooltip")))
+                        .build(x, TOP + 48, WIDTH, 20, Text.translatable("structuresexpanded.settings.sparse_leaves"), (button, value) -> sparseLeaves = value));
             }
             case FLORA -> addDrawableChild(CyclingButtonWidget.onOffBuilder(customPlants).tooltip(value -> Tooltip.of(Text.translatable("structuresexpanded.settings.custom_plants.tooltip")))
                     .build(x, TOP, WIDTH, 20, Text.translatable("structuresexpanded.settings.custom_plants"), (button, value) -> customPlants = value));
@@ -109,6 +113,7 @@ public class StructuresSettingsScreen extends Screen {
         rules.get(StructureSettings.CUSTOM_WORLDGEN).set(customWorldgen, null);
         rules.get(StructureSettings.NATURAL_GRASS).set(naturalGrass, null);
         rules.get(StructureSettings.TREE_VARIANTS).set(treeVariants, null);
+        rules.get(StructureSettings.SPARSE_LEAVES).set(sparseLeaves, null);
         rules.get(StructureSettings.CUSTOM_PLANTS).set(customPlants, null);
         rules.get(StructureSettings.ENTITY_AMOUNT).set(amount, null);
         rules.get(StructureSettings.PAINTINGS).set(paintings, null);

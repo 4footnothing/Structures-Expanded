@@ -169,7 +169,7 @@ public class ModBlocks {
     }
 
     private static Block sparseLeaves(Block leaves) {
-        return registerPlant(Registries.BLOCK.getId(leaves).getPath() + "_sparse", SparseLeavesBlock::new, AbstractBlock.Settings.create().mapColor(leaves.getDefaultMapColor())
+        return registerPlant(Registries.BLOCK.getId(leaves).getPath() + "_sparse", settings -> new SparseLeavesBlock(leaves, settings), AbstractBlock.Settings.create().mapColor(leaves.getDefaultMapColor())
                 .strength(0.2F).noCollision().nonOpaque().sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY));
     }
 
