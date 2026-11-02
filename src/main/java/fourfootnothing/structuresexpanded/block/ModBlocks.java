@@ -26,8 +26,11 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ModBlocks {
 
@@ -104,9 +107,9 @@ public class ModBlocks {
     // Hanging vine: tip + the part above it, which has no item of its own.
     public static final Block SPANISH_MOSS = registerPlant("spanish_moss", SpanishMossBlock::new, spanishMossSettings());
     public static final Block SPANISH_MOSS_PLANT = registerBlock("spanish_moss_plant", SpanishMossPlantBlock::new, spanishMossSettings());
-    public static final Block MANGROVE_LEAVES_SPARSE = sparseLeaves("mangrove_leaves_sparse", Blocks.MANGROVE_LEAVES);
-    public static final Block OAK_LEAVES_SPARSE = sparseLeaves("oak_leaves_sparse", Blocks.OAK_LEAVES);
-    public static final Block PALE_OAK_LEAVES_SPARSE = sparseLeaves("pale_oak_leaves_sparse", Blocks.PALE_OAK_LEAVES);
+    // Vanilla leaves -> their sparse block.
+    public static final Map<Block, Block> SPARSE_LEAVES = Stream.of(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.CHERRY_LEAVES,
+            Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
     public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
 
     public static void register() {
@@ -132,7 +135,7 @@ public class ModBlocks {
         }
         CompostingChanceRegistry.INSTANCE.add(BOUGAINVILLEA, 0.5F);
         CompostingChanceRegistry.INSTANCE.add(SPANISH_MOSS, 0.3F);
-        for (Block leaves : new Block[] {MANGROVE_LEAVES_SPARSE, OAK_LEAVES_SPARSE, PALE_OAK_LEAVES_SPARSE}) {
+        for (Block leaves : SPARSE_LEAVES.values()) {
             CompostingChanceRegistry.INSTANCE.add(leaves, 0.3F);
             FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60); // like leaves
         }
@@ -151,9 +154,7 @@ public class ModBlocks {
             entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, LYCORIS);
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
-            entries.addAfter(Items.MANGROVE_LEAVES, MANGROVE_LEAVES_SPARSE);
-            entries.addAfter(Items.OAK_LEAVES, OAK_LEAVES_SPARSE);
-            entries.addAfter(Items.PALE_OAK_LEAVES, PALE_OAK_LEAVES_SPARSE);
+            SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));
             entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM);
         });
     }
@@ -167,8 +168,8 @@ public class ModBlocks {
         return plantSettings().mapColor(MapColor.PINK).sounds(BlockSoundGroup.CAVE_VINES);
     }
 
-    private static Block sparseLeaves(String name, Block leaves) {
-        return registerPlant(name, SparseLeavesBlock::new, AbstractBlock.Settings.create().mapColor(leaves.getDefaultMapColor())
+    private static Block sparseLeaves(Block leaves) {
+        return registerPlant(Registries.BLOCK.getId(leaves).getPath() + "_sparse", SparseLeavesBlock::new, AbstractBlock.Settings.create().mapColor(leaves.getDefaultMapColor())
                 .strength(0.2F).noCollision().nonOpaque().sounds(BlockSoundGroup.GRASS).burnable().pistonBehavior(PistonBehavior.DESTROY));
     }
 

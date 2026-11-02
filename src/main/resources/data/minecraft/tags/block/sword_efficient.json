@@ -4,8 +4,16 @@
     "structuresexpanded:sword_grass",
     "structuresexpanded:spanish_moss",
     "structuresexpanded:spanish_moss_plant",
+    "structuresexpanded:acacia_leaves_sparse",
+    "structuresexpanded:azalea_leaves_sparse",
+    "structuresexpanded:birch_leaves_sparse",
+    "structuresexpanded:cherry_leaves_sparse",
+    "structuresexpanded:dark_oak_leaves_sparse",
+    "structuresexpanded:flowering_azalea_leaves_sparse",
+    "structuresexpanded:jungle_leaves_sparse",
     "structuresexpanded:mangrove_leaves_sparse",
     "structuresexpanded:oak_leaves_sparse",
-    "structuresexpanded:pale_oak_leaves_sparse"
+    "structuresexpanded:pale_oak_leaves_sparse",
+    "structuresexpanded:spruce_leaves_sparse"
   ]
 }
