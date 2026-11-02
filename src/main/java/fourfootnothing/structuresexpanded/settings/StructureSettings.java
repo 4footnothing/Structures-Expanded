@@ -32,6 +32,7 @@ public class StructureSettings {
     public static final GameRules.Key<GameRules.BooleanRule> CUSTOM_WORLDGEN = GameRuleRegistry.register("structuresexpandedCustomWorldGen", WORLDGEN, GameRuleFactory.createBooleanRule(true));
     public static final GameRules.Key<GameRules.BooleanRule> NATURAL_GRASS = GameRuleRegistry.register("structuresexpandedNaturalGrass", WORLDGEN, GameRuleFactory.createBooleanRule(true));
     public static final GameRules.Key<GameRules.BooleanRule> TREE_VARIANTS = GameRuleRegistry.register("structuresexpandedTreeVariants", WORLDGEN, GameRuleFactory.createBooleanRule(true));
+    public static final GameRules.Key<GameRules.BooleanRule> SPARSE_LEAVES = GameRuleRegistry.register("structuresexpandedSparseLeaves", WORLDGEN, GameRuleFactory.createBooleanRule(true)); // needs CUSTOM_PLANTS too
     public static final GameRules.Key<GameRules.BooleanRule> CUSTOM_PLANTS = GameRuleRegistry.register("structuresexpandedCustomPlants", FLORA, GameRuleFactory.createBooleanRule(true));
     public static final GameRules.Key<EnumRule<EntityAmount>> ENTITY_AMOUNT = GameRuleRegistry.register("structuresexpandedEntityAmount", OPTIMISATION, GameRuleFactory.createEnumRule(EntityAmount.ORIGINAL));
     public static final GameRules.Key<GameRules.BooleanRule> PAINTINGS = GameRuleRegistry.register("structuresexpandedPaintings", OPTIMISATION, GameRuleFactory.createBooleanRule(true));

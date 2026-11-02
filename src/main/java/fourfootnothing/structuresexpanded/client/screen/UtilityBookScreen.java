@@ -24,6 +24,7 @@ import fourfootnothing.structuresexpanded.enchant.Hasty;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.LoggerEnchant;
+import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.enchant.Replant;
 import fourfootnothing.structuresexpanded.item.UtilityBook;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
@@ -80,6 +81,7 @@ public class UtilityBookScreen extends GuideBookScreen {
             + "and what unlocks it. Hover over an item to see what it is.";
     private static final String ITEM_INFO = "Choose a kind of item. Each page shows where it comes from and what it does. Hover over an item to see it.";
     private static final String OUT_AND_ABOUT = "outpost/enter_outpost";
+    private static final String SPARSE_NOTE = "Place one on a sparse block of the same kind to turn it back into full leaves.";
 
     // One page: a 3x3 grid + result, or rows of first + second -> made (anvil / brewing stand), or item rows with a line of text
     // (drops), an optional note, what unlocks it, labelled facts (Item Info: where it comes from, what it goes on).
@@ -335,7 +337,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "boosted_carrot", "explorer/giddy_up"),
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "iceolite_block", null),
                         recipe(registries, "iceolite_block_uncrafting", null))),
-                new Kind("Flora", List.of(
+                new Kind("Flora", Stream.concat(Stream.of(
                         recipe(registries, "gray_dye_from_spanish_moss", null),
                         recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),
                         recipe(registries, "yellow_dye_from_yellow_bulb_grass", null), recipe(registries, "yellow_dye_from_yellow_grass", null),
@@ -344,10 +346,18 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "pink_dye_from_leptospermum_pink", null), recipe(registries, "pink_dye_from_bougainvillea", null),
                         recipe(registries, "white_dye_from_leptospermum_white", null),
                         recipe(registries, "white_dye_from_water_lily", null), recipe(registries, "brown_dye_from_ficinia", null),
-                        recipe(registries, "purple_dye_from_eichhornia", null))),
+                        recipe(registries, "purple_dye_from_eichhornia", null)), sparseLeaves(registries)).toList()),
                 new Kind("Guide Books", List.of(
                         recipe(registries, "book_of_illagers", "faction/factions"), recipe(registries, "book_of_utility", null),
                         recipe(registries, "book_of_structures", null))));
+    }
+
+    // One page per kind of sparse leaves, in id order.
+    private static Stream<Page> sparseLeaves(RegistryWrapper.WrapperLookup registries) {
+        return ModBlocks.SPARSE_LEAVES.values().stream().map(block -> Registries.BLOCK.getId(block).getPath()).sorted().map(id -> {
+            Page page = recipe(registries, id, null);
+            return new Page(page.title(), page.grid(), page.result(), page.steps(), SPARSE_NOTE, page.advancements());
+        });
     }
 
     // A book's higher levels: two equal books make the next level on an anvil (each once its advancement is done, if 'advancements'

@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
@@ -22,7 +23,7 @@ import java.util.WeakHashMap;
 
 // Hangs under leaves and wood (tag sparse_leaves_supports) whose underside is a full face, so trees dip down a bit more.
 // Five faces, open at the bottom, nothing to bump into, but it rustles like a climbed vine as you pass. Not a LeavesBlock: it can't decay
-// by itself, it falls with whatever holds it.
+// by itself, it falls with whatever holds it. Placing one on another of its kind makes the full leaves, which craft into two.
 public class SparseLeavesBlock extends Block {
 
     private static final TagKey<Block> SUPPORTS = TagKey.of(RegistryKeys.BLOCK, Structuresexpanded.id("sparse_leaves_supports"));
@@ -30,8 +31,21 @@ public class SparseLeavesBlock extends Block {
     // The step (whole distanceTraveled, vanilla's own rhythm) each entity last rustled on. A map per side: client and integrated server entities equal each other by id.
     private static final Map<Entity, Integer> CLIENT_STEPS = new WeakHashMap<>(), SERVER_STEPS = new WeakHashMap<>();
 
-    public SparseLeavesBlock(Settings settings) {
+    private final Block leaves;
+
+    public SparseLeavesBlock(Block leaves, Settings settings) {
         super(settings);
+        this.leaves = leaves;
+    }
+
+    @Override
+    protected boolean canReplace(BlockState state, ItemPlacementContext context) {
+        return context.getStack().isOf(asItem());
+    }
+
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext context) {
+        return context.getWorld().getBlockState(context.getBlockPos()).isOf(this) ? leaves.getPlacementState(context) : super.getPlacementState(context);
     }
 
     @Override
