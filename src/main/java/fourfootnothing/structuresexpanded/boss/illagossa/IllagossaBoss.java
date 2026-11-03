@@ -41,7 +41,7 @@ public class IllagossaBoss {
             {"id":"minecraft:red_banner","components":{"minecraft:banner_patterns":[{"pattern":"minecraft:globe","color":"black"},\
             {"pattern":"minecraft:triangles_bottom","color":"black"},{"pattern":"minecraft:triangles_top","color":"black"}]}}""";
     public static final String LOCATOR = "illager_camp_locator";
-    static final RegistryKey<Structure> SHIP = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("illager_airship"));
+    public static final RegistryKey<Structure> SHIP = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("illager_airship"));
     private static final String BANNERED_TAG = "illagossa_bannered";
     private static final int XP_50_LEVELS = 5345; // points from level 0 to 50
     private static final double TARGET_RANGE = 32;

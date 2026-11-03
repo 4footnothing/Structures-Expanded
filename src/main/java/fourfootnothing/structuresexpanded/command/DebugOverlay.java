@@ -1,6 +1,5 @@
 package fourfootnothing.structuresexpanded.command;
 
-import fourfootnothing.structuresexpanded.boss.BossMobs;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
@@ -94,7 +93,7 @@ public class DebugOverlay {
     }
 
     private static boolean isBoss(LivingEntity entity) {
-        return entity.isAlive() && (CoppercaOrbitEvents.isCopperca(entity) || StructureBosses.isStructureBoss(entity) || BossMobs.isBoss(entity));
+        return entity.isAlive() && (CoppercaOrbitEvents.isCopperca(entity) || StructureBosses.isStructureBoss(entity));
     }
 
     private static String describe(LivingEntity boss) {

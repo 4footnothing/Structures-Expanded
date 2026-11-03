@@ -28,7 +28,7 @@ import java.util.List;
 
 // The Illusioner's Pupil's arena: an ice circle (radius 20) around the snow tower at the floor of its room, and the tower's roof
 // above that floor, taken down layer by layer at the start and built back at the end. Summoned outside a tower: just the circle.
-final class PupilArena {
+public final class PupilArena {
 
     static final int RADIUS = 20;
     static final int CLEAR_HEIGHT = 10;    // ice above the circle (frozen water pillars) is cleared up to here
@@ -38,7 +38,7 @@ final class PupilArena {
     private static final int NO_TOWER_TRIGGER = 12;
     private static final double SPOT_STEP = 1.5, SPOT_ROOM = 0.8; // free spots: tried this far apart, with this much room each way
     private static final int SPOT_TURNS = 12;
-    private static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/tower_snow"));
+    public static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/tower_snow"));
     private static final BlockState CIRCLE = Blocks.PACKED_ICE.getDefaultState(), RIM = Blocks.BLUE_ICE.getDefaultState();
     private static final int REMOVE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS; // no drops, no popping buttons
     private static final int BUILD_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;

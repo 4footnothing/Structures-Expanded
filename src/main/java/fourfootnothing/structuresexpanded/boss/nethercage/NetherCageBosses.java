@@ -46,7 +46,7 @@ public class NetherCageBosses {
 
     public static final String PORKY_TAG = "porky", PIGGY_TAG = "piggy", PIGSPEARE_TAG = "pigspeare", PIGTICUS_TAG = "pigticus";
     private static final List<String> ORDER = List.of(PORKY_TAG, PIGGY_TAG, PIGSPEARE_TAG, PIGTICUS_TAG); // fight order
-    private static final RegistryKey<Structure> CAGE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("outpost/nether_cage"));
+    public static final RegistryKey<Structure> CAGE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("outpost/nether_cage"));
     private static final int INSET = 3;          // the cage's inside starts this far in from the structure's edge
     private static final int INSIDE_HEIGHT = 12; // above the floor (the open dome top is outside)
     private static final int START_DELAY = 20, NEXT_DELAY = 60; // before the first drop / between a death and the next drop
