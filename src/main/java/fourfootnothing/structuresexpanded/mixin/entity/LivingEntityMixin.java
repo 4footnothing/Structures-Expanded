@@ -55,7 +55,7 @@ public abstract class LivingEntityMixin {
     // The only effects Copperca can have: the ones his fight gives him.
     private static final Set<RegistryEntry<StatusEffect>> COPPERCA_OWN_EFFECTS = Set.of(StatusEffects.FIRE_RESISTANCE, StatusEffects.INVISIBILITY);
 
-    // Copperca, "boss" mobs and structure bosses ignore potions: tipped arrows and any other effect (Copperca's own fight effects still apply).
+    // Copperca and structure bosses ignore potions: tipped arrows and any other effect (Copperca's own fight effects still apply).
     @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$coppercaIgnoresEffects(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;

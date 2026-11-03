@@ -17,6 +17,7 @@ import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -48,7 +49,8 @@ import java.util.Set;
 import java.util.UUID;
 
 // Structure bosses with their own tag: Golem (villager compound), Alexnoseder + Raverphalas (illager camp), the four nether cage piglins (NetherCageBosses),
-// the Illusioner's Pupil (snow tower, PupilBoss), Lancaster (large airship wandering trader, LancasterBoss), Illagossa (illager airship, IllagossaBoss).
+// the Illusioner's Pupil (snow tower, PupilBoss), Lancaster (large airship wandering trader, LancasterBoss), Illagossa (illager airship, IllagossaBoss),
+// The Withered (nether fortress after 50 wither skeleton kills, WitheredBoss).
 // Sets their HP and stat multipliers, shows their boss bar (45 blocks), never despawns or burns, and tracks
 // whether each is in a fight (engaged) so their attacks only run then.
 // Immunities: LivingEntityMixin; reach + loot: MobEntityMixin; attack speed: MeleeAttackGoalMixin.
@@ -79,7 +81,8 @@ public class StructureBosses {
     public static final Spec PUPIL = new Spec(PupilBoss.TAG, 600, BossBar.Color.BLUE, 1, 1, 1, 1); // snow tower evoker (PupilBoss)
     public static final Spec LANCASTER = new Spec(LancasterBoss.TAG, 200, BossBar.Color.BLUE, 1, 1, 1, 1); // airship wandering trader (LancasterBoss)
     public static final Spec ILLAGOSSA = new Spec(IllagossaBoss.TAG, 400, BossBar.Color.RED, 1.1, 1.3, 1, 1); // illager airship vindicator (IllagossaBoss)
-    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA);
+    public static final Spec WITHERED = new Spec(WitheredBoss.TAG, 200, BossBar.Color.WHITE, 1, 1, 1, 1); // no black or grey bar exists
+    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED);
 
     private record Tracked(ServerWorld world, Spec spec, ServerBossBar bar) {
     }
@@ -102,9 +105,9 @@ public class StructureBosses {
         return entity instanceof MobEntity && spec(entity) != null;
     }
 
-    // Copperca's immunities: "boss" mobs and structure bosses.
+    // Copperca's immunities.
     public static boolean hasBossImmunities(Entity entity) {
-        return BossMobs.isBoss(entity) || isStructureBoss(entity);
+        return isStructureBoss(entity);
     }
 
     public static boolean isEngaged(Entity boss) {
@@ -122,7 +125,7 @@ public class StructureBosses {
         for (UUID id : ENGAGED) {
             Tracked tracked = BOSSES.get(id);
             if (tracked == null || NetherCageBosses.isPiglin(tracked.spec()) // Pigstep instead (CoppercaMusic)
-                    || tracked.spec() == LANCASTER // no fight music
+                    || tracked.spec() == LANCASTER || tracked.spec() == WITHERED // no fight music
                     || tracked.world() != player.getWorld() || !(tracked.world().getEntity(id) instanceof MobEntity boss)
                     || player.squaredDistanceTo(boss) > nearest) {
                 continue;
@@ -150,13 +153,13 @@ public class StructureBosses {
         return boss.getHealth() <= boss.getMaxHealth() * 0.5F;
     }
 
-    // Projectiles bounce off: Golem always, Alexnoseder, Lancaster and Illagossa always (their totem blocks them), Raverphalas from half health.
+    // Projectiles bounce off: Golem and The Withered always, Alexnoseder, Lancaster and Illagossa always (their totem blocks them), Raverphalas from half health.
     public static boolean deflectsProjectiles(Entity entity) {
         if (!(entity instanceof MobEntity mob)) {
             return false;
         }
         Set<String> tags = mob.getCommandTags();
-        return GolemBoss.isGolem(mob) || hasTotemShield(mob)
+        return GolemBoss.isGolem(mob) || hasTotemShield(mob) || WitheredBoss.isWithered(mob)
                 || (tags.contains(IllagerCampBosses.RAVERPHALAS_TAG) && isHalfHealth(mob));
     }
 
@@ -196,6 +199,7 @@ public class StructureBosses {
         GolemVictoryMusic.register();
         LancasterBoss.register();
         IllagossaBoss.register();
+        WitheredBoss.register();
         BossArenas.register();
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> track(entity, world));
         ServerTickEvents.END_SERVER_TICK.register(StructureBosses::tick);
@@ -218,6 +222,7 @@ public class StructureBosses {
             IllagerCampBosses.clear();
             NetherCageBosses.clear();
             IllagossaBoss.clear();
+            WitheredBoss.clear();
             BossArenas.clear();
         });
     }
@@ -280,6 +285,7 @@ public class StructureBosses {
         IllagerCampBosses.end(id, boss == null);
         RaverphalasRoar.end(id);
         IllagossaBoss.end(id);
+        WitheredBoss.end(id, world, boss == null);
     }
 
     private static void tick(MinecraftServer server) {
@@ -296,6 +302,7 @@ public class StructureBosses {
             NetherCageBosses.tickWorld(world);
             PupilBoss.tickWorld(world);
             IllagossaBoss.tickWorld(world);
+            WitheredBoss.tickWorld(world);
         }
         Iterator<Map.Entry<UUID, Tracked>> it = BOSSES.entrySet().iterator();
         while (it.hasNext()) {
@@ -352,6 +359,8 @@ public class StructureBosses {
             return;
         } else if (tracked.spec() == ILLAGOSSA) {
             IllagossaBoss.tick(boss, world, engaged);
+        } else if (tracked.spec() == WITHERED) {
+            WitheredBoss.tick(boss, world, engaged);
         } else if (tracked.spec() == LANCASTER) {
             LancasterBoss.tick(boss, world);
             updateBar(boss, tracked, engaged); // a trader until someone attacks him

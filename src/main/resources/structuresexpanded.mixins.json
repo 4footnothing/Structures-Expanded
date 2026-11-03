@@ -47,6 +47,7 @@
 		"world.StructureTemplateManagerMixin",
 		"world.StructureTemplateAccessor",
 		"world.StructureTemplateMixin",
+		"world.SummonCommandMixin",
 		"entity.TickCriterionMixin",
 		"world.TreeFeatureMixin",
 		"entity.VillagerEntityMixin",

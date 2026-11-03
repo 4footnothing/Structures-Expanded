@@ -69,7 +69,7 @@ import java.util.UUID;
 public class LancasterShip {
 
     public static final int TRADES_PER_CONTAINER = 3;
-    private static final RegistryKey<Structure> AIRSHIP = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("trading_airship"));
+    public static final RegistryKey<Structure> AIRSHIP = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("trading_airship"));
     private static final String MARKER_TAG = "lancaster_marker";
     private static final String SESSION_TAG = "lancaster_marker_" + Long.toHexString(System.currentTimeMillis()); // older markers are dropped on load
     private static final int SPIN_TICKS = 10; // per quarter turn of the emerald
