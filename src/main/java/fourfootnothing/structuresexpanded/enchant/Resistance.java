@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 // Resistance (any armour piece; data/structuresexpanded/enchantment/resistance.json): +25% knockback resistance per piece, all four = none.
-// Bosses (Copperca, "boss" mobs, structure bosses) still knock the wearer back: their hits and arrows ignore it
+// Bosses (Copperca, structure bosses) still knock the wearer back: their hits and arrows ignore it
 // (LivingEntityMixin, MobEntityMixin, PersistentProjectileEntityMixin). Their scripted pushes set velocity and never used it.
 public class Resistance {
 

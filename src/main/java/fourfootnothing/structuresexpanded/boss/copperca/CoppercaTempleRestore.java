@@ -28,7 +28,7 @@ import java.util.UUID;
 // (all waxed, shape kept) and verdant froglights -> ochre.
 public class CoppercaTempleRestore {
 
-    static final RegistryKey<Structure> COPPER_TEMPLE =RegistryKey.of(RegistryKeys.STRUCTURE, Identifier.of("structuresexpanded", "copper_temple"));
+    public static final RegistryKey<Structure> COPPER_TEMPLE =RegistryKey.of(RegistryKeys.STRUCTURE, Identifier.of("structuresexpanded", "copper_temple"));
     // Area used if the temple's structure data can't be found (around his spawn).
     private static final int FALLBACK_RADIUS = 40;
     private static final int FALLBACK_HEIGHT = 25;

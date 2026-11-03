@@ -9,6 +9,7 @@ import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
@@ -87,7 +88,9 @@ public class StructureBossDrops {
                     List.of(), null),
             IllagossaBoss.TAG, new Loot(List.of(new Drop(Items.TOTEM_OF_UNDYING, 1, 1), new Drop(Items.TNT, 6, 12),
                     new Drop(Items.TNT_MINECART, 1, 1), new Drop(Items.TNT_MINECART, 1, 1)), // minecarts don't stack: two drops
-                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)
+                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null),
+            WitheredBoss.TAG, new Loot(List.of(new Drop(Items.NETHERITE_SCRAP, 0, 3), new Drop(Items.WITHER_SKELETON_SKULL, 1, 1),
+                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(), null) // + 10-20 levels of XP (WitheredBoss)
     );
 
     // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.

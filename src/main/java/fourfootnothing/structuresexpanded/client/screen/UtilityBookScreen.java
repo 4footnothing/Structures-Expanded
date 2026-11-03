@@ -12,6 +12,7 @@ import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
@@ -396,7 +397,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                 new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 1, 8%"))), "Summoned by Copperca, killed by a player."));
         for (String[] boss : new String[][]{{"Golem", GolemBoss.TAG}, {"Alexnoseder The Great", IllagerCampBosses.ALEXNOSEDER_TAG},
                 {"Raverphalas", IllagerCampBosses.RAVERPHALAS_TAG}, {"Pigticus", NetherCageBosses.PIGTICUS_TAG}, {"Illusioner's Pupil", PupilBoss.TAG},
-                {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}}) {
+                {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}, {"The Withered", WitheredBoss.TAG}}) {
             pages.addAll(rowPages(boss[0], bossRows(StructureBossDrops.shown(registries, boss[1])), "Dropped on every kill."));
         }
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
