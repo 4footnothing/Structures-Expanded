@@ -14,6 +14,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.effect.HeatedUp;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
@@ -184,6 +185,11 @@ public abstract class LivingEntityMixin {
         LivingEntity entity = (LivingEntity) (Object) this;
         Entity attacker = source.getAttacker();
 
+        // The Withered's skeletons can't be hurt by him either (a stray skull or swing would turn them on him).
+        if (WitheredBoss.isHisSkeleton(entity) && attacker != null && WitheredBoss.isWithered(attacker)) {
+            cir.setReturnValue(false);
+            return;
+        }
         // His summoned skeletons can't be hurt by him (stops them turning on him).
         if (entity.getCommandTags().contains(CoppercaMinions.MINION_TAG) && attacker instanceof LivingEntity living && CoppercaOrbitEvents.isCopperca(living)) {
             cir.setReturnValue(false);

@@ -9,6 +9,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.WitherSkeletonEntity;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
@@ -18,18 +19,19 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 // The Withered's two skulls, hovering left and right of his head: both shoot a wither skull at his target every 5s.
-// At 25% they drop down as two netherite wither skeletons (30 HP, double damage); then he fires 3 skulls at once, fanned like Multishot.
+// At 30% they drop down as two netherite wither skeletons (30 HP, double damage, 0.8 size: through 2-tall gaps); then he fires 3 skulls at once, fanned like Multishot.
 class WitheredSkulls {
 
     static final String TAG = "withered_skull"; // the displays (orphan sweep)
     private static final float SIZE = 0.6F;
     private static final double SIDE = 0.75, UP = 0.35, BOB = 0.08;
     private static final float FAN = (float) Math.toRadians(10);
-    private static final float GUARD_HEALTH = 30;
+    private static final float GUARD_HEALTH = 30, GUARD_SCALE = 0.8F; // 1.92 tall
     private static final Identifier GUARD_DAMAGE = Structuresexpanded.id("withered_guard_damage");
 
     static void hover(MobEntity boss, ServerWorld world, WitheredBoss.Fight fight) {
@@ -40,7 +42,7 @@ class WitheredSkulls {
             Vec3d pos = spot(boss, side);
             Entity display = fight.skulls[side] == null ? null : world.getEntity(fight.skulls[side]);
             if (display instanceof DisplayEntity) {
-                display.refreshPositionAndAngles(pos.x, pos.y, pos.z, boss.getHeadYaw(), 0);
+                display.refreshPositionAndAngles(pos.x, pos.y, pos.z, boss.getHeadYaw() + 180, 0); // the skull item's face points the other way
             } else {
                 fight.skulls[side] = CoppercaDisplays.summonItem(world, pos, Items.WITHER_SKELETON_SKULL, TAG, SIZE);
             }
@@ -87,11 +89,14 @@ class WitheredSkulls {
         WitherSkullEntity skull = new WitherSkullEntity(world, boss, direction.normalize());
         skull.setOwner(boss);
         skull.setPosition(from.x, from.y, from.z);
+        ProjectileUtil.setRotationFromVelocity(skull, 1); // facing its flight from the start (else it turns 20% a tick from facing south)
+        skull.lastYaw = skull.getYaw();
+        skull.lastPitch = skull.getPitch();
         world.spawnEntity(skull);
     }
 
-    // 25%: each skull becomes a netherite wither skeleton beside him.
-    static void split(MobEntity boss, ServerWorld world, WitheredBoss.Fight fight, ServerPlayerEntity target) {
+    // 30%: each skull becomes a netherite wither skeleton beside him.
+    static void split(MobEntity boss, ServerWorld world, WitheredBoss.Fight fight, @Nullable ServerPlayerEntity target) {
         for (int side = 0; side < 2; side++) {
             Vec3d skull = spot(boss, side);
             CoppercaDisplays.particle(world, ParticleTypes.LARGE_SMOKE, skull.x, skull.y, skull.z, 20, 0.2, 0.2, 0.2, 0.02);
@@ -106,6 +111,7 @@ class WitheredSkulls {
             }
             guard.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(GUARD_HEALTH);
             guard.setHealth(GUARD_HEALTH);
+            guard.getAttributeInstance(EntityAttributes.SCALE).setBaseValue(GUARD_SCALE);
             guard.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).overwritePersistentModifier(
                     new EntityAttributeModifier(GUARD_DAMAGE, 1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             guard.setTarget(target);

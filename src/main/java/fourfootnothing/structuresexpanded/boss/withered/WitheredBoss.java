@@ -29,9 +29,10 @@ import java.util.UUID;
 
 // The Withered (wither skeleton, tag the_withered): rises in a nether fortress after 50 wither skeleton kills there (WitheredSummoning).
 // Full netherite, 200 HP, structure-boss immunities + no projectile damage (StructureBosses), Smite does nothing (data/minecraft/enchantment/smite.json).
-// Above 50%: two hovering skulls shoot wither skulls every 5s (WitheredSkulls). 50-25%: + a wither skeleton every 10s (max 3, no skull drops)
-// and a ground slam every 12s (WitheredSlam). Below 25%: the skulls become two netherite skeletons, he fires 3 skulls at once every 10s
-// and spiral traps open near his target every 8s (WitheredSpiral). Stuck 3s (or in lava): vanishes and comes back out of a spiral next to his target.
+// Above 60%: two hovering skulls shoot wither skulls every 5s (WitheredSkulls). 60-30%: + a wither skeleton every 10s (max 3, no skull drops)
+// and a ground slam every 12s (WitheredSlam). Below 30%: the skulls become two netherite skeletons, he fires 3 skulls at once every 10s,
+// spiral traps open near his target every 8s (WitheredSpiral), and the slam goes on. A shockwave between phases (WitheredPhaseShift).
+// Stuck 3s (or in lava): digs toward a target in a gap too low for him (WitheredMining), else vanishes and comes back out of a spiral next to them.
 public class WitheredBoss {
 
     public static final String TAG = "the_withered";
@@ -44,10 +45,12 @@ public class WitheredBoss {
     private static final int MAX_MINIONS = 3, STUCK_CHECK = 20, STUCK_LIMIT = 60, VANISH_TICKS = 30;
     private static final int XP_MIN_LEVEL = 10, XP_MAX_LEVEL = 20;
     private static final double SLAM_REACH = 6;
+    private static final float PHASE_TWO = 0.6F, PHASE_THREE = 0.3F; // 120 / 60 of 200 HP
 
     static final class Fight {
         @Nullable UUID[] skulls; // the two hovering skull displays
-        int skull, volley, minion, slam, trap, stuck, vanish;
+        int skull, volley, minion, slam, trap, stuck, vanish, shift, phase; // phase 0: not seen yet
+        boolean mining;
         @Nullable Vec3d lastPos, destination;
 
         Fight() {
@@ -69,6 +72,11 @@ public class WitheredBoss {
 
     public static boolean isWithered(Entity entity) {
         return entity.getCommandTags().contains(TAG);
+    }
+
+    // A skeleton he summoned or one of his skulls turned skeleton.
+    public static boolean isHisSkeleton(Entity entity) {
+        return entity.getCommandTags().contains(MINION_TAG) || entity.getCommandTags().contains(GUARD_TAG);
     }
 
     public static void register() {
@@ -132,8 +140,13 @@ public class WitheredBoss {
             tickVanish(boss, world, fight);
             return;
         }
+        if (fight.shift > 0) {
+            WitheredPhaseShift.tick(boss, world, fight);
+            return;
+        }
         if (!boss.getCommandTags().contains(BUILT_TAG) || boss.isAiDisabled() || boss.isInvisible()) {
-            finish(boss); // /summon'ed, or a restart cut his entrance / a vanish short
+            finish(boss); // /summon'ed, or a restart cut his entrance / a vanish / a phase shift short
+            fight.mining = false;
         }
         boolean split = boss.getCommandTags().contains(SPLIT_TAG);
         if (!split) {
@@ -143,8 +156,15 @@ public class WitheredBoss {
         if (target == null) {
             return;
         }
-        float health = boss.getHealth() / boss.getMaxHealth();
-        int phase = health > 0.5F ? 1 : health > 0.25F ? 2 : 3;
+        int phase = phase(boss);
+        if (phase > fight.phase) {
+            boolean first = fight.phase == 0; // a loaded or /summon'ed boss starts where his health is, without the show
+            fight.phase = phase;
+            if (!first) {
+                WitheredPhaseShift.start(boss, world, fight);
+                return;
+            }
+        }
         if (phase == 3 && !split) {
             WitheredSkulls.split(boss, world, fight, target);
             split = true;
@@ -169,7 +189,16 @@ public class WitheredBoss {
             WitheredSpiral.openTraps(world, target);
             fight.trap = TRAP_INTERVAL;
         }
-        checkStuck(boss, world, fight, target);
+        if (fight.mining) {
+            fight.mining = WitheredMining.tick(boss, world, target);
+        } else {
+            checkStuck(boss, world, fight, target);
+        }
+    }
+
+    static int phase(MobEntity boss) {
+        float health = boss.getHealth() / boss.getMaxHealth();
+        return health > PHASE_TWO ? 1 : health > PHASE_THREE ? 2 : 3;
     }
 
     @Nullable
@@ -191,6 +220,7 @@ public class WitheredBoss {
         }
         boss.setCanPickUpLoot(false);
         boss.setInvisible(false);
+        boss.setCustomNameVisible(true);
         boss.setAiDisabled(false);
         boss.setInvulnerable(false);
         boss.addCommandTag(BUILT_TAG);
@@ -240,6 +270,12 @@ public class WitheredBoss {
         if (fight.stuck < STUCK_LIMIT) {
             return;
         }
+        if (WitheredMining.inLowGap(world, target)) {
+            fight.stuck = 0;
+            fight.mining = true;
+            WitheredMining.start(boss, world);
+            return;
+        }
         Vec3d destination = WitheredSummoning.spotNear(world, target.getPos(), 2, 4);
         if (destination == null) {
             return; // nowhere to stand by them (tried again next second)
@@ -250,11 +286,15 @@ public class WitheredBoss {
             boss.equipStack(slot, ItemStack.EMPTY); // invisible mobs still show their gear
         }
         boss.setInvisible(true);
+        boss.setCustomNameVisible(false);
         boss.setAiDisabled(true);
         boss.setInvulnerable(true);
+        boss.requestTeleport(destination.x, destination.y, destination.z); // moved while hidden: the client's glide to the new spot isn't seen
+        boss.fallDistance = 0;
         WitheredSkulls.remove(world, fight);
         fight.vanish = VANISH_TICKS;
         fight.destination = destination;
+        fight.stuck = 0;
     }
 
     private static void tickVanish(MobEntity boss, ServerWorld world, Fight fight) {
@@ -264,10 +304,8 @@ public class WitheredBoss {
         if (--fight.vanish > 0) {
             return;
         }
-        boss.requestTeleport(destination.x, destination.y, destination.z);
-        boss.fallDistance = 0;
         finish(boss);
-        fight.restart();
+        fight.lastPos = null; // attack timers carry on
         CoppercaDisplays.particle(world, ParticleTypes.LARGE_SMOKE, destination.x, destination.y + 1.2, destination.z, 30, 0.4, 0.8, 0.4, 0.02);
         CoppercaDisplays.playSound(world, destination, "entity.wither_skeleton.ambient", 2F, 0.5F);
     }
