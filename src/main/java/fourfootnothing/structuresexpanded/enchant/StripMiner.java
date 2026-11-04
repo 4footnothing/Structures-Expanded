@@ -17,7 +17,7 @@ import java.util.List;
 // Strip Miner (pickaxes, I-II; data/structuresexpanded/enchantment/strip_miner.json): breaking a block also breaks the 4 behind it
 // along the look vector's main axis; II also breaks the block under each of the 5 (a tunnel you can walk down). Extra blocks go through
 // the player's own breaking, so Fortune / Silk Touch, durability, stats and protections all apply; unharvestable ones are skipped.
-// Book: cave zombies 1% (loot_table/entities/cave_zombie_*), II from two I books on an anvil.
+// Book: miner zombies 1% (loot_table/entities/cave_zombie_*), II from two I books on an anvil.
 public class StripMiner {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("strip_miner"));

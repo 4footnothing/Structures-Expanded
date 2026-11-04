@@ -410,8 +410,8 @@ public class UtilityBookScreen extends GuideBookScreen {
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
         pages.addAll(rowPages("Apple Follower", lootRows(registries, "entities/natures_followers_apple"), "The zombies of the apple house."));
         for (String pickaxe : new String[]{"Wooden", "Stone", "Iron", "Golden", "Diamond"}) {
-            pages.addAll(rowPages(pickaxe + " Cave Zombie", lootRows(registries, "entities/cave_zombie_" + pickaxe.toLowerCase()),
-                    "Zombies with a torch and a " + pickaxe.toLowerCase() + " pickaxe, at y 0 and below. Pickaxe and book: killed by a player."));
+            pages.addAll(rowPages(pickaxe + " Miner Zombie", lootRows(registries, "entities/cave_zombie_" + pickaxe.toLowerCase()),
+                    "Miner zombies with a " + pickaxe.toLowerCase() + " pickaxe, at y 0 and below. Pickaxe and book: killed by a player."));
         }
         pages.addAll(rowPages("Mining Zombie", lootRows(registries, "entities/mining_zombie"),
                 "Gold armoured zombies in mineshafts. Armour and sword drop like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));

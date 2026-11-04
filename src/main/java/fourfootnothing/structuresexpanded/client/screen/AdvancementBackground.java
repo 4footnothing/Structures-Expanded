@@ -6,15 +6,15 @@ import net.minecraft.util.math.MathHelper;
 import java.util.List;
 import java.util.stream.Stream;
 
-// The Structures Expanded tab's background (AdvancementTabMixin): andesite at the top of the tree, then cobblestone, mossy cobblestone
-// and tuff at the bottom. Band edges wave across the columns and are speckled per tile, so they blend unevenly instead of in lines.
+// The Structures Expanded tab's background (AdvancementTabMixin): andesite at the top, then cobblestone, mossy cobblestone and tuff at
+// the bottom, the whole gradient within the tab's first view; andesite carries on above it, tuff below. Band edges wave across the columns and are speckled per tile, so they blend unevenly instead of in lines.
 public final class AdvancementBackground {
 
     private static final List<Identifier> BANDS = Stream.of("andesite", "cobblestone", "mossy_cobblestone", "tuff")
             .map(block -> Identifier.ofVanilla("textures/block/" + block + ".png")).toList();
     private static final int TILE = 16;
 
-    // col / row: the tile's place in the scrolling grid; top / bottom: the tree's extent in the same units.
+    // col / row: the tile's place in the scrolling grid; top / bottom: where the gradient starts and ends, in the same units.
     public static Identifier tile(int col, int row, int top, int bottom) {
         double depth = (row * TILE + TILE / 2.0 - top) / Math.max(TILE, bottom - top); // 0 at the top, 1 at the bottom
         double wave = 0.06 * Math.sin(col * 0.45) + 0.04 * Math.sin(col * 1.3 + 2);

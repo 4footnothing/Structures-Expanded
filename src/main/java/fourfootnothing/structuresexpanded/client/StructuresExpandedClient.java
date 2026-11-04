@@ -4,6 +4,9 @@ import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.client.music.CoppercaMusicClient;
 import fourfootnothing.structuresexpanded.client.music.JukeboxTunes;
 import fourfootnothing.structuresexpanded.client.render.CameraShake;
+import fourfootnothing.structuresexpanded.client.render.MinerZombieRenderer;
+import fourfootnothing.structuresexpanded.underground.MinerZombies;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import fourfootnothing.structuresexpanded.client.render.CoppercaOrbClient;
 import fourfootnothing.structuresexpanded.client.screen.BookOfIllagersScreen;
 import fourfootnothing.structuresexpanded.client.screen.StructuresBookScreen;
@@ -29,6 +32,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
         JukeboxTunes.init();
         CoppercaOrbClient.init();
         CameraShake.init();
+        EntityRendererRegistry.register(MinerZombies.TYPE, MinerZombieRenderer::new);
         BookOfIllagersScreen.register();
         UtilityBookScreen.register();
         StructuresBookScreen.register();
