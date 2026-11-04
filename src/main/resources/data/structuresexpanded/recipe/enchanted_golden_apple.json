@@ -2,12 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GGG",
-    "GAG",
-    "GGG"
+    "GDG",
+    "IAI",
+    "GDG"
   ],
   "key": {
     "G": "minecraft:gold_block",
+    "D": "minecraft:ancient_debris",
+    "I": "minecraft:gold_ingot",
     "A": "minecraft:apple"
   },
   "result": {

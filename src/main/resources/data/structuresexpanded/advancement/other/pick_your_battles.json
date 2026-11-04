@@ -8,7 +8,7 @@
       "text": "Pick Your Battles"
     },
     "description": {
-      "text": "Kill one of each kind of cave zombie"
+      "text": "Kill one of each kind of miner zombie"
     },
     "frame": "goal",
     "show_toast": true,
@@ -24,7 +24,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "minecraft:zombie",
+              "type": "structuresexpanded:miner_zombie",
               "nbt": "{Tags:[\"cave_zombie_wooden\"]}"
             }
           }
@@ -39,7 +39,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "minecraft:zombie",
+              "type": "structuresexpanded:miner_zombie",
               "nbt": "{Tags:[\"cave_zombie_stone\"]}"
             }
           }
@@ -54,7 +54,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "minecraft:zombie",
+              "type": "structuresexpanded:miner_zombie",
               "nbt": "{Tags:[\"cave_zombie_iron\"]}"
             }
           }
@@ -69,7 +69,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "minecraft:zombie",
+              "type": "structuresexpanded:miner_zombie",
               "nbt": "{Tags:[\"cave_zombie_golden\"]}"
             }
           }
@@ -84,7 +84,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "minecraft:zombie",
+              "type": "structuresexpanded:miner_zombie",
               "nbt": "{Tags:[\"cave_zombie_diamond\"]}"
             }
           }

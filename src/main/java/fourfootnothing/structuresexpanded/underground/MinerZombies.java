@@ -2,44 +2,54 @@ package fourfootnothing.structuresexpanded.underground;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.mixin.entity.MobEntityAccessor;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.Heightmap;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-// Cave zombies: some naturally spawned adult zombies at y 0 and below hold a torch (left hand, gives off light) and a pickaxe
-// (wooden 10%, stone 20%, iron 50%, golden 15%, diamond 5%), with 1.5x health. Neither is dropped as equipment: their loot table
-// (loot_table/entities/cave_zombie_<pickaxe>) has the zombie's loot, a little that goes with the pickaxe, the pickaxe itself (2%, at
-// most half its durability) and Strip Miner (1%). Killing all five kinds: Pick Your Battles (other/pick_your_battles).
+// Miner zombies (MinerZombieEntity, entity structuresexpanded:miner_zombie): spawn like zombies wherever zombies do, but only at y 0 and
+// below. 1.5x a zombie's health, a torch (left hand, gives off light) and a pickaxe (wooden 10%, stone 20%, iron 50%, golden 15%,
+// diamond 5%). Neither is dropped as equipment: their loot table (loot_table/entities/cave_zombie_<pickaxe>) has the zombie's loot, a
+// little that goes with the pickaxe, the pickaxe itself (2%, at most half its durability) and Strip Miner (1%). Killing all five kinds:
+// Pick Your Battles (other/pick_your_battles, by the cave_zombie_<pickaxe> tag). Look: client/render/MinerZombieRenderer.
 // The torch light is a light block at the zombie's head, moved as it walks and taken away when it unloads.
-public class CaveZombies {
+public class MinerZombies {
 
-    public static final String TAG = "cave_zombie";
-    private static final float CHANCE = 0.3F; // of the zombies spawning down there
+    private static final RegistryKey<EntityType<?>> KEY = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Structuresexpanded.id("miner_zombie"));
+    public static final EntityType<MinerZombieEntity> TYPE = Registry.register(Registries.ENTITY_TYPE, KEY,
+            EntityType.Builder.<MinerZombieEntity>create(MinerZombieEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).eyeHeight(1.74F)
+                    .passengerAttachments(2.0125F).vehicleAttachment(-0.7F).maxTrackingRange(8).build(KEY)); // a zombie's
+    private static final int WEIGHT = 40; // zombies are 95: about 3 in 10 zombies down there
     private static final int MAX_Y = 0;
-    private static final double HEALTH = 1.5;
+    private static final double HEALTH = 30.0; // 1.5x a zombie's
     private static final BlockState LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14); // a torch's light
 
     private record Pickaxe(String name, Item item, int weight) {}
@@ -49,14 +59,18 @@ public class CaveZombies {
     private static final Map<ZombieEntity, BlockPos> LIGHTS = new HashMap<>();
 
     public static void register() {
+        FabricDefaultAttributeRegistry.register(TYPE, ZombieEntity.createZombieAttributes().add(EntityAttributes.MAX_HEALTH, HEALTH));
+        SpawnRestriction.register(TYPE, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                (type, world, reason, pos, random) -> pos.getY() <= MAX_Y && HostileEntity.canSpawnInDark(type, world, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.spawnsOneOf(EntityType.ZOMBIE), SpawnGroup.MONSTER, TYPE, WEIGHT, 1, 2);
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            for (ZombieEntity zombie : world.getEntitiesByType(EntityType.ZOMBIE, zombie -> zombie.getCommandTags().contains(TAG))) {
+            for (MinerZombieEntity zombie : world.getEntitiesByType(TYPE, zombie -> true)) {
                 light(world, zombie);
             }
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity instanceof ZombieEntity zombie && zombie.getCommandTags().contains(TAG)) {
-                unlight(world, zombie.getBlockPos().up()); // its light, left in the chunk when it was saved
+            if (entity.getType() == TYPE) {
+                unlight(world, entity.getBlockPos().up()); // its light, left in the chunk when it was saved
             }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
@@ -67,12 +81,16 @@ public class CaveZombies {
         });
     }
 
-    // From ZombieEntityMixin, after vanilla's spawn setup.
-    public static void spawned(ZombieEntity zombie, ServerWorldAccess world, SpawnReason reason) {
-        if (reason == SpawnReason.NATURAL && zombie.getType() == EntityType.ZOMBIE && !zombie.isBaby() && !zombie.hasVehicle()
-                && zombie.getBlockY() <= MAX_Y && zombie.getRandom().nextFloat() < CHANCE) {
-            equip(zombie, pick(zombie.getRandom().nextInt(PICKAXES.stream().mapToInt(Pickaxe::weight).sum())));
-        }
+    // From MinerZombieEntity.initialize, after vanilla's zombie setup.
+    static void equip(MinerZombieEntity zombie) {
+        Pickaxe pickaxe = pick(zombie.getRandom().nextInt(PICKAXES.stream().mapToInt(Pickaxe::weight).sum()));
+        zombie.addCommandTag("cave_zombie_" + pickaxe.name());
+        zombie.equipStack(EquipmentSlot.MAINHAND, new ItemStack(pickaxe.item()));
+        zombie.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.TORCH));
+        zombie.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        zombie.setEquipmentDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        zombie.setCanPickUpLoot(false); // keeps its pickaxe and torch
+        ((MobEntityAccessor) zombie).structuresexpanded$setLootTable(Optional.of(RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("entities/cave_zombie_" + pickaxe.name()))));
     }
 
     private static Pickaxe pick(int roll) {
@@ -82,20 +100,6 @@ public class CaveZombies {
             }
         }
         return PICKAXES.getLast();
-    }
-
-    private static void equip(ZombieEntity zombie, Pickaxe pickaxe) {
-        zombie.addCommandTag(TAG);
-        zombie.addCommandTag(TAG + "_" + pickaxe.name());
-        zombie.equipStack(EquipmentSlot.MAINHAND, new ItemStack(pickaxe.item()));
-        zombie.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.TORCH));
-        zombie.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-        zombie.setEquipmentDropChance(EquipmentSlot.OFFHAND, 0.0F);
-        zombie.setCanPickUpLoot(false); // keeps its pickaxe and torch
-        EntityAttributeInstance health = zombie.getAttributeInstance(EntityAttributes.MAX_HEALTH);
-        health.setBaseValue(health.getBaseValue() * HEALTH);
-        zombie.setHealth(zombie.getMaxHealth());
-        ((MobEntityAccessor) zombie).structuresexpanded$setLootTable(Optional.of(RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("entities/cave_zombie_" + pickaxe.name()))));
     }
 
     // Moves the light block to the zombie's head when it reaches a new block (only into air).
