@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:other/this_is_craftable",
   "display": {
     "icon": { "id": "minecraft:totem_of_undying" },
     "title": { "text": "Second Chance" },

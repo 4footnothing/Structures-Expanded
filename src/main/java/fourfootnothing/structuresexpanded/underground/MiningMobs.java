@@ -25,7 +25,7 @@ import java.util.Optional;
 // Mining mobs: some zombies and skeletons spawning naturally in a mineshaft's area wear full gold armour (zombies also get a gold sword,
 // skeletons keep their bow). The gear drops like vanilla equipment (8.5% a piece, worn); their loot table
 // (loot_table/entities/mining_<mob>) adds coal, torches and now and then gold nuggets. Kills count towards
-// Breaking Up The Mining Union (ProgressAdvancements.MINING_MOBS).
+// Breaking Up The Mining Union (ProgressAdvancements.MINING_MOBS). Their hits give Golden Touch for 5 s (effect/GoldenTouch).
 public class MiningMobs {
 
     public static final String TAG = "mining_mob";

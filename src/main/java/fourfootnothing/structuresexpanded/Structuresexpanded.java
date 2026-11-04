@@ -30,6 +30,7 @@ import fourfootnothing.structuresexpanded.enchant.Hasty;
 import fourfootnothing.structuresexpanded.enchant.StripMiner;
 import fourfootnothing.structuresexpanded.underground.CaveZombies;
 import fourfootnothing.structuresexpanded.underground.MiningMobs;
+import fourfootnothing.structuresexpanded.effect.GoldenTouch;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.LoggerEnchant;
 import fourfootnothing.structuresexpanded.enchant.Replant;
@@ -83,6 +84,7 @@ public class Structuresexpanded implements ModInitializer {
 		StripMiner.register();
 		CaveZombies.register();
 		MiningMobs.register();
+		GoldenTouch.register();
 		StructureBosses.register();
 		BossKillCredit.register();
 		ProgressAdvancements.register();

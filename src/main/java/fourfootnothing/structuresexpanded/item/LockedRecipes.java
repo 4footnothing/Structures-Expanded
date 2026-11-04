@@ -11,7 +11,7 @@ import java.util.Set;
 
 // Recipes that only work for players who unlocked them (CraftingScreenHandlerMixin); crafters never make them (CrafterBlockMixin).
 // Fertiliser book: Nature's Gift. Illager camp locator: Defensive Win (stopping Alexnoseder's revenge raid). Logger, Hasty and
-// Rocketry books, Boosted Carrot, Enderman Pearl, Insomniac: Logger, Miner, Mile High Club, Giddy Up, Teleporter, Late Nights.
+// Rocketry books, Boosted Carrot, Enderman Pearl, Insomniac, Enchanted Golden Apple: Logger, Miner, Mile High Club, Giddy Up, Teleporter, Late Nights, E-Gap.
 public class LockedRecipes {
 
     private static final Set<RegistryKey<Recipe<?>>> LOCKED = Set.of(
@@ -22,7 +22,8 @@ public class LockedRecipes {
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("rocketry_book")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("boosted_carrot")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("enderman_pearl")),
-            RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("insomniac")));
+            RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("insomniac")),
+            RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("enchanted_golden_apple")));
 
     public static boolean mayCraft(ServerPlayerEntity player, RecipeEntry<?> recipe) {
         return !isLocked(recipe) || player.getRecipeBook().isUnlocked(recipe.id());

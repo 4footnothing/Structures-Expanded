@@ -1,10 +1,18 @@
 package fourfootnothing.structuresexpanded.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.client.screen.AdvancementBackground;
 import fourfootnothing.structuresexpanded.client.screen.AdvancementView;
+import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.advancement.AdvancementTab;
 import net.minecraft.client.gui.screen.advancement.AdvancementWidget;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +27,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AdvancementTab.class)
 public abstract class AdvancementTabMixin {
 
+    @Shadow
+    @Final
+    private PlacedAdvancement root;
     @Shadow
     private double originX;
     @Shadow
@@ -51,6 +62,16 @@ public abstract class AdvancementTabMixin {
     @ModifyConstant(method = "render", constant = @Constant(intValue = 56))
     private int structuresexpanded$centreY(int half) {
         return Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom()));
+    }
+
+    // Our tab's background: a gradient of stone kinds down the tree (AdvancementBackground).
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIFFIIII)V"))
+    private void structuresexpanded$background(DrawContext context, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int width, int height,
+                                               int textureWidth, int textureHeight, Operation<Void> original) {
+        if (root.getAdvancementEntry().id().equals(Structuresexpanded.id("root"))) {
+            texture = AdvancementBackground.tile(Math.floorDiv(x - MathHelper.floor(originX), 16), Math.floorDiv(y - MathHelper.floor(originY), 16), minPanY, maxPanY);
+        }
+        original.call(context, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     // Background tiles across the bigger page.

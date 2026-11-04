@@ -5,6 +5,7 @@
 	"mixins": [
 		"entity.AbstractBoatEntityMixin",
 		"entity.AbstractSkeletonEntityMixin",
+		"entity.ArrowEntityMixin",
 		"screen.AdvancementDisplaysMixin",
 		"screen.AdvancementPositionerMixin",
 		"screen.AnvilScreenHandlerMixin",
@@ -42,6 +43,7 @@
 		"block.PowderSnowBlockMixin",
 		"item.RangedWeaponItemMixin",
 		"world.ServerWorldMixin",
+		"entity.SplashPotionEntityMixin",
 		"world.PalettedBlockInfoListMixin",
 		"world.PoolStructurePieceAccessor",
 		"world.SinglePoolElementAccessor",
