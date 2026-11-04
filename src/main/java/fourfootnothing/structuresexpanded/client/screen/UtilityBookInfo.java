@@ -105,6 +105,8 @@ class UtilityBookInfo {
                         "Degradation can't wear down your gear, which gets a copper shimmer. Mining is still slowed."),
                 new Info("Heated Up", UtilityBookScreen.potion(ModPotions.HEATED_UP), "Brewed (see Brewery). 0:15, 0:45 or 2:00.",
                         "You can't freeze, snow melts around you, and you glow with a flame on your head. Gliding leaves a fire trail."),
+                new Info("Golden Touch", UtilityBookScreen.potion(ModPotions.GOLDEN_TOUCH), "Brewed (see Brewery). 0:10, 0:30 or 1:00. Mining mobs' hits: 0:05.",
+                        "Your armour and tools turn to gold: golden look and stats, same enchantments and names. Dropped or stored, they turn back."),
                 new Info("Negotiator", UtilityBookScreen.potion(ModPotions.NEGOTIATOR), "Lancaster always sells it, other wandering traders sometimes. 5:00.",
                         "Villager trades are 25% cheaper."),
                 new Info("Everlasting Swiftness", UtilityBookScreen.potion(ModPotions.EVERLASTING_SPEED), "Brewed, once you have Ultra Marathon.",

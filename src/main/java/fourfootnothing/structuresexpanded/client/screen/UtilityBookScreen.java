@@ -337,7 +337,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "random_tip_book", null),
                         recipe(registries, "no_gravity_book", null))),
                 new Kind("Items", List.of(
-                        recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "boosted_carrot", "explorer/giddy_up"),
+                        recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "enchanted_golden_apple", "other/e_gap"),
+                        recipe(registries, "boosted_carrot", "explorer/giddy_up"),
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "insomniac", "other/late_nights"),
                         recipe(registries, "iceolite_block", null),
                         recipe(registries, "iceolite_block_uncrafting", null))),
@@ -383,6 +384,9 @@ public class UtilityBookScreen extends GuideBookScreen {
                 brew(ModPotions.HEATED_UP, null, null, step(Potions.AWKWARD, Items.MAGMA_CREAM, Potions.FIRE_RESISTANCE),
                         step(Potions.FIRE_RESISTANCE, Items.MAGMA_CREAM, ModPotions.HEATED_UP), step(ModPotions.HEATED_UP, Items.BLAZE_POWDER, ModPotions.LONG_HEATED_UP),
                         step(ModPotions.LONG_HEATED_UP, Items.BLAZE_ROD, ModPotions.LONGER_HEATED_UP)),
+                brew(ModPotions.GOLDEN_TOUCH, "Splash potions and tipped arrows last a tenth as long.", null, step(Potions.AWKWARD, Items.GHAST_TEAR, Potions.REGENERATION),
+                        step(Potions.REGENERATION, Items.GOLD_NUGGET, ModPotions.GOLDEN_TOUCH), step(ModPotions.GOLDEN_TOUCH, Items.GOLD_INGOT, ModPotions.LONG_GOLDEN_TOUCH),
+                        step(ModPotions.LONG_GOLDEN_TOUCH, Items.GOLD_BLOCK, ModPotions.LONGER_GOLDEN_TOUCH)),
                 brew(ModPotions.EVERLASTING_SPEED, "Speed I until you die (milk doesn't clear it).", "explorer/ultra_marathon",
                         step(Potions.AWKWARD, Items.SUGAR, Potions.SWIFTNESS), step(Potions.SWIFTNESS, Items.REDSTONE, Potions.LONG_SWIFTNESS),
                         new Step(potion(Potions.LONG_SWIFTNESS), potion(Potions.STRONG_SWIFTNESS), potion(ModPotions.EVERLASTING_SPEED))),
@@ -410,9 +414,9 @@ public class UtilityBookScreen extends GuideBookScreen {
                     "Zombies with a torch and a " + pickaxe.toLowerCase() + " pickaxe, at y 0 and below. Pickaxe and book: killed by a player."));
         }
         pages.addAll(rowPages("Mining Zombie", lootRows(registries, "entities/mining_zombie"),
-                "Gold armoured zombies in mineshafts. Their armour and sword drop like vanilla gear: 8.5% a piece."));
+                "Gold armoured zombies in mineshafts. Armour and sword drop like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
         pages.addAll(rowPages("Mining Skeleton", lootRows(registries, "entities/mining_skeleton"),
-                "Gold armoured skeletons in mineshafts. Their armour drops like vanilla gear: 8.5% a piece."));
+                "Gold armoured skeletons in mineshafts. Armour drops like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
         pages.addAll(rowPages("Pillager", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 2%")),
                 new Row(List.of(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED)), Text.literal("Quick Charge IV: 20%"))),
                 "Killed by a player. Quick Charge IV only from a pillager riding a ravager."));

@@ -18,6 +18,7 @@ import net.minecraft.util.Identifier;
 
 // Copper Cure: awkward + raw copper = 0:15, + copper ingot = 0:45, + copper block = 2:00 (splash/lingering/arrows work as usual).
 // Heated Up: same steps from Fire Resistance (awkward + magma cream is vanilla's Fire Resistance): + magma cream, + blaze powder, + blaze rod.
+// Golden Touch: Regeneration (awkward + ghast tear) + gold nugget = 0:10, + gold ingot = 0:30, + gold block = 1:00; splash and arrows a tenth.
 // Negotiator: 5:00, not brewable (wandering traders sell it, effect/Negotiator).
 // Everlasting Swiftness (Speed I) and Rower last until death (milk-proof, LivingEntityMixin) and only brew for players with their advancement
 // (LockedBrews): long Swiftness + a Swiftness II potion as the ingredient; Swiftness II + a water bucket.
@@ -29,6 +30,9 @@ public class ModPotions {
     public static final RegistryEntry<Potion> HEATED_UP = register("heated_up", "heated_up", ModEffects.HEATED_UP, 15);
     public static final RegistryEntry<Potion> LONG_HEATED_UP = register("long_heated_up", "heated_up", ModEffects.HEATED_UP, 45);
     public static final RegistryEntry<Potion> LONGER_HEATED_UP = register("longer_heated_up", "heated_up", ModEffects.HEATED_UP, 120);
+    public static final RegistryEntry<Potion> GOLDEN_TOUCH = register("golden_touch", "golden_touch", ModEffects.GOLDEN_TOUCH, 10);
+    public static final RegistryEntry<Potion> LONG_GOLDEN_TOUCH = register("long_golden_touch", "golden_touch", ModEffects.GOLDEN_TOUCH, 30);
+    public static final RegistryEntry<Potion> LONGER_GOLDEN_TOUCH = register("longer_golden_touch", "golden_touch", ModEffects.GOLDEN_TOUCH, 60);
     public static final RegistryEntry<Potion> NEGOTIATOR = register("negotiator", "negotiator", ModEffects.NEGOTIATOR, 300);
     public static final RegistryEntry<Potion> EVERLASTING_SPEED = forever("everlasting_speed", StatusEffects.SPEED);
     public static final RegistryEntry<Potion> ROWER = forever("rower", ModEffects.ROWER);
@@ -41,6 +45,9 @@ public class ModPotions {
             builder.registerPotionRecipe(Potions.FIRE_RESISTANCE, Items.MAGMA_CREAM, HEATED_UP);
             builder.registerPotionRecipe(HEATED_UP, Items.BLAZE_POWDER, LONG_HEATED_UP);
             builder.registerPotionRecipe(LONG_HEATED_UP, Items.BLAZE_ROD, LONGER_HEATED_UP);
+            builder.registerPotionRecipe(Potions.REGENERATION, Items.GOLD_NUGGET, GOLDEN_TOUCH);
+            builder.registerPotionRecipe(GOLDEN_TOUCH, Items.GOLD_INGOT, LONG_GOLDEN_TOUCH);
+            builder.registerPotionRecipe(LONG_GOLDEN_TOUCH, Items.GOLD_BLOCK, LONGER_GOLDEN_TOUCH);
             builder.registerPotionRecipe(Potions.LONG_SWIFTNESS, DefaultCustomIngredients.components(PotionContentsComponent.createStack(Items.POTION, Potions.STRONG_SWIFTNESS)), EVERLASTING_SPEED);
             builder.registerPotionRecipe(Potions.STRONG_SWIFTNESS, Ingredient.ofItem(Items.WATER_BUCKET), ROWER);
         });
