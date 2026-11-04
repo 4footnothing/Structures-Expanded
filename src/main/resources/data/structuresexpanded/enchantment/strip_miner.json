@@ -1,0 +1,20 @@
+{
+  "description": {
+    "translate": "enchantment.structuresexpanded.strip_miner"
+  },
+  "supported_items": "#minecraft:pickaxes",
+  "weight": 1,
+  "max_level": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4
+}

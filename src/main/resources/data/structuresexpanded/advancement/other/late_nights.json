@@ -1,0 +1,31 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:insomniac"
+    },
+    "title": {
+      "text": "Late Nights"
+    },
+    "description": {
+      "text": "Don't sleep for 10 days"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "awake": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "structuresexpanded:reward/insomniac"
+    ],
+    "recipes": [
+      "structuresexpanded:insomniac"
+    ]
+  }
+}
