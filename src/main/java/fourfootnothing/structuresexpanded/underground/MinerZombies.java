@@ -36,21 +36,22 @@ import java.util.Map;
 import java.util.Optional;
 
 // Miner zombies (MinerZombieEntity, entity structuresexpanded:miner_zombie): spawn like zombies wherever zombies do, but only at y 0 and
-// below. 1.5x a zombie's health, a torch (left hand, gives off light) and a pickaxe (wooden 10%, stone 20%, iron 50%, golden 15%,
-// diamond 5%). Neither is dropped as equipment: their loot table (loot_table/entities/cave_zombie_<pickaxe>) has the zombie's loot, a
+// below. 1.5x a zombie's health, a glowing headlamp (gives off a torch's light) and a pickaxe (wooden 10%, stone 20%, iron 50%, golden 15%,
+// diamond 5%), not dropped as equipment: their loot table (loot_table/entities/cave_zombie_<pickaxe>) has the zombie's loot, a
 // little that goes with the pickaxe, the pickaxe itself (2%, at most half its durability) and Strip Miner (1%). Killing all five kinds:
 // Pick Your Battles (other/pick_your_battles, by the cave_zombie_<pickaxe> tag). Look: client/render/MinerZombieRenderer.
-// The torch light is a light block at the zombie's head, moved as it walks and taken away when it unloads.
+// The headlamp light is a light block at the zombie's head, moved as it walks and taken away when it unloads (TNT miners' too, at 7).
 public class MinerZombies {
 
     private static final RegistryKey<EntityType<?>> KEY = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Structuresexpanded.id("miner_zombie"));
     public static final EntityType<MinerZombieEntity> TYPE = Registry.register(Registries.ENTITY_TYPE, KEY,
             EntityType.Builder.<MinerZombieEntity>create(MinerZombieEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).eyeHeight(1.74F)
                     .passengerAttachments(2.0125F).vehicleAttachment(-0.7F).maxTrackingRange(8).build(KEY)); // a zombie's
-    private static final int WEIGHT = 40; // zombies are 95: about 3 in 10 zombies down there
+    static final int WEIGHT = 40; // zombies are 95: about 3 in 10 zombies down there
     private static final int MAX_Y = 0;
     private static final double HEALTH = 30.0; // 1.5x a zombie's
     private static final BlockState LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14); // a torch's light
+    private static final BlockState RED_LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 7); // a redstone torch's
 
     private record Pickaxe(String name, Item item, int weight) {}
 
@@ -60,16 +61,13 @@ public class MinerZombies {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(TYPE, ZombieEntity.createZombieAttributes().add(EntityAttributes.MAX_HEALTH, HEALTH));
-        SpawnRestriction.register(TYPE, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                (type, world, reason, pos, random) -> pos.getY() <= MAX_Y && HostileEntity.canSpawnInDark(type, world, reason, pos, random));
-        BiomeModifications.addSpawn(BiomeSelectors.spawnsOneOf(EntityType.ZOMBIE), SpawnGroup.MONSTER, TYPE, WEIGHT, 1, 2);
+        spawnDeepDown(TYPE, WEIGHT);
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            for (MinerZombieEntity zombie : world.getEntitiesByType(TYPE, zombie -> true)) {
-                light(world, zombie);
-            }
+            world.getEntitiesByType(TYPE, zombie -> true).forEach(zombie -> light(world, zombie, LIGHT));
+            world.getEntitiesByType(TntMiners.TYPE, zombie -> true).forEach(zombie -> light(world, zombie, RED_LIGHT));
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity.getType() == TYPE) {
+            if (entity.getType() == TYPE || entity.getType() == TntMiners.TYPE) {
                 unlight(world, entity.getBlockPos().up()); // its light, left in the chunk when it was saved
             }
         });
@@ -81,15 +79,20 @@ public class MinerZombies {
         });
     }
 
+    // Spawns where zombies do, at y 0 and below only.
+    static <T extends HostileEntity> void spawnDeepDown(EntityType<T> type, int weight) {
+        SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                (entityType, world, reason, pos, random) -> pos.getY() <= MAX_Y && HostileEntity.canSpawnInDark(entityType, world, reason, pos, random));
+        BiomeModifications.addSpawn(BiomeSelectors.spawnsOneOf(EntityType.ZOMBIE), SpawnGroup.MONSTER, type, weight, 1, 2);
+    }
+
     // From MinerZombieEntity.initialize, after vanilla's zombie setup.
     static void equip(MinerZombieEntity zombie) {
         Pickaxe pickaxe = pick(zombie.getRandom().nextInt(PICKAXES.stream().mapToInt(Pickaxe::weight).sum()));
         zombie.addCommandTag("cave_zombie_" + pickaxe.name());
         zombie.equipStack(EquipmentSlot.MAINHAND, new ItemStack(pickaxe.item()));
-        zombie.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.TORCH));
         zombie.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-        zombie.setEquipmentDropChance(EquipmentSlot.OFFHAND, 0.0F);
-        zombie.setCanPickUpLoot(false); // keeps its pickaxe and torch
+        zombie.setCanPickUpLoot(false); // keeps its pickaxe
         ((MobEntityAccessor) zombie).structuresexpanded$setLootTable(Optional.of(RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("entities/cave_zombie_" + pickaxe.name()))));
     }
 
@@ -103,7 +106,7 @@ public class MinerZombies {
     }
 
     // Moves the light block to the zombie's head when it reaches a new block (only into air).
-    private static void light(ServerWorld world, ZombieEntity zombie) {
+    private static void light(ServerWorld world, ZombieEntity zombie, BlockState light) {
         BlockPos head = zombie.isAlive() ? zombie.getBlockPos().up() : null;
         BlockPos old = LIGHTS.get(zombie);
         if (head != null && head.equals(old)) {
@@ -114,7 +117,7 @@ public class MinerZombies {
             LIGHTS.remove(zombie);
         }
         if (head != null && world.getBlockState(head).isAir()) {
-            world.setBlockState(head, LIGHT, Block.NOTIFY_LISTENERS); // no neighbour updates
+            world.setBlockState(head, light, Block.NOTIFY_LISTENERS); // no neighbour updates
             LIGHTS.put(zombie, head);
         }
     }

@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ZombieEntity.class)
 public abstract class ZombieEntityMixin {
 
-    // Natural spawns may become a mining mob (in a mineshaft), after vanilla's own gear.
+    // Mining zombies get their gear, after vanilla's own.
     @Inject(method = "initialize", at = @At("TAIL"))
     private void structuresexpanded$miningZombies(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason, EntityData data, CallbackInfoReturnable<EntityData> cir) {
         ZombieEntity zombie = (ZombieEntity) (Object) this;
-        MiningMobs.spawned(zombie, world, reason);
+        MiningMobs.spawned(zombie);
     }
 }

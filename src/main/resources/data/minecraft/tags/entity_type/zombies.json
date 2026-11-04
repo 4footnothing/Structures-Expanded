@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:miner_zombie"
+    "structuresexpanded:miner_zombie",
+    "structuresexpanded:tnt_miner_zombie",
+    "structuresexpanded:mining_zombie"
   ]
 }

@@ -45,7 +45,7 @@ public class AdvancementLayout {
             "faction/the_greens", "faction/youre_glowing", "faction/an_apple_a_day",
             "waterborne/out_on_the_water", "waterborne/lost_at_sea", "waterborne/merchant_vessel", "waterborne/tied_to_the_sea",
             "sky/up_in_the_clouds", "other/balloon_parade", "sky/cloud_conqueror", "sky/scout_shootdown", "sky/bad_trade", "sky/fly_high",
-            "other/cave_crawler", "other/dungeon_diving", "other/pick_your_battles", "other/breaking_up_the_mining_union",
+            "other/cave_crawler", "other/dungeon_diving", "other/pick_your_battles", "other/payback", "other/breaking_up_the_mining_union",
             "collection/florist",
             "collection/logger",
             "mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer",
