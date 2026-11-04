@@ -22,6 +22,7 @@ import fourfootnothing.structuresexpanded.enchant.NoGravity;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
+import fourfootnothing.structuresexpanded.enchant.StripMiner;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.LoggerEnchant;
@@ -316,6 +317,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4, logger),
                         recipe(registries, "hasty_book", "mining/miner"),
                         levels(registries, "Hasty II - IV", Hasty.KEY, 4, hasty),
+                        levels(registries, "Strip Miner II", StripMiner.KEY, 2, null),
                         recipe(registries, "rocketry_book", "explorer/mile_high_club"),
                         new Page(Text.literal("Depth Strider IV"), List.of(), ItemStack.EMPTY,
                                 List.of(new Step(book(registries, Enchantments.DEPTH_STRIDER, 3), book(registries, Enchantments.DEPTH_STRIDER, 3),
@@ -336,7 +338,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "no_gravity_book", null))),
                 new Kind("Items", List.of(
                         recipe(registries, "totem_of_undying", "other/unlock_totem_recipe"), recipe(registries, "boosted_carrot", "explorer/giddy_up"),
-                        recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "iceolite_block", null),
+                        recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "insomniac", "other/late_nights"),
+                        recipe(registries, "iceolite_block", null),
                         recipe(registries, "iceolite_block_uncrafting", null))),
                 new Kind("Flora", Stream.concat(Stream.of(
                         recipe(registries, "gray_dye_from_spanish_moss", null),
@@ -402,6 +405,14 @@ public class UtilityBookScreen extends GuideBookScreen {
         }
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
         pages.addAll(rowPages("Apple Follower", lootRows(registries, "entities/natures_followers_apple"), "The zombies of the apple house."));
+        for (String pickaxe : new String[]{"Wooden", "Stone", "Iron", "Golden", "Diamond"}) {
+            pages.addAll(rowPages(pickaxe + " Cave Zombie", lootRows(registries, "entities/cave_zombie_" + pickaxe.toLowerCase()),
+                    "Zombies with a torch and a " + pickaxe.toLowerCase() + " pickaxe, at y 0 and below. Pickaxe and book: killed by a player."));
+        }
+        pages.addAll(rowPages("Mining Zombie", lootRows(registries, "entities/mining_zombie"),
+                "Gold armoured zombies in mineshafts. Their armour and sword drop like vanilla gear: 8.5% a piece."));
+        pages.addAll(rowPages("Mining Skeleton", lootRows(registries, "entities/mining_skeleton"),
+                "Gold armoured skeletons in mineshafts. Their armour drops like vanilla gear: 8.5% a piece."));
         pages.addAll(rowPages("Pillager", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 2%")),
                 new Row(List.of(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED)), Text.literal("Quick Charge IV: 20%"))),
                 "Killed by a player. Quick Charge IV only from a pillager riding a ravager."));

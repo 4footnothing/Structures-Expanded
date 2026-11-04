@@ -45,7 +45,7 @@ public class AdvancementLayout {
             "faction/the_greens", "faction/youre_glowing", "faction/an_apple_a_day",
             "waterborne/out_on_the_water", "waterborne/lost_at_sea", "waterborne/merchant_vessel", "waterborne/tied_to_the_sea",
             "sky/up_in_the_clouds", "other/balloon_parade", "sky/cloud_conqueror", "sky/scout_shootdown", "sky/bad_trade", "sky/fly_high",
-            "other/cave_crawler", "other/dungeon_diving",
+            "other/cave_crawler", "other/dungeon_diving", "other/pick_your_battles", "other/breaking_up_the_mining_union",
             "collection/florist",
             "collection/logger",
             "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/dumb_deal", "trade/expansive_network", "trade/multi_dimensional_business",
@@ -57,7 +57,8 @@ public class AdvancementLayout {
             "explorer/row_row_row_your_boat", "explorer/giddy_up", "explorer/teleporter",
             "outpost/obtain_locator_book_outpost",
             "other/unlock_totem_recipe",
-            "other/bucket_of_fish");
+            "other/bucket_of_fish",
+            "other/late_nights", "other/no_sleep_till_christmas");
 
     public static void arrange(PlacedAdvancement root) {
         if (!root.getAdvancementEntry().id().equals(ROOT)) {
