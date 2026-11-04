@@ -39,9 +39,9 @@ public abstract class AbstractSkeletonEntityMixin implements CoppercaBowAccess {
         }
     }
 
-    // Natural spawns in a mineshaft may become a mining mob, after vanilla's own gear.
+    // Mining skeletons get their gear, after vanilla's own.
     @Inject(method = "initialize", at = @At("TAIL"))
     private void structuresexpanded$miningSkeleton(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason, EntityData data, CallbackInfoReturnable<EntityData> cir) {
-        MiningMobs.spawned((AbstractSkeletonEntity) (Object) this, world, reason);
+        MiningMobs.spawned((AbstractSkeletonEntity) (Object) this);
     }
 }

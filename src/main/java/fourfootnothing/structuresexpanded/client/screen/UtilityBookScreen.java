@@ -413,6 +413,8 @@ public class UtilityBookScreen extends GuideBookScreen {
             pages.addAll(rowPages(pickaxe + " Miner Zombie", lootRows(registries, "entities/cave_zombie_" + pickaxe.toLowerCase()),
                     "Miner zombies with a " + pickaxe.toLowerCase() + " pickaxe, at y 0 and below. Pickaxe and book: killed by a player."));
         }
+        pages.addAll(rowPages("TNT Miner Zombie", lootRows(registries, "entities/tnt_miner_zombie"),
+                "1 for every 10 miner zombies. Light the TNT on its back (flint and steel from behind, burning arrow, Fire Aspect) to blow it up."));
         pages.addAll(rowPages("Mining Zombie", lootRows(registries, "entities/mining_zombie"),
                 "Gold armoured zombies in mineshafts. Armour and sword drop like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
         pages.addAll(rowPages("Mining Skeleton", lootRows(registries, "entities/mining_skeleton"),

@@ -9,7 +9,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-// The miner zombie (MinerZombies): a zombie that's always an adult, gets its pickaxe and torch on spawn and doesn't turn into a drowned.
+// The miner zombie (MinerZombies): a zombie that's always an adult, gets its pickaxe on spawn and doesn't turn into a drowned.
 public class MinerZombieEntity extends ZombieEntity {
 
     public MinerZombieEntity(EntityType<? extends ZombieEntity> type, World world) {
