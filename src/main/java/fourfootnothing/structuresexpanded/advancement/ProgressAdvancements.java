@@ -46,6 +46,7 @@ public class ProgressAdvancements {
     public static final Identifier RIDING = Structuresexpanded.id("ride_mob_one_cm");
     public static final Identifier SUPPORT_TIME = Structuresexpanded.id("support_time"); // seconds, per player reached
     public static final Identifier MINING_MOBS = Structuresexpanded.id("mining_mobs_killed");
+    public static final Identifier GOLDEN_TOUCH_TIME = Structuresexpanded.id("golden_touch_time"); // seconds
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
     private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
 
@@ -62,6 +63,7 @@ public class ProgressAdvancements {
             new Goal("collection/no_more_trees", LOGS, 50_000),
             new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_partner", LANCASTER_TRADES, 75),
             new Goal("potion/freeze_dont_move", TIME_FROZEN, 60), new Goal("potion/support_role", SUPPORT_TIME, 600),
+            new Goal("potion/a_hint_of_gold", GOLDEN_TOUCH_TIME, 100),
             new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
             new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
@@ -105,7 +107,7 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
@@ -154,6 +156,9 @@ public class ProgressAdvancements {
         StatHandler stats = player.getStatHandler();
         if (player.hasStatusEffect(ModEffects.FREEZE)) {
             player.increaseStat(TIME_FROZEN, 1); // once a second
+        }
+        if (player.hasStatusEffect(ModEffects.GOLDEN_TOUCH)) {
+            player.increaseStat(GOLDEN_TOUCH_TIME, 1);
         }
         SUMS.forEach((stat, sum) -> {
             int value = (int) Math.min(sum.applyAsLong(stats), Integer.MAX_VALUE);

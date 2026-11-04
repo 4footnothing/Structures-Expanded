@@ -265,6 +265,7 @@
   "stat.structuresexpanded.logs_collected": "Logs Collected",
   "stat.structuresexpanded.support_time": "Seconds of Support Given",
   "stat.structuresexpanded.mining_mobs_killed": "Mining Mobs Killed",
+  "stat.structuresexpanded.golden_touch_time": "Seconds of Golden Touch",
   "advancements.structuresexpanded.natures_gift.description": "Pick up a Fertilizer book",
   "enchantment.structuresexpanded.leap": "Leap",
   "enchantment.structuresexpanded.random_tip": "Random Tip",
@@ -430,6 +431,11 @@
   "item.structuresexpanded.book_of_structures": "Book of Structures",
   "effect.structuresexpanded.rower": "Rower",
   "effect.structuresexpanded.insomniac": "Insomniac",
+  "effect.structuresexpanded.golden_touch": "Golden Touch",
+  "item.minecraft.potion.effect.golden_touch": "Golden Touch",
+  "item.minecraft.splash_potion.effect.golden_touch": "Splash Golden Touch",
+  "item.minecraft.lingering_potion.effect.golden_touch": "Lingering Golden Touch",
+  "item.minecraft.tipped_arrow.effect.golden_touch": "Arrow of Golden Touch",
   "effect.structuresexpanded.support": "Support",
   "item.minecraft.potion.effect.everlasting_speed": "Everlasting Swiftness",
   "item.minecraft.splash_potion.effect.everlasting_speed": "Splash Everlasting Swiftness",
@@ -449,5 +455,6 @@
   "effect.structuresexpanded.natures_wrath.when_applied": "Hurts and slows you on nature",
   "effect.structuresexpanded.alexnoseders_revenge.when_applied": "Entering a village starts a revenge raid",
   "effect.structuresexpanded.illusioners_revenge.when_applied": "Entering a village starts a revenge raid",
-  "effect.structuresexpanded.insomniac.when_applied": "No phantoms spawn on you"
+  "effect.structuresexpanded.insomniac.when_applied": "No phantoms spawn on you",
+  "effect.structuresexpanded.golden_touch.when_applied": "Your armour and tools turn to gold"
 }

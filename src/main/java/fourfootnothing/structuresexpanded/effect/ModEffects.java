@@ -8,7 +8,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 // Status effects: Degradation (copper temple debuffs), Copper Cure (protects gear from Degradation), the two scout party Revenges
-// Freeze (the Illusioner's Pupil, Frozen), Heated Up (HeatedUp), Negotiator (Negotiator), Bad Dealer (BadDealer), Nature's Wrath, Rower, Support (enchant/Support) and Insomniac.
+// Freeze (the Illusioner's Pupil, Frozen), Heated Up (HeatedUp), Negotiator (Negotiator), Bad Dealer (BadDealer), Nature's Wrath, Rower, Support (enchant/Support), Insomniac and Golden Touch (GoldenTouch).
 public class ModEffects {
 
     public static final RegistryEntry<StatusEffect> DEGRADATION = register("degradation", new DegradationEffect());
@@ -23,6 +23,7 @@ public class ModEffects {
     public static final RegistryEntry<StatusEffect> ROWER = register("rower", new RowerEffect());
     public static final RegistryEntry<StatusEffect> SUPPORT = register("support", new SupportEffect());
     public static final RegistryEntry<StatusEffect> INSOMNIAC = register("insomniac", new InsomniacEffect());
+    public static final RegistryEntry<StatusEffect> GOLDEN_TOUCH = register("golden_touch", new GoldenTouchEffect());
     public static final float ROWER_SPEED = 1.5F;
 
     public static void register() {
