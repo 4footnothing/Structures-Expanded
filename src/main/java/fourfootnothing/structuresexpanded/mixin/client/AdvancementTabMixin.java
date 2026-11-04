@@ -64,12 +64,14 @@ public abstract class AdvancementTabMixin {
         return Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom()));
     }
 
-    // Our tab's background: a gradient of stone kinds down the tree (AdvancementBackground).
+    // Our tab's background: a gradient of stone kinds filling the first view (the tree's middle), andesite above and tuff below (AdvancementBackground).
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIFFIIII)V"))
     private void structuresexpanded$background(DrawContext context, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int width, int height,
                                                int textureWidth, int textureHeight, Operation<Void> original) {
         if (root.getAdvancementEntry().id().equals(Structuresexpanded.id("root"))) {
-            texture = AdvancementBackground.tile(Math.floorDiv(x - MathHelper.floor(originX), 16), Math.floorDiv(y - MathHelper.floor(originY), 16), minPanY, maxPanY);
+            int top = (minPanY + maxPanY) / 2 - Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom())); // where the first view starts
+            texture = AdvancementBackground.tile(Math.floorDiv(x - MathHelper.floor(originX), 16), Math.floorDiv(y - MathHelper.floor(originY), 16),
+                    top, top + AdvancementView.pageHeight());
         }
         original.call(context, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
