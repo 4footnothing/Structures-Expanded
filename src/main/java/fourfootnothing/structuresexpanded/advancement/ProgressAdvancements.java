@@ -32,7 +32,7 @@ import java.util.stream.StreamSupport;
 // our own (Statistics > General: blocks fertilised, trades with Lancaster, seconds frozen, chests looted, ender pearl distance),
 // sums kept in one of ours (logs picked up, blocks mined, distance on foot, distance riding mobs) or vanilla's (swim, elytra, boat).
 // Distances are in cm, so their goals count in units of 100. Explorer comes with the first of its children; Miner needs every
-// vanilla ore mined once (stone and deepslate kinds count as one).
+// vanilla ore mined once (stone and deepslate kinds count as one). Late Nights / No Sleep Till Christmas: vanilla's time since rest.
 public class ProgressAdvancements {
 
     public static final Identifier FERTILIZED = Structuresexpanded.id("blocks_fertilized");
@@ -45,7 +45,9 @@ public class ProgressAdvancements {
     public static final Identifier ON_FOOT = Structuresexpanded.id("on_foot_one_cm");
     public static final Identifier RIDING = Structuresexpanded.id("ride_mob_one_cm");
     public static final Identifier SUPPORT_TIME = Structuresexpanded.id("support_time"); // seconds, per player reached
+    public static final Identifier MINING_MOBS = Structuresexpanded.id("mining_mobs_killed");
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
+    private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
 
     // unit: stat points per counted thing (100 cm per block). The tab shows stat / unit out of total (AdvancementWidgetMixin).
     public record Goal(String advancement, Identifier stat, long total, int unit) {
@@ -63,6 +65,7 @@ public class ProgressAdvancements {
             new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
             new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
+            new Goal("other/breaking_up_the_mining_union", MINING_MOBS, 100),
             new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 30_000, CM),
             new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
             new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM));
@@ -102,7 +105,7 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
@@ -137,6 +140,11 @@ public class ProgressAdvancements {
         wearer.increaseStat(SUPPORT_TIME, 1);
     }
 
+    // A player killed a mining mob (MiningMobs).
+    public static void miningMobKilled(ServerPlayerEntity player) {
+        player.increaseStat(MINING_MOBS, 1);
+    }
+
     // An ender pearl took the player this far (EnderPearlEntityMixin).
     public static void pearl(ServerPlayerEntity player, double blocks) {
         player.increaseStat(PEARL_DISTANCE, (int) Math.round(blocks * CM));
@@ -167,6 +175,13 @@ public class ProgressAdvancements {
         StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
         if (speed != null && speed.isInfinite() && player.hasStatusEffect(ModEffects.ROWER)) {
             grant(player, "potion/enhanced_abilities", "lifelong"); // both lifelong potions: Everlasting Swiftness + Rower
+        }
+        int awake = stats.getStat(Stats.CUSTOM, Stats.TIME_SINCE_REST);
+        if (awake >= LATE_NIGHTS) {
+            grant(player, "other/late_nights", "awake");
+        }
+        if (awake >= NO_SLEEP_TILL_CHRISTMAS) {
+            grant(player, "other/no_sleep_till_christmas", "awake");
         }
     }
 

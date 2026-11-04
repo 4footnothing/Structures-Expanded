@@ -1,0 +1,95 @@
+{
+  "parent": "structuresexpanded:other/cave_crawler",
+  "display": {
+    "icon": {
+      "id": "minecraft:torch"
+    },
+    "title": {
+      "text": "Pick Your Battles"
+    },
+    "description": {
+      "text": "Kill one of each kind of cave zombie"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "wooden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombie",
+              "nbt": "{Tags:[\"cave_zombie_wooden\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "stone": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombie",
+              "nbt": "{Tags:[\"cave_zombie_stone\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "iron": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombie",
+              "nbt": "{Tags:[\"cave_zombie_iron\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "golden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombie",
+              "nbt": "{Tags:[\"cave_zombie_golden\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "diamond": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombie",
+              "nbt": "{Tags:[\"cave_zombie_diamond\"]}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

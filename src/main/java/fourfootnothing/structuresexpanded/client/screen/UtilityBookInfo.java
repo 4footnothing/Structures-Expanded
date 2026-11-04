@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.item.BoostedCarrot;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
+import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
@@ -92,6 +93,8 @@ class UtilityBookInfo {
                         "Feed it to a horse: +40% speed for good. Once per horse."),
                 new Info("Enderman Pearl", new ItemStack(EndermanPearl.ITEM), "The Teleporter advancement gives one and unlocks its recipe.",
                         "Never used up and thrown 1.5x as far. Landing doesn't hurt and brings no endermites."),
+                new Info("Insomniac", new ItemStack(Insomniac.ITEM), "The Late Nights advancement gives one and unlocks its recipe.",
+                        "Eat it: no phantoms spawn on you until you die. Milk doesn't clear it."),
                 new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }
@@ -136,6 +139,8 @@ class UtilityBookInfo {
                         "I-IV. Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
                 ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
                         "I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
+                ours(registries, "Strip Miner", "strip_miner", "Cave zombies you kill: 1%. II: two I books on an anvil.", "Pickaxes.",
+                        "I-II. A broken block also breaks the 4 behind it, the way you look. II also breaks the block under each, a tunnel to walk down."),
                 ours(registries, "Rocketry", "rocketry", "Mile High Club, then crafted.", "Elytra.", "Firework rockets boost you twice as hard."),
                 ours(registries, "Fertilizer", "fertiliser", "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.", "Boots.",
                         "I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),

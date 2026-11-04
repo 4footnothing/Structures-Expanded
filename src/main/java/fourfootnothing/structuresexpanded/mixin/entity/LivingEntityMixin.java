@@ -81,12 +81,12 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    // Bad Dealer, the two Revenges, Rower and never-ending Speed (Everlasting Swiftness) survive milk (and /effect clear without a type):
+    // Bad Dealer, the two Revenges, Rower, Insomniac and never-ending Speed (Everlasting Swiftness) survive milk (and /effect clear without a type):
     // kept aside here, put back below.
     @Inject(method = "clearStatusEffects", at = @At("HEAD"))
     private void structuresexpanded$keepCurses(CallbackInfoReturnable<Boolean> cir, @Share("curses") LocalRef<List<StatusEffectInstance>> kept) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        kept.set(Stream.of(ModEffects.BAD_DEALER, ModEffects.ALEXNOSEDERS_REVENGE, ModEffects.ILLUSIONERS_REVENGE, ModEffects.ROWER, StatusEffects.SPEED)
+        kept.set(Stream.of(ModEffects.BAD_DEALER, ModEffects.ALEXNOSEDERS_REVENGE, ModEffects.ILLUSIONERS_REVENGE, ModEffects.ROWER, ModEffects.INSOMNIAC, StatusEffects.SPEED)
                 .map(entity::getStatusEffect).filter(effect -> effect != null && (effect.getEffectType() != StatusEffects.SPEED || effect.isInfinite())).toList());
     }
 

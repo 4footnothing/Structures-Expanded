@@ -32,8 +32,10 @@
 		"entity.MerchantEntityMixin",
 		"block.HopperBlockEntityMixin",
 		"block.LockableContainerBlockEntityMixin",
+		"entity.MobEntityAccessor",
 		"entity.MobEntityMixin",
 		"entity.PersistentProjectileEntityMixin",
+		"world.PhantomSpawnerMixin",
 		"entity.PlayerEntityMixin",
 		"entity.PlayerGeneratesContainerLootCriterionMixin",
 		"item.PotionContentsComponentMixin",
@@ -51,7 +53,8 @@
 		"entity.TickCriterionMixin",
 		"world.TreeFeatureMixin",
 		"entity.VillagerEntityMixin",
-		"world.WorldMixin"
+		"world.WorldMixin",
+		"entity.ZombieEntityMixin"
 	],
 	"client": [
 		"client.AbstractClientPlayerEntityMixin",
@@ -59,6 +62,7 @@
 		"client.AdvancementTabMixin",
 		"client.AdvancementTabTypeMixin",
 		"client.AdvancementWidgetMixin",
+		"client.InGameHudMixin",
 		"client.StatusEffectsDisplayMixin",
 		"client.render.ArmorFeatureRendererMixin",
 		"client.render.CameraMixin",

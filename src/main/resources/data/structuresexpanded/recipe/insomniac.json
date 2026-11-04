@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MBM",
+    "MMM"
+  ],
+  "key": {
+    "M": "minecraft:phantom_membrane",
+    "B": "minecraft:bread"
+  },
+  "result": {
+    "id": "structuresexpanded:insomniac",
+    "count": 1
+  }
+}
