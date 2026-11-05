@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.boss;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaProtection;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaScouts;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -27,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-// Boss structures stay as built while their boss lives: Copper Temple (Copperca), snow tower + ice circle (the Pupil),
+// Boss structures stay as built while their boss lives: Copper Temple (Copperca), snow tower + ice circle (the Pupil), ice spire + arena (The Illusioner),
 // illager camp (Alexnoseder or Raverphalas), illager airship (Illagossa). Survival players can't break blocks or open containers there;
 // explosions (ExplosionImplMixin), endermen and other mobs (WorldMixin) can't take blocks either. Building (BlockItemMixin) is blocked too,
 // except at the temple and the airship (no other way up / in): there only while their boss is fighting.
@@ -70,7 +71,7 @@ public class BossArenas {
 
     // Survival players can't place blocks here (BlockItemMixin).
     public static boolean blocksBuilding(World world, BlockPos pos) {
-        if (CoppercaProtection.isFightingAt(world, pos) || PupilBoss.guards(world, pos) || IllagossaScouts.guards(world, pos)) {
+        if (CoppercaProtection.isFightingAt(world, pos) || PupilBoss.guards(world, pos) || IllusionerBoss.guards(world, pos) || IllagossaScouts.guards(world, pos)) {
             return true;
         }
         for (Area area : AREAS.values()) {
@@ -96,7 +97,7 @@ public class BossArenas {
 
     // Also counts blocks up to 'extra' outside (endermen reach in).
     public static boolean isNearProtected(World world, BlockPos pos, int extra) {
-        if (CoppercaProtection.isNearProtected(world, pos, extra) || PupilBoss.guards(world, pos)) {
+        if (CoppercaProtection.isNearProtected(world, pos, extra) || PupilBoss.guards(world, pos) || IllusionerBoss.guards(world, pos)) {
             return true;
         }
         for (Area area : AREAS.values()) {

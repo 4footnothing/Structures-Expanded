@@ -40,7 +40,7 @@ public class BookOfIllagersScreen extends GuideBookScreen {
             + "He and his army travel through the dark forests and plains on ravager back, looking for villagers to conquer. "
             + "The army is well organised, made up of fast, heavy-hitting illagers that overwhelm villagers and players alike.";
     private static final String BLUE_INFO = "The mad Illusioner gathered a cult following of mad illagers and mages who all share one goal: "
-            + "spreading the world of snow. The Illusioner used its powers to build itself an Ice Shrine to live in, "
+            + "spreading the world of snow. The Illusioner used its powers to build itself an Ice Spire to live in, "
             + "a monument to its cause.";
     private static final String GREEN_INFO = "Nature's Followers are undead mobs who, inspired by the beauty of nature, help it preserve itself "
             + "and live a long, fruitful life. They have a deep connection to the land, with different sects praying to different gods "

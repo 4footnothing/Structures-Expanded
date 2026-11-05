@@ -13,6 +13,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMinions;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.effect.HeatedUp;
@@ -145,6 +146,12 @@ public abstract class LivingEntityMixin {
         return PupilBoss.damage((LivingEntity) (Object) this, source, PupilBoss.attack(source, amount));
     }
 
+    // The Illusioner: Fire Aspect 1.3x, each phase stops at its end, phase 5 hits by the hands left.
+    @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
+    private float structuresexpanded$illusionerDamage(float amount, ServerWorld world, DamageSource source) {
+        return IllusionerBoss.damage((LivingEntity) (Object) this, source, amount);
+    }
+
     // Nature's Followers take double damage from burning arrows and Fire Aspect.
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
     private float structuresexpanded$naturesFollowersFire(float amount, ServerWorld world, DamageSource source) {
@@ -212,8 +219,8 @@ public abstract class LivingEntityMixin {
                 || (attacker != null && !(attacker instanceof PlayerEntity)) || (projectile && !(attacker instanceof PlayerEntity))
                 // Copperca's phase 4, Golem, Alexnoseder, half-health Raverphalas: no projectile damage (bosses deflect them, EntityMixin).
                 || ((StructureBosses.deflectsProjectiles(entity) || (!boss && CoppercaOrbitEvents.isPhaseFour(entity))) && (projectile || source.isIn(DamageTypeTags.IS_PROJECTILE)));
-        // The Illusioner's Pupil: only tools and arrows, and not through its ice shield or before its fight.
-        if (blocked || PupilBoss.blocksDamage(entity, source)) {
+        // The Illusioner's Pupil and The Illusioner: only melee, and not through a shield or before their fight.
+        if (blocked || PupilBoss.blocksDamage(entity, source) || IllusionerBoss.blocksDamage(entity, source)) {
             cir.setReturnValue(false);
             return;
         }

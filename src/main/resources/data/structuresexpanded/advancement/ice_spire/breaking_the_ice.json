@@ -1,0 +1,35 @@
+{
+  "parent": "structuresexpanded:monument/enter_ice_spire",
+  "display": {
+    "icon": {
+      "id": "minecraft:packed_ice"
+    },
+    "title": {
+      "text": "Breaking The Ice"
+    },
+    "description": {
+      "text": "Defeat The Illusioner"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "the_illusioner": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:illusioner",
+              "nbt": "{Tags:[\"the_illusioner\"]}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

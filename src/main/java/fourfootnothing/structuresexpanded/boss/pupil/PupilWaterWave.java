@@ -92,7 +92,7 @@ final class PupilWaterWave {
             CoppercaDisplays.playSound(world, wave.origin, "minecraft:entity.player.splash.high_speed", 2F, 0.8F);
         }
         wave.travelled += SPEED;
-        if (wave.arena.horizontalDistance(wave.at(0)) > PupilArena.RADIUS + 0.5) {
+        if (wave.arena.horizontalDistance(wave.at(0)) > wave.arena.radius + 0.5) {
             return false;
         }
         for (int offset = -HALF_WIDTH; offset <= HALF_WIDTH; offset++) {

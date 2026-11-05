@@ -24,7 +24,7 @@ import java.util.UUID;
 // Phases 2-3 of the Illusioner's Pupil (every 8s, 4s in phase 3): like Copperca's first trial, lines of snow mark paths across the
 // ice circle for 1.5s (6 lines, 8 in phase 3), then a snowball bursts out of the circle's edge at the end of each (alternating
 // ends) and shoots along it, spinning, trailing frost: 6 damage to anyone it passes (once per snowball). It bursts at the far edge.
-final class PupilSnowballs {
+public final class PupilSnowballs {
 
     private static final int WARN = 30;
     private static final int LINES = 6, LINES_FAST = 8;
@@ -66,11 +66,11 @@ final class PupilSnowballs {
     private static final List<Volley> VOLLEYS = new ArrayList<>();
     private static final List<Ball> BALLS = new ArrayList<>();
 
-    static void start(ServerWorld world, MobEntity pupil, PupilArena arena, boolean fast) {
+    public static void start(ServerWorld world, MobEntity pupil, PupilArena arena, boolean fast) {
         Volley volley = new Volley(world, pupil.getUuid());
         int count = fast ? LINES_FAST : LINES;
         double rotation = world.getRandom().nextDouble() * ROTATION + world.getTime() * 0.37; // a different spread each time
-        double reach = PupilArena.RADIUS - 1;
+        double reach = arena.radius - 1;
         for (int i = 0; i < count; i++) {
             double angle = rotation + i * Math.PI / count;
             Vec3d offset = new Vec3d(Math.cos(angle) * reach, 0, Math.sin(angle) * reach);
@@ -158,7 +158,7 @@ final class PupilSnowballs {
     }
 
     // This Pupil's fight is over: its lines and snowballs go.
-    static void clear(ServerWorld world, UUID pupil) {
+    public static void clear(ServerWorld world, UUID pupil) {
         VOLLEYS.removeIf(volley -> volley.world == world && volley.pupil.equals(pupil));
         BALLS.removeIf(ball -> {
             if (ball.world == world && ball.pupil.equals(pupil)) {

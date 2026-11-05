@@ -30,7 +30,7 @@ import java.util.UUID;
 // fading to ice towards the tip and edges, ragged borders). 20s later each spike is torn out: lifted into the air, turned upside
 // down and slammed tip first into the circle (damage + launch around it), which absorbs it: it sinks in while a ripple of ice
 // blocks pops up and spreads out from where it hit.
-final class PupilWaterPillars {
+public final class PupilWaterPillars {
 
     private static final int MIN_SPIKES = 4, MAX_SPIKES = 8;
     private static final double KEEP_OUT = 4.5; // spike centres stay this far from the Pupil, so a spike never encases it
@@ -77,15 +77,18 @@ final class PupilWaterPillars {
     private static final List<Pillar> PILLARS = new ArrayList<>();
 
     static void start(ServerWorld world, LivingEntity pupil, PupilArena arena) {
-        int count = MIN_SPIKES + world.getRandom().nextInt(MAX_SPIKES - MIN_SPIKES + 1);
+        start(world, pupil, arena, MIN_SPIKES + world.getRandom().nextInt(MAX_SPIKES - MIN_SPIKES + 1));
+    }
+
+    public static void start(ServerWorld world, LivingEntity pupil, PupilArena arena, int count) {
         List<Vec3d> spots = new ArrayList<>();
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 2)) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, arena.radius + 2)) {
             if (spots.size() < count) {
                 spots.add(awayFrom(pupil.getPos(), player.getPos()));
             }
         }
         for (int tries = 0; spots.size() < count && tries < count * 10; tries++) {
-            double angle = world.getRandom().nextDouble() * Math.PI * 2, distance = MIN_RING + world.getRandom().nextDouble() * (PupilArena.RADIUS - 2 - MIN_RING);
+            double angle = world.getRandom().nextDouble() * Math.PI * 2, distance = MIN_RING + world.getRandom().nextDouble() * (arena.radius - 2 - MIN_RING);
             Vec3d spot = arena.centre.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
             if (spots.stream().allMatch(other -> Math.hypot(other.x - spot.x, other.z - spot.z) >= APART)) {
                 spots.add(spot);
@@ -314,7 +317,7 @@ final class PupilWaterPillars {
     }
 
     // This Pupil's fight is over (death, reset): every spike shatters now.
-    static void clear(ServerWorld world, UUID pupil) {
+    public static void clear(ServerWorld world, UUID pupil) {
         PILLARS.removeIf(pillar -> {
             if (pillar.world == world && pillar.pupil.equals(pupil)) {
                 shatter(world, pillar);
