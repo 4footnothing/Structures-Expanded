@@ -1,9 +1,21 @@
 {
-  "feature": "structuresexpanded:lampenflora_patch",
+  "feature": "structuresexpanded:moss_vines_patch",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 12
+      "count": {
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": 5,
+            "weight": 4
+          },
+          {
+            "data": 4,
+            "weight": 1
+          }
+        ]
+      }
     },
     {
       "type": "minecraft:in_square"
@@ -16,14 +28,9 @@
           "above_bottom": 0
         },
         "max_inclusive": {
-          "absolute": 100
+          "absolute": 0
         }
       }
-    },
-    {
-      "type": "minecraft:surface_relative_threshold_filter",
-      "heightmap": "OCEAN_FLOOR_WG",
-      "max_inclusive": -6
     },
     {
       "type": "minecraft:environment_scan",
@@ -34,12 +41,7 @@
       },
       "allowed_search_condition": {
         "type": "minecraft:matching_blocks",
-        "blocks": [
-          "minecraft:air",
-          "minecraft:moss_carpet",
-          "minecraft:short_grass",
-          "minecraft:tall_grass"
-        ]
+        "blocks": "minecraft:air"
       }
     },
     {
