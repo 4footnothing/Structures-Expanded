@@ -5,7 +5,16 @@
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
-  "spawn_overrides": {},
+  "spawn_overrides": {
+    "monster": { "bounding_box": "full", "spawns": [] },
+    "creature": { "bounding_box": "full", "spawns": [] },
+    "ambient": { "bounding_box": "full", "spawns": [] },
+    "axolotls": { "bounding_box": "full", "spawns": [] },
+    "underground_water_creature": { "bounding_box": "full", "spawns": [] },
+    "water_creature": { "bounding_box": "full", "spawns": [] },
+    "water_ambient": { "bounding_box": "full", "spawns": [] },
+    "misc": { "bounding_box": "full", "spawns": [] }
+  },
   "start_pool": "structuresexpanded:ice_spire/start",
   "size": 1,
   "ground_layer": 1,

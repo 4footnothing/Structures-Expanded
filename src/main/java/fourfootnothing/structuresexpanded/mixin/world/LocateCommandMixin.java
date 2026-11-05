@@ -13,6 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LocateCommand.class)
 public class LocateCommandMixin {
 
+    // Vanilla works the distance out in ints: past about 46,000 blocks the square overflows and /locate says 0 blocks away.
+    @Inject(method = "getDistance", at = @At("HEAD"), cancellable = true)
+    private static void structuresexpanded$farDistance(int x1, int y1, int x2, int y2, CallbackInfoReturnable<Float> cir) {
+        cir.setReturnValue((float) Math.hypot((double) x2 - x1, (double) y2 - y1));
+    }
+
     // structuresexpanded:lush_tops never generates: its own search instead of vanilla's biome scan.
     @Inject(method = "executeLocateBiome", at = @At("HEAD"), cancellable = true)
     private static void structuresexpanded$lushTops(ServerCommandSource source, RegistryEntryPredicateArgumentType.EntryPredicate<Biome> predicate,

@@ -18,6 +18,7 @@ import fourfootnothing.structuresexpanded.boss.pupil.PupilSnowballs;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilSnowfall;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilTriggerRing;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilWaterPillars;
+import fourfootnothing.structuresexpanded.mixin.entity.SpellcastingIllagerAccessor;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -35,6 +36,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.SpellcastingIllagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
@@ -93,9 +95,11 @@ public class IllusionerBoss {
     private static final float FIRE_ASPECT = 1.3F;
     private static final int XP = 30970; // level 0 -> 100
     private static final int SPIKES_FIRST = 100, SPIKES = 300, SPIKE_COUNT = 10;
-    private static final int FANGS = 120, SNOWBALLS = 120, SNOWFALL_FROM = 4, BLADE_FIRST = 200, BLADE = 600, DECOYS_FIRST = 100, DECOYS = 300,
+    private static final int FANGS = 120, SNOWBALLS = 120, SNOWFALL_FROM = 4, BLADE_FIRST = 200, BLADE = 600, DECOYS_FIRST = 200, DECOYS = 500,
             WALLS_FIRST = 120, WALLS = 240;
     private static final float HAND_SCALE = 2;
+    private static final int CAST_TICKS = 30;
+    private static final double SPIKE_KEEP_OUT = 7; // spike centres from the arena's middle and from it: none can trap it
     private static final double EDGE = 15;               // the opening blast slides everyone out this far
     private static final Identifier RANGE_ID = Structuresexpanded.id("illusioner_range");
 
@@ -136,6 +140,7 @@ public class IllusionerBoss {
         final List<IllusionerPlatforms.Platform> platforms = new ArrayList<>();
         Phase phase = Phase.INTRO;
         int age, empty, phaseAge, blastAt = -1;
+        int castEnd = -1;
         int spikes = SPIKES_FIRST, fangs = FANGS, snowballs = SNOWBALLS, blade = BLADE_FIRST, decoys = DECOYS_FIRST, walls = WALLS_FIRST;
         Vec3d shiftFrom;
         IllusionerGiantCubes.Ring cubes;
@@ -157,6 +162,7 @@ public class IllusionerBoss {
     public static void register() {
         CoppercaDisplays.registerTag(FX_TAG);
         IllusionerClones.register();
+        IllusionerMinions.register();
         IllusionerArms.register();
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> player.isCreative() || !guards(world, pos));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -383,6 +389,9 @@ public class IllusionerBoss {
     private static void fightTick(ServerWorld world, MobEntity boss, Fight fight) {
         fight.age++;
         fight.phaseAge++;
+        if (fight.age == fight.castEnd) {
+            boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 0);
+        }
         PupilArena arena = fight.arena;
         List<ServerPlayerEntity> players = players(world, boss, fight);
         if (players.isEmpty()) {
@@ -594,10 +603,18 @@ public class IllusionerBoss {
                 }
             }
         }
-        IllusionerSwirls.schedule(world, fight);
+        if (IllusionerSwirls.schedule(world, fight)) {
+            cast(boss, fight);
+        }
         if (phase.number <= 2 && --fight.spikes <= 0) {
-            PupilWaterPillars.start(world, boss, arena, SPIKE_COUNT);
+            PupilWaterPillars.start(world, boss, arena, SPIKE_COUNT, List.of(arena.centre, boss.getPos()), SPIKE_KEEP_OUT);
+            cast(boss, fight);
             fight.spikes = SPIKES;
+        }
+        if (phase != Phase.FIVE && boss.isInsideWall()) { // walked into a spike or wall after all: out to the nearest free spot
+            Vec3d free = arena.towerSpot(boss.getPos(), Math.max(3, arena.horizontalDistance(boss.getPos())));
+            boss.refreshPositionAndAngles(free.x, free.y, free.z, boss.getYaw(), boss.getPitch());
+            CoppercaDisplays.particle(world, ParticleTypes.CLOUD, free.x, free.y + 1, free.z, 12, 0.3, 0.6, 0.3, 0.03);
         }
         if (phase == Phase.TWO && --fight.blade <= 0) {
             IllusionerBlade.start(world, boss, arena);
@@ -631,6 +648,19 @@ public class IllusionerBoss {
                 fight.snowballs = SNOWBALLS;
             }
         }
+    }
+
+    // Arms raised, casting, for a moment (clients show it while a spell is set).
+    private static void cast(MobEntity boss, Fight fight) {
+        if (boss instanceof SpellcastingIllagerEntity) {
+            boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 1); // 1: the summoning spell's grey-blue
+            fight.castEnd = fight.age + CAST_TICKS;
+        }
+    }
+
+    // An ice hand's or the ice blade's damage: exact, through armour, enchantments and shields (data damage_type + minecraft tags).
+    static DamageSource frost(ServerWorld world, String type) {
+        return new DamageSource(world.getRegistryManager().getOrThrow(RegistryKeys.DAMAGE_TYPE).getOrThrow(RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Structuresexpanded.id(type))));
     }
 
     private static Phase phaseFor(MobEntity boss) {
