@@ -8,11 +8,13 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
+import fourfootnothing.structuresexpanded.item.SnowPiercer;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.minecraft.component.DataComponentTypes;
@@ -90,7 +92,12 @@ public class StructureBossDrops {
                     new Drop(Items.TNT_MINECART, 1, 1), new Drop(Items.TNT_MINECART, 1, 1)), // minecarts don't stack: two drops
                     List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null),
             WitheredBoss.TAG, new Loot(List.of(new Drop(Items.NETHERITE_SCRAP, 0, 3), new Drop(Items.WITHER_SKELETON_SKULL, 1, 1),
-                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(), null) // + 10-20 levels of XP (WitheredBoss)
+                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(), null), // + 10-20 levels of XP (WitheredBoss)
+            IllusionerBoss.TAG, new Loot(List.of( // + 100 levels of XP (IllusionerBoss)
+                    new Drop(Items.ICE, 20, 64), new Drop(Items.PACKED_ICE, 20, 64), new Drop(Items.BLUE_ICE, 20, 64), new Drop(Items.SNOWBALL, 8, 16),
+                    new Drop(Items.SNOW_BLOCK, 8, 16), new Drop(Items.LAPIS_LAZULI, 16, 32), new Drop(Items.DIAMOND, 8, 16)),
+                    List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1), new Books(Enchantments.FROST_WALKER, 2, 1, 1)),
+                    SnowPiercer.STACK)
     );
 
     // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.
@@ -123,10 +130,11 @@ public class StructureBossDrops {
         return shown;
     }
 
-    // True if the mob is a structure boss (its loot was dropped here instead). The Pupil's loot comes later, out of its ice cube (PupilDeath).
+    // True if the mob is a structure boss (its loot was dropped here instead). The Pupil's and The Illusioner's loot comes later,
+    // out of their ice cube (PupilDeath).
     public static boolean drop(ServerWorld world, MobEntity mob) {
         StructureBosses.Spec spec = StructureBosses.spec(mob);
-        if (spec == StructureBosses.PUPIL) {
+        if (spec == StructureBosses.PUPIL || spec == StructureBosses.ILLUSIONER) {
             return true;
         }
         List<ItemStack> stacks = spec == null ? null : stacks(world, spec.tag());

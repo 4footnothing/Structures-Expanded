@@ -15,7 +15,8 @@ public record CoppercaMusicPayload(int boss, int temple, int structure, int pig)
     public static final int ON = 2;
 
     public static final int NONE = 0, CAMP_1 = 1, CAMP_2 = 2, CAMP_3 = 3, CAMP_VICTORY = 4, GOLEM_1 = 5, GOLEM_2 = 6, GOLEM_VICTORY = 7,
-            PUPIL_1 = 8, PUPIL_2 = 9, PUPIL_3 = 10, ILLAGOSSA_1 = 11, ILLAGOSSA_2 = 12, ILLAGOSSA_3 = 13, ILLAGOSSA_4 = 14;
+            PUPIL_1 = 8, PUPIL_2 = 9, PUPIL_3 = 10, ILLAGOSSA_1 = 11, ILLAGOSSA_2 = 12, ILLAGOSSA_3 = 13, ILLAGOSSA_4 = 14,
+            ILLUSIONER_1 = 15, ILLUSIONER_2 = 16, ILLUSIONER_3 = 17, ILLUSIONER_4 = 18, ILLUSIONER_5 = 19; // ILLUSIONER_1 + phase - 1
 
     public static final CustomPayload.Id<CoppercaMusicPayload> ID = new CustomPayload.Id<>(Identifier.of("structuresexpanded", "copperca_music"));
 

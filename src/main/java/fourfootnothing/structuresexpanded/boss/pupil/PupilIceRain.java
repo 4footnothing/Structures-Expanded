@@ -26,7 +26,7 @@ import java.util.UUID;
 
 // Phases 2-3 of the Illusioner's Pupil, every 10s (like Copperca's falling rods): pale lines rise on the 8 blocks around each
 // player (their own block is safe), 3s later ice blocks drop down them (damage + Slowness I).
-final class PupilIceRain {
+public final class PupilIceRain {
 
     private static final int WARN_TICKS = 60;
     private static final double DROP_HEIGHT = 8, FALL_SPEED = 1.2, HIT_RADIUS = 0.6;
@@ -62,7 +62,7 @@ final class PupilIceRain {
     private static final List<Drop> DROPS = new ArrayList<>();
 
     static void start(ServerWorld world, LivingEntity pupil, PupilArena arena) {
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 4)) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, arena.radius + 4)) {
             Drop drop = new Drop(world, pupil.getUuid());
             BlockPos centre = player.getBlockPos();
             for (int dx = -1; dx <= 1; dx++) {
@@ -76,6 +76,13 @@ final class PupilIceRain {
             DROPS.add(drop);
             CoppercaDisplays.playSound(world, player.getPos(), "minecraft:block.powder_snow.place", 1.5F, 0.6F);
         }
+    }
+
+    // Ice drops on these floor spots (the Illusioner's hail), each with its own warning line.
+    public static void rain(ServerWorld world, LivingEntity owner, List<Vec3d> floors) {
+        Drop drop = new Drop(world, owner.getUuid());
+        floors.forEach(floor -> drop.columns.add(new Column(floor)));
+        DROPS.add(drop);
     }
 
     static void tick(ServerWorld world) {
@@ -127,7 +134,7 @@ final class PupilIceRain {
         }
     }
 
-    static void clear(ServerWorld world, UUID pupil) {
+    public static void clear(ServerWorld world, UUID pupil) {
         DROPS.removeIf(drop -> {
             if (drop.world == world && drop.pupil.equals(pupil)) {
                 drop.columns.forEach(column -> CoppercaDisplays.discard(world, column.block));

@@ -30,7 +30,8 @@ class StructureBookEntries {
             new Entry("Stray Dungeon", Items.STRAY_SPAWN_EGG, "dungeon/dungeon_stray", BARRELS, "Strays"));
 
     static final List<Entry> MONUMENTS = List.of(
-            new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Degradation Arrows, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"));
+            new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Degradation Arrows, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"),
+            new Entry("Ice Spire", Items.PACKED_ICE, "ice_spire", "Mob Drops, Snow Piercer, Frostspark III Book, Featherweight Book, Frost Walker II Book", "The Illusioner (Boss), Illusioner's Cult Evokers"));
 
     static final List<Entry> OUTPOSTS = List.of(
             new Entry("Illager Camp", Items.CROSSBOW, "outpost/illager_camp", "Chests, Barrels, Mob Drops, Trading, The Blade of Alexnoseder, Deflection Book, Blast Protection V Book", "Alexnoseder The Great (Boss), Raverphalas (Boss), Pillagers, Vindicators, Allays, Slimes, Donkeys, Villagers, Wandering Traders"),

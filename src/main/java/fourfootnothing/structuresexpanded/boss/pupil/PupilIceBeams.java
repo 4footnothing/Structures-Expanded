@@ -35,7 +35,7 @@ import java.util.UUID;
 // Icicles grow out from the caster, thinner the further they reach: blue ice, then packed ice, then ice at the tip.
 // Both are locked once aimed, so they can be dodged; they stop at the first block (ice spikes give cover). The Pupil's freeze
 // whoever they hit for 1s; clones fire weak ones that don't.
-final class PupilIceBeams {
+public final class PupilIceBeams {
 
     private static final int BEAM_WARN = 30, BANNER_WARN = 40, BANNER_RISE = 20, FIRE_TICKS = 14, SHRINK = 4, BANNER_RETURN = 15;
     private static final int LOCK_TICKS = 15; // the banner stops following its target this long before it fires
@@ -92,7 +92,7 @@ final class PupilIceBeams {
     private static final List<Beam> BEAMS = new ArrayList<>();
 
     // A thin icicle from the caster's eyes at the player (the Pupil freezes, clones don't).
-    static void beam(ServerWorld world, MobEntity caster, ServerPlayerEntity target, float damage, boolean freezes) {
+    public static void beam(ServerWorld world, MobEntity caster, ServerPlayerEntity target, float damage, boolean freezes) {
         Beam beam = new Beam(world, caster.getUuid(), damage, freezes ? FREEZE_TICKS : 0, false);
         aim(beam, caster.getEyePos(), target);
         BEAMS.add(beam);
@@ -279,7 +279,7 @@ final class PupilIceBeams {
     }
 
     // A fight is over: its beams stop now (banner back on its head).
-    static void clear(ServerWorld world, UUID caster) {
+    public static void clear(ServerWorld world, UUID caster) {
         BEAMS.removeIf(beam -> {
             if (beam.world == world && beam.caster.equals(caster)) {
                 end(world, beam, world.getEntity(caster) instanceof MobEntity mob && mob.isAlive() ? mob : null);

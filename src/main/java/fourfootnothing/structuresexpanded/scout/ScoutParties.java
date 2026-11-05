@@ -71,7 +71,8 @@ import java.util.Set;
 public class ScoutParties {
 
     public static final String TAG = "scout_party";
-    private static final String ALEXNOSEDER_TAG = "scout_alexnoseder", ILLUSIONER_TAG = "scout_illusioner";
+    private static final String ALEXNOSEDER_TAG = "scout_alexnoseder";
+    public static final String ILLUSIONER_TAG = "scout_illusioner";
     private static final String GROUP_PREFIX = "scout_group_"; // + a random id shared by one party (wolves and strays included)
     private static final String ARROW_PREFIX = "scout_arrows_"; // + its arrows' damage (vanilla 2)
     private static final String HANDLER_TAG = "scout_handler";  // the vindicator holding the wolves
@@ -300,7 +301,7 @@ public class ScoutParties {
         }
     }
 
-    static String newGroup(ServerWorld world) {
+    public static String newGroup(ServerWorld world) {
         return GROUP_PREFIX + Integer.toHexString(world.getRandom().nextInt());
     }
 

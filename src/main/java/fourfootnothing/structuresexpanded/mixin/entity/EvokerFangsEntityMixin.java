@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EvokerFangsEntity.class)
 public abstract class EvokerFangsEntityMixin {
 
-    // The moment a fang comes up (server: it tells clients to play the bite once): the Illusioner's Pupil's also shoot a snowball.
+    // The moment a fang comes up (server: it tells clients to play the bite once): the Pupil's and The Illusioner's also shoot a snowball.
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;sendEntityStatus(Lnet/minecraft/entity/Entity;B)V"))
     private void structuresexpanded$pupilSnowball(CallbackInfo ci) {
         PupilFangSnowballs.onRise((EvokerFangsEntity) (Object) this);

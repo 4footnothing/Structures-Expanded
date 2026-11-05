@@ -7,6 +7,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
@@ -28,39 +29,55 @@ import java.util.List;
 
 // The Illusioner's Pupil's arena: an ice circle (radius 20) around the snow tower at the floor of its room, and the tower's roof
 // above that floor, taken down layer by layer at the start and built back at the end. Summoned outside a tower: just the circle.
+// The Illusioner's ice spire uses it too (its own Kind: radius 40, its own floor pattern, the spire's ice in the floor layer kept).
 public final class PupilArena {
 
     static final int RADIUS = 20;
     static final int CLEAR_HEIGHT = 10;    // ice above the circle (frozen water pillars) is cleared up to here
     static final int REACH = 10;           // players this close to the middle are lifted into the fight (PupilTriggerRing shows it)
-    private static final int REACH_BELOW = 64, ABOVE = 24; // reach / circle space below and above the circle
+    private static final int ABOVE = 24;   // circle space above the circle
     private static final int GUARD_MARGIN = 2;             // blocks around the tower that can't be broken either
     private static final int NO_TOWER_TRIGGER = 12;
     private static final double SPOT_STEP = 1.5, SPOT_ROOM = 0.8; // free spots: tried this far apart, with this much room each way
     private static final int SPOT_TURNS = 12;
     public static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/tower_snow"));
     private static final BlockState CIRCLE = Blocks.PACKED_ICE.getDefaultState(), RIM = Blocks.BLUE_ICE.getDefaultState();
+
+    // What an arena is like. saveFloor: the floor layer's own ice inside the circle is saved with the roof (the circle's removal
+    // takes every ice block there, so the structure's own come back with the roof). floor: the circle's block at each spot.
+    public record Kind(RegistryKey<Structure> structure, int radius, int reach, int reachBelow, boolean saveFloor, Floor floor) {
+    }
+
+    public interface Floor {
+        BlockState at(int dx, int dz, int ring, int radius);
+    }
+
+    public static final Kind PUPIL = new Kind(TOWER, RADIUS, REACH, 64, false, (dx, dz, ring, radius) -> ring == radius ? RIM : CIRCLE);
     private static final int REMOVE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS; // no drops, no popping buttons
     private static final int BUILD_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
     // A roof block taken down (saved on the Pupil until it's back, PupilBoss.HOME).
-    record Saved(BlockPos pos, BlockState state) {
-        static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public record Saved(BlockPos pos, BlockState state) {
+        public static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(Saved::pos),
                 BlockState.CODEC.fieldOf("state").forGetter(Saved::state)
         ).apply(instance, Saved::new));
     }
 
-    final ServerWorld world;
-    final Vec3d centre;   // the Pupil's spot
-    final int floorY;     // the circle's block layer = the room's floor
+    public final ServerWorld world;
+    public final Kind kind;
+    public final int radius;
+    public final Vec3d centre;   // the Pupil's spot
+    public final int floorY;     // the circle's block layer = the room's floor
     @Nullable
     final BlockBox tower; // the tower's pieces, null if summoned elsewhere
     final List<Saved> roof; // bottom layer first
     private int removed, built; // roof blocks taken down (intro) / built back (end) so far
 
-    private PupilArena(ServerWorld world, BlockPos home, @Nullable BlockBox tower, List<Saved> roof) {
+    private PupilArena(ServerWorld world, Kind kind, BlockPos home, @Nullable BlockBox tower, List<Saved> roof) {
         this.world = world;
+        this.kind = kind;
+        this.radius = kind.radius();
         this.centre = Vec3d.ofBottomCenter(home);
         this.floorY = home.getY() - 1;
         this.tower = tower;
@@ -69,35 +86,51 @@ public final class PupilArena {
 
     // The arena around the Pupil's home; roof = what an earlier fight took down (or empty).
     static PupilArena of(ServerWorld world, BlockPos home, List<Saved> roof) {
-        StructureStart start = world.getStructureAccessor().getStructureContaining(home, entry -> entry.matchesKey(TOWER));
-        // the pieces' own box: getBoundingBox() is padded for terrain adaptation
-        BlockBox tower = start.hasChildren() ? BlockBox.encompass(start.getChildren().stream().map(StructurePiece::getBoundingBox).toList()).orElse(null) : null;
-        return new PupilArena(world, home, tower, new ArrayList<>(roof));
+        return of(world, PUPIL, home, roof);
     }
 
-    // Notes down every roof block above the room's floor (before taking it down).
-    void saveRoof() {
+    public static PupilArena of(ServerWorld world, Kind kind, BlockPos home, List<Saved> roof) {
+        StructureStart start = world.getStructureAccessor().getStructureContaining(home, entry -> entry.matchesKey(kind.structure()));
+        // the pieces' own box: getBoundingBox() is padded for terrain adaptation
+        BlockBox tower = start.hasChildren() ? BlockBox.encompass(start.getChildren().stream().map(StructurePiece::getBoundingBox).toList()).orElse(null) : null;
+        return new PupilArena(world, kind, home, tower, new ArrayList<>(roof));
+    }
+
+    public List<Saved> roof() {
+        return roof;
+    }
+
+    // Notes down every roof block above the room's floor (before taking it down), and with saveFloor the floor layer's own ice.
+    public void saveRoof() {
         if (tower == null || !roof.isEmpty()) {
             return;
         }
+        if (kind.saveFloor()) {
+            forDisc(pos -> {
+                BlockState state = world.getBlockState(pos);
+                if (isIce(state)) {
+                    roof.add(new Saved(pos.toImmutable(), state));
+                }
+            });
+        }
         for (BlockPos pos : BlockPos.iterate(tower.getMinX(), floorY + 1, tower.getMinZ(), tower.getMaxX(), tower.getMaxY(), tower.getMaxZ())) {
             BlockState state = world.getBlockState(pos);
-            if (!state.isAir() && !state.hasBlockEntity()) { // shortcut: block entities (none in the tower's roof) would lose their contents
+            if (!state.isAir() && !(world.getBlockEntity(pos) instanceof Inventory)) { // shortcut: containers (none in either roof) would lose their items; banners come back plain
                 roof.add(new Saved(pos.toImmutable(), state));
             }
         }
         roof.sort(Comparator.comparingInt(saved -> saved.pos().getY())); // bottom layer first
     }
 
-    Box box() {
-        return new Box(centre, centre).expand(RADIUS + 10, 48, RADIUS + 10);
+    public Box box() {
+        return new Box(centre, centre).expand(radius + 10, 48, radius + 10);
     }
 
-    Vec3d surface(double x, double z) {
+    public Vec3d surface(double x, double z) {
         return new Vec3d(x, floorY + 1, z);
     }
 
-    double horizontalDistance(Vec3d pos) {
+    public double horizontalDistance(Vec3d pos) {
         return Math.hypot(pos.x - centre.x, pos.z - centre.z);
     }
 
@@ -112,29 +145,29 @@ public final class PupilArena {
     }
 
     // Close enough to the tower to be lifted into the fight.
-    boolean inReach(ServerPlayerEntity player) {
+    public boolean inReach(ServerPlayerEntity player) {
         double y = player.getY();
-        return horizontalDistance(player.getPos()) <= REACH && y >= floorY - REACH_BELOW && y <= floorY + ABOVE;
+        return horizontalDistance(player.getPos()) <= kind.reach() && y >= floorY - kind.reachBelow() && y <= floorY + ABOVE;
     }
 
     // On the circle (or in the air above it); anywhere else, a player in the fight has left it.
-    boolean onCircle(Vec3d pos) {
-        return horizontalDistance(pos) <= RADIUS + 1.5 && pos.y >= floorY - 1.5 && pos.y <= floorY + ABOVE;
+    public boolean onCircle(Vec3d pos) {
+        return horizontalDistance(pos) <= radius + 1.5 && pos.y >= floorY - 1.5 && pos.y <= floorY + ABOVE;
     }
 
     // The tower and the circle's space: players can't break, build on or blow up these blocks while the Pupil lives.
-    boolean guards(BlockPos pos) {
+    public boolean guards(BlockPos pos) {
         if (tower != null && tower.expand(GUARD_MARGIN).contains(pos)) {
             return true;
         }
-        return pos.getY() >= floorY - 1 && pos.getY() <= floorY + ABOVE && horizontalDistance(Vec3d.ofCenter(pos)) <= RADIUS + 1;
+        return pos.getY() >= floorY - 1 && pos.getY() <= floorY + ABOVE && horizontalDistance(Vec3d.ofCenter(pos)) <= radius + 1;
     }
 
     // A free spot on the circle next to the Pupil, towards the given point, or the nearest free one around it (ice spikes stand on the circle).
-    Vec3d towerSpot(Vec3d towards, double distance) {
+    public Vec3d towerSpot(Vec3d towards, double distance) {
         Vec3d away = new Vec3d(towards.x - centre.x, 0, towards.z - centre.z);
         double facing = away.lengthSquared() < 0.01 ? 0 : Math.atan2(away.z, away.x);
-        for (double out = distance; out <= RADIUS - 2; out += SPOT_STEP) {
+        for (double out = distance; out <= radius - 2; out += SPOT_STEP) {
             for (int turn = 0; turn < SPOT_TURNS; turn++) {
                 double angle = facing + (turn % 2 == 0 ? 1 : -1) * ((turn + 1) / 2) * 2 * Math.PI / SPOT_TURNS;
                 Vec3d spot = surface(centre.x + Math.cos(angle) * out, centre.z + Math.sin(angle) * out);
@@ -152,11 +185,12 @@ public final class PupilArena {
                 && !world.getBlockState(BlockPos.ofFloored(spot).down()).isAir();
     }
 
-    // Ring r of the circle (blocks with r - 1 < distance <= r), only where there's air. The outer ring is blue ice.
-    void placeRing(int ring) {
+    // Ring r of the circle (blocks with r - 1 < distance <= r), only where there's air, in the kind's floor pattern.
+    public void placeRing(int ring) {
+        int cx = (int) Math.floor(centre.x), cz = (int) Math.floor(centre.z);
         forRing(ring, pos -> {
             if (world.getBlockState(pos).isAir()) {
-                world.setBlockState(pos, ring == RADIUS ? RIM : CIRCLE);
+                world.setBlockState(pos, kind.floor().at(pos.getX() - cx, pos.getZ() - cz, ring, radius));
                 if (world.getRandom().nextInt(4) == 0) {
                     CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 1, 0.3, 0.1, 0.3, 0.02);
                 }
@@ -165,7 +199,7 @@ public final class PupilArena {
     }
 
     // Removes ring r of the circle and any ice above it (frozen pillars). Only ice goes, so the tower and trees stay.
-    void removeRing(int ring) {
+    public void removeRing(int ring) {
         BlockStateParticleEffect bits = new BlockStateParticleEffect(ParticleTypes.BLOCK, CIRCLE);
         forRing(ring, floor -> {
             for (int dy = 0; dy <= CLEAR_HEIGHT; dy++) {
@@ -183,8 +217,15 @@ public final class PupilArena {
         });
     }
 
-    static boolean isIce(BlockState state) {
+    public static boolean isIce(BlockState state) {
         return state.isOf(Blocks.PACKED_ICE) || state.isOf(Blocks.BLUE_ICE) || state.isOf(Blocks.ICE);
+    }
+
+    private void forDisc(java.util.function.Consumer<BlockPos> action) {
+        action.accept(new BlockPos((int) Math.floor(centre.x), floorY, (int) Math.floor(centre.z)));
+        for (int ring = 1; ring <= radius; ring++) {
+            forRing(ring, action);
+        }
     }
 
     private void forRing(int ring, java.util.function.Consumer<BlockPos> action) {
@@ -197,6 +238,19 @@ public final class PupilArena {
                 }
             }
         }
+    }
+
+    // The whole roof at once (the floor layer's saved ice stays); returns what was taken down.
+    public List<Saved> removeRoof() {
+        List<Saved> taken = new ArrayList<>();
+        for (Saved saved : roof) {
+            if (saved.pos().getY() > floorY) {
+                world.setBlockState(saved.pos(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS);
+                taken.add(saved);
+            }
+        }
+        removed = roof.size();
+        return taken;
     }
 
     // Takes down the next roof layer (bottom up). False once the roof is gone.
@@ -218,7 +272,7 @@ public final class PupilArena {
     }
 
     // Builds the next roof layer back (bottom up). False once the roof is whole.
-    boolean buildRoofLayer() {
+    public boolean buildRoofLayer() {
         if (built >= roof.size()) {
             return false;
         }
@@ -232,8 +286,8 @@ public final class PupilArena {
     }
 
     // Everything back at once: circle and pillars gone, roof whole (reset, server stop).
-    void restoreNow() {
-        for (int ring = RADIUS; ring >= 1; ring--) {
+    public void restoreNow() {
+        for (int ring = radius; ring >= 1; ring--) {
             removeRing(ring);
         }
         roof.forEach(this::place);

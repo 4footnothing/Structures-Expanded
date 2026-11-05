@@ -6,6 +6,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTempleRestore;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import net.minecraft.entity.Entity;
@@ -34,7 +35,8 @@ public class BossSummons {
             new Home(NetherCageBosses.PIGSPEARE_TAG, NetherCageBosses.CAGE, "Nether Cage"),
             new Home(NetherCageBosses.PIGTICUS_TAG, NetherCageBosses.CAGE, "Nether Cage"),
             new Home(PupilBoss.TAG, PupilArena.TOWER, "Snow Tower"),
-            new Home(IllagossaBoss.TAG, IllagossaBoss.SHIP, "Illager Airship"));
+            new Home(IllagossaBoss.TAG, IllagossaBoss.SHIP, "Illager Airship"),
+            new Home(IllusionerBoss.TAG, IllusionerBoss.SPIRE, "Ice Spire"));
 
     // Called by /summon before the entity is added: throws (the command fails with this message) outside a cleared home structure.
     public static void check(ServerWorld world, Entity entity) throws CommandSyntaxException {

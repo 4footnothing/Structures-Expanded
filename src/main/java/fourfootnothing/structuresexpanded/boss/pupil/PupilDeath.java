@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss.pupil;
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -23,37 +24,48 @@ import java.util.UUID;
 // The Illusioner's Pupil dies: everyone on the circle is pulled back onto the tower and kept there, an ice cube rises from the middle and draws
 // the circle in ring by ring until it's gone, then bursts into the loot (next to the nearest player) and 50 levels of XP,
 // and the tower's roof builds itself back layer by layer.
-final class PupilDeath {
+public final class PupilDeath {
 
     private static final int PULL_END = 30, RISE_TICKS = 30, RING_TICKS = 2, SHAKE_TICKS = 20, REBUILD_DELAY = 20, LAYER_TICKS = 2;
     private static final float CUBE_START = 1F, CUBE_END = 3.2F;
     private static final double CUBE_HEIGHT = 3, LOOT_DISTANCE = 2.5, PULL_DISTANCE = 3;
     private static final int XP = 5345; // level 0 -> 50
+    private static final BlockState CUBE = Blocks.ICE.getDefaultState();
 
     private static final class Ending {
         final ServerWorld world;
         final PupilArena arena;
         final String tag;
+        final BlockState block; // the cube
+        final int xp;
         int age;
-        int ring = PupilArena.RADIUS;
+        int ring;
         UUID cube;
         int burstAt = -1, layerAt = -1;
 
-        Ending(ServerWorld world, PupilArena arena, String tag) {
+        Ending(ServerWorld world, PupilArena arena, String tag, BlockState block, int xp) {
             this.world = world;
             this.arena = arena;
             this.tag = tag;
+            this.block = block;
+            this.xp = xp;
+            this.ring = arena.radius;
         }
     }
 
     private static final List<Ending> ENDINGS = new ArrayList<>();
 
     static void start(ServerWorld world, PupilArena arena, String tag) {
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 24)) {
+        start(world, arena, tag, CUBE, XP, "minecraft:entity.evoker.death");
+    }
+
+    // block: what the cube is made of; xp: points dropped with the loot.
+    public static void start(ServerWorld world, PupilArena arena, String tag, BlockState block, int xp, String deathSound) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, arena.radius + 24)) {
             pullIn(player, arena);
         }
-        CoppercaDisplays.playSound(world, arena.centre, "minecraft:entity.evoker.death", 3F, 0.6F);
-        ENDINGS.add(new Ending(world, arena, tag));
+        CoppercaDisplays.playSound(world, arena.centre, deathSound, 3F, 0.6F);
+        ENDINGS.add(new Ending(world, arena, tag, block, xp));
     }
 
     private static void pullIn(ServerPlayerEntity player, PupilArena arena) {
@@ -63,7 +75,7 @@ final class PupilDeath {
 
     // Until the circle is gone, anyone walking back out onto it is pulled in again.
     private static void keepIn(ServerWorld world, PupilArena arena) {
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 24)) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, arena.radius + 24)) {
             if (!PupilPull.isPulled(player) && arena.onCircle(player.getPos()) && arena.horizontalDistance(player.getPos()) > PULL_DISTANCE + 1) {
                 pullIn(player, arena);
             }
@@ -81,7 +93,7 @@ final class PupilDeath {
     }
 
     // Server stopping: skip to the end (circle gone, roof back) so the tower isn't left open.
-    static void finishAll() {
+    public static void finishAll() {
         ENDINGS.forEach(ending -> {
             CoppercaDisplays.discard(ending.world, ending.cube);
             ending.arena.restoreNow();
@@ -97,7 +109,7 @@ final class PupilDeath {
             keepIn(world, arena);
         }
         if (age == PULL_END) {
-            ending.cube = CoppercaDisplays.summonBlock(world, bottom, Blocks.ICE.getDefaultState(), PupilBoss.FX_TAG, cubeTransform(CUBE_START, 0), 1);
+            ending.cube = CoppercaDisplays.summonBlock(world, bottom, ending.block, PupilBoss.FX_TAG, cubeTransform(CUBE_START, 0), 1);
             CoppercaDisplays.animate(world, ending.cube, cubeTransform(CUBE_START, CUBE_HEIGHT), RISE_TICKS);
             CoppercaDisplays.playSound(world, bottom, "minecraft:block.beacon.activate", 2F, 0.6F);
         }
@@ -132,10 +144,10 @@ final class PupilDeath {
             Vec3d from = arena.surface(arena.centre.x + Math.cos(angle) * ring, arena.centre.z + Math.sin(angle) * ring);
             CoppercaDisplays.line(world, ParticleTypes.SNOWFLAKE, from, cube, 1.2);
         }
-        float size = CUBE_START + (CUBE_END - CUBE_START) * (PupilArena.RADIUS - ring + 1) / PupilArena.RADIUS;
+        float size = CUBE_START + (CUBE_END - CUBE_START) * (arena.radius - ring + 1) / arena.radius;
         CoppercaDisplays.animate(world, ending.cube, cubeTransform(size, CUBE_HEIGHT), RING_TICKS);
         if (ring % 2 == 0) {
-            CoppercaDisplays.playSound(world, cube, "minecraft:block.glass.break", 1.2F, 0.6F + (PupilArena.RADIUS - ring) * 0.05F);
+            CoppercaDisplays.playSound(world, cube, "minecraft:block.glass.break", 1.2F, 0.6F + (arena.radius - ring) * 0.05F);
         }
     }
 
@@ -144,19 +156,23 @@ final class PupilDeath {
         CoppercaDisplays.discard(world, ending.cube);
         ending.cube = null;
         CoppercaDisplays.particle(world, ParticleTypes.EXPLOSION_EMITTER, cube.x, cube.y, cube.z, 1, 0, 0, 0, 0);
-        CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.ICE.getDefaultState()), cube.x, cube.y, cube.z, 80, 1.2, 1.2, 1.2, 0.3);
+        CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, ending.block), cube.x, cube.y, cube.z, 80, 1.2, 1.2, 1.2, 0.3);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, cube.x, cube.y, cube.z, 80, 1.5, 1.5, 1.5, 0.2);
         CoppercaDisplays.playSound(world, cube, "minecraft:entity.generic.explode", 2.5F, 0.8F);
         CoppercaDisplays.playSound(world, cube, "minecraft:block.glass.break", 2.5F, 0.5F);
         CoppercaDisplays.playSound(world, cube, "minecraft:ui.toast.challenge_complete", 1F, 1F);
-        ServerPlayerEntity nearest = StructureBosses.nearestFighter(world, cube, PupilArena.RADIUS + 24);
+        ServerPlayerEntity nearest = StructureBosses.nearestFighter(world, cube, ending.arena.radius + 24);
         Vec3d drop = nearest == null ? cube : ending.arena.towerSpot(nearest.getPos(), Math.max(0.5, ending.arena.horizontalDistance(nearest.getPos()) - LOOT_DISTANCE))
                 .add(0, 0.5, 0);
-        drop(world, ending.tag, drop);
+        drop(world, ending.tag, drop, ending.xp);
     }
 
     // The Pupil's loot + XP at a spot (doMobLoot applies, like a normal death).
     static void drop(ServerWorld world, String tag, Vec3d at) {
+        drop(world, tag, at, XP);
+    }
+
+    public static void drop(ServerWorld world, String tag, Vec3d at, int xp) {
         List<ItemStack> loot = StructureBossDrops.stacks(world, tag);
         if (loot == null || !world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
             return;
@@ -167,7 +183,7 @@ final class PupilDeath {
             item.setToDefaultPickupDelay();
             world.spawnEntity(item);
         }
-        ExperienceOrbEntity.spawn(world, at, XP);
+        ExperienceOrbEntity.spawn(world, at, xp);
     }
 
     // A cube over the circle's middle with its centre height blocks above the floor.
