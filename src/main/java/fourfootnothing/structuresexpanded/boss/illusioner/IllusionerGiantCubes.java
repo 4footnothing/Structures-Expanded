@@ -23,12 +23,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Phases 2-3: 10 giant ice cubes join an orbit round the arena one by one (like Copperca's guards loading up), then slam down one
+// Phases 2-3: 10 giant ice cubes join an orbit round the arena one by one (ice gathers from all round, then each spins up out of it
+// with a flash), then slam down one
 // by one on players (a ring shows where), popping the floor round them. Phase 3: each bursts into small cubes flying out.
 // All 10 gone: they come back one by one. Phase 4 breaks the orbit (IllusionerArms takes their places on the rim).
 final class IllusionerGiantCubes {
 
     static final int COUNT = 10;
+    private static final int GATHER = 12, GROW = 10; // ticks: ice gathering before a cube appears, the cube growing
     private static final int JOIN = 20, WAIT = 40, FIRE = 16, REST = 100; // ticks: between joins, before the first shot, between shots, after the last
     private static final double ORBIT_OUT = 5, HEIGHT = 9, SPIN = 0.012, GRAVITY = 0.06;
     private static final float SIZE = 3F, SHARD_SIZE = 0.8F, DAMAGE = 10, SHARD_DAMAGE = 4;
@@ -61,12 +63,15 @@ final class IllusionerGiantCubes {
             return;
         }
         int joined = ring.fired + ring.cubes.size();
-        if (joined < COUNT && ring.age % JOIN == 0) { // the next one joins the orbit
+        if (joined < COUNT && ring.age % JOIN >= JOIN - GATHER) { // ice gathers where the next one appears
+            gather(world, spot(arena, ring, ring.cubes.size()), (ring.age % JOIN - (JOIN - GATHER)) / (double) GATHER);
+        }
+        if (joined < COUNT && ring.age % JOIN == 0 && ring.age > 0) { // the next one spins up out of it and joins the orbit
             Vec3d at = spot(arena, ring, ring.cubes.size());
-            ring.cubes.add(BossProjectiles.summonBlock(world, at, STATES[ring.cubes.size() % 2], SIZE));
-            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 40, 1.5, 1.5, 1.5, 0.1);
-            CoppercaDisplays.playSound(world, at, "minecraft:block.glass.place", 3F, 0.5F);
-            CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.mirror_move", 2F, 0.6F);
+            UUID cube = BossProjectiles.summonBlock(world, at, STATES[ring.cubes.size() % 2], 0.1F);
+            CoppercaDisplays.animate(world, cube, BossProjectiles.spinTransform(SIZE, (float) Math.PI * 2, true), GROW);
+            ring.cubes.add(cube);
+            flash(world, at);
         }
         if (ring.age % 2 == 0) {
             for (int i = 0; i < ring.cubes.size(); i++) {
@@ -127,6 +132,31 @@ final class IllusionerGiantCubes {
                     (w, player, impact) -> player.damage(w, source(w, owner), SHARD_DAMAGE),
                     (w, impact) -> CoppercaDisplays.particle(w, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[1]), impact.x, impact.y + 0.2, impact.z, 12, 0.3, 0.2, 0.3, 0.1));
         }
+    }
+
+    // Ice drawn in from all round to a point (progress 0 -> 1: closer and denser).
+    static void gather(ServerWorld world, Vec3d at, double progress) {
+        Random random = world.getRandom();
+        double reach = 6 - progress * 4;
+        for (int i = 0; i < 8; i++) {
+            Vec3d dir = new Vec3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+            Vec3d from = at.add(dir.multiply(reach));
+            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, from.x, from.y, from.z, 0, -dir.x, -dir.y, -dir.z, 0.35);
+            CoppercaDisplays.particle(world, WARN, from.x, from.y, from.z);
+        }
+        if (progress == 0) {
+            CoppercaDisplays.playSound(world, at, "minecraft:block.amethyst_block.resonate", 2.5F, 0.5F);
+        }
+    }
+
+    // A cube appearing: a burst of light and frost.
+    static void flash(ServerWorld world, Vec3d at) {
+        CoppercaDisplays.particle(world, ParticleTypes.END_ROD, at.x, at.y, at.z, 30, 0.2, 0.2, 0.2, 0.25);
+        CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 50, 0.4, 0.4, 0.4, 0.3);
+        CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[0]), at.x, at.y, at.z, 30, 1, 1, 1, 0.2);
+        CoppercaDisplays.playSound(world, at, "minecraft:block.glass.place", 3F, 0.5F);
+        CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.mirror_move", 2.5F, 0.6F);
+        CoppercaDisplays.playSound(world, at, "minecraft:block.amethyst_block.chime", 3F, 0.6F);
     }
 
     static DamageSource source(ServerWorld world, UUID owner) {

@@ -4,7 +4,6 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
-import fourfootnothing.structuresexpanded.scout.ScoutEvoker;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -18,8 +17,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
-// Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phases 3 and 5): its banner, strays instead
-// of vexes (ScoutEvoker), all in one scout group so they don't fight each other. Kept on the circle; gone when the fight ends.
+// Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phases 3 and 5): its banner, vanilla vexes
+// (no strays), all in one scout group so they don't fight each other. Kept on the circle, frozen during its phase changes; gone (with
+// their vexes) when the fight ends.
 final class IllusionerMinions {
 
     static final String TAG = "illusioner_minion";
@@ -41,7 +41,6 @@ final class IllusionerMinions {
             evoker.addCommandTag(TAG);
             evoker.addCommandTag(fight.group);
             evoker.addCommandTag(ScoutParties.ILLUSIONER_TAG);
-            evoker.addCommandTag(ScoutEvoker.TAG);
             ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), JsonParser.parseString(ScoutParties.ILLUSIONER_BANNER)).result()
                     .ifPresent(banner -> evoker.equipStack(EquipmentSlot.HEAD, banner));
             evoker.setTarget(IllusionerBoss.target(world, evoker, fight));
@@ -63,7 +62,19 @@ final class IllusionerMinions {
         }
     }
 
+    // Its phase changes: everything of its group stands still (and moves again after).
+    static void pause(ServerWorld world, IllusionerBoss.Fight fight, boolean paused) {
+        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, fight.arena.box().expand(0, 200, 0), mob -> mob.isAlive() && mob.getCommandTags().contains(fight.group))) {
+            mob.setAiDisabled(paused);
+            if (paused) {
+                mob.getNavigation().stop();
+                mob.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
+            }
+        }
+    }
+
     static void clear(ServerWorld world, IllusionerBoss.Fight fight) {
+        world.getEntitiesByClass(net.minecraft.entity.mob.VexEntity.class, fight.arena.box().expand(0, 200, 0), vex -> true).forEach(net.minecraft.entity.Entity::discard);
         world.getEntitiesByClass(MobEntity.class, fight.arena.box().expand(0, 200, 0), mob -> mob.getCommandTags().contains(fight.group))
                 .forEach(mob -> {
                     CoppercaDisplays.particle(world, ParticleTypes.CLOUD, mob.getX(), mob.getY() + 1, mob.getZ(), 10, 0.3, 0.6, 0.3, 0.03);

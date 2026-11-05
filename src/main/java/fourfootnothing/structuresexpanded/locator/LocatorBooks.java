@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
 // item, not its name, so a renamed book can't pass for one.
 // The search replays structure placement (StructureMap.locate) ring by ring outwards on a background thread, so the server never stalls.
 // Fast Structure Search setting: each ring is checked on several threads and checked spots are remembered until the server stops.
-// All 8 are in the creative Tools & Utilities tab.
+// All 9 are in the creative Tools & Utilities tab.
 public class LocatorBooks {
 
     // id: its item and crafting recipe (data/structuresexpanded/recipe/<id>.json).
@@ -69,7 +69,8 @@ public class LocatorBooks {
             book(Text.empty().append(Text.literal("Skeleton ").formatted(Formatting.RED)).append(Text.literal("Skull Locator").formatted(Formatting.DARK_AQUA)),
                     "skeleton_skull_only", "No skeleton skull found nearby.", "skeleton_skull_locator"),
             book(Text.literal("Villager Compound Locator").formatted(Formatting.GOLD), "villager_compound_only", "No villager compound found nearby.", "villager_compound_locator"),
-            book(Text.literal("Witches Tree Locator").formatted(Formatting.GREEN), "witches_tree_only", "No witches tree found nearby.", "witches_tree_locator")
+            book(Text.literal("Witches Tree Locator").formatted(Formatting.GREEN), "witches_tree_only", "No witches tree found nearby.", "witches_tree_locator"),
+            book(Text.literal("Ice Spire Locator").formatted(Formatting.AQUA, Formatting.BOLD), "ice_spire_only", "No ice spire found nearby.", "ice_spire_locator")
     );
 
     private static final int MAX_RADIUS = 8000; // blocks searched at most
