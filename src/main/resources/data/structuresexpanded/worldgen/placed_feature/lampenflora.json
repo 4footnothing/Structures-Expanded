@@ -3,7 +3,19 @@
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 2
+      "count": {
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": 2,
+            "weight": 3
+          },
+          {
+            "data": 1,
+            "weight": 2
+          }
+        ]
+      }
     },
     {
       "type": "minecraft:in_square"

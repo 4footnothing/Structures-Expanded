@@ -416,9 +416,9 @@ public class UtilityBookScreen extends GuideBookScreen {
         }
         pages.addAll(rowPages("TNT Miner Zombie", lootRows(registries, "entities/tnt_miner_zombie"),
                 "About 1 for every 7 miner zombies. Light the TNT on its back (flint and steel from behind, burning arrow, Fire Aspect) to blow it up."));
-        pages.addAll(rowPages("Mining Zombie", lootRows(registries, "entities/mining_zombie"),
+        pages.addAll(rowPages("Mineshaft Zombie", lootRows(registries, "entities/mineshaft_zombie"),
                 "Gold armoured zombies in mineshafts. Armour and sword drop like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
-        pages.addAll(rowPages("Mining Skeleton", lootRows(registries, "entities/mining_skeleton"),
+        pages.addAll(rowPages("Mineshaft Skeleton", lootRows(registries, "entities/mineshaft_skeleton"),
                 "Gold armoured skeletons in mineshafts. Armour drops like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
         pages.addAll(rowPages("Pillager", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 2%")),
                 new Row(List.of(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED)), Text.literal("Quick Charge IV: 20%"))),
