@@ -1,5 +1,5 @@
 {
-  "feature": "structuresexpanded:lampenflora_patch",
+  "feature": "structuresexpanded:moss_vines_patch",
   "placement": [
     {
       "type": "minecraft:count",
@@ -7,12 +7,12 @@
         "type": "minecraft:weighted_list",
         "distribution": [
           {
-            "data": 5,
-            "weight": 4
+            "data": 2,
+            "weight": 3
           },
           {
-            "data": 4,
-            "weight": 1
+            "data": 1,
+            "weight": 2
           }
         ]
       }
@@ -25,12 +25,17 @@
       "height": {
         "type": "minecraft:uniform",
         "min_inclusive": {
-          "above_bottom": 0
+          "absolute": 1
         },
         "max_inclusive": {
-          "absolute": 0
+          "absolute": 60
         }
       }
+    },
+    {
+      "type": "minecraft:surface_relative_threshold_filter",
+      "heightmap": "OCEAN_FLOOR_WG",
+      "max_inclusive": -6
     },
     {
       "type": "minecraft:environment_scan",

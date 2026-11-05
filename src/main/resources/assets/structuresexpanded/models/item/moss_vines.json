@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "structuresexpanded:block/lampenflora"
+    "layer0": "structuresexpanded:block/moss_vines"
   }
 }

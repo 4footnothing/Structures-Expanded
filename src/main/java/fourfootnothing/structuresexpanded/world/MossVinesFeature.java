@@ -19,13 +19,13 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 import java.util.ArrayList;
 import java.util.List;
 
-// A connected clump of 4-12 lampenflora faces: one on a floor or wall by the spot, then spread face to face the way bone meal spreads it.
-public class LampenfloraFeature extends Feature<DefaultFeatureConfig> {
+// A connected clump of 4-12 moss vine faces: one on a floor or wall by the spot, then spread face to face the way bone meal spreads it.
+public class MossVinesFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int MIN = 4, MAX = 12, START_TRIES = 16, SPREAD_TRIES = 6;
     private static final Direction[] FACES = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
-    public LampenfloraFeature() {
+    public MossVinesFeature() {
         super(DefaultFeatureConfig.CODEC);
     }
 
@@ -46,7 +46,7 @@ public class LampenfloraFeature extends Feature<DefaultFeatureConfig> {
         if (clump.isEmpty()) {
             return false;
         }
-        MultifaceGrower grower = ((GlowLichenBlock) ModBlocks.LAMPENFLORA).getGrower();
+        MultifaceGrower grower = ((GlowLichenBlock) ModBlocks.MOSS_VINES).getGrower();
         int wanted = MathHelper.nextBetween(random, MIN, MAX);
         for (int i = 0; i < wanted * SPREAD_TRIES && clump.size() < wanted; i++) {
             BlockPos from = clump.get(random.nextInt(clump.size()));
@@ -60,7 +60,7 @@ public class LampenfloraFeature extends Feature<DefaultFeatureConfig> {
         if (!state.isAir() || !MultifaceBlock.canGrowOn(world, pos, face)) {
             return false;
         }
-        world.setBlockState(pos, ModBlocks.LAMPENFLORA.getDefaultState().with(MultifaceBlock.getProperty(face), true), Block.NOTIFY_LISTENERS);
+        world.setBlockState(pos, ModBlocks.MOSS_VINES.getDefaultState().with(MultifaceBlock.getProperty(face), true), Block.NOTIFY_LISTENERS);
         return true;
     }
 }

@@ -63,7 +63,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
                 ModBlocks.LEPTOSPERMUM_GREEN, ModBlocks.LEPTOSPERMUM_WHITE, ModBlocks.LEPTOSPERMUM_PINK);
         // Lily pad flowers: pad and grey stems take whatever colour the game gives lily pads.
         BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT,
-                ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.ANTHRACOPHYLLUM, ModBlocks.LAMPENFLORA);
+                ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.ANTHRACOPHYLLUM, ModBlocks.MOSS_VINES);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
                 : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH);
         // Sparse leaves look and tint like the leaves they hang from.
