@@ -40,7 +40,7 @@ import java.util.stream.Stream;
 // Runs on its own thread (a search that finds nothing checks ~66k columns), the answer comes back in chat in vanilla's own words.
 public class LushCaveTops {
 
-    private static final String NAME = "structuresexpanded:lush_tops";
+    private static final String NAME = "structuresexpanded:lush_tops", SHORT_NAME = "lush_tops";
     private static final List<RegistryKey<Structure>> HOUSES = Stream.of("natures_followers/natures_followers_glow_berry", "natures_followers/natures_followers_apple")
             .map(path -> RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id(path))).toList();
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
@@ -52,8 +52,9 @@ public class LushCaveTops {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal("locate").requires(source -> source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("biome").then(CommandManager.literal(NAME)
-                                .executes(context -> locate(context.getSource()))))));
+                        .then(CommandManager.literal("biome")
+                                .then(CommandManager.literal(NAME).executes(context -> locate(context.getSource())))
+                                .then(CommandManager.literal(SHORT_NAME).executes(context -> locate(context.getSource())))))); // like plains for minecraft:plains
     }
 
     private static int locate(ServerCommandSource source) {
