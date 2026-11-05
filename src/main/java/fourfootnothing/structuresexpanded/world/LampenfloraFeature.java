@@ -4,7 +4,9 @@ import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.GlowLichenBlock;
 import net.minecraft.block.MultifaceBlock;
+import net.minecraft.block.MultifaceGrower;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -14,10 +16,13 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-// A patch of 4-12 lampenflora faces on the cave floor and walls around a spot (ceilings stay bare).
+import java.util.ArrayList;
+import java.util.List;
+
+// A connected clump of 4-12 lampenflora faces: one on a floor or wall by the spot, then spread face to face the way bone meal spreads it.
 public class LampenfloraFeature extends Feature<DefaultFeatureConfig> {
 
-    private static final int MIN = 4, MAX = 12, RADIUS = 2;
+    private static final int MIN = 4, MAX = 12, START_TRIES = 16, SPREAD_TRIES = 6;
     private static final Direction[] FACES = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
     public LampenfloraFeature() {
@@ -31,23 +36,31 @@ public class LampenfloraFeature extends Feature<DefaultFeatureConfig> {
         if (!world.toServerWorld().getGameRules().getBoolean(StructureSettings.CUSTOM_PLANTS)) {
             return false;
         }
-        int wanted = MathHelper.nextBetween(random, MIN, MAX), placed = 0;
-        for (int attempt = 0; attempt < wanted * 8 && placed < wanted; attempt++) {
-            BlockPos pos = context.getOrigin().add(MathHelper.nextBetween(random, -RADIUS, RADIUS), MathHelper.nextBetween(random, -1, 1), MathHelper.nextBetween(random, -RADIUS, RADIUS));
-            if (place(world, pos, FACES[random.nextInt(FACES.length)])) {
-                placed++;
+        List<BlockPos> clump = new ArrayList<>();
+        for (int i = 0; i < START_TRIES && clump.isEmpty(); i++) {
+            BlockPos pos = context.getOrigin().add(random.nextInt(3) - 1, random.nextInt(2), random.nextInt(3) - 1); // one up too: in lush caves the spot may be a carpet
+            if (start(world, pos, FACES[random.nextInt(FACES.length)])) {
+                clump.add(pos);
             }
         }
-        return placed > 0;
-    }
-
-    private static boolean place(StructureWorldAccess world, BlockPos pos, Direction face) {
-        BlockState state = world.getBlockState(pos);
-        BlockState base = state.isAir() ? ModBlocks.LAMPENFLORA.getDefaultState() : state.isOf(ModBlocks.LAMPENFLORA) ? state : null;
-        if (base == null || base.get(MultifaceBlock.getProperty(face)) || !MultifaceBlock.canGrowOn(world, pos, face)) {
+        if (clump.isEmpty()) {
             return false;
         }
-        world.setBlockState(pos, base.with(MultifaceBlock.getProperty(face), true), Block.NOTIFY_LISTENERS);
+        MultifaceGrower grower = ((GlowLichenBlock) ModBlocks.LAMPENFLORA).getGrower();
+        int wanted = MathHelper.nextBetween(random, MIN, MAX);
+        for (int i = 0; i < wanted * SPREAD_TRIES && clump.size() < wanted; i++) {
+            BlockPos from = clump.get(random.nextInt(clump.size()));
+            grower.grow(world.getBlockState(from), world, from, random).ifPresent(grown -> clump.add(grown.pos()));
+        }
+        return true;
+    }
+
+    private static boolean start(StructureWorldAccess world, BlockPos pos, Direction face) {
+        BlockState state = world.getBlockState(pos);
+        if (!state.isAir() || !MultifaceBlock.canGrowOn(world, pos, face)) {
+            return false;
+        }
+        world.setBlockState(pos, ModBlocks.LAMPENFLORA.getDefaultState().with(MultifaceBlock.getProperty(face), true), Block.NOTIFY_LISTENERS);
         return true;
     }
 }

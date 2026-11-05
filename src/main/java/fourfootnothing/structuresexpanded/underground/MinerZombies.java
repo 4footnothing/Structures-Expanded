@@ -36,11 +36,11 @@ import java.util.Map;
 import java.util.Optional;
 
 // Miner zombies (MinerZombieEntity, entity structuresexpanded:miner_zombie): spawn like zombies wherever zombies do, but only at y 0 and
-// below. 1.5x a zombie's health, a glowing headlamp (gives off a torch's light) and a pickaxe (wooden 10%, stone 20%, iron 50%, golden 15%,
+// below. 1.5x a zombie's health, a glowing headlamp (light 7, half a torch's) and a pickaxe (wooden 10%, stone 20%, iron 50%, golden 15%,
 // diamond 5%), not dropped as equipment: their loot table (loot_table/entities/cave_zombie_<pickaxe>) has the zombie's loot, a
 // little that goes with the pickaxe, the pickaxe itself (2%, at most half its durability) and Strip Miner (1%). Killing all five kinds:
 // Pick Your Battles (other/pick_your_battles, by the cave_zombie_<pickaxe> tag). Look: client/render/MinerZombieRenderer.
-// The headlamp light is a light block at the zombie's head, moved as it walks and taken away when it unloads (TNT miners' too, at 7).
+// The headlamp light is a light block at the zombie's head, moved as it walks and taken away when it unloads (TNT miners' too, at 4).
 public class MinerZombies {
 
     private static final RegistryKey<EntityType<?>> KEY = RegistryKey.of(RegistryKeys.ENTITY_TYPE, Structuresexpanded.id("miner_zombie"));
@@ -50,8 +50,8 @@ public class MinerZombies {
     static final int WEIGHT = 40; // zombies are 95: about 3 in 10 zombies down there
     private static final int MAX_Y = 0;
     private static final double HEALTH = 30.0; // 1.5x a zombie's
-    private static final BlockState LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 14); // a torch's light
-    private static final BlockState RED_LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 7); // a redstone torch's
+    private static final BlockState LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 7); // half a torch's light
+    private static final BlockState RED_LIGHT = Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, 4); // about half a redstone torch's
 
     private record Pickaxe(String name, Item item, int weight) {}
 

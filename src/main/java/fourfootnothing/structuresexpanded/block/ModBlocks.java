@@ -114,7 +114,7 @@ public class ModBlocks {
     public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
     // Cave moss: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block LAMPENFLORA = registerPlant("lampenflora", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
-            .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_CARPET));
+            .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
 
     public static void register() {
         Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);

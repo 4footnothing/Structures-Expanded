@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 // TNT miner zombies (TntMinerZombieEntity, entity structuresexpanded:tnt_miner_zombie): where miner zombies spawn, about 1 for every 7 of them.
-// 2x a miner zombie's health, a redstone headlamp (light 7, MinerZombies), throws TNT (half power, breaks blocks) and isn't hurt by any TNT
+// 2x a miner zombie's health, a redstone headlamp (light 4, MinerZombies), throws TNT (half power, breaks blocks) and isn't hurt by any TNT
 // miner's explosions. Its back TNT lights from flint and steel used on it from behind, a burning arrow or a Fire Aspect hit; it then
 // blows up (half power) and kills it, the kill going to whoever lit it: Payback (other/payback, by LIT_TAG). Look: client/render/TntMinerZombieRenderer.
 public class TntMiners {

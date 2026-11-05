@@ -28,19 +28,19 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 
-// Mining mobs (entities structuresexpanded:mining_zombie / mining_skeleton: a plain zombie / skeleton under their own type, vanilla
+// Mining mobs (entities structuresexpanded:mineshaft_zombie / mineshaft_skeleton: a plain zombie / skeleton under their own type, vanilla
 // look): 40% of the zombies and skeletons the spawner picks in a mineshaft's area become one (mixin/world/SpawnHelperMixin). They wear
 // full gold armour (zombies also get a gold sword, skeletons keep their bow); the gear drops like vanilla equipment (8.5% a piece, worn),
-// their loot table (loot_table/entities/mining_<mob>, the types' own) adds coal, torches and gold. Kills count towards Breaking Up The
+// their loot table (loot_table/entities/mineshaft_<mob>, the types' own) adds coal, torches and gold. Kills count towards Breaking Up The
 // Mining Union (ProgressAdvancements.MINING_MOBS). Their hits give Golden Touch for 5 s (effect/GoldenTouch). Both go by the TAG.
 public class MiningMobs {
 
     public static final String TAG = "mining_mob";
     private static final float CHANCE = 0.4F; // of the zombies and skeletons spawning in a mineshaft
-    public static final EntityType<ZombieEntity> ZOMBIE = register("mining_zombie",
+    public static final EntityType<ZombieEntity> ZOMBIE = register("mineshaft_zombie",
             EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).eyeHeight(1.74F)
                     .passengerAttachments(2.0125F).vehicleAttachment(-0.7F).maxTrackingRange(8)); // a zombie's
-    public static final EntityType<SkeletonEntity> SKELETON = register("mining_skeleton",
+    public static final EntityType<SkeletonEntity> SKELETON = register("mineshaft_skeleton",
             EntityType.Builder.<SkeletonEntity>create(SkeletonEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.99F).eyeHeight(1.74F)
                     .vehicleAttachment(-0.7F).maxTrackingRange(8)); // a skeleton's
 
