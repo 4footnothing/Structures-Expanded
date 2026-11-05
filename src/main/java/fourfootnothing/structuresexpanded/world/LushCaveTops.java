@@ -3,7 +3,12 @@ package fourfootnothing.structuresexpanded.world;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.command.DebugCommand;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
@@ -22,17 +27,22 @@ import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
+import net.minecraft.world.gen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
 
-// /locate biome structuresexpanded/lush_cave_tops: nearest swamp, mangrove swamp or jungle with lush caves below, where LushBushFeature grows its bushes.
-// Not a real biome, just an extra word under vanilla's /locate biome (a literal wins over the biome argument).
+// /locate biome structuresexpanded:lush_tops: nearest swamp, mangrove swamp or jungle with lush caves below, where LushBushFeature grows its bushes,
+// or Nature's Followers house (their lush surroundings), whichever is closer. Not a real biome, just an extra word under vanilla's /locate biome (a literal wins over the biome argument).
 // Same search shape as vanilla: square rings around the player every 32 blocks, the closest hit of the first ring that has one.
 // Runs on its own thread (a search that finds nothing checks ~66k columns), the answer comes back in chat in vanilla's own words.
 public class LushCaveTops {
 
-    private static final String NAME = "structuresexpanded/lush_cave_tops";
+    private static final String NAME = "structuresexpanded:lush_tops";
+    private static final List<RegistryKey<Structure>> HOUSES = Stream.of("natures_followers/natures_followers_glow_berry", "natures_followers/natures_followers_apple")
+            .map(path -> RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id(path))).toList();
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
     private static final int RADIUS = 4096;
     private static final int STEP = 32;
@@ -53,19 +63,22 @@ public class LushCaveTops {
         }
         ServerWorld world = source.getWorld();
         BlockPos origin = BlockPos.ofFloored(source.getPosition());
+        long houseStarted = System.currentTimeMillis();
+        BlockPos house = nearestHouse(world, origin); // structure lookups stay on the server thread, like vanilla's /locate structure
+        long houseTook = System.currentTimeMillis() - houseStarted;
         Thread thread = new Thread(() -> {
             try {
-                long started = System.currentTimeMillis();
-                BlockPos found = search(world, origin);
+                long started = System.currentTimeMillis() - houseTook;
+                BlockPos found = closer(origin, search(world, origin), house);
                 long took = System.currentTimeMillis() - started;
                 world.getServer().execute(() -> report(source, origin, found, took));
             } catch (RuntimeException e) {
-                Structuresexpanded.LOGGER.error("lush_cave_tops search failed", e);
+                Structuresexpanded.LOGGER.error("lush_tops search failed", e);
                 world.getServer().execute(() -> source.sendError(Text.literal("Search failed: " + e)));
             } finally {
                 RUNNING.set(false);
             }
-        }, "Lush cave tops search");
+        }, "Lush tops search");
         thread.setDaemon(true);
         thread.start();
         DebugCommand.reportsLater();
@@ -96,6 +109,32 @@ public class LushCaveTops {
             }
         }
         return null;
+    }
+
+    @Nullable
+    private static BlockPos nearestHouse(ServerWorld world, BlockPos origin) {
+        Registry<Structure> structures = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
+        ChunkGenerator generator = world.getChunkManager().getChunkGenerator();
+        Pair<BlockPos, RegistryEntry<Structure>> found = generator.locateStructure(world, RegistryEntryList.of(HOUSES.stream().map(structures::getOrThrow).toList()),
+                origin, RADIUS / 16, false);
+        if (found == null) {
+            return null;
+        }
+        BlockPos pos = found.getFirst();
+        return new BlockPos(pos.getX(), generator.getHeightInGround(pos.getX(), pos.getZ(), Heightmap.Type.WORLD_SURFACE_WG, world, world.getChunkManager().getNoiseConfig()), pos.getZ());
+    }
+
+    @Nullable
+    private static BlockPos closer(BlockPos origin, @Nullable BlockPos a, @Nullable BlockPos b) {
+        if (a == null || b == null) {
+            return a == null ? b : a;
+        }
+        return horizontal(origin, a) <= horizontal(origin, b) ? a : b;
+    }
+
+    private static long horizontal(BlockPos origin, BlockPos pos) {
+        long dx = pos.getX() - origin.getX(), dz = pos.getZ() - origin.getZ();
+        return dx * dx + dz * dz;
     }
 
     private static void report(ServerCommandSource source, BlockPos origin, @Nullable BlockPos found, long took) {
