@@ -51,7 +51,6 @@ import fourfootnothing.structuresexpanded.scout.RevengeRaids;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import fourfootnothing.structuresexpanded.structure.ModStructureTypes;
-import fourfootnothing.structuresexpanded.world.LushCaveTops;
 import fourfootnothing.structuresexpanded.world.ModFeatures;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
@@ -71,7 +70,6 @@ public class Structuresexpanded implements ModInitializer {
 		ModBlocks.register();
 		FloraBoneMeal.register();
 		ModFeatures.register();
-		LushCaveTops.register();
 		LevelFiveBooks.register();
 		Fertiliser.register();
 		Replant.register();

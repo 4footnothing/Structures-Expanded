@@ -2,14 +2,12 @@ package fourfootnothing.structuresexpanded.world;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.command.DebugCommand;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.ClickEvent;
@@ -35,12 +33,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
 // /locate biome structuresexpanded:lush_tops: nearest swamp, mangrove swamp or jungle with lush caves below, where LushBushFeature grows its bushes,
-// or Nature's Followers house (their lush surroundings), whichever is closer. Not a real biome, just an extra word under vanilla's /locate biome (a literal wins over the biome argument).
+// or Nature's Followers house (their lush surroundings), whichever is closer. A data biome that never generates (worldgen/biome/lush_tops.json),
+// so vanilla suggests it like minecraft:plains; mixin/world/LocateCommandMixin sends its /locate biome here.
 // Same search shape as vanilla: square rings around the player every 32 blocks, the closest hit of the first ring that has one.
 // Runs on its own thread (a search that finds nothing checks ~66k columns), the answer comes back in chat in vanilla's own words.
 public class LushCaveTops {
 
-    private static final String NAME = "structuresexpanded:lush_tops", SHORT_NAME = "lush_tops";
+    public static final RegistryKey<Biome> BIOME = RegistryKey.of(RegistryKeys.BIOME, Structuresexpanded.id("lush_tops"));
+    private static final String NAME = BIOME.getValue().toString();
     private static final List<RegistryKey<Structure>> HOUSES = Stream.of("natures_followers/natures_followers_glow_berry", "natures_followers/natures_followers_apple")
             .map(path -> RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id(path))).toList();
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
@@ -49,15 +49,7 @@ public class LushCaveTops {
     private static final int[] QUICK_DEPTHS = {48, 32, 16, 0, -16, -32, -48}; // cheap first look for lush caves in a column
     private static final int CAVE_SEARCH_STEP = 8;                            // then the bushes' own check below the surface
 
-    public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                CommandManager.literal("locate").requires(source -> source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("biome")
-                                .then(CommandManager.literal(NAME).executes(context -> locate(context.getSource())))
-                                .then(CommandManager.literal(SHORT_NAME).executes(context -> locate(context.getSource())))))); // like plains for minecraft:plains
-    }
-
-    private static int locate(ServerCommandSource source) {
+    public static int locate(ServerCommandSource source) {
         if (!RUNNING.compareAndSet(false, true)) {
             source.sendError(Text.literal("Already searching for a " + NAME));
             return 0;

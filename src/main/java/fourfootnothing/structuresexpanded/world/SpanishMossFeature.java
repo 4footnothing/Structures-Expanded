@@ -13,11 +13,20 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-// A clump of 3-8 Spanish moss vines of different lengths around a spot under a cave roof.
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+// A clump of 2-8 Spanish moss vines under a cave roof, hanging like a curtain: every ceiling spot around the middle is found first (fewer than 2:
+// no clump), the vines take the spots nearest the middle (a ragged edge) and hang longest there, shorter towards the edge.
 public class SpanishMossFeature extends Feature<DefaultFeatureConfig> {
 
-    private static final int MIN_VINES = 3, MAX_VINES = 8, RADIUS = 3, MAX_LENGTH = 5;
+    private static final int MIN_VINES = 2, MAX_VINES = 8, RADIUS = 3, MAX_LENGTH = 5;
     private static final int SCAN = 4; // the ceiling may be this far above or below the middle of the clump
+    private static final float RAGGED = 1.5F; // random extra distance when picking spots, so the clump isn't a neat circle
+
+    private record Spot(BlockPos top, double distance) {
+    }
 
     public SpanishMossFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -30,15 +39,25 @@ public class SpanishMossFeature extends Feature<DefaultFeatureConfig> {
         if (!world.toServerWorld().getGameRules().getBoolean(StructureSettings.CUSTOM_PLANTS)) {
             return false; // Custom Plants turned off for this world
         }
-        int wanted = MathHelper.nextBetween(random, MIN_VINES, MAX_VINES), placed = 0;
-        for (int attempt = 0; attempt < wanted * 4 && placed < wanted; attempt++) {
-            BlockPos top = underCeiling(world, context.getOrigin().add(MathHelper.nextBetween(random, -RADIUS, RADIUS), 0, MathHelper.nextBetween(random, -RADIUS, RADIUS)));
-            if (top != null) {
-                hang(world, random, top);
-                placed++;
+        List<Spot> spots = new ArrayList<>();
+        for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+            for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+                BlockPos top = dx * dx + dz * dz <= RADIUS * RADIUS + 1 ? underCeiling(world, context.getOrigin().add(dx, 0, dz)) : null;
+                if (top != null) {
+                    spots.add(new Spot(top, Math.sqrt(dx * dx + dz * dz) + random.nextFloat() * RAGGED));
+                }
             }
         }
-        return placed > 0;
+        if (spots.size() < MIN_VINES) {
+            return false;
+        }
+        spots.sort(Comparator.comparingDouble(Spot::distance));
+        int vines = Math.min(spots.size(), MathHelper.nextBetween(random, MIN_VINES, MAX_VINES));
+        for (Spot spot : spots.subList(0, vines)) {
+            double edge = spot.distance() / (RADIUS + RAGGED);
+            hang(world, spot.top(), MathHelper.clamp((int) Math.round((1 - edge) * MAX_LENGTH) + random.nextInt(3) - 1, 1, MAX_LENGTH));
+        }
+        return true;
     }
 
     private static BlockPos underCeiling(StructureWorldAccess world, BlockPos column) {
@@ -53,8 +72,8 @@ public class SpanishMossFeature extends Feature<DefaultFeatureConfig> {
         return null;
     }
 
-    private static void hang(StructureWorldAccess world, Random random, BlockPos top) {
-        int wanted = 1 + random.nextInt(MAX_LENGTH), length = 1;
+    private static void hang(StructureWorldAccess world, BlockPos top, int wanted) {
+        int length = 1;
         while (length < wanted && world.isAir(top.down(length))) {
             length++;
         }
