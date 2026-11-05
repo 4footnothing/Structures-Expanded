@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:monument/enter_monument",
   "display": {
     "icon": {
-      "id": "minecraft:leather_boots"
+      "id": "minecraft:snow_block"
     },
     "title": {
       "text": "Cold Feet"

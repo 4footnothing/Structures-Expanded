@@ -17,12 +17,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-// Freezing swirls (like the Withered's spiral traps): blue, black and white dust winding up out of the arena floor, one near a
-// player and a few anywhere, every 5s in every phase. Stepping in one freezes a player for 5s (Frozen; Heated Up keeps it off).
+// Freezing swirls (like the Withered's spiral traps): blue, black and white dust winding up out of the arena floor, four every 5s
+// in every phase, never closer than 8 blocks to a player when they open (so they can be walked round). Stepping in one freezes a player for 5s (Frozen; Heated Up keeps it off).
 final class IllusionerSwirls {
 
-    private static final int EVERY = 100, OPEN_TICKS = 160, FREEZE_TICKS = 100, RANDOM_SWIRLS = 3, POINTS = 14;
-    private static final double RADIUS = 1.3, HEIGHT = 1.6, NEAR_MIN = 2, NEAR_MAX = 6;
+    private static final int EVERY = 100, OPEN_TICKS = 160, FREEZE_TICKS = 100, PER_WAVE = 4, TRIES = 40, POINTS = 14;
+    private static final double RADIUS = 1.3, HEIGHT = 1.6, AWAY = 8;
     private static final DustParticleEffect[] ARMS = {CoppercaDisplays.dust(0x2F5BFF, 1.3F), CoppercaDisplays.dust(0x0C0C16, 1.3F), CoppercaDisplays.dust(0xEAF6FF, 1.1F)};
 
     private static final class Swirl {
@@ -49,14 +49,14 @@ final class IllusionerSwirls {
         Random random = world.getRandom();
         PupilArena arena = fight.arena;
         List<ServerPlayerEntity> players = IllusionerBoss.fighters(world, fight);
-        if (!players.isEmpty()) {
-            Vec3d near = players.get(random.nextInt(players.size())).getPos();
-            double angle = random.nextDouble() * Math.PI * 2, distance = NEAR_MIN + random.nextDouble() * (NEAR_MAX - NEAR_MIN);
-            open(world, fight.id, IllusionerBoss.inside(arena, near.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance), 3));
-        }
-        for (int i = 0; i < RANDOM_SWIRLS; i++) {
+        int opened = 0;
+        for (int i = 0; i < TRIES && opened < PER_WAVE; i++) {
             double angle = random.nextDouble() * Math.PI * 2, distance = 4 + random.nextDouble() * (arena.radius - 7);
-            open(world, fight.id, arena.surface(arena.centre.x + Math.cos(angle) * distance, arena.centre.z + Math.sin(angle) * distance));
+            Vec3d spot = arena.surface(arena.centre.x + Math.cos(angle) * distance, arena.centre.z + Math.sin(angle) * distance);
+            if (players.stream().allMatch(player -> player.getPos().subtract(spot).horizontalLength() >= AWAY)) {
+                open(world, fight.id, spot);
+                opened++;
+            }
         }
     }
 

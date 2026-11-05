@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BPI",
+    "SKS",
+    "BPI"
+  ],
+  "key": {
+    "B": "minecraft:blue_ice",
+    "P": "minecraft:packed_ice",
+    "I": "minecraft:ice",
+    "S": "minecraft:snow",
+    "K": "minecraft:book"
+  },
+  "result": {
+    "id": "structuresexpanded:ice_spire_locator",
+    "count": 1
+  }
+}

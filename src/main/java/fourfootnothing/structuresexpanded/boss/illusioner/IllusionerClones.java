@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-// Phase 5: a copy of the Illusioner stands under every arm left except its own. Copies can't be hurt; a player's hit makes one
-// vanish in a puff and come back 5s later. They don't move or attack. Left over after a restart: removed when they load.
+// Phase 5: a copy of the Illusioner stands under every arm left except its own (also phase 3's spinning decoys). Copies can't be
+// hurt; a player's hit makes one vanish in a puff (under an arm it comes back 5s later). They don't move or attack. Left over after a restart: removed when they load.
 final class IllusionerClones {
 
     static final String TAG = "illusioner_clone";
@@ -94,13 +94,21 @@ final class IllusionerClones {
     }
 
     private static void spawn(ServerWorld world, MobEntity boss, Clones clones, IllusionerArms.Arm arm) {
-        IllusionerEntity copy = EntityType.ILLUSIONER.create(world, mob -> {}, BlockPos.ofFloored(arm.stand), SpawnReason.MOB_SUMMONED, false, false);
-        if (copy == null) {
-            return;
+        IllusionerEntity copy = copy(world, boss, arm.stand, IllusionerArms.yawToMiddle(arm));
+        if (copy != null) {
+            clones.byArm.put(arm.index, copy.getUuid());
         }
-        copy.refreshPositionAndAngles(arm.stand.x, arm.stand.y, arm.stand.z, IllusionerArms.yawToMiddle(arm), 0);
-        copy.setHeadYaw(IllusionerArms.yawToMiddle(arm));
-        copy.setBodyYaw(IllusionerArms.yawToMiddle(arm));
+    }
+
+    // A still, harmless copy of it here (also the phase 3 decoys, IllusionerDecoys).
+    static IllusionerEntity copy(ServerWorld world, MobEntity boss, Vec3d at, float yaw) {
+        IllusionerEntity copy = EntityType.ILLUSIONER.create(world, mob -> {}, BlockPos.ofFloored(at), SpawnReason.MOB_SUMMONED, false, false);
+        if (copy == null) {
+            return null;
+        }
+        copy.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0);
+        copy.setHeadYaw(yaw);
+        copy.setBodyYaw(yaw);
         copy.setAiDisabled(true);
         copy.setCustomName(boss.getCustomName());
         copy.setCustomNameVisible(boss.isCustomNameVisible());
@@ -108,8 +116,8 @@ final class IllusionerClones {
         copy.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0);
         copy.addCommandTag(TAG);
         world.spawnEntity(copy);
-        clones.byArm.put(arm.index, copy.getUuid());
-        poof(world, arm.stand);
+        poof(world, at);
+        return copy;
     }
 
     static List<MobEntity> copies(ServerWorld world, Clones clones) {
@@ -124,7 +132,7 @@ final class IllusionerClones {
         return copies;
     }
 
-    private static void poof(ServerWorld world, Vec3d at) {
+    static void poof(ServerWorld world, Vec3d at) {
         CoppercaDisplays.particle(world, ParticleTypes.CLOUD, at.x, at.y + 1, at.z, 16, 0.3, 0.7, 0.3, 0.04);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y + 1, at.z, 12, 0.3, 0.7, 0.3, 0.04);
         CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.mirror_move", 1.2F, 1.1F);
