@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-// TNT miner zombies (TntMinerZombieEntity, entity structuresexpanded:tnt_miner_zombie): where miner zombies spawn, 1 for every 10 of them.
+// TNT miner zombies (TntMinerZombieEntity, entity structuresexpanded:tnt_miner_zombie): where miner zombies spawn, about 1 for every 7 of them.
 // 2x a miner zombie's health, a redstone headlamp (light 7, MinerZombies), throws TNT (half power, breaks blocks) and isn't hurt by any TNT
 // miner's explosions. Its back TNT lights from flint and steel used on it from behind, a burning arrow or a Fire Aspect hit; it then
 // blows up (half power) and kills it, the kill going to whoever lit it: Payback (other/payback, by LIT_TAG). Look: client/render/TntMinerZombieRenderer.
@@ -38,7 +38,7 @@ public class TntMiners {
             EntityType.Builder.<TntMinerZombieEntity>create(TntMinerZombieEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).eyeHeight(1.74F)
                     .passengerAttachments(2.0125F).vehicleAttachment(-0.7F).maxTrackingRange(8).build(KEY)); // a zombie's
     public static final String LIT_TAG = "tnt_miner_lit";
-    private static final int WEIGHT = MinerZombies.WEIGHT / 10;
+    private static final int WEIGHT = 6; // 1 for every ~7 miner zombies
     private static final double HEALTH = 60.0; // 2x a miner zombie's
 
     public static void register() {

@@ -12,6 +12,7 @@
 		"screen.AnvilScreenHandlerMixin",
 		"item.BlockItemMixin",
 		"item.CrossbowItemMixin",
+		"item.FireworkRocketItemMixin",
 		"block.BrewingStandBlockEntityMixin",
 		"block.CrafterBlockMixin",
 		"screen.CraftingScreenHandlerMixin",

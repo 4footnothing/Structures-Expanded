@@ -5,8 +5,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTempleRestore;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
-import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
-import fourfootnothing.structuresexpanded.boss.lancaster.LancasterShip;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
@@ -22,7 +20,8 @@ import net.minecraft.world.gen.structure.Structure;
 import java.util.List;
 
 // Bosses whose fight is built around their structure can only be /summon'ed inside that structure once it's cleared
-// (none of its bosses alive) (mixin/world/SummonCommandMixin). Golem, Alexnoseder, Raverphalas and The Withered can go anywhere.
+// (none of its bosses alive) (mixin/world/SummonCommandMixin). Golem, Alexnoseder, Raverphalas, The Withered and Lancaster can go anywhere
+// (off his ship Lancaster finds no containers, so he just trades and fights).
 public class BossSummons {
 
     private record Home(String tag, RegistryKey<Structure> structure, String name) {
@@ -35,8 +34,7 @@ public class BossSummons {
             new Home(NetherCageBosses.PIGSPEARE_TAG, NetherCageBosses.CAGE, "Nether Cage"),
             new Home(NetherCageBosses.PIGTICUS_TAG, NetherCageBosses.CAGE, "Nether Cage"),
             new Home(PupilBoss.TAG, PupilArena.TOWER, "Snow Tower"),
-            new Home(IllagossaBoss.TAG, IllagossaBoss.SHIP, "Illager Airship"),
-            new Home(LancasterBoss.TAG, LancasterShip.AIRSHIP, "Trading Airship"));
+            new Home(IllagossaBoss.TAG, IllagossaBoss.SHIP, "Illager Airship"));
 
     // Called by /summon before the entity is added: throws (the command fails with this message) outside a cleared home structure.
     public static void check(ServerWorld world, Entity entity) throws CommandSyntaxException {
