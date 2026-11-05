@@ -110,6 +110,8 @@ final class IllusionerClones {
         copy.setHeadYaw(yaw);
         copy.setBodyYaw(yaw);
         copy.setAiDisabled(true);
+        copy.setPatrolLeader(false); // created like a natural one: 6% would be a raid captain with the ominous banner
+        copy.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
         copy.setCustomName(boss.getCustomName());
         copy.setCustomNameVisible(boss.isCustomNameVisible());
         copy.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));

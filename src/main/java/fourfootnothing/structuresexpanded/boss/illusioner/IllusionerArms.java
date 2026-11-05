@@ -69,8 +69,9 @@ final class IllusionerArms {
             return new Pose(palm.lerp(to.palm, t), fingers.lerp(to.fingers, t).normalize(), curl + (to.curl - curl) * t);
         }
 
-        Pose shaken(Random random, double amount) {
-            return new Pose(palm.add((random.nextDouble() - 0.5) * amount, (random.nextDouble() - 0.5) * amount, (random.nextDouble() - 0.5) * amount), fingers, curl);
+        // A smooth tremble round the pose (the palm sways, the fingers keep their shape).
+        Pose sway(int t, double amount) {
+            return new Pose(palm.add(Math.sin(t * 0.7) * amount, Math.sin(t * 1.1 + 1) * amount * 0.5, Math.cos(t * 0.9) * amount), fingers, curl);
         }
     }
 
@@ -119,8 +120,14 @@ final class IllusionerArms {
             return new Pose(root.subtract(out.multiply(6)).add(0, 24, 0), UP.subtract(out.multiply(0.35)).normalize(), 0);
         }
 
+        // Over it, palm down like a roof, the fingers reaching in and curling down in front of it like the bars of a cage.
         Pose guard() {
-            return new Pose(stand.subtract(out.multiply(2.8)).add(0, 5.5, 0), UP.negate().add(out.multiply(0.3)).normalize(), 0.85);
+            return new Pose(stand.add(0, 9.5, 0), out.negate(), 0.35);
+        }
+
+        // The middle of the fingers' cage in front of it (what players hit).
+        Vec3d front() {
+            return stand.subtract(out.multiply(5)).add(0, 4, 0);
         }
     }
 
@@ -284,14 +291,14 @@ final class IllusionerArms {
             return;
         }
         Arm arm = arms.arms.get(arms.guard);
-        Vec3d at = arm.guard().palm();
+        Vec3d at = arm.front();
         int hits = ++arm.hits;
         CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, BITS_STATE), at.x, at.y, at.z, 40, 1.5, 2, 1.5, 0.25);
         CoppercaDisplays.playSound(world, at, "minecraft:block.glass.hit", 3F, 0.5F + hits * 0.15F);
         CoppercaDisplays.playSound(world, at, "minecraft:block.amethyst_block.hit", 3F, 0.6F);
         if (hits < SHIELD_HITS) {
             arm.rig.recolor(world, hits == 1 ? CRACKED : SHATTERED, hits == 1 ? 3 : 2, hits - 1); // cracks spreading
-            apply(world, arm, arm.guard().shaken(world.getRandom(), 1.2), 1); // knocked
+            apply(world, arm, arm.guard().sway(hits * 5, 1.2), 1); // knocked
             go(arm, arm.guard(), 6, 2, false);
             CoppercaGuards.shake(world, at, 4, 0.3F);
             return;
@@ -341,13 +348,13 @@ final class IllusionerArms {
         unsnow(world, arm);
         start(world, arm, Action.GUARD);
         discardHitbox(world, arms);
-        Vec3d at = arm.guard().palm();
+        Vec3d at = arm.front();
         InteractionEntity box = new InteractionEntity(EntityType.INTERACTION, world);
         box.setInteractionWidth(SCALE * 3.2F);
-        box.setInteractionHeight(SCALE * 4);
+        box.setInteractionHeight(9.5F);
         box.setResponse(true);
         box.addCommandTag(HITBOX_TAG);
-        box.refreshPositionAndAngles(at.x, at.y - SCALE * 2.8, at.z, 0, 0);
+        box.refreshPositionAndAngles(at.x, arm.stand.y, at.z, 0, 0);
         world.spawnEntity(box);
         arms.hitbox = box.getUuid();
         IllusionerClones.layout(world, boss, fight);
@@ -440,10 +447,14 @@ final class IllusionerArms {
         return arm.to != null && arm.moveAge < arm.moveLength;
     }
 
+    // Fingers are only re-posed when their direction or curl changes: re-sending them every step made them jitter.
     private static void apply(ServerWorld world, Arm arm, Pose pose, int duration) {
+        Pose before = arm.pose;
         arm.pose = pose;
-        arm.rig.turn(pose.fingers());
-        arm.rig.curl(world, pose.curl(), duration);
+        if (before == null || !before.fingers().equals(pose.fingers()) || before.curl() != pose.curl()) {
+            arm.rig.turn(pose.fingers());
+            arm.rig.curl(world, pose.curl(), duration);
+        }
         arm.rig.move(world, arm.rig.holding(pose.palm()), duration);
     }
 
@@ -495,7 +506,7 @@ final class IllusionerArms {
                     CoppercaDisplays.playSound(world, arm.slam, "minecraft:block.powder_snow.place", 3F, 0.5F);
                     CoppercaDisplays.playSound(world, arm.root, "minecraft:entity.evoker.prepare_attack", 3F, 0.6F);
                 } else if (t > WINDUP && t < WARN && t % 2 == 0) { // trembling over the snowed slice
-                    apply(world, arm, arm.windup().shaken(random, 0.6), 2);
+                    apply(world, arm, arm.windup().sway(t, 0.35), 2);
                     sliceParticles(world, fight.arena, arm);
                     if (t % 8 == 0) {
                         CoppercaDisplays.playSound(world, arm.slam, "minecraft:block.note_block.basedrum", 2F, 0.5F + t * 0.02F);
@@ -519,7 +530,7 @@ final class IllusionerArms {
                     CoppercaDisplays.playSound(world, arm.root, "minecraft:entity.illusioner.prepare_mirror", 3F, 0.7F);
                 } else if (t > RAISE && (arm.action == Action.SKY || t < RAISE + SHAKE)) {
                     if (t % 2 == 0) {
-                        apply(world, arm, arm.sky().shaken(random, 0.5), 2);
+                        apply(world, arm, arm.sky().sway(t, 0.3), 2);
                     }
                     if (t % 3 == 0) { // ice cubes summoned in the palm fly up into the sky
                         Vec3d palm = arm.sky().palm().subtract(arm.out.multiply(1.5));
@@ -541,8 +552,8 @@ final class IllusionerArms {
                     arm.hits = 0;
                     go(arm, arm.guard(), 14, 2, false);
                 }
-                if (world.getTime() % 4 == 0) { // a frosted shield shimmering in front
-                    Vec3d palm = arm.guard().palm().subtract(arm.out.multiply(1.6));
+                if (world.getTime() % 4 == 0) { // frost shimmering between the fingers
+                    Vec3d palm = arm.front();
                     Vec3d side = new Vec3d(-arm.out.z, 0, arm.out.x);
                     for (int i = 0; i < 6; i++) {
                         Vec3d at = palm.add(side.multiply((random.nextDouble() - 0.5) * 6)).add(0, (random.nextDouble() - 0.6) * 6, 0);
@@ -613,7 +624,7 @@ final class IllusionerArms {
             double dx = player.getX() - arena.centre.x, dz = player.getZ() - arena.centre.z;
             boolean onSlice = inSlice(arm, dx, dz, arena.radius + 1.5) && player.getY() < arena.floorY + 4;
             if (onSlice || player.getPos().distanceTo(at) < 4) {
-                player.damage(world, world.getDamageSources().mobAttack(boss), SLAM_DAMAGE);
+                player.damage(world, IllusionerBoss.frost(world, "ice_hand"), SLAM_DAMAGE);
                 player.addVelocity(arm.out.x * 0.4, 0.9, arm.out.z * 0.4);
                 player.velocityModified = true;
             }

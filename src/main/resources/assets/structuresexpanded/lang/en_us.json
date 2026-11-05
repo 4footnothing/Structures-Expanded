@@ -463,5 +463,9 @@
   "effect.structuresexpanded.alexnoseders_revenge.when_applied": "Entering a village starts a revenge raid",
   "effect.structuresexpanded.illusioners_revenge.when_applied": "Entering a village starts a revenge raid",
   "effect.structuresexpanded.insomniac.when_applied": "No phantoms spawn on you",
-  "effect.structuresexpanded.golden_touch.when_applied": "Your armour and tools turn to gold"
+  "effect.structuresexpanded.golden_touch.when_applied": "Your armour and tools turn to gold",
+  "death.attack.structuresexpanded.ice_hand": "%1$s was crushed by a giant ice hand",
+  "death.attack.structuresexpanded.ice_hand.player": "%1$s was crushed by a giant ice hand while fighting %2$s",
+  "death.attack.structuresexpanded.ice_blade": "%1$s was cut down by an ice blade",
+  "death.attack.structuresexpanded.ice_blade.player": "%1$s was cut down by an ice blade while fighting %2$s"
 }
