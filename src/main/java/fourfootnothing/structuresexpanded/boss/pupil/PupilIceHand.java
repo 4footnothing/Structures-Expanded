@@ -32,7 +32,7 @@ import java.util.UUID;
 // next to the Pupil (PupilArena.towerSpot), bursting on impact. The arm pivots on the rim and the hand always follows it: palm up reaching
 // out, palm down in the slam. Moved server-side and teleported each tick like PupilPull (which counts them as pulled), so nothing can hold
 // them; no fall damage after, only the slam's. Arm and spikes stay where they rose.
-final class PupilIceHand {
+public final class PupilIceHand {
 
     private static final int BURST = 5, SNAP = 3, RISE = 18, HANG = 6, SLAM = 7; // ticks
     private static final int LIFT = BURST + SNAP, HURL = LIFT + RISE + HANG;     // when the lift and the slam start
@@ -99,41 +99,131 @@ final class PupilIceHand {
         final ServerWorld world;
         final UUID pupil;
         final PupilArena arena;
-        final Vec3d from, apex, rim;
-        final Vector3f hinge; // the level axis the arm swings around
-        final List<UUID> hand = new ArrayList<>(); // same order as poses()
-        final List<UUID> arm = new ArrayList<>();  // core, shell, then spines (armPoses())
+        final Vec3d from, apex;
+        final Rig rig;
         final List<Spike> spikes = new ArrayList<>();
         Vec3d land;
-        Hand frame;
         int age;
-        double curl = WIDE;
 
-        Grab(ServerWorld world, UUID pupil, PupilArena arena, Vec3d from, Vec3d apex, Vec3d land, Vec3d rim, Vector3f hinge, Hand frame) {
+        Grab(ServerWorld world, UUID pupil, PupilArena arena, Vec3d from, Vec3d apex, Vec3d land, Rig rig) {
             this.world = world;
             this.pupil = pupil;
             this.arena = arena;
             this.from = from;
             this.apex = apex;
             this.land = land;
+            this.rig = rig;
+        }
+    }
+
+    // A frozen arm rising from a fixed point (rim) with its clawed hand: the grab's, and the Illusioner's giant arms (IllusionerArms).
+    // scale 1 = the Pupil's hand. The hand is placed by the point it holds (a player's feet) and turned along the arm unless told otherwise.
+    public static final class Rig {
+        final Vec3d rim;
+        final Vector3f hinge; // the level axis the arm swings around
+        final float scale;
+        final List<UUID> hand = new ArrayList<>(); // same order as poses()
+        final List<UUID> arm = new ArrayList<>();  // core, shell, then spines (armPoses())
+        Hand frame;
+        double curl = WIDE;
+
+        // out: the level direction the arm first reaches along (palm up).
+        public Rig(ServerWorld world, Vec3d rim, Vec3d out, float scale, String tag) {
             this.rim = rim;
-            this.hinge = hinge;
-            this.frame = frame;
+            this.scale = scale;
+            this.hinge = new Vector3f((float) -out.z, 0, (float) out.x);
+            this.frame = Hand.along(out.toVector3f(), hinge, scale);
+            List<BlockState> parts = partBlocks();
+            List<AffineTransformation> poses = poses(frame, WIDE);
+            for (int i = 0; i < poses.size(); i++) {
+                hand.add(CoppercaDisplays.summonBlock(world, rim, parts.get(i), tag, poses.get(i), 1));
+            }
+            for (int i = 0; i < 2 + SPINES; i++) {
+                arm.add(CoppercaDisplays.summonBlock(world, rim, i == 0 ? BLUE : i == 1 ? ICE : PACKED, tag, segment(new Vector3f(), new Vector3f(0, 0.01F, 0), 0.01F), 0));
+            }
+        }
+
+        // The hand turns to keep pointing along the arm from the rim, unless it's too close to tell (or would turn edge on to its hinge).
+        public void aim(Vec3d pos) {
+            Vector3f along = pos.subtract(rim).toVector3f();
+            if (along.lengthSquared() > 1 && Math.abs(new Vector3f(along).normalize().dot(hinge)) < 0.95F) {
+                frame = Hand.along(along, hinge, scale);
+            }
+        }
+
+        // The hand turned so its fingers point this way (not necessarily along the arm); the palm faces round the hinge.
+        public void turn(Vec3d fingers) {
+            frame = Hand.along(fingers.toVector3f(), hinge, scale);
+        }
+
+        // duration: how long the arm takes to reach the hand (0 = leave the arm for now).
+        public void move(ServerWorld world, Vec3d pos, int duration) {
+            Vec3d origin = frame.origin(pos);
+            for (UUID id : hand) {
+                CoppercaDisplays.move(world, id, origin);
+            }
+            if (duration > 0) {
+                List<AffineTransformation> poses = armPoses(this, origin);
+                for (int i = 0; i < poses.size(); i++) {
+                    CoppercaDisplays.animate(world, arm.get(i), poses.get(i), duration);
+                }
+            }
+        }
+
+        // Fingers and thumb bent to a share of fully closed (0 = open, 1 = curled over the player, WIDE = flung open).
+        public void curl(ServerWorld world, double share, int duration) {
+            curl = share;
+            List<AffineTransformation> poses = poses(frame, share);
+            for (int i = 0; i < poses.size(); i++) {
+                CoppercaDisplays.animate(world, hand.get(i), poses.get(i), duration);
+            }
+        }
+
+        // The hand bursts into flying ice and the arm draws back into the rim.
+        public void shatter(ServerWorld world) {
+            Random random = world.getRandom();
+            List<AffineTransformation> poses = poses(frame, curl);
+            float fling = 4 * scale;
+            for (int i = 0; i < hand.size(); i++) {
+                AffineTransformation pose = poses.get(i);
+                Vector3f flung = pose.getTranslation().add(random.nextFloat() * fling * 2 - fling, random.nextFloat() * 5 * scale - 1, random.nextFloat() * fling * 2 - fling, new Vector3f());
+                Quaternionf spin = new Quaternionf(pose.getLeftRotation()).rotateXYZ(random.nextFloat() * 6, random.nextFloat() * 6, random.nextFloat() * 6);
+                FADING.add(new Fading(world, hand.get(i), new AffineTransformation(flung, spin, pose.getScale().mul(0.1F, new Vector3f()), new Quaternionf()), 0));
+            }
+            hand.clear();
+            for (UUID id : arm) {
+                FADING.add(new Fading(world, id, segment(new Vector3f(), new Vector3f(0, 0.01F, 0), 0.01F), 3));
+            }
+            arm.clear();
+        }
+
+        // The held point that puts the middle of the palm's face here (the hand turned as it is now).
+        public Vec3d holding(Vec3d palm) {
+            Vector3f p = frame.palm();
+            return palm.add(p.x * HOLD, p.y * HOLD - HOLD, p.z * HOLD);
+        }
+
+        // Gone at once (a fight ending).
+        public void discard(ServerWorld world) {
+            hand.forEach(id -> CoppercaDisplays.discard(world, id));
+            arm.forEach(id -> CoppercaDisplays.discard(world, id));
+            hand.clear();
+            arm.clear();
         }
     }
 
     // Hand space -> display space. Hand space: x = along the arm and fingers; y = out of the palm, which holds the player; z = across the
-    // fingers, level, the hinge the arm swings around. y is the palm's world direction.
-    private record Hand(Quaternionf rotation, Vector3f palm) {
-        static Hand along(Vector3f arm, Vector3f hinge) {
+    // fingers, level, the hinge the arm swings around. y is the palm's world direction. Hand space sizes are multiplied by scale.
+    private record Hand(Quaternionf rotation, Vector3f palm, float scale) {
+        static Hand along(Vector3f arm, Vector3f hinge, float scale) {
             Vector3f x = new Vector3f(arm).normalize();
             Vector3f z = new Vector3f(hinge).sub(new Vector3f(x).mul(hinge.dot(x))).normalize();
             Vector3f y = new Vector3f(z).cross(x);
-            return new Hand(new Quaternionf().setFromNormalized(new Matrix3f(x, y, z)), y);
+            return new Hand(new Quaternionf().setFromNormalized(new Matrix3f(x, y, z)), y, scale);
         }
 
         Vector3f place(Vector3f local) {
-            return rotation.transform(new Vector3f(local));
+            return rotation.transform(new Vector3f(local).mul(scale));
         }
 
         Vector3f wrist() {
@@ -150,6 +240,11 @@ final class PupilIceHand {
     private static final List<Fading> FADING = new ArrayList<>();
 
     static void grab(ServerPlayerEntity player, Entity pupil, PupilArena arena) {
+        grab(player, pupil, arena, 1);
+    }
+
+    // scale: how big the hand is (the Illusioner's is twice the Pupil's).
+    public static void grab(ServerPlayerEntity player, Entity pupil, PupilArena arena, float scale) {
         ServerWorld world = (ServerWorld) player.getWorld();
         Vec3d from = player.getPos();
         Vec3d middle = arena.surface(arena.centre.x, arena.centre.z);
@@ -157,19 +252,10 @@ final class PupilIceHand {
         Vec3d flat = new Vec3d(from.x - middle.x, 0, from.z - middle.z);
         double distance = flat.length();
         Vec3d out = distance < 0.01 ? new Vec3d(1, 0, 0) : flat.multiply(1 / distance);
-        Vec3d rim = middle.add(out.multiply(Math.min(distance, PupilArena.RADIUS))).subtract(0, 0.5, 0);
-        Vector3f hinge = new Vector3f((float) -out.z, 0, (float) out.x);
-        Grab grab = new Grab(world, pupil.getUuid(), arena, from, apex, arena.towerSpot(from, LAND), rim, hinge, Hand.along(out.toVector3f(), hinge));
-        aim(grab, from);
-        List<BlockState> parts = partBlocks();
-        List<AffineTransformation> poses = poses(grab.frame, WIDE);
-        for (int i = 0; i < poses.size(); i++) {
-            grab.hand.add(CoppercaDisplays.summonBlock(world, rim, parts.get(i), PupilBoss.FX_TAG, poses.get(i), 1));
-        }
-        for (int i = 0; i < 2 + SPINES; i++) {
-            grab.arm.add(CoppercaDisplays.summonBlock(world, rim, i == 0 ? BLUE : i == 1 ? ICE : PACKED, PupilBoss.FX_TAG, segment(new Vector3f(), new Vector3f(0, 0.01F, 0), 0.01F), 0));
-        }
-        erupt(world, rim, SPIKES, 1.2, 2.6, grab.spikes);
+        Vec3d rim = middle.add(out.multiply(Math.min(distance, arena.radius))).subtract(0, 0.5, 0);
+        Grab grab = new Grab(world, pupil.getUuid(), arena, from, apex, arena.towerSpot(from, LAND), new Rig(world, rim, out, scale, PupilBoss.FX_TAG));
+        grab.rig.aim(from);
+        erupt(world, rim, SPIKES, 1.2 * scale, 2.6 * scale, grab.spikes);
         GRABS.put(player.getUuid(), grab);
         player.stopGliding();
         CoppercaDisplays.particle(world, BITS, rim.x, rim.y + 0.5, rim.z, 50, 1.4, 0.3, 1.4, 0.25);
@@ -177,7 +263,7 @@ final class PupilIceHand {
         CoppercaDisplays.playSound(world, rim, "minecraft:block.glass.break", 2F, 0.5F);
         CoppercaDisplays.playSound(world, rim, "minecraft:entity.evoker.prepare_attack", 2F, 0.8F);
         CoppercaDisplays.playSound(world, rim, "minecraft:block.amethyst_block.break", 2F, 0.5F);
-        CoppercaGuards.shake(world, rim, 6, 0.25F);
+        CoppercaGuards.shake(world, rim, 6, 0.25F * scale);
     }
 
     static boolean isHeld(ServerPlayerEntity player) {
@@ -206,11 +292,11 @@ final class PupilIceHand {
         int age = grab.age++;
         Vec3d pos = path(grab, age);
         if (age < BURST) { // the arm shoots out of the rim with its hand flung wide, and overshoots a little
-            moveHand(world, grab, grab.rim.lerp(grab.from, easeOutBack((age + 1) / (double) BURST)), 1);
+            grab.rig.move(world, grab.rig.rim.lerp(grab.from, easeOutBack((age + 1) / (double) BURST)), 1);
         } else if (age < LIFT) { // it scoops them up and snaps shut
             if (age == BURST) {
-                moveHand(world, grab, pos, STEP);
-                curl(world, grab, 1, SNAP);
+                grab.rig.move(world, pos, STEP);
+                grab.rig.curl(world, 1, SNAP);
                 CoppercaDisplays.particle(world, BITS, pos.x, pos.y + 1, pos.z, 30, 1.2, 1, 1.2, 0.2);
                 CoppercaDisplays.playSound(world, pos, "minecraft:entity.player.hurt_freeze", 2F, 0.6F);
                 CoppercaDisplays.playSound(world, pos, "minecraft:block.glass.break", 2F, 0.7F);
@@ -227,7 +313,7 @@ final class PupilIceHand {
             }
         } else if (age < HURL) { // it squeezes, cracks spreading
             if (age == LIFT + RISE) {
-                curl(world, grab, CLENCHED, STEP);
+                grab.rig.curl(world, CLENCHED, STEP);
                 CoppercaDisplays.playSound(world, pos, "minecraft:block.amethyst_block.break", 2F, 0.6F);
             }
             CoppercaDisplays.particle(world, BITS, pos.x, pos.y + 1, pos.z, 6, 1.2, 1, 1.2, 0.05);
@@ -308,63 +394,20 @@ final class PupilIceHand {
         FADING.add(new Fading(world, spike.id(), segment(spike.base(), new Vector3f(spike.base()).add(0, 0.01F, 0), 0.01F), hold));
     }
 
-    // The hand turns to keep pointing along the arm from the rim, unless it's too close to tell (or would turn edge on to its hinge).
-    private static void aim(Grab grab, Vec3d pos) {
-        Vector3f arm = pos.subtract(grab.rim).toVector3f();
-        if (arm.lengthSquared() > 1 && Math.abs(new Vector3f(arm).normalize().dot(grab.hinge)) < 0.95F) {
-            grab.frame = Hand.along(arm, grab.hinge);
-        }
-    }
-
     // The hand follows the arm's swing, ahead of the player. The displays are re-posed every 'every' ticks.
     private static void swing(ServerWorld world, Grab grab, int age, int every) {
         Vec3d pos = path(grab, age + LEAD);
         boolean pose = (age - LIFT) % every == 0;
         if (pose) {
-            aim(grab, pos);
-            curl(world, grab, grab.curl, every);
+            grab.rig.aim(pos);
+            grab.rig.curl(world, grab.rig.curl, every);
         }
-        moveHand(world, grab, pos, pose ? every : 0);
-    }
-
-    // duration: how long the arm takes to reach the hand (0 = leave the arm for now).
-    private static void moveHand(ServerWorld world, Grab grab, Vec3d pos, int duration) {
-        Vec3d origin = grab.frame.origin(pos);
-        for (UUID id : grab.hand) {
-            CoppercaDisplays.move(world, id, origin);
-        }
-        if (duration > 0) {
-            List<AffineTransformation> arm = armPoses(grab, origin);
-            for (int i = 0; i < arm.size(); i++) {
-                CoppercaDisplays.animate(world, grab.arm.get(i), arm.get(i), duration);
-            }
-        }
-    }
-
-    // Fingers and thumb bent to a share of fully closed (0 = open, 1 = curled over the player).
-    private static void curl(ServerWorld world, Grab grab, double share, int duration) {
-        grab.curl = share;
-        List<AffineTransformation> poses = poses(grab.frame, share);
-        for (int i = 0; i < poses.size(); i++) {
-            CoppercaDisplays.animate(world, grab.hand.get(i), poses.get(i), duration);
-        }
+        grab.rig.move(world, pos, pose ? every : 0);
     }
 
     // The hand bursts into flying ice and the arm and spikes draw back (it hit the ground, or the grab is over).
     private static void shatter(ServerWorld world, Grab grab) {
-        Random random = world.getRandom();
-        List<AffineTransformation> poses = poses(grab.frame, grab.curl);
-        for (int i = 0; i < grab.hand.size(); i++) {
-            AffineTransformation pose = poses.get(i);
-            Vector3f flung = pose.getTranslation().add(random.nextFloat() * 8 - 4, random.nextFloat() * 5 - 1, random.nextFloat() * 8 - 4, new Vector3f());
-            Quaternionf spin = new Quaternionf(pose.getLeftRotation()).rotateXYZ(random.nextFloat() * 6, random.nextFloat() * 6, random.nextFloat() * 6);
-            FADING.add(new Fading(world, grab.hand.get(i), new AffineTransformation(flung, spin, pose.getScale().mul(0.1F, new Vector3f()), new Quaternionf()), 0));
-        }
-        grab.hand.clear();
-        for (UUID id : grab.arm) {
-            FADING.add(new Fading(world, id, segment(new Vector3f(), new Vector3f(0, 0.01F, 0), 0.01F), 3));
-        }
-        grab.arm.clear();
+        grab.rig.shatter(world);
         grab.spikes.forEach(spike -> sink(world, spike, 3));
         grab.spikes.clear();
     }
@@ -401,19 +444,20 @@ final class PupilIceHand {
             angle += joint.bend(share);
             float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
             Vector3f next = new Vector3f(along).mul(cos * joint.length()).add(new Vector3f(up).mul(sin * joint.length())).add(at);
-            poses.add(segment(frame.place(at), frame.place(next), joint.thick()));
+            poses.add(segment(frame.place(at), frame.place(next), joint.thick() * frame.scale()));
             if (i < knuckles) {
                 Vector3f back = new Vector3f(along).mul(sin).sub(new Vector3f(up).mul(cos)).mul(KNUCKLE_LENGTH).add(next);
-                poses.add(segment(frame.place(next), frame.place(back), KNUCKLE));
+                poses.add(segment(frame.place(next), frame.place(back), KNUCKLE * frame.scale()));
             }
             at = next;
         }
     }
 
     // The arm from the rim to the wrist of a hand standing at 'origin': blue ice core, clear shell, spines jutting out along it.
-    private static List<AffineTransformation> armPoses(Grab grab, Vec3d origin) {
-        Vector3f wrist = origin.subtract(grab.rim).toVector3f().add(grab.frame.wrist());
-        List<AffineTransformation> arm = new ArrayList<>(List.of(segment(new Vector3f(), wrist, CORE), segment(new Vector3f(), wrist, SHELL)));
+    private static List<AffineTransformation> armPoses(Rig rig, Vec3d origin) {
+        float scale = rig.scale;
+        Vector3f wrist = origin.subtract(rig.rim).toVector3f().add(rig.frame.wrist());
+        List<AffineTransformation> arm = new ArrayList<>(List.of(segment(new Vector3f(), wrist, CORE * scale), segment(new Vector3f(), wrist, SHELL * scale)));
         Vector3f side = new Vector3f(wrist).cross(0, 1, 0);
         if (side.lengthSquared() < 1e-4) {
             side.set(1, 0, 0);
@@ -424,7 +468,7 @@ final class PupilIceHand {
             double angle = i * 2.4;
             Vector3f base = new Vector3f(wrist).mul((i + 1) / (SPINES + 1F));
             Vector3f jut = new Vector3f(side).mul((float) Math.cos(angle)).add(new Vector3f(over).mul((float) Math.sin(angle)));
-            arm.add(segment(base, new Vector3f(jut).mul(1.9F).add(base).add(new Vector3f(wrist).normalize(0.5F)), SPINE));
+            arm.add(segment(base, new Vector3f(jut).mul(1.9F * scale).add(base).add(new Vector3f(wrist).normalize(0.5F * scale)), SPINE * scale));
         }
         return arm;
     }
@@ -440,11 +484,11 @@ final class PupilIceHand {
 
     // A box with its corner at offset (hand space), turned with the hand.
     private static AffineTransformation box(Hand frame, Vector3f offset, float x, float y, float z) {
-        return new AffineTransformation(frame.place(offset), new Quaternionf(frame.rotation()), new Vector3f(x, y, z), new Quaternionf());
+        return new AffineTransformation(frame.place(offset), new Quaternionf(frame.rotation()), new Vector3f(x, y, z).mul(frame.scale()), new Quaternionf());
     }
 
     // This Pupil's fight is over: everyone it holds is let go (the death pull / reset takes over).
-    static void clear(ServerWorld world, UUID pupil) {
+    public static void clear(ServerWorld world, UUID pupil) {
         GRABS.values().removeIf(grab -> {
             if (grab.world == world && grab.pupil.equals(pupil)) {
                 shatter(world, grab);

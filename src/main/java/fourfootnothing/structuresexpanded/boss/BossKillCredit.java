@@ -5,6 +5,7 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -18,17 +19,18 @@ import java.util.Map;
 public class BossKillCredit {
 
     // boss tag -> advancement; each criterion is named after the tag
-    private static final Map<String, String> KILLS = Map.of(
-            CoppercaOrbitEvents.COPPERCA_TAG, "copper_temple/killed_copperca",
-            IllagerCampBosses.ALEXNOSEDER_TAG, "scout/army_with_no_leader",
-            IllagerCampBosses.RAVERPHALAS_TAG, "scout/army_with_no_leader",
-            NetherCageBosses.PORKY_TAG, "outpost/kill_piglin_nether_cage",
-            NetherCageBosses.PIGGY_TAG, "outpost/kill_piglin_nether_cage",
-            NetherCageBosses.PIGSPEARE_TAG, "outpost/kill_piglin_nether_cage",
-            NetherCageBosses.PIGTICUS_TAG, "outpost/kill_piglin_nether_cage",
-            PupilBoss.TAG, "tower/class_dismissed",
-            IllagossaBoss.TAG, "scout/air_superiority",
-            LancasterBoss.TAG, "sky/bad_trade");
+    private static final Map<String, String> KILLS = Map.ofEntries(
+            Map.entry(CoppercaOrbitEvents.COPPERCA_TAG, "copper_temple/killed_copperca"),
+            Map.entry(IllagerCampBosses.ALEXNOSEDER_TAG, "scout/army_with_no_leader"),
+            Map.entry(IllagerCampBosses.RAVERPHALAS_TAG, "scout/army_with_no_leader"),
+            Map.entry(NetherCageBosses.PORKY_TAG, "outpost/kill_piglin_nether_cage"),
+            Map.entry(NetherCageBosses.PIGGY_TAG, "outpost/kill_piglin_nether_cage"),
+            Map.entry(NetherCageBosses.PIGSPEARE_TAG, "outpost/kill_piglin_nether_cage"),
+            Map.entry(NetherCageBosses.PIGTICUS_TAG, "outpost/kill_piglin_nether_cage"),
+            Map.entry(PupilBoss.TAG, "tower/class_dismissed"),
+            Map.entry(IllagossaBoss.TAG, "scout/air_superiority"),
+            Map.entry(LancasterBoss.TAG, "sky/bad_trade"),
+            Map.entry(IllusionerBoss.TAG, "ice_spire/breaking_the_ice"));
 
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -41,8 +43,8 @@ public class BossKillCredit {
                     continue;
                 }
                 String criterion = tag.equals(CoppercaOrbitEvents.COPPERCA_TAG) ? "kill" : tag;
-                for (ServerPlayerEntity player : world.getPlayers(player -> !player.isSpectator()
-                        && player.squaredDistanceTo(entity) <= StructureBosses.FIGHT_RANGE * StructureBosses.FIGHT_RANGE)) {
+                double range = tag.equals(IllusionerBoss.TAG) ? IllusionerBoss.FIGHT_RANGE * 2 : StructureBosses.FIGHT_RANGE; // it can die at its arena's far side
+                for (ServerPlayerEntity player : world.getPlayers(player -> !player.isSpectator() && player.squaredDistanceTo(entity) <= range * range)) {
                     ScoutParties.grant(player, advancement, criterion);
                 }
             }

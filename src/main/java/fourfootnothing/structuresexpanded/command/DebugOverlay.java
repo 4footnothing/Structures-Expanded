@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.command;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
@@ -101,7 +102,7 @@ public class DebugOverlay {
         return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth());
     }
 
-    // -1: no phases. 0: the Pupil before its fight.
+    // -1: no phases. 0: the Pupil / The Illusioner before its fight.
     private static int phase(LivingEntity boss) {
         if (CoppercaOrbitEvents.isCopperca(boss)) {
             return CoppercaOrbitEvents.phase(boss);
@@ -111,6 +112,9 @@ public class DebugOverlay {
         }
         if (PupilBoss.isPupil(mob)) {
             return PupilBoss.phase(mob);
+        }
+        if (IllusionerBoss.isIllusioner(mob)) {
+            return IllusionerBoss.phase(mob);
         }
         if (IllagossaBoss.isIllagossa(mob)) {
             return IllagossaBoss.phase(mob) + 1;

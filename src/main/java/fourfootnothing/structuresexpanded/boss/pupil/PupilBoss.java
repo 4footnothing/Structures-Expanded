@@ -68,7 +68,7 @@ public class PupilBoss {
 
     public static final String TAG = "illusioners_pupil";
     public static final RegistryKey<Enchantment> FROSTSPARK = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("frostspark"));
-    static final String FX_TAG = "pupil_fx"; // every display of the fight (orphan sweep)
+    public static final String FX_TAG = "pupil_fx"; // every display of the fight (orphan sweep)
     private static final double FIGHT_RANGE = StructureBosses.FIGHT_RANGE;
     private static final int RESET_TICKS = 100, TRIGGER_INTERVAL = 5; // also the reach ring's refresh
     private static final int ROOF_START = 10, ROOF_LAYER_TICKS = 2, BLAST_DELAY = 15, PHASE_ONE_DELAY = 25;
@@ -372,7 +372,7 @@ public class PupilBoss {
         boolean fast = fight.phase == Phase.THREE;
         keepInside(pupil, arena);
         if (--fight.move <= 0) {
-            double angle = world.getRandom().nextDouble() * Math.PI * 2, distance = world.getRandom().nextDouble() * (PupilArena.RADIUS - 5);
+            double angle = world.getRandom().nextDouble() * Math.PI * 2, distance = world.getRandom().nextDouble() * (arena.radius - 5);
             pupil.getNavigation().startMovingTo(arena.centre.x + Math.cos(angle) * distance, arena.floorY + 1, arena.centre.z + Math.sin(angle) * distance, 1.0);
             fight.move = MOVE;
         }
@@ -418,7 +418,7 @@ public class PupilBoss {
     private static void intro(ServerWorld world, MobEntity pupil, Fight fight) {
         PupilArena arena = fight.arena;
         int age = fight.age;
-        if (age <= PupilArena.RADIUS) {
+        if (age <= arena.radius) {
             arena.placeRing(age);
             if (age % 4 == 0) {
                 CoppercaDisplays.playSound(world, arena.surface(arena.centre.x, arena.centre.z), "minecraft:block.glass.place", 2F, 0.5F + age * 0.04F);
@@ -426,7 +426,7 @@ public class PupilBoss {
         }
         if (!fight.roofDown && age >= ROOF_START && (age - ROOF_START) % ROOF_LAYER_TICKS == 0 && !arena.removeRoofLayer()) {
             fight.roofDown = true;
-            fight.blastAt = Math.max(age, PupilArena.RADIUS) + BLAST_DELAY;
+            fight.blastAt = Math.max(age, arena.radius) + BLAST_DELAY;
         }
         if (age == fight.blastAt) {
             blast(world, pupil, arena);
@@ -448,7 +448,7 @@ public class PupilBoss {
         }
         CoppercaDisplays.playSound(world, centre, "minecraft:entity.generic.explode", 3F, 0.6F);
         CoppercaDisplays.playSound(world, centre, "minecraft:entity.player.hurt_freeze", 3F, 0.5F);
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, PupilArena.RADIUS + 2)) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, arena.radius + 2)) {
             if (!PupilPull.isPulled(player)) {
                 PupilPull.start(player, 1.2, arena.surface(player.getX(), player.getZ()), arena.towerSpot(player.getPos(), EDGE));
             }
@@ -577,19 +577,19 @@ public class PupilBoss {
     static ServerPlayerEntity target(ServerWorld world, MobEntity mob, PupilArena arena) {
         return (ServerPlayerEntity) world.getClosestPlayer(mob.getX(), mob.getY(), mob.getZ(), FIGHT_RANGE,
                 entity -> entity instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player)
-                        && arena.horizontalDistance(player.getPos()) <= PupilArena.RADIUS + 6);
+                        && arena.horizontalDistance(player.getPos()) <= arena.radius + 6);
     }
 
     // A point moved onto the circle (inside its edge), at standing height.
     static Vec3d inside(PupilArena arena, Vec3d pos) {
-        double distance = arena.horizontalDistance(pos), max = PupilArena.RADIUS - 2.5;
+        double distance = arena.horizontalDistance(pos), max = arena.radius - 2.5;
         Vec3d spot = distance <= max ? pos : arena.towerSpot(pos, max);
         return arena.surface(spot.x, spot.z);
     }
 
     // The Pupil and its clones can't leave the circle or fall off it.
     static void keepInside(MobEntity mob, PupilArena arena) {
-        if (arena.horizontalDistance(mob.getPos()) <= PupilArena.RADIUS - 2 && mob.getY() >= arena.floorY + 0.5) {
+        if (arena.horizontalDistance(mob.getPos()) <= arena.radius - 2 && mob.getY() >= arena.floorY + 0.5) {
             return;
         }
         Vec3d spot = inside(arena, mob.getPos());

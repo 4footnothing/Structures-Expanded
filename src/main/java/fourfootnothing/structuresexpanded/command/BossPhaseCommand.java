@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.entity.mob.MobEntity;
@@ -25,7 +26,7 @@ import java.util.Comparator;
 import java.util.List;
 
 // /structuresexpanded bossphase <boss> <phase>: puts the nearest living boss of that kind within 45 blocks in that phase, for testing.
-// Each boss goes through its own code, so it gets there as in a real fight: Copperca and a Pupil going back restart their fight,
+// Each boss goes through its own code, so it gets there as in a real fight: Copperca, a Pupil and The Illusioner going back restart their fight,
 // the others just get the health that phase starts at (their attacks follow their health once a survival player fights them).
 // Nether cage: the phases are its four piglins, the next fight starts from that one. Lancaster has no phases (1 heals him).
 public class BossPhaseCommand {
@@ -56,7 +57,11 @@ public class BossPhaseCommand {
                 return true;
             }, List.of(PupilBoss.TAG)),
             new Boss("lancaster", 1, byHealth(), List.of(LancasterBoss.TAG)),
-            new Boss("illagossa", 4, QUARTERS, List.of(IllagossaBoss.TAG)));
+            new Boss("illagossa", 4, QUARTERS, List.of(IllagossaBoss.TAG)),
+            new Boss("illusioner", 5, (world, boss, phase) -> {
+                IllusionerBoss.setPhase(boss, phase);
+                return true;
+            }, List.of(IllusionerBoss.TAG)));
 
     // Phase 1 = full health, then each phase starts just under its fraction (the phase checks are > / <=).
     private static Setter byHealth(float... fractions) {

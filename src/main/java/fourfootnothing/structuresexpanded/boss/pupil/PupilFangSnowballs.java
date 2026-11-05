@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -13,7 +14,7 @@ import net.minecraft.util.math.random.Random;
 
 import java.util.UUID;
 
-// The Illusioner's Pupil's evoker fangs: each one that comes up also shoots a snowball up out of the ground, which falls back
+// The Illusioner's Pupil's (and The Illusioner's) evoker fangs: each one that comes up also shoots a snowball up out of the ground, which falls back
 // down near it (BossProjectiles): 6 damage to anyone it hits on the way up or down (EvokerFangsEntityMixin calls this).
 public final class PupilFangSnowballs {
 
@@ -21,7 +22,7 @@ public final class PupilFangSnowballs {
     private static final float SIZE = 0.9F, DAMAGE = 6;
 
     public static void onRise(EvokerFangsEntity fangs) {
-        if (!(fangs.getWorld() instanceof ServerWorld world) || !(fangs.getOwner() instanceof MobEntity pupil) || !PupilBoss.isPupil(pupil)) {
+        if (!(fangs.getWorld() instanceof ServerWorld world) || !(fangs.getOwner() instanceof MobEntity pupil) || !(PupilBoss.isPupil(pupil) || IllusionerBoss.isIllusioner(pupil))) {
             return;
         }
         Random random = world.getRandom();

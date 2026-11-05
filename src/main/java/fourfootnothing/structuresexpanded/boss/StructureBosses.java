@@ -16,6 +16,7 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -50,7 +51,7 @@ import java.util.UUID;
 
 // Structure bosses with their own tag: Golem (villager compound), Alexnoseder + Raverphalas (illager camp), the four nether cage piglins (NetherCageBosses),
 // the Illusioner's Pupil (snow tower, PupilBoss), Lancaster (large airship wandering trader, LancasterBoss), Illagossa (illager airship, IllagossaBoss),
-// The Withered (nether fortress after 50 wither skeleton kills, WitheredBoss).
+// The Withered (nether fortress after 50 wither skeleton kills, WitheredBoss), The Illusioner (ice spire, IllusionerBoss).
 // Sets their HP and stat multipliers, shows their boss bar (45 blocks), never despawns or burns, and tracks
 // whether each is in a fight (engaged) so their attacks only run then.
 // Immunities: LivingEntityMixin; reach + loot: MobEntityMixin; attack speed: MeleeAttackGoalMixin.
@@ -82,7 +83,8 @@ public class StructureBosses {
     public static final Spec LANCASTER = new Spec(LancasterBoss.TAG, 200, BossBar.Color.BLUE, 1, 1, 1, 1); // airship wandering trader (LancasterBoss)
     public static final Spec ILLAGOSSA = new Spec(IllagossaBoss.TAG, 400, BossBar.Color.RED, 1.1, 1.3, 1, 1); // illager airship vindicator (IllagossaBoss)
     public static final Spec WITHERED = new Spec(WitheredBoss.TAG, 200, BossBar.Color.WHITE, 1, 1, 1, 1); // no black or grey bar exists
-    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED);
+    public static final Spec ILLUSIONER = new Spec(IllusionerBoss.TAG, 1000, BossBar.Color.BLUE, 1, 1, 1, 1); // ice spire illusioner (IllusionerBoss)
+    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER);
 
     private record Tracked(ServerWorld world, Spec spec, ServerBossBar bar) {
     }
@@ -118,6 +120,9 @@ public class StructureBosses {
     // (camp: the pair's combined health 50% / 25%; golem: half), else the victory march inside a cleared illager camp.
     public static int musicFor(ServerPlayerEntity player) {
         int track = PupilBoss.musicFor(player);
+        if (track == CoppercaMusicPayload.NONE) {
+            track = IllusionerBoss.musicFor(player);
+        }
         if (track != CoppercaMusicPayload.NONE) {
             return track;
         }
@@ -196,6 +201,7 @@ public class StructureBosses {
         CoppercaDisplays.registerTag(AlexnosederTotemShield.TAG);
         NetherCageBosses.register();
         PupilBoss.register();
+        IllusionerBoss.register();
         GolemVictoryMusic.register();
         LancasterBoss.register();
         IllagossaBoss.register();
@@ -210,7 +216,8 @@ public class StructureBosses {
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            PupilBoss.clear(); // first: puts the snow tower's roof back while the worlds are still there
+            IllusionerBoss.clear(); // first: puts the ice spire's tip back while the worlds are still there
+            PupilBoss.clear(); // also finishes both bosses' death animations (PupilDeath)
             GolemVictoryMusic.clear();
             BOSSES.values().forEach(tracked -> tracked.bar().clearPlayers());
             BOSSES.clear();
@@ -265,8 +272,8 @@ public class StructureBosses {
     }
 
     private static void engage(MobEntity boss, ServerPlayerEntity player) {
-        if (NetherCageBosses.inCage(boss) || PupilBoss.isPupil(boss)) {
-            return; // the cage / the snow tower runs its own fight
+        if (NetherCageBosses.inCage(boss) || PupilBoss.isPupil(boss) || IllusionerBoss.isIllusioner(boss)) {
+            return; // the cage / the snow tower / the ice spire runs its own fight
         }
         if (!ENGAGED.add(boss.getUuid())) {
             return;
@@ -301,6 +308,7 @@ public class StructureBosses {
             IllagerCampBosses.tickWorld(world);
             NetherCageBosses.tickWorld(world);
             PupilBoss.tickWorld(world);
+            IllusionerBoss.tickWorld(world);
             IllagossaBoss.tickWorld(world);
             WitheredBoss.tickWorld(world);
         }
@@ -371,11 +379,21 @@ public class StructureBosses {
                 updateBar(boss, tracked, PupilBoss.isFighting(boss));
             }
             return;
+        } else if (tracked.spec() == ILLUSIONER) {
+            IllusionerBoss.tick(boss, world);
+            if (boss.isAlive()) {
+                updateBar(boss, tracked, IllusionerBoss.isFighting(boss), IllusionerBoss.FIGHT_RANGE); // its arena is 80 across
+            }
+            return;
         }
         updateBar(boss, tracked, tracked.spec() != GOLEM || engaged); // Golem's bar only while he's enraged
     }
 
     private static void updateBar(MobEntity boss, Tracked tracked, boolean shown) {
+        updateBar(boss, tracked, shown, FIGHT_RANGE);
+    }
+
+    private static void updateBar(MobEntity boss, Tracked tracked, boolean shown, double range) {
         ServerWorld world = tracked.world();
         ServerBossBar bar = tracked.bar();
         Text name = boss.getDisplayName();
@@ -384,7 +402,7 @@ public class StructureBosses {
         }
         bar.setPercent(Math.clamp(boss.getHealth() / boss.getMaxHealth(), 0F, 1F));
         for (ServerPlayerEntity player : world.getPlayers()) {
-            if (shown && !player.isSpectator() && player.squaredDistanceTo(boss) <= FIGHT_RANGE * FIGHT_RANGE) {
+            if (shown && !player.isSpectator() && player.squaredDistanceTo(boss) <= range * range) {
                 bar.addPlayer(player); // no-op if already shown
             } else {
                 bar.removePlayer(player);
