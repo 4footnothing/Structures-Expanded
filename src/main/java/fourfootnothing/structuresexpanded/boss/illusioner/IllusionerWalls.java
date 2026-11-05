@@ -1,0 +1,123 @@
+package fourfootnothing.structuresexpanded.boss.illusioner;
+
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+// Phase 4, every 12s: an ice wall (11 wide, 4 high) rises out of the floor a few blocks in front of each player, across their way to
+// the Illusioner, so they have to run round it. It shatters 5s later. Real blocks (the arena can't be broken), only into air.
+final class IllusionerWalls {
+
+    private static final int HALF = 5, HEIGHT = 4, LIFE = 100, MAX_WALLS = 2;
+    private static final double AHEAD = 3.5, MIN_DISTANCE = 7;
+    private static final BlockState PACKED = Blocks.PACKED_ICE.getDefaultState(), BLUE = Blocks.BLUE_ICE.getDefaultState();
+    private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
+
+    private static final class Wall {
+        final ServerWorld world;
+        final UUID owner;
+        final List<List<BlockPos>> layers = new ArrayList<>(); // bottom up
+        final List<BlockPos> placed = new ArrayList<>();
+        int age;
+
+        Wall(ServerWorld world, UUID owner) {
+            this.world = world;
+            this.owner = owner;
+        }
+    }
+
+    private static final List<Wall> WALLS = new ArrayList<>();
+
+    static void raise(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
+        PupilArena arena = fight.arena;
+        int walls = 0;
+        for (ServerPlayerEntity player : IllusionerBoss.fighters(world, fight)) {
+            Vec3d to = boss.getPos().subtract(player.getPos()).multiply(1, 0, 1);
+            if (walls >= MAX_WALLS || to.length() < MIN_DISTANCE) {
+                continue;
+            }
+            Vec3d dir = to.normalize(), side = new Vec3d(-dir.z, 0, dir.x), centre = player.getPos().add(dir.multiply(AHEAD));
+            Wall wall = new Wall(world, fight.id);
+            for (int y = 1; y <= HEIGHT; y++) {
+                List<BlockPos> layer = new ArrayList<>();
+                for (int i = -HALF; i <= HALF; i++) {
+                    Vec3d at = centre.add(side.multiply(i));
+                    BlockPos pos = BlockPos.ofFloored(at.x, arena.floorY + y, at.z);
+                    if (!layer.contains(pos) && arena.horizontalDistance(Vec3d.ofCenter(pos)) < arena.radius - 1) {
+                        layer.add(pos);
+                    }
+                }
+                wall.layers.add(layer);
+            }
+            WALLS.add(wall);
+            walls++;
+            CoppercaDisplays.playSound(world, centre, "minecraft:block.glass.place", 3F, 0.5F);
+            CoppercaDisplays.playSound(world, centre, "minecraft:entity.illusioner.cast_spell", 2F, 0.9F);
+        }
+    }
+
+    static void tick(ServerWorld world) {
+        WALLS.removeIf(wall -> {
+            if (wall.world != world) {
+                return false;
+            }
+            int age = ++wall.age;
+            if (age <= HEIGHT) { // rises a layer a tick
+                for (BlockPos pos : wall.layers.get(age - 1)) {
+                    if (world.getBlockState(pos).isAir() && world.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, new Box(pos), entity -> true).isEmpty()) {
+                        world.setBlockState(pos, (pos.getX() + pos.getY() + pos.getZ()) % 3 == 0 ? BLUE : PACKED, FLAGS);
+                        wall.placed.add(pos);
+                        if (world.getRandom().nextInt(3) == 0) {
+                            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.05);
+                        }
+                    }
+                }
+            }
+            if (age >= LIFE) {
+                shatter(world, wall);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private static void shatter(ServerWorld world, Wall wall) {
+        for (BlockPos pos : wall.placed) {
+            if (PupilArena.isIce(world.getBlockState(pos))) {
+                world.setBlockState(pos, Blocks.AIR.getDefaultState(), FLAGS);
+                CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, PACKED), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.1);
+            }
+        }
+        if (!wall.placed.isEmpty()) {
+            CoppercaDisplays.playSound(world, Vec3d.ofCenter(wall.placed.getFirst()), "minecraft:block.glass.break", 3F, 0.6F);
+        }
+    }
+
+    static void clear(ServerWorld world, UUID owner) {
+        WALLS.removeIf(wall -> {
+            if (wall.owner.equals(owner)) {
+                shatter(world, wall);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    static void clearAll() {
+        WALLS.clear(); // a wall's ice goes with the arena (PupilArena.removeRing clears ice above the floor)
+    }
+}

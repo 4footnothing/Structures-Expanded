@@ -162,7 +162,7 @@ public class BossProjectiles {
     }
 
     // Scale + end-over-end rotation around the display's centre (block models start at a corner, item models are centred).
-    private static AffineTransformation spinTransform(float size, float angle, boolean block) {
+    public static AffineTransformation spinTransform(float size, float angle, boolean block) {
         Quaternionf rotation = new Quaternionf().rotateX(angle);
         Vector3f offset = block ? rotation.transform(new Vector3f(size / 2)).negate() : new Vector3f();
         return new AffineTransformation(offset, rotation, new Vector3f(size), new Quaternionf());

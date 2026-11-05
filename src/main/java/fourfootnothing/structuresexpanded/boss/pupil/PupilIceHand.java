@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.particle.BlockStateParticleEffect;
@@ -126,6 +127,7 @@ public final class PupilIceHand {
         final List<UUID> arm = new ArrayList<>();  // core, shell, then spines (armPoses())
         Hand frame;
         double curl = WIDE;
+        boolean smooth; // hand displays glide over each move's duration too, so the arm stays joined to the wrist
 
         // out: the level direction the arm first reaches along (palm up).
         public Rig(ServerWorld world, Vec3d rim, Vec3d out, float scale, String tag) {
@@ -156,10 +158,18 @@ public final class PupilIceHand {
             frame = Hand.along(fingers.toVector3f(), hinge, scale);
         }
 
+        public Rig smooth() {
+            smooth = true;
+            return this;
+        }
+
         // duration: how long the arm takes to reach the hand (0 = leave the arm for now).
         public void move(ServerWorld world, Vec3d pos, int duration) {
             Vec3d origin = frame.origin(pos);
             for (UUID id : hand) {
+                if (smooth && world.getEntity(id) instanceof DisplayEntity display) {
+                    display.setTeleportDuration(Math.max(1, duration));
+                }
                 CoppercaDisplays.move(world, id, origin);
             }
             if (duration > 0) {
@@ -201,6 +211,15 @@ public final class PupilIceHand {
         public Vec3d holding(Vec3d palm) {
             Vector3f p = frame.palm();
             return palm.add(p.x * HOLD, p.y * HOLD - HOLD, p.z * HOLD);
+        }
+
+        // Every 'every'-th part of the hand turns into this block (cracks spreading).
+        public void recolor(ServerWorld world, BlockState state, int every, int offset) {
+            for (int i = offset; i < hand.size(); i += every) {
+                if (world.getEntity(hand.get(i)) instanceof DisplayEntity.BlockDisplayEntity display) {
+                    display.setBlockState(state);
+                }
+            }
         }
 
         // Gone at once (a fight ending).

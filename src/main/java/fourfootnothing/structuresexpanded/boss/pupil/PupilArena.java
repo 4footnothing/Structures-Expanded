@@ -43,8 +43,8 @@ public final class PupilArena {
     public static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/tower_snow"));
     private static final BlockState CIRCLE = Blocks.PACKED_ICE.getDefaultState(), RIM = Blocks.BLUE_ICE.getDefaultState();
 
-    // What an arena is like. saveFloor: the floor layer's own ice inside the circle is saved with the roof (the circle's removal
-    // takes every ice block there, so the structure's own come back with the roof). floor: the circle's block at each spot.
+    // What an arena is like. saveFloor: the structure's own floor layer inside the circle is saved with the roof and the circle is laid
+    // over all of it, not just into air (it comes back with the roof). floor: the circle's block at each spot.
     public record Kind(RegistryKey<Structure> structure, int radius, int reach, int reachBelow, boolean saveFloor, Floor floor) {
     }
 
@@ -96,6 +96,11 @@ public final class PupilArena {
         return new PupilArena(world, kind, home, tower, new ArrayList<>(roof));
     }
 
+    @Nullable
+    public BlockBox tower() {
+        return tower;
+    }
+
     public List<Saved> roof() {
         return roof;
     }
@@ -108,7 +113,7 @@ public final class PupilArena {
         if (kind.saveFloor()) {
             forDisc(pos -> {
                 BlockState state = world.getBlockState(pos);
-                if (isIce(state)) {
+                if (!state.isAir() && !(world.getBlockEntity(pos) instanceof Inventory)) {
                     roof.add(new Saved(pos.toImmutable(), state));
                 }
             });
@@ -189,7 +194,7 @@ public final class PupilArena {
     public void placeRing(int ring) {
         int cx = (int) Math.floor(centre.x), cz = (int) Math.floor(centre.z);
         forRing(ring, pos -> {
-            if (world.getBlockState(pos).isAir()) {
+            if (world.getBlockState(pos).isAir() || (kind.saveFloor() && !(world.getBlockEntity(pos) instanceof Inventory))) {
                 world.setBlockState(pos, kind.floor().at(pos.getX() - cx, pos.getZ() - cz, ring, radius));
                 if (world.getRandom().nextInt(4) == 0) {
                     CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 1, 0.3, 0.1, 0.3, 0.02);

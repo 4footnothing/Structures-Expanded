@@ -60,6 +60,8 @@
 		"world.SummonCommandMixin",
 		"entity.TickCriterionMixin",
 		"world.TreeFeatureMixin",
+		"world.IceSpikeFeatureMixin",
+		"world.DiskFeatureMixin",
 		"entity.VillagerEntityMixin",
 		"world.WorldMixin",
 		"entity.ZombieEntityMixin"

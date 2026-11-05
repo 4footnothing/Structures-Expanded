@@ -5,6 +5,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -21,6 +22,7 @@ import net.minecraft.util.math.ChunkPos;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
@@ -40,9 +42,15 @@ public class DebugOverlay {
     // shortcut: keyed by chunk alone, so the same chunk generating in two dimensions at once adds up, split by dimension if that ever matters
     private static final Map<Long, Long> GENERATING = new ConcurrentHashMap<>();
     private static final AtomicLong CHUNKS = new AtomicLong(), TOTAL = new AtomicLong(), SLOWEST = new AtomicLong();
+    private static final Map<UUID, Float> TAKEN = new ConcurrentHashMap<>(); // damage each player took since debug mode went on
 
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(DebugOverlay::tick);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            if (DebugCommand.isOn() && entity instanceof ServerPlayerEntity player && damage > 0) {
+                TAKEN.merge(player.getUuid(), damage, Float::sum);
+            }
+        });
     }
 
     static void reset() {
@@ -51,6 +59,7 @@ public class DebugOverlay {
         CHUNKS.set(0);
         TOTAL.set(0);
         SLOWEST.set(0);
+        TAKEN.clear();
     }
 
     // A generation step ended (ChunkGenerationStepMixin). A chunk's time is its steps added up, each from being started to done, so it
@@ -75,9 +84,9 @@ public class DebugOverlay {
             if (player.hasPermissionLevel(2)) {
                 BAR.addPlayer(player);
                 String bosses = bosses(player);
-                if (!bosses.isEmpty()) {
-                    player.sendMessage(Text.literal(bosses).formatted(Formatting.GRAY), true);
-                }
+                float taken = TAKEN.getOrDefault(player.getUuid(), 0F);
+                String damage = String.format(Locale.ROOT, "Damage taken %.1f (%.1f hearts)", taken, taken / 2);
+                player.sendMessage(Text.literal(bosses.isEmpty() ? damage : bosses + " | " + damage).formatted(Formatting.GRAY), true);
             }
         }
     }

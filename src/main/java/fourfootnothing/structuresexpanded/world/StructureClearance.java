@@ -60,6 +60,24 @@ public class StructureClearance {
         return false;
     }
 
+    // True if a feature this wide and tall at this spot (during world generation) would touch one of our structures (ice spikes and
+    // ice patches on the ice spire). Not for the Copper Temple's grass exception.
+    public static boolean blocksFeature(StructureWorldAccess world, BlockPos origin, int radius, int height) {
+        if (!(world instanceof ChunkRegion region)) {
+            return false;
+        }
+        BlockBox area = new BlockBox(origin.getX() - radius, origin.getY() - height, origin.getZ() - radius, origin.getX() + radius, origin.getY() + height, origin.getZ() + radius);
+        Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
+        for (int cx = area.getMinX() >> 4; cx <= area.getMaxX() >> 4; cx++) {
+            for (int cz = area.getMinZ() >> 4; cz <= area.getMaxZ() >> 4; cz++) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     // A spot in the temple's templates (their own coordinates) lies in its open middle.
     public static boolean inTempleArena(BlockPos template) {
         int end = TEMPLE_SIZE - TEMPLE_ARENA_INSET;
