@@ -209,7 +209,8 @@ public final class PupilArena {
         forRing(ring, floor -> {
             for (int dy = 0; dy <= CLEAR_HEIGHT; dy++) {
                 BlockPos pos = floor.up(dy);
-                if (isIce(world.getBlockState(pos))) {
+                BlockState state = world.getBlockState(pos);
+                if (isIce(state) || state.isOf(Blocks.WATER)) { // water: ice that melted
                     world.setBlockState(pos, Blocks.AIR.getDefaultState(), REMOVE_FLAGS);
                     if (world.getBlockState(pos.up()).isOf(Blocks.SNOW)) {
                         world.setBlockState(pos.up(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS); // snow that settled on it

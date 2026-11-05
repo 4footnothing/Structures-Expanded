@@ -5,24 +5,45 @@ import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.EvokerEntity;
+import net.minecraft.entity.mob.EvokerFangsEntity;
+import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
-// Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phases 3 and 5): its banner, vanilla vexes
-// (no strays), all in one scout group so they don't fight each other. Kept on the circle, frozen during its phase changes; gone (with
-// their vexes) when the fight ends.
+// Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phases 3 and 5): its banner, all in one scout
+// group so they don't fight each other. They summon nothing (their vexes and fangs vanish as they appear) and drop no totem. Kept on
+// the circle, frozen during its phase changes; gone when the fight ends.
 final class IllusionerMinions {
 
     static final String TAG = "illusioner_minion";
+
+    static void register() {
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : entity instanceof EvokerFangsEntity fangs ? fangs.getOwner() : null;
+            if (owner != null && owner.getCommandTags().contains(TAG)) {
+                world.getServer().execute(entity::discard); // not while it's still being added
+            }
+        });
+        LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+            if (context.get(LootContextParameters.THIS_ENTITY) instanceof EvokerEntity evoker && evoker.getCommandTags().contains(TAG)) {
+                drops.removeIf(stack -> stack.isOf(Items.TOTEM_OF_UNDYING));
+            }
+        });
+    }
 
     static String newGroup(ServerWorld world) {
         return ScoutParties.newGroup(world);
@@ -38,6 +59,7 @@ final class IllusionerMinions {
             if (evoker == null) {
                 continue;
             }
+            evoker.setPatrolLeader(false); // no ominous banner
             evoker.addCommandTag(TAG);
             evoker.addCommandTag(fight.group);
             evoker.addCommandTag(ScoutParties.ILLUSIONER_TAG);

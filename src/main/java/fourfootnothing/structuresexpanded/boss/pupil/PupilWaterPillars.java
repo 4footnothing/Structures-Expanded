@@ -81,16 +81,26 @@ public final class PupilWaterPillars {
     }
 
     public static void start(ServerWorld world, LivingEntity pupil, PupilArena arena, int count) {
+        start(world, pupil, arena, count, List.of(pupil.getPos()), KEEP_OUT);
+    }
+
+    // No spike centre closer than keepOut to any of these points (the Illusioner: the arena's middle and itself), so none can trap it.
+    public static void start(ServerWorld world, LivingEntity pupil, PupilArena arena, int count, List<Vec3d> avoid, double keepOut) {
         List<Vec3d> spots = new ArrayList<>();
         for (ServerPlayerEntity player : StructureBosses.fighters(world, arena.centre, arena.radius + 2)) {
             if (spots.size() < count) {
-                spots.add(awayFrom(pupil.getPos(), player.getPos()));
+                Vec3d spot = player.getPos();
+                for (Vec3d point : avoid) {
+                    spot = awayFrom(point, spot, keepOut);
+                }
+                spots.add(spot);
             }
         }
         for (int tries = 0; spots.size() < count && tries < count * 10; tries++) {
             double angle = world.getRandom().nextDouble() * Math.PI * 2, distance = MIN_RING + world.getRandom().nextDouble() * (arena.radius - 2 - MIN_RING);
             Vec3d spot = arena.centre.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
-            if (spots.stream().allMatch(other -> Math.hypot(other.x - spot.x, other.z - spot.z) >= APART)) {
+            if (spots.stream().allMatch(other -> Math.hypot(other.x - spot.x, other.z - spot.z) >= APART)
+                    && avoid.stream().allMatch(point -> Math.hypot(point.x - spot.x, point.z - spot.z) >= keepOut)) {
                 spots.add(spot);
             }
         }
@@ -101,13 +111,13 @@ public final class PupilWaterPillars {
     }
 
     // A player right next to the Pupil gets their spike pushed out beside it, along the line from the Pupil.
-    private static Vec3d awayFrom(Vec3d pupil, Vec3d spot) {
+    private static Vec3d awayFrom(Vec3d pupil, Vec3d spot, double keepOut) {
         double dx = spot.x - pupil.x, dz = spot.z - pupil.z, distance = Math.hypot(dx, dz);
-        if (distance >= KEEP_OUT) {
+        if (distance >= keepOut) {
             return spot;
         }
         double angle = distance < 1e-3 ? 0 : Math.atan2(dz, dx);
-        return new Vec3d(pupil.x + Math.cos(angle) * KEEP_OUT, spot.y, pupil.z + Math.sin(angle) * KEEP_OUT);
+        return new Vec3d(pupil.x + Math.cos(angle) * keepOut, spot.y, pupil.z + Math.sin(angle) * keepOut);
     }
 
     static void tick(ServerWorld world) {

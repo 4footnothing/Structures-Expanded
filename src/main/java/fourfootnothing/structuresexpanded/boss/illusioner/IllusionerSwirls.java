@@ -42,9 +42,10 @@ final class IllusionerSwirls {
     private static final List<Swirl> SWIRLS = new ArrayList<>();
 
     // Every tick of a fight's attacks: opens new swirls on its timer.
-    static void schedule(ServerWorld world, IllusionerBoss.Fight fight) {
+    // True if it opened some (the Illusioner casts with arms raised).
+    static boolean schedule(ServerWorld world, IllusionerBoss.Fight fight) {
         if (fight.phaseAge % EVERY != EVERY / 2) {
-            return;
+            return false;
         }
         Random random = world.getRandom();
         PupilArena arena = fight.arena;
@@ -58,6 +59,7 @@ final class IllusionerSwirls {
                 opened++;
             }
         }
+        return opened > 0;
     }
 
     private static void open(ServerWorld world, UUID owner, Vec3d at) {

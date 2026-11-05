@@ -9,7 +9,7 @@
     "B": "minecraft:blue_ice",
     "P": "minecraft:packed_ice",
     "I": "minecraft:ice",
-    "S": "minecraft:snow",
+    "S": "minecraft:snow_block",
     "K": "minecraft:book"
   },
   "result": {

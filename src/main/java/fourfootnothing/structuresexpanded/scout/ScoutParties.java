@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.scout;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossArenas;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.naturesfollowers.FollowerSect;
@@ -172,7 +173,7 @@ public class ScoutParties {
         double angle = random.nextDouble() * Math.PI * 2;
         int distance = MIN_DISTANCE + random.nextInt(MAX_DISTANCE - MIN_DISTANCE + 1);
         BlockPos centre = surface(world, player.getBlockX() + (int) (Math.cos(angle) * distance), player.getBlockZ() + (int) (Math.sin(angle) * distance));
-        if (centre == null || world.isNearOccupiedPointOfInterest(centre, 2)
+        if (centre == null || world.isNearOccupiedPointOfInterest(centre, 2) || inOurStructure(world, centre)
                 || !world.getEntitiesByClass(MobEntity.class, new Box(centre).expand(OTHER_PARTY_RANGE), ScoutParties::isMember).isEmpty()) {
             return false;
         }
@@ -187,6 +188,12 @@ public class ScoutParties {
         }
         Structuresexpanded.LOGGER.debug("Scout party {} at {}", group, centre);
         return true;
+    }
+
+    // Never on (or in) one of our structures or a boss arena (a party once landed on The Illusioner's ice circle).
+    private static boolean inOurStructure(ServerWorld world, BlockPos pos) {
+        return BossArenas.isProtected(world, pos) || world.getStructureAccessor().getStructureContaining(pos,
+                entry -> entry.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false)).hasChildren();
     }
 
     private static int spawnCommand(ServerCommandSource source, boolean alexnoseder) {
