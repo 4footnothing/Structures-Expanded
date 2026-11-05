@@ -720,6 +720,9 @@ public class IllusionerBoss {
         boss.getNavigation().stop();
         boss.setTarget(null);
         boss.setAiDisabled(true);
+        if (boss instanceof SpellcastingIllagerEntity) { // a reset mid-cast would leave its arms raised
+            boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 0);
+        }
         boss.setHealth(boss.getMaxHealth());
         EntityAttributeInstance range = boss.getAttributeInstance(EntityAttributes.FOLLOW_RANGE);
         if (range != null) {
