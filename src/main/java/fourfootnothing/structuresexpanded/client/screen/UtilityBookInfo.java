@@ -144,6 +144,7 @@ class UtilityBookInfo {
                 ours(registries, "Strip Miner", "strip_miner", "Miner zombies you kill: 1%. II: two I books on an anvil.", "Pickaxes.",
                         "I-II. A broken block also breaks the 4 behind it, the way you look. II also breaks the block under each, a tunnel to walk down."),
                 ours(registries, "Rocketry", "rocketry", "Mile High Club, then crafted.", "Elytra.", "Firework rockets boost you twice as hard."),
+                ours(registries, "Takeoff", "takeoff", "Phantoms you kill: 5%.", "Elytra.", "Use a firework rocket standing on the ground to launch the way you look and start gliding."),
                 ours(registries, "Fertilizer", "fertiliser", "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.", "Boots.",
                         "I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
                 ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),

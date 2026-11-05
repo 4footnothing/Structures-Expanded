@@ -13,6 +13,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -29,6 +30,7 @@ public class TntMinerZombieEntity extends ZombieEntity {
 
     private static final TrackedData<Boolean> LIT = DataTracker.registerData(TntMinerZombieEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final double RANGE = 5.0;
+    private static final DustParticleEffect TRAIL = new DustParticleEffect(0xFF0000, 0.5F); // redstone dust, half size
     private static final int COOLDOWN = 80, THROWN_FUSE = 40, FLIGHT = 12, FUSE = 30;
     static final float POWER = 2.0F; // half a TNT's 4
     private int cooldown = 20;
@@ -79,6 +81,9 @@ public class TntMinerZombieEntity extends ZombieEntity {
     @Override
     public void tick() {
         super.tick();
+        if (getWorld().isClient && age % 3 == 0 && isOnGround() && (getX() - lastX) * (getX() - lastX) + (getZ() - lastZ) * (getZ() - lastZ) > 1.0E-4) {
+            getWorld().addParticleClient(TRAIL, getX() + (random.nextDouble() - 0.5) * 0.4, getY() + 0.05, getZ() + (random.nextDouble() - 0.5) * 0.4, 0.0, 0.0, 0.0); // walking trail
+        }
         if (fuse >= 0 && isAlive() && getWorld() instanceof ServerWorld world && --fuse < 0) {
             TntMiners.blowUp(world, this, igniter);
         }

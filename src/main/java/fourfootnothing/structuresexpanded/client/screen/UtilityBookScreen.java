@@ -19,6 +19,7 @@ import fourfootnothing.structuresexpanded.enchant.Featherweight;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.NoGravity;
+import fourfootnothing.structuresexpanded.enchant.Takeoff;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
@@ -414,7 +415,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                     "Miner zombies with a " + pickaxe.toLowerCase() + " pickaxe, at y 0 and below. Pickaxe and book: killed by a player."));
         }
         pages.addAll(rowPages("TNT Miner Zombie", lootRows(registries, "entities/tnt_miner_zombie"),
-                "1 for every 10 miner zombies. Light the TNT on its back (flint and steel from behind, burning arrow, Fire Aspect) to blow it up."));
+                "About 1 for every 7 miner zombies. Light the TNT on its back (flint and steel from behind, burning arrow, Fire Aspect) to blow it up."));
         pages.addAll(rowPages("Mining Zombie", lootRows(registries, "entities/mining_zombie"),
                 "Gold armoured zombies in mineshafts. Armour and sword drop like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
         pages.addAll(rowPages("Mining Skeleton", lootRows(registries, "entities/mining_skeleton"),
@@ -428,6 +429,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                 new Row(List.of(book(registries, ShieldEnchants.POISON, 1)), Text.literal("Poison: 2%"))),
                 "Fertilizer: witches killed inside the Witches Tree. Poison: any witch killed by a player."));
         pages.addAll(rowPages("Bogged", List.of(new Row(List.of(book(registries, ShieldEnchants.POISON, 1)), Text.literal("Poison: 1%"))),
+                "Killed by a player."));
+        pages.addAll(rowPages("Phantom", List.of(new Row(List.of(book(registries, Takeoff.KEY, 1)), Text.literal("Takeoff: 5%"))),
                 "Killed by a player."));
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
                 "Killed by a player."));

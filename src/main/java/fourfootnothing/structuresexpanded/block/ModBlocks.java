@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.FlowerPotBlock;
+import net.minecraft.block.GlowLichenBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.ShortPlantBlock;
 import net.minecraft.block.TallPlantBlock;
@@ -111,6 +112,9 @@ public class ModBlocks {
     public static final Map<Block, Block> SPARSE_LEAVES = Stream.of(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.CHERRY_LEAVES,
             Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
     public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
+    // Cave moss: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
+    public static final Block LAMPENFLORA = registerPlant("lampenflora", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
+            .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_CARPET));
 
     public static void register() {
         Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);
@@ -140,6 +144,8 @@ public class ModBlocks {
             FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60); // like leaves
         }
         CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(LAMPENFLORA, 0.3F);
+        FlammableBlockRegistry.getDefaultInstance().add(LAMPENFLORA, 15, 100); // like glow lichen
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS, 15, 100); // like vines
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS_PLANT, 15, 100);
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA, 15, 100); // like vines
@@ -156,6 +162,7 @@ public class ModBlocks {
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));
             entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM);
+            entries.addAfter(Items.GLOW_LICHEN, LAMPENFLORA);
         });
     }
 
