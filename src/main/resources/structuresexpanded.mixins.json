@@ -25,6 +25,7 @@
 		"world.ChunkRegionMixin",
 		"world.CommandManagerMixin",
 		"world.ExplosionImplMixin",
+		"world.LocateCommandMixin",
 		"entity.FireworkRocketEntityMixin",
 		"screen.ForgingScreenHandlerAccessor",
 		"block.FarmlandBlockMixin",
