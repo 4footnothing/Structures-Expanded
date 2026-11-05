@@ -13,6 +13,10 @@ import net.minecraft.entity.mob.PillagerEntity;
 import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.entity.mob.VindicatorEntity;
 import net.minecraft.particle.DustParticleEffect;
+import fourfootnothing.structuresexpanded.mixin.entity.EntityInvoker;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -40,22 +44,25 @@ public class IllagossaCrew {
     private static final String HOME_PREFIX = "airship_home:"; // + BlockPos.asLong of where they first stood on board
     private static final int CHECK_INTERVAL = 5;
     private static final double RETURN_SPEED = 1.0, ARC_HEIGHT = 3.0, TRAIL_SPACING = 0.25;
-    private static final int MIN_FLIGHT_TICKS = 12, CALL_FLIGHT_TICKS = 40;
+    private static final int MIN_FLIGHT_TICKS = 12, CALL_FLIGHT_TICKS = 50;
     private static final DustParticleEffect TRAIL = CoppercaDisplays.dust(0xC80000, 1.3F);
     private static final double MINION_HEALTH = 2, MINION_DAMAGE = 1.1;
     private static final int MAX_VEXES = 6;
-    private static final double CALL_DISTANCE = 22, CALL_HEIGHT = 8, LANDING_RADIUS = 5, DECK_RADIUS = 3; // deck: clear of the rails
+    private static final int GLIDING_FLAG = 7; // Entity.GLIDING_FLAG_INDEX (protected)
+    private static final double CALL_DISTANCE = 28, CALL_HEIGHT = 18, LANDING_RADIUS = 5, DECK_RADIUS = 3; // deck: clear of the rails
 
     private static final class Flight {
         final Vec3d from, to;
         final int duration;
+        final boolean glide; // called-in vindicators swoop in on elytras, the crew is pulled back along an arc
         int age;
         Vec3d last;
 
-        Flight(Vec3d from, Vec3d to, int duration) {
+        Flight(Vec3d from, Vec3d to, int duration, boolean glide) {
             this.from = from;
             this.to = to;
             this.duration = duration;
+            this.glide = glide;
             this.last = from;
         }
     }
@@ -74,6 +81,7 @@ public class IllagossaCrew {
             if (!FLIGHTS.containsKey(mob.getUuid()) && mob.isAiDisabled()) { // saved mid-flight
                 mob.setAiDisabled(false);
                 mob.setNoGravity(false);
+                foldWings(mob);
             }
             if (home(mob) == null) {
                 mob.addCommandTag(HOME_PREFIX + mob.getBlockPos().asLong()); // first load: the template put it on board
@@ -152,28 +160,51 @@ public class IllagossaCrew {
             BlockPos middle = IllagossaBoss.deckMiddle(world, home);
             return middle != null ? middle : home;
         });
-        fly(world, mob, Vec3d.ofBottomCenter(landingSpot(world, deck, ship, DECK_RADIUS, world.getRandom())), 0);
+        fly(world, mob, Vec3d.ofBottomCenter(landingSpot(world, deck, ship, DECK_RADIUS, world.getRandom())), 0, false);
     }
 
     // Flies the mob along an arc to 'to' (duration 0 = by distance), AI off on the way.
-    private static void fly(ServerWorld world, MobEntity mob, Vec3d to, int duration) {
+    private static void fly(ServerWorld world, MobEntity mob, Vec3d to, int duration, boolean glide) {
         Vec3d from = mob.getPos();
         int ticks = duration > 0 ? duration : Math.max(MIN_FLIGHT_TICKS, (int) Math.ceil(from.distanceTo(to) / RETURN_SPEED));
-        FLIGHTS.put(mob.getUuid(), new Flight(from, to, ticks));
+        FLIGHTS.put(mob.getUuid(), new Flight(from, to, ticks, glide));
         mob.setNoGravity(true);
         mob.setVelocity(Vec3d.ZERO);
         mob.setAiDisabled(true);
-        CoppercaDisplays.playSound(world, from, "minecraft:item.trident.return", 2.0F, 0.6F);
+        if (glide) {
+            mob.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+            mob.setEquipmentDropChance(EquipmentSlot.CHEST, 0.0F);
+            ((EntityInvoker) mob).structuresexpanded$setFlag(GLIDING_FLAG, true); // kept while airborne with an elytra on (LivingEntity.tickGliding)
+        }
+        CoppercaDisplays.playSound(world, from, glide ? "minecraft:entity.phantom.swoop" : "minecraft:item.trident.return", 2.0F, glide ? 1.0F : 0.6F);
+    }
+
+    // Elytra off after a glide (also for one saved mid-flight).
+    private static void foldWings(MobEntity mob) {
+        if (mob.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
+            ((EntityInvoker) mob).structuresexpanded$setFlag(GLIDING_FLAG, false);
+            mob.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        }
     }
 
     private static void tickFlight(ServerWorld world, MobEntity mob, Flight flight) {
         flight.age++;
         double t = Math.min(1.0, flight.age / (double) flight.duration);
-        Vec3d pos = flight.from.lerp(flight.to, CoppercaDisplays.smooth(t)).add(0, Math.sin(Math.PI * t) * ARC_HEIGHT, 0);
+        Vec3d pos;
+        if (flight.glide) { // a swoop: dives steeply first, levels out over the deck and slows to land
+            Vec3d flat = flight.from.lerp(flight.to, CoppercaDisplays.smooth(t));
+            pos = new Vec3d(flat.x, flight.to.y + (flight.from.y - flight.to.y) * (1 - t) * (1 - t), flat.z);
+            face(mob, pos.subtract(flight.last));
+            if (flight.age % 3 == 0) {
+                CoppercaDisplays.particle(world, ParticleTypes.CLOUD, pos.x, pos.y + 0.5, pos.z, 1, 0.1, 0.1, 0.1, 0);
+            }
+        } else {
+            pos = flight.from.lerp(flight.to, CoppercaDisplays.smooth(t)).add(0, Math.sin(Math.PI * t) * ARC_HEIGHT, 0);
+            double mid = mob.getHeight() * 0.5;
+            CoppercaDisplays.line(world, TRAIL, flight.last.add(0, mid, 0), pos.add(0, mid, 0), TRAIL_SPACING);
+        }
         mob.setPosition(pos.x, pos.y, pos.z);
         mob.setVelocity(Vec3d.ZERO);
-        double mid = mob.getHeight() * 0.5;
-        CoppercaDisplays.line(world, TRAIL, flight.last.add(0, mid, 0), pos.add(0, mid, 0), TRAIL_SPACING);
         flight.last = pos;
         if (t < 1.0) {
             return;
@@ -183,15 +214,34 @@ public class IllagossaCrew {
         mob.setNoGravity(false);
         mob.onLanding();
         mob.setAiDisabled(false);
-        CoppercaDisplays.particle(world, TRAIL, flight.to.x, flight.to.y + 1, flight.to.z, 20, 0.4, 0.6, 0.4, 0);
-        CoppercaDisplays.playSound(world, flight.to, "minecraft:entity.enderman.teleport", 1.0F, 0.7F);
+        if (flight.glide) {
+            foldWings(mob);
+            mob.setPitch(0);
+            CoppercaDisplays.particle(world, ParticleTypes.CLOUD, flight.to.x, flight.to.y + 0.2, flight.to.z, 8, 0.4, 0.1, 0.4, 0.02);
+            CoppercaDisplays.playSound(world, flight.to, "minecraft:item.armor.equip_elytra", 1.0F, 1.0F);
+        } else {
+            CoppercaDisplays.particle(world, TRAIL, flight.to.x, flight.to.y + 1, flight.to.z, 20, 0.4, 0.6, 0.4, 0);
+            CoppercaDisplays.playSound(world, flight.to, "minecraft:entity.enderman.teleport", 1.0F, 0.7F);
+        }
         ServerPlayerEntity target = StructureBosses.nearestFighter(world, flight.to, StructureBosses.FIGHT_RANGE);
         if (target != null && mob.getTarget() == null) {
             mob.setTarget(target);
         }
     }
 
-    // Goat horn: vindicators fly in from beside the ship and land on deck around her. False (no horn) while the last ones still live.
+    // Looks along its flight: yaw from the way it moves, pitch down as steep as it dives.
+    private static void face(MobEntity mob, Vec3d step) {
+        if (step.lengthSquared() < 1.0E-4) {
+            return;
+        }
+        float yaw = (float) Math.toDegrees(Math.atan2(-step.x, step.z));
+        mob.setYaw(yaw);
+        mob.setBodyYaw(yaw);
+        mob.setHeadYaw(yaw);
+        mob.setPitch((float) -Math.toDegrees(Math.atan2(step.y, step.horizontalLength())));
+    }
+
+    // Goat horn: vindicators swoop in on elytras from beside the ship and land on deck around her. False (no horn) while the last ones still live.
     static boolean callVindicators(MobEntity boss, ServerWorld world, IllagossaBoss.Ship ship, int count) {
         if (!world.getEntitiesByClass(VindicatorEntity.class, boss.getBoundingBox().expand(64),
                 mob -> mob.isAlive() && mob.getCommandTags().contains(MINION_TAG)).isEmpty()) {
@@ -221,7 +271,7 @@ public class IllagossaCrew {
             world.spawnEntity(vindicator); // ENTITY_LOAD adds it to the crew
             CREW.put(vindicator.getUuid(), world);
             CoppercaDisplays.particle(world, ParticleTypes.CLOUD, start.x, start.y + 1, start.z, 15, 0.5, 0.5, 0.5, 0.02);
-            fly(world, vindicator, Vec3d.ofBottomCenter(landing), CALL_FLIGHT_TICKS + random.nextInt(10));
+            fly(world, vindicator, Vec3d.ofBottomCenter(landing), CALL_FLIGHT_TICKS + random.nextInt(10), true);
         }
         return true;
     }
