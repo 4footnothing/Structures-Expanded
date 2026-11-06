@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:root",
   "display": {
     "icon": {
-      "id": "minecraft:chest"
+      "id": "minecraft:crafting_table"
     },
     "title": {
       "text": "This Is Craftable?"

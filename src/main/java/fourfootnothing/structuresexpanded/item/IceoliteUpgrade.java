@@ -7,7 +7,21 @@ import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.component.type.AttributeModifierSlot;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.registry.entry.RegistryEntry;
+import org.apache.commons.lang3.function.TriConsumer;
+import java.util.function.BiConsumer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.component.type.AttributeModifierSlot;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.registry.entry.RegistryEntry;
+import org.apache.commons.lang3.function.TriConsumer;
+import java.util.function.BiConsumer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
@@ -26,13 +40,12 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 // Iceolite Upgrade (a smithing template; the Illusioner and its Pupil drop one, two come from one with 7 diamonds and an iceolite block,
 // recipe/iceolite_upgrade_smithing_template): in a smithing table with any armour piece and a hardened iceolite, the piece gets +1 armour
-// toughness, once (IceoliteUpgradeRecipe). Kept as a mark in its custom data, the bonus added where the game reads an item's modifiers
-// (ItemStackMixin), so it carries over a diamond -> netherite upgrade (which copies custom data) with netherite's own stats underneath.
+// toughness, once (IceoliteUpgradeRecipe). Kept as a mark in its custom data; where the game reads an item's modifiers (ItemStackMixin) its
+// own toughness comes through 1 higher, so it carries over a diamond -> netherite upgrade (which copies custom data) on netherite's stats.
 public final class IceoliteUpgrade {
 
     private static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("iceolite_upgrade_smithing_template"));
@@ -57,13 +70,59 @@ public final class IceoliteUpgrade {
         return upgraded;
     }
 
-    // The +1 toughness of an upgraded piece worn in this slot (one id per slot: the game refuses the same modifier twice).
-    public static Optional<EntityAttributeModifier> toughness(ItemStack stack, EquipmentSlot slot) {
+    // What reads this item's modifiers for 'slot' (worn: an EquipmentSlot; tooltip: its AttributeModifierSlot), so an upgraded piece's own
+    // armour toughness modifier comes through 1 higher: one tooltip line, and after diamond -> netherite netherite's value underneath.
+    public static <T> T wrap(ItemStack stack, Object slot, T reader) {
         EquippableComponent equippable = stack.get(DataComponentTypes.EQUIPPABLE);
-        if (equippable == null || equippable.slot() != slot || !isUpgraded(stack)) {
-            return Optional.empty();
+        boolean worn = equippable != null && (slot == equippable.slot() || slot == AttributeModifierSlot.forEquipmentSlot(equippable.slot()));
+        @SuppressWarnings("unchecked")
+        T wrapped = worn && isUpgraded(stack) ? (T) new Bump(reader, equippable.slot()) : reader;
+        return wrapped;
+    }
+
+    // After the item's modifiers: a piece that had no toughness modifier of its own gets the +1 as its own line.
+    public static void finish(Object reader) {
+        if (reader instanceof Bump bump && !bump.done) {
+            bump.done = true;
+            EntityAttributeModifier own = new EntityAttributeModifier(Structuresexpanded.id("iceolite_upgrade_" + bump.slot.getName()), TOUGHNESS, EntityAttributeModifier.Operation.ADD_VALUE);
+            bump.pass(EntityAttributes.ARMOR_TOUGHNESS, own, AttributeModifiersComponent.Display.getDefault());
         }
-        return Optional.of(new EntityAttributeModifier(Structuresexpanded.id("iceolite_upgrade_" + slot.getName()), TOUGHNESS, EntityAttributeModifier.Operation.ADD_VALUE));
+    }
+
+    // Both kinds of reader: BiConsumer (worn) and TriConsumer (tooltip); the first plain toughness modifier comes through +1.
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static final class Bump implements BiConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier>,
+            TriConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier, AttributeModifiersComponent.Display> {
+        private final Object reader;
+        private final EquipmentSlot slot;
+        private boolean done;
+
+        Bump(Object reader, EquipmentSlot slot) {
+            this.reader = reader;
+            this.slot = slot;
+        }
+
+        @Override
+        public void accept(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+            accept(attribute, modifier, AttributeModifiersComponent.Display.getDefault());
+        }
+
+        @Override
+        public void accept(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, AttributeModifiersComponent.Display display) {
+            if (!done && attribute.equals(EntityAttributes.ARMOR_TOUGHNESS) && modifier.operation() == EntityAttributeModifier.Operation.ADD_VALUE) {
+                done = true;
+                modifier = new EntityAttributeModifier(modifier.id(), modifier.value() + TOUGHNESS, modifier.operation());
+            }
+            pass(attribute, modifier, display);
+        }
+
+        void pass(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, AttributeModifiersComponent.Display display) {
+            if (reader instanceof TriConsumer tri) {
+                tri.accept(attribute, modifier, display);
+            } else {
+                ((BiConsumer) reader).accept(attribute, modifier);
+            }
+        }
     }
 
     // Shown like the netherite upgrade: the item is a Smithing Template, the line under it says which.

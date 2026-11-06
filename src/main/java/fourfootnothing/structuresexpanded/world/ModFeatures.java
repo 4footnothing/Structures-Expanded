@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.world;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -76,7 +77,9 @@ public class ModFeatures {
         add("blue_weeds_clump", SNOWY);
         add("orange_weeds_clump", BIRCH_FORESTS);
         add("lush_bush", LUSH_BUSH_BIOMES); // only where lush caves lie below (they need humid ground, which plains never are)
-        add("river_bed", RIVERS, GenerationStep.Feature.UNDERGROUND_ORES); // with vanilla's sand/clay disks, before seagrass
+        add("river_bed", RIVERS, GenerationStep.Feature.UNDERGROUND_ORES);
+        BiomeModifications.addFeature(BiomeSelectors.tag(ConventionalBiomeTags.IS_SNOWY), GenerationStep.Feature.UNDERGROUND_ORES, // iceolite in every snowy biome, y 0-30, veins of about 3-7
+                RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "iceolite_ore"))); // with vanilla's sand/clay disks, before seagrass
         add("frozen_river_ice", List.of(BiomeKeys.FROZEN_RIVER), GenerationStep.Feature.TOP_LAYER_MODIFICATION); // after vanilla freezes the water
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
@@ -85,8 +88,8 @@ public class ModFeatures {
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
         add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
         add("sword_grass_clump", List.of(BiomeKeys.RIVER));
-        add("moss_vines_lush_caves", List.of(BiomeKeys.LUSH_CAVES)); // many more there than in other caves
-        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom", "anthracophyllum_cave", "spanish_moss_caves", "moss_vines_deep", "moss_vines")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
+        add("moss_vines_lush_caves", List.of(BiomeKeys.LUSH_CAVES)); // moss vines grow only in lush caves
+        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom", "anthracophyllum_cave", "spanish_moss_caves")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
         }
