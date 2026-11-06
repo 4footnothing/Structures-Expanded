@@ -27,6 +27,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -39,6 +40,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SpellcastingIllagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerPosition;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
@@ -72,14 +75,14 @@ import java.util.UUID;
 // smashed (IllusionerWard). Each phase is a fifth of its health; between phases the fight stops while it changes (IllusionerShift).
 // 1: vanilla tricks, tiny ice spikes for arrows (IllusionerIcicles), 10 ice spikes every 15s (PupilWaterPillars), freezing swirls.
 // 2: + 2 scout evokers (IllusionerMinions), 10 giant ice cubes join an orbit round the arena one by one, then slam in (IllusionerGiantCubes),
-//    a line of ice blocks spinning round the arena every 30s (IllusionerBlade).
+//    a line of ice blocks spinning round the arena every 30s (IllusionerBlade), 8 strays on ice platforms near the rim (IllusionerPlatforms).
 // 3: no more spikes; the cubes shatter into small ones, 4 evokers, ice cubes circle it and fire one by one (IllusionerOrbit), fang
 //    patterns that show first and shoot snowballs (IllusionerFangRings), copies of it spinning round a player (IllusionerDecoys).
 // 4: cubes slam onto the rim one by one, giant arms burst out (IllusionerArms): slice slams warned by snow, hail called from the sky,
-//    snowfall; ice walls (IllusionerWalls), strays on floating ice platforms (IllusionerPlatforms).
-// 5: it splits into 10 under the arms (IllusionerClones); its own arm's fist and a cage of ice bars guard it: 3 hits shatter the hand,
+//    snowfall; ice walls (IllusionerWalls), 4 strays on floating ice platforms (IllusionerPlatforms). A phase's platforms crumble when it ends.
+// 5: it splits into 10 under the arms (IllusionerClones); its own arm's hand cups it, ice bars inside: 3 hits shatter the hand,
 //    then one hit on it takes its health over the hands left (10 hits in all). It moves to another arm after each such hit or 15s. Each
-//    broken hand lets out a stray-summoning evoker; hail, snowballs, giant ice blocks hurled by the hands (IllusionerThrow).
+//    broken hand lets out a stray-summoning evoker and sends the ice line round; hail, snowballs, giant ice blocks hurled by the hands (IllusionerThrow).
 // It always has a player of its fight as its target (phase 5: it turns to face them).
 // Everyone dead or gone: the arena goes, the tip comes back, it heals. Dead: arena drawn into the cube, loot, snow, the tip rebuilds.
 public class IllusionerBoss {
@@ -383,7 +386,6 @@ public class IllusionerBoss {
             range.overwritePersistentModifier(new EntityAttributeModifier(RANGE_ID, FIGHT_RANGE, EntityAttributeModifier.Operation.ADD_VALUE));
         }
         entering.forEach(player -> fight.inside.add(player.getUuid()));
-        IllusionerSpireTop.blowUp(world, arena);
         CoppercaDisplays.playSound(world, arena.centre, "minecraft:entity.illusioner.prepare_mirror", 4F, 0.6F);
         CoppercaDisplays.playSound(world, arena.centre, "minecraft:entity.illusioner.prepare_blindness", 4F, 0.5F);
     }
@@ -459,6 +461,9 @@ public class IllusionerBoss {
     private static void intro(ServerWorld world, MobEntity boss, Fight fight) {
         PupilArena arena = fight.arena;
         int age = fight.age;
+        if (age <= IllusionerSpireTop.PARTS) {
+            IllusionerSpireTop.blowUp(world, arena, age - 1); // the tip, a quarter a tick
+        }
         if (age <= arena.radius) {
             arena.placeRing(age);
             if (age % 4 == 0) {
@@ -529,6 +534,7 @@ public class IllusionerBoss {
             fight.shiftFrom = boss.getPos();
             IllusionerMinions.pause(world, fight, true);
             stopAttacks(world, fight);
+            IllusionerPlatforms.end(world, fight.platforms); // the last phase's platform strays go with it
             if (phase == Phase.FOUR_IN) {
                 fight.arms = IllusionerArms.create();
             }
@@ -541,6 +547,7 @@ public class IllusionerBoss {
                 fight.cubes = IllusionerGiantCubes.create();
                 fight.blade = BLADE_FIRST;
                 IllusionerMinions.spawn(world, fight, 2);
+                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, 8, 0.8, 7));
             }
             case THREE -> {
                 fight.cubes = IllusionerGiantCubes.create();
@@ -553,7 +560,7 @@ public class IllusionerBoss {
                 fight.orbit = IllusionerOrbit.create();
                 fight.fangs = 60;
                 fight.walls = WALLS_FIRST;
-                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight));
+                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, 4, 0.6, 9));
             }
             default -> {
             }
@@ -727,6 +734,10 @@ public class IllusionerBoss {
         boss.getNavigation().stop();
         boss.setTarget(null);
         boss.setAiDisabled(true);
+        boss.setInvisible(false); // reset while it was moving between hands
+        if (boss.getMainHandStack().isEmpty()) {
+            boss.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        }
         if (boss instanceof SpellcastingIllagerEntity) { // a reset mid-cast would leave its arms raised
             boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 0);
         }

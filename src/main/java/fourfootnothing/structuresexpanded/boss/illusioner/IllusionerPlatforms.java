@@ -28,13 +28,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Phase 4: four small ice platforms float 9 above the arena (a square round the middle), a stray on each that can't leave it and
-// shoots at the players. Killing the stray crumbles its platform; any player projectile hitting the platform crumbles it and kills
-// the stray. They stay into phase 5; the fight's end takes them away (their ice is also cleared with the arena's).
+// Small ice platforms floating over the arena, a stray on each that can't leave it and shoots at the players: phase 2 has eight in a
+// ring near the rim (7 up), phase 4 four in a square round the middle (9 up). Killing the stray crumbles its platform; any player
+// projectile hitting the platform crumbles it and kills the stray. The phase's end crumbles whatever is left, strays and all.
 final class IllusionerPlatforms {
 
-    private static final int COUNT = 4, HEIGHT = 9, TARGET_EVERY = 20;
-    private static final double DISTANCE = 0.6, LEASH = 1.3;
+    private static final int TARGET_EVERY = 20;
+    private static final double LEASH = 1.3;
     private static final BlockState PACKED = ArenaIceBlock.of(Blocks.PACKED_ICE.getDefaultState()), BLUE = ArenaIceBlock.of(Blocks.BLUE_ICE.getDefaultState()); // let light through
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
     static final String TAG = "illusioner_platform";
@@ -58,13 +58,14 @@ final class IllusionerPlatforms {
         }
     }
 
-    static List<Platform> spawn(ServerWorld world, IllusionerBoss.Fight fight) {
+    // count platforms evenly round the middle, 'distance' of the radius out, 'height' over the floor.
+    static List<Platform> spawn(ServerWorld world, IllusionerBoss.Fight fight, int count, double distance, int height) {
         PupilArena arena = fight.arena;
         List<Platform> platforms = new ArrayList<>();
-        for (int i = 0; i < COUNT; i++) {
-            double angle = Math.PI / 4 + i * Math.PI / 2;
-            Platform platform = new Platform(BlockPos.ofFloored(arena.centre.x + Math.cos(angle) * arena.radius * DISTANCE, arena.floorY + HEIGHT,
-                    arena.centre.z + Math.sin(angle) * arena.radius * DISTANCE));
+        for (int i = 0; i < count; i++) {
+            double angle = Math.PI / count + i * 2 * Math.PI / count;
+            Platform platform = new Platform(BlockPos.ofFloored(arena.centre.x + Math.cos(angle) * arena.radius * distance, arena.floorY + height,
+                    arena.centre.z + Math.sin(angle) * arena.radius * distance));
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (dx * dx + dz * dz <= 5) {
@@ -146,6 +147,19 @@ final class IllusionerPlatforms {
         Vec3d top = platform.top();
         CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, BLUE), top.x, top.y - 0.5, top.z, 40, 1.5, 0.3, 1.5, 0.2);
         CoppercaDisplays.playSound(world, top, "minecraft:block.glass.break", 3F, 0.6F);
+    }
+
+    // Its phase is over: every platform left crumbles and its stray dies.
+    static void end(ServerWorld world, List<Platform> platforms) {
+        for (Platform platform : platforms) {
+            if (!platform.down) {
+                crumble(world, platform);
+                if (world.getEntity(platform.stray) instanceof StrayEntity stray && stray.isAlive()) {
+                    stray.kill(world);
+                }
+            }
+        }
+        platforms.clear();
     }
 
     static void clear(ServerWorld world, List<Platform> platforms) {
