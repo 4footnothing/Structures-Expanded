@@ -14,8 +14,8 @@ import static fourfootnothing.structuresexpanded.client.music.NoteTune.rep;
 // Golem: a fast forge-and-villager tune, harsher below half health; once he's dead the old slow version plays once in the compound.
 // Illusioner's Pupil: an icy D-minor boss theme in three rising intensities (its phases).
 // Illagossa: a bouncing D-minor sea shanty on the illager airship, one step fiercer each phase.
-// The Illusioner: a grand, icy E harmonic minor boss theme, a battle from the first note, five steps up to everything at once
-// (thunder, anvils, the evoker choir, dragon growls and warden sonic booms on top of the drums).
+// The Illusioner: a grand, icy E harmonic minor boss theme, a battle from the first note, three steps up; phase 4 (the arms) its own darker
+// tune, phase 5 a dark-souls finale (choir, church bells, timpani, strings in threes, thunder and sonic booms).
 public class StructureBossTunes {
 
     static final String KICK ="block.note_block.basedrum", SNARE = "block.note_block.snare", HAT = "block.note_block.hat",
@@ -371,68 +371,75 @@ public class StructureBossTunes {
             part(THUNDER, 0.4F, "x . . . . . . . . . . . . . . ."),
             part(BOOM, 0.4F, "0 . . . 0 . . . 0 . . . 0 . . ."));
 
-    // Phase 4: the arms. All of phase 3 louder, the raid horn every 2 bars, the evoker choir on every beat, a sonic boom every 4 bars,
-    // the elder guardian's curse ringing over it.
-    private static final NoteTune ILLUSIONER_4 = of(2, SPIRE_ROOTS,
-            part(KICK, 1.0F, "8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8"),
-            part(SNARE, 0.9F, "x x x x x x x x x x x x x x x x"),
+    // Phase 4: the arms, a new and darker step. Am Am F F C C B B, half-time stomps over a double-kick carpet, the arms' own theme
+    // on goat horns, iron and flute, choir chords on every beat, crashes and thunder on every half bar, a sonic boom every 2 bars.
+    private static final String ARMS_THEME =
+            "15 . . . 18 . . . 22 . . . 20 . 18 .|17 . . . . . . . 15 . . . . . . .|23 . . . 22 . . . 18 . . . 15 . . .|17 . . . 18 . 17 . 15 . . . 11 . . ."
+            + "|18 . . . 22 . . . 13 . . . 18 . . .|20 . . . 18 . . . 17 . 15 . 13 . . .|21 . . . . . . . 17 . . . 21 . 24 .|24 . . . 21 . . . 17 . . . 9 . . .";
+    private static final NoteTune ILLUSIONER_4 = of(2, new int[] {3, 3, 11, 11, 6, 6, 5, 5},
+            part(KICK, 1.0F, "4 . . . . . . . 4 . 4 . . . . ."),
+            part(KICK, 0.65F, "8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8"),
+            part(SNARE, 1.0F, ". . . . . . . . x . . . . . . .|. . . . . . . . x . . . x x x x"),
+            part(SNARE, 0.45F, ". . x . . x . . . . x . . x . x"),
             part(HAT, 0.45F, "x x x x x x x x x x x x x x x x"),
-            part(SNOW, 0.45F, "x x x x x x x x x x x x x x x x"),
-            part(HEART, 0.85F, "x . x . . . . . x . x . . . . ."),
-            part(ANVIL, 0.1F, ". . . . 14 . . . . . . . 14 . . ."),
-            part(CRASH, 0.35F, "x . . . x . . . x . . . x . . ."),
-            part(BASS, 1.0F, "r r r r R R R R r r r r R R R R"),
-            part(BASS, 0.8F, "f f f f f f f f f f f f f f f f"),
+            part(HEART, 0.9F, "x . x . . . . . x . x . . . . ."),
+            part(ANVIL, 0.11F, ". . . . 14 . . . . . . . 14 . . ."),
+            part(CRASH, 0.45F, "x . . . . . . . x . . . . . . ."),
+            part(BASS, 1.0F, "r . . r r . . r r . . r r . r r"),
+            part(BASS, 0.8F, "f . . f f . . f f . . f f . f f"),
             part(GUITAR, 0.7F, "r r r r r r r r r r r r r r r r"),
-            part(GUITAR, 0.6F, "f f f f f f f f f f f f f f f f"),
-            part(DRONE, 0.9F, "r . r . r . r . r . r . r . r ."),
-            part(IRON, 0.9F, SPIRE_RUN),
-            part(CHIME, 0.65F, SPIRE_RUN),
-            part(FLUTE, 1.0F, SPIRE_THEME),
-            part(BELL, 0.7F, SPIRE_THEME),
-            part(BANJO, 0.75F, SPIRE_HARMONY),
-            part(GOAT_HORN, 0.6F, "r . . . r . . . r . . . r . . ."),
-            part(RAID_HORN, 0.45F, "x . . . . . . . . . . . . . . .|" + EMPTY),
-            part(CHOIR, 0.5F, "8 . . . 8 . . . 8 . . . 8 . . ."),
-            part("entity.elder_guardian.curse", 0.2F, "x . . . . . . . . . . . . . . .|" + EMPTY),
-            part(SONIC, 0.3F, "x . . . . . . . . . . . . . . .|" + rep(EMPTY, 3)),
-            part(GROWL, 0.3F, rep(EMPTY, 2) + "|x . . . . . . . . . . . . . . .|" + EMPTY),
-            part(GLASS, 0.55F, "x . x . x . x . x . x . x . x ."),
-            part(THUNDER, 0.45F, "x . . . . . . . x . . . . . . ."),
-            part(BOOM, 0.45F, "0 . . . 0 . . . 0 . . . 0 . . ."));
-
-    // Phase 5: the last stand, everything at full force. Em Em C B Am Am C B. Thunder twice a bar, a sonic boom and a dragon growl
-    // every 2 bars, the choir and horns on every beat, crashes on every beat.
-    private static final NoteTune ILLUSIONER_5 = of(2, new int[] {10, 10, 6, 5, 3, 3, 6, 5},
-            part(KICK, 1.0F, "8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8"),
-            part(SNARE, 1.0F, "x x x x x x x x x x x x x x x x"),
-            part(HAT, 0.5F, "x x x x x x x x x x x x x x x x"),
-            part(SNOW, 0.5F, "x x x x x x x x x x x x x x x x"),
-            part(HEART, 0.9F, "x . x . x . x . x . x . x . x ."),
-            part(ANVIL, 0.12F, ". . . . 14 . . . . . . . 14 . . ."),
-            part(CRASH, 0.4F, "x . . . x . . . x . . . x . . ."),
-            part(BASS, 1.0F, "r r r r R R R R r r r r R R R R"),
-            part(BASS, 0.9F, "f f f f f f f f f f f f f f f f"),
-            part(GUITAR, 0.8F, "r r r r r r r r r r r r r r r r"),
-            part(GUITAR, 0.7F, "f f f f f f f f f f f f f f f f"),
-            part(DRONE, 1.0F, "r . r . r . r . r . r . r . r ."),
-            part(IRON, 1.0F, SPIRE_RUN),
-            part(CHIME, 0.75F, SPIRE_RUN),
-            part(FLUTE, 1.0F, SPIRE_THEME),
-            part(BELL, 0.8F, SPIRE_THEME),
-            part(IRON, 0.6F, SPIRE_THEME),
-            part(BANJO, 0.85F, SPIRE_HARMONY),
-            part(GOAT_HORN, 0.7F, "r . . . r . . . r . . . r . . ."),
-            part(DREAM_HORN, 0.5F, "r . . . . . . . r . . . . . . ."),
-            part(RAID_HORN, 0.5F, "x . . . . . . . . . . . . . . ."),
-            part(CHOIR, 0.6F, "8 . . . 8 . . . 8 . . . 8 . . ."),
-            part("entity.elder_guardian.curse", 0.25F, "x . . . . . . . . . . . . . . ."),
+            part(DRONE, 1.0F, "r . . . . . . . r . . . . . . ."),
+            part(GOAT_HORN, 0.5F, ARMS_THEME),
+            part(IRON, 0.95F, ARMS_THEME),
+            part(FLUTE, 0.9F, ARMS_THEME),
+            part(BELL, 0.55F, ARMS_THEME),
+            part(CHIME, 0.6F, "r f R f r f R f r f R f r f R f"),
+            part(BANJO, 0.5F, "R . f . R . f . R . f . R . f ."),
+            part(CHOIR, 0.55F, "r . . . r . . . r . . . r . . ."),
+            part(RAID_HORN, 0.5F, "x . . . . . . . . . . . . . . .|" + EMPTY),
             part(SONIC, 0.35F, "x . . . . . . . . . . . . . . .|" + EMPTY),
-            part(GROWL, 0.35F, EMPTY + "|x . . . . . . . . . . . . . . ."),
-            part(CAST, 0.5F, ". . x . . . x . . . x . . . x ."),
-            part(GLASS, 0.65F, "x . x . x . x . x . x . x . x ."),
+            part(GROWL, 0.3F, rep(EMPTY, 3) + "|x . . . . . . . . . . . . . . ."),
+            part("entity.elder_guardian.curse", 0.25F, EMPTY + "|x . . . . . . . . . . . . . . ."),
+            part(GLASS, 0.6F, "x . . x . . x . x . . x . . x ."),
             part(THUNDER, 0.5F, "x . . . . . . . x . . . . . . ."),
-            part(BOOM, 0.55F, "0 . 0 . 0 . 0 . 0 . 0 . 0 . 0 ."));
+            part(BOOM, 0.55F, "0 . . . . . . . 0 . . . . . . ."));
+
+    // Phase 5: the last stand, a dark-souls finale. Em F Em C Am F B B (the F is E phrygian's flat second), a slow theme on flute, iron,
+    // bell and the dream horn, choir chords, church bells tolling, timpani on the chords, strings sawing in threes against the beat,
+    // brass stabs, and thunder, sonic booms and dragon growls over everything.
+    private static final String FINALE_THEME =
+            "22 . . . . . . . . . . . 23 . 22 .|23 . . . . . . . 18 . . . 15 . . .|17 . . . . . 13 . 10 . . . 13 . 17 .|18 . . . . . . . 22 . . . 20 . 18 ."
+            + "|15 . . . . . 18 . 22 . . . 23 . 22 .|23 . . . . . 22 . 18 . . . 15 . . .|21 . . . . . . . 17 . . . 21 . 24 .|21 . . . . . . . 17 . . . 9 . . .";
+    private static final NoteTune ILLUSIONER_5 = of(2, new int[] {10, 11, 10, 6, 3, 11, 5, 5},
+            part(KICK, 1.0F, "r . . . . . r . r . . . r r r r"),
+            part(KICK, 0.6F, "8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8"),
+            part(SNARE, 1.0F, "x . . x x . x . x . . x x . x x|x . . x x . x . x x x x x x x x"),
+            part(HAT, 0.5F, "x x x x x x x x x x x x x x x x"),
+            part(HEART, 1.0F, "x . . . x . . . x . . . x . . ."),
+            part(ANVIL, 0.12F, ". . . . 14 . . . . . . . 14 . . ."),
+            part(CRASH, 0.5F, "x . . . x . . . x . . . x . . ."),
+            part(BASS, 1.0F, "r . r r r . r r r . r r r r r r"),
+            part(BASS, 0.9F, "f . f f f . f f f . f f f f f f"),
+            part(DRONE, 1.0F, "r . . . . . . . r . . . . . . ."),
+            part(GUITAR, 0.8F, "r f R r f R r f R r f R r f R f"),
+            part(BANJO, 0.7F, "R r f R r f R r f R r f R r f R"),
+            part(CHIME, 0.6F, "R f r f R f r f R f r f R f r f"),
+            part(VILLAGE_BELL, 0.5F, "r . . . . . . . r . . . . . . ."),
+            part(CHOIR, 0.7F, "r . . . . . . . f . . . . . . ."),
+            part(CHOIR, 0.5F, "R . . . . . . . R . . . . . . ."),
+            part(FLUTE, 1.0F, FINALE_THEME),
+            part(IRON, 1.0F, FINALE_THEME),
+            part(BELL, 0.8F, FINALE_THEME),
+            part(DREAM_HORN, 0.6F, FINALE_THEME),
+            part(GOAT_HORN, 0.75F, "r . . r . . r . . . r . . r . ."),
+            part(RAID_HORN, 0.55F, "x . . . . . . . . . . . . . . ."),
+            part("entity.elder_guardian.curse", 0.3F, "x . . . . . . . . . . . . . . .|" + EMPTY),
+            part(SONIC, 0.4F, "x . . . . . . . . . . . . . . ."),
+            part(GROWL, 0.4F, EMPTY + "|x . . . . . . . . . . . . . . ."),
+            part(CAST, 0.5F, ". . x . . . x . . . x . . . x ."),
+            part(GLASS, 0.6F, "x . . x . . x . x . . x . . x ."),
+            part(THUNDER, 0.6F, "x . . . . . . . x . . . . . . ."),
+            part(BOOM, 0.6F, "0 . . . 0 . . . 0 . . . 0 . . ."));
 
     private static final Map<Integer, NoteTune> TRACKS = Map.ofEntries(
             Map.entry(CoppercaMusicPayload.CAMP_1, CAMP_1), Map.entry(CoppercaMusicPayload.CAMP_2, CAMP_2), Map.entry(CoppercaMusicPayload.CAMP_3, CAMP_3),

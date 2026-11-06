@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
+import fourfootnothing.structuresexpanded.scout.ScoutEvoker;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
@@ -24,9 +25,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
-// Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phases 3 and 5): its banner, all in one scout
-// group so they don't fight each other. They summon nothing (their vexes and fangs vanish as they appear) and drop no totem. Kept on
-// the circle, frozen during its phase changes; gone when the fight ends.
+// Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phase 3, one out of each hand broken in phase 5):
+// its banner, all in one scout group so they don't fight each other. Their fangs vanish as they appear and they drop no totem; the phase 2-3
+// ones summon nothing, phase 5's summon strays like the scout party's (ScoutEvoker). Kept on the circle, frozen during its phase changes;
+// gone when the fight ends.
 final class IllusionerMinions {
 
     static final String TAG = "illusioner_minion";
@@ -34,7 +36,7 @@ final class IllusionerMinions {
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : entity instanceof EvokerFangsEntity fangs ? fangs.getOwner() : null;
-            if (owner != null && owner.getCommandTags().contains(TAG)) {
+            if (owner != null && owner.getCommandTags().contains(TAG) && !(entity instanceof VexEntity && owner.getCommandTags().contains(ScoutEvoker.TAG))) { // stray evokers' vexes become strays
                 world.getServer().execute(entity::discard); // not while it's still being added
             }
         });
@@ -54,23 +56,34 @@ final class IllusionerMinions {
         PupilArena arena = fight.arena;
         for (int i = 0; i < count; i++) {
             double angle = random.nextDouble() * Math.PI * 2, distance = 8 + random.nextDouble() * (arena.radius - 14);
-            Vec3d spot = arena.surface(arena.centre.x + Math.cos(angle) * distance, arena.centre.z + Math.sin(angle) * distance);
-            EvokerEntity evoker = EntityType.EVOKER.create(world, mob -> {}, BlockPos.ofFloored(spot), SpawnReason.MOB_SUMMONED, true, false);
-            if (evoker == null) {
-                continue;
-            }
-            evoker.setPatrolLeader(false); // no ominous banner
-            evoker.addCommandTag(TAG);
-            evoker.addCommandTag(fight.group);
-            evoker.addCommandTag(ScoutParties.ILLUSIONER_TAG);
-            ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), JsonParser.parseString(ScoutParties.ILLUSIONER_BANNER)).result()
-                    .ifPresent(banner -> evoker.equipStack(EquipmentSlot.HEAD, banner));
-            evoker.setTarget(IllusionerBoss.target(world, evoker, fight));
-            world.spawnEntity(evoker);
-            CoppercaDisplays.particle(world, ParticleTypes.CLOUD, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
-            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
-            CoppercaDisplays.playSound(world, spot, "minecraft:entity.evoker.prepare_summon", 2F, 0.8F);
+            spawn(world, fight, arena.surface(arena.centre.x + Math.cos(angle) * distance, arena.centre.z + Math.sin(angle) * distance), false);
         }
+    }
+
+    // Phase 5: one that summons strays, out of a broken hand.
+    static void spawnStrayEvoker(ServerWorld world, IllusionerBoss.Fight fight, Vec3d spot) {
+        spawn(world, fight, spot, true);
+    }
+
+    private static void spawn(ServerWorld world, IllusionerBoss.Fight fight, Vec3d spot, boolean strays) {
+        EvokerEntity evoker = EntityType.EVOKER.create(world, mob -> {}, BlockPos.ofFloored(spot), SpawnReason.MOB_SUMMONED, true, false);
+        if (evoker == null) {
+            return;
+        }
+        evoker.setPatrolLeader(false); // no ominous banner
+        evoker.addCommandTag(TAG);
+        evoker.addCommandTag(fight.group);
+        evoker.addCommandTag(ScoutParties.ILLUSIONER_TAG);
+        if (strays) {
+            evoker.addCommandTag(ScoutEvoker.TAG);
+        }
+        ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), JsonParser.parseString(ScoutParties.ILLUSIONER_BANNER)).result()
+                .ifPresent(banner -> evoker.equipStack(EquipmentSlot.HEAD, banner));
+        evoker.setTarget(IllusionerBoss.target(world, evoker, fight));
+        world.spawnEntity(evoker);
+        CoppercaDisplays.particle(world, ParticleTypes.CLOUD, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
+        CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
+        CoppercaDisplays.playSound(world, spot, "minecraft:entity.evoker.prepare_summon", 2F, 0.8F);
     }
 
     // Every 10 ticks: its evokers and their strays stay on the circle.

@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.block.Block;
@@ -24,7 +25,7 @@ final class IllusionerWalls {
 
     private static final int HALF = 5, HEIGHT = 4, LIFE = 100, MAX_WALLS = 2;
     private static final double AHEAD = 3.5, MIN_DISTANCE = 7;
-    private static final BlockState PACKED = Blocks.PACKED_ICE.getDefaultState(), BLUE = Blocks.BLUE_ICE.getDefaultState();
+    private static final BlockState PACKED = ArenaIceBlock.of(Blocks.PACKED_ICE.getDefaultState()), BLUE = ArenaIceBlock.of(Blocks.BLUE_ICE.getDefaultState()); // let light through
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
     private static final class Wall {

@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss.pupil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -195,7 +196,7 @@ public final class PupilArena {
         int cx = (int) Math.floor(centre.x), cz = (int) Math.floor(centre.z);
         forRing(ring, pos -> {
             if (world.getBlockState(pos).isAir() || (kind.saveFloor() && !(world.getBlockEntity(pos) instanceof Inventory))) {
-                world.setBlockState(pos, kind.floor().at(pos.getX() - cx, pos.getZ() - cz, ring, radius));
+                world.setBlockState(pos, ArenaIceBlock.of(kind.floor().at(pos.getX() - cx, pos.getZ() - cz, ring, radius)), BUILD_FLAGS); // no neighbour updates
                 if (world.getRandom().nextInt(4) == 0) {
                     CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 1, 0.3, 0.1, 0.3, 0.02);
                 }
@@ -223,8 +224,9 @@ public final class PupilArena {
         });
     }
 
+    // Vanilla ice, or the arenas' own ice and snow (ArenaIceBlock).
     public static boolean isIce(BlockState state) {
-        return state.isOf(Blocks.PACKED_ICE) || state.isOf(Blocks.BLUE_ICE) || state.isOf(Blocks.ICE);
+        return state.isOf(Blocks.PACKED_ICE) || state.isOf(Blocks.BLUE_ICE) || state.isOf(Blocks.ICE) || state.getBlock() instanceof ArenaIceBlock;
     }
 
     private void forDisc(java.util.function.Consumer<BlockPos> action) {
