@@ -30,6 +30,7 @@ public class ScoutEvoker {
     private static final int MAX_STRAYS = 6;
     private static final double STRAY_RANGE = 32;
     public static final String TAG = "stray_evoker";          // scout party and revenge raid evokers
+    public static final String ONE_STRAY_TAG = "one_stray";   // the Illusioner's phase 5 evokers: one stray a cast
     private static final String MINION_TAG = "scout_minion";
     private static final Map<UUID, long[]> CASTS = new HashMap<>(); // evoker -> {tick of its last summon, strays placed for it}
 
@@ -58,7 +59,8 @@ public class ScoutEvoker {
             cast[0] = world.getTime(); // a new summon: its vexes all arrive in the same tick
             cast[1] = 0;
         }
-        if (group == null || cast[1] >= STRAYS_PER_CAST || strays(world, evoker, group) >= MAX_STRAYS) {
+        int perCast = evoker.getCommandTags().contains(ONE_STRAY_TAG) ? 1 : STRAYS_PER_CAST;
+        if (group == null || cast[1] >= perCast || strays(world, evoker, group) >= MAX_STRAYS) {
             return;
         }
         StrayEntity stray = EntityType.STRAY.create(world, s -> {}, pos, SpawnReason.MOB_SUMMONED, false, false);

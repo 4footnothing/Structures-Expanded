@@ -1,5 +1,10 @@
 package fourfootnothing.structuresexpanded.effect;
 
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import java.util.List;
+import java.util.ArrayList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilPull;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -37,6 +42,30 @@ public class Frozen {
 
     public static void freeze(ServerPlayerEntity player, int ticks) {
         player.addStatusEffect(new StatusEffectInstance(ModEffects.FREEZE, ticks, 0, false, false, true));
+    }
+
+    // A frozen mob, every tick (FreezeEffect): held where it was in a block of ice fitted round it, doing nothing, until it runs out.
+    public static void holdMob(ServerWorld world, LivingEntity mob) {
+        Hold hold = HOLDS.get(mob.getUuid());
+        if (hold == null || hold.world() != world) {
+            if (hold != null) {
+                release(mob.getUuid());
+            }
+            float width = mob.getWidth() + 0.2F, height = mob.getHeight() + 0.1F;
+            hold = new Hold(world, mob.getPos(), CoppercaDisplays.summonBlock(world, mob.getPos(), Blocks.ICE.getDefaultState(), TAG,
+                    new float[] {width, height, width}, new float[] {-width / 2, 0, -width / 2}));
+            HOLDS.put(mob.getUuid(), hold);
+            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, mob.getX(), mob.getBodyY(0.5), mob.getZ(), 20, width / 2, height / 2, width / 2, 0.03);
+            CoppercaDisplays.playSound(world, mob.getPos(), "minecraft:block.glass.place", 1.5F, 0.7F);
+        } else if (mob.getPos().squaredDistanceTo(hold.pos()) > 1e-4) {
+            mob.refreshPositionAndAngles(hold.pos().x, hold.pos().y, hold.pos().z, mob.getYaw(), mob.getPitch());
+        }
+        mob.setVelocity(Vec3d.ZERO);
+        mob.onLanding();
+        if (mob instanceof MobEntity frozen) {
+            frozen.getNavigation().stop();
+            frozen.setTarget(null);
+        }
     }
 
     public static void register() {
@@ -88,14 +117,22 @@ public class Frozen {
             }
             player.onLanding(); // held in the air: no fall damage built up
         }
+        List<UUID> thawed = new ArrayList<>();
         Iterator<Map.Entry<UUID, Hold>> it = HOLDS.entrySet().iterator();
-        while (it.hasNext()) { // left the world (logged out, changed dimension)
+        while (it.hasNext()) {
             Map.Entry<UUID, Hold> entry = it.next();
-            if (entry.getValue().world() == world && !(world.getEntity(entry.getKey()) instanceof ServerPlayerEntity)) {
+            if (entry.getValue().world() != world) {
+                continue;
+            }
+            Entity entity = world.getEntity(entry.getKey());
+            if (entity == null) { // gone (died, unloaded, logged out, changed dimension)
                 CoppercaDisplays.discard(world, entry.getValue().ice());
                 it.remove();
+            } else if (!(entity instanceof ServerPlayerEntity) && (!(entity instanceof LivingEntity mob) || !mob.isAlive() || !mob.hasStatusEffect(ModEffects.FREEZE))) {
+                thawed.add(entry.getKey()); // a mob's freeze ran out: the ice breaks
             }
         }
+        thawed.forEach(Frozen::release);
     }
 
     private static void release(UUID id) {

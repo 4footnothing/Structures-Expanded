@@ -290,14 +290,15 @@ final class IllusionerArms {
         arms.age++;
         if (arms.reappear > 0 && --arms.reappear == 0) { // there: it shows again
             boss.setInvisible(false);
+            boss.setCustomNameVisible(true);
             boss.equipStack(EquipmentSlot.MAINHAND, arms.bow);
             IllusionerClones.poof(world, boss.getPos());
         }
         Arm guard = arms.guard >= 0 ? arms.arms.get(arms.guard) : null;
         if (guard != null && boss.getPos().squaredDistanceTo(guard.stand) > 0.1) { // it holds its spot
-            boss.refreshPositionAndAngles(guard.stand.x, guard.stand.y, guard.stand.z, yawToMiddle(guard), 0);
-            boss.setVelocity(Vec3d.ZERO);
+            boss.refreshPositionAndAngles(guard.stand.x, guard.stand.y, guard.stand.z, boss.getYaw(), boss.getPitch());
         }
+        boss.setVelocity(Vec3d.ZERO); // a hit's knockback can't slide it off
         if (arms.exposed && arms.age % 4 == 0) { // a ring of frost round it while it can be hit
             for (int i = 0; i < 12; i++) {
                 double angle = i * Math.PI / 6 + arms.age * 0.1;
@@ -395,6 +396,7 @@ final class IllusionerArms {
             arms.bow = boss.getMainHandStack().copy();
             boss.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             boss.setInvisible(true);
+            boss.setCustomNameVisible(false); // an invisible mob's name tag still shows (and would glide across)
         }
         arms.reappear = vanish ? REAPPEAR : arms.reappear;
         boss.refreshPositionAndAngles(arm.stand.x, arm.stand.y, arm.stand.z, yawToMiddle(arm), 0);
