@@ -18,13 +18,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Phase 5: under the guard hand's palm, a ring of ice bars grows down to the floor all round the Illusioner, so it's shut in from every
-// side (the fingers curl down in front, the palm is the roof). The hand's cracks spread to the bars; when the hand shatters they burst.
+// Phase 5: inside the guard hand's cup, a ring of ice bars grows down to the floor all round the Illusioner, so the gaps between the
+// fingers are shut too. The hand's cracks spread to the bars; when the hand shatters they burst.
 final class IllusionerCage {
 
-    private static final int BARS = 12, GROW = 8;
-    private static final double RADIUS = 2.3;
-    private static final float THICK = 0.55F;
+    private static final int BARS = 10, GROW = 8;
+    private static final double RADIUS = 1.5;
+    private static final float THICK = 0.4F;
     private static final BlockState[] STATES = {Blocks.ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState(), Blocks.BLUE_ICE.getDefaultState()};
 
     // Bars hanging from 'height' over the floor at 'stand' grow down to it.
