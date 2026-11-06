@@ -13,7 +13,7 @@ import net.minecraft.util.math.BlockPos;
 // His lightning never leaves fire; phase 3 rod hits make a mace-style smash.
 public class CoppercaFightEffects {
 
-    public static final String LIGHTNING_TAG = "copperca_lightning"; // put on his bolts by the datapack
+    public static final String LIGHTNING_TAG = "copperca_lightning"; // put on the bolts his phase 3 arrows call (CoppercaTemple)
     private static final int FIRE_CLEAR_RADIUS = 3;
     private static final int SMASH_ATTACK_EVENT = 2013; // vanilla mace smash world event
     private static final BlockStateParticleEffect COPPER_BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COPPER_BLOCK.getDefaultState());

@@ -1,2 +1,0 @@
-summon minecraft:firework_rocket ~ ~1 ~ {LifeTime:0,FireworksItem:{id:firework_rocket,count:1,components:{fireworks:{explosions:[{shape:"large_ball",has_twinkle:0,has_trail:1,colors:[I;43690,12088115],fade_colors:[I;43690,12088115]}]}}}}
-playsound minecraft:entity.lightning_bolt.impact hostile @a[distance=..45] ~ ~ ~ 1 1

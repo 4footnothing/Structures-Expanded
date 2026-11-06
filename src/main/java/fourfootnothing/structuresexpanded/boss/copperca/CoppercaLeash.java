@@ -142,7 +142,7 @@ public class CoppercaLeash {
         }
     }
 
-    // His spawn is the datapack's temple zone cloud, or where he is now.
+    // His spawn is his temple zone cloud (CoppercaTemple), or where he is now.
     private static Vec3d findSpawn(ServerWorld world, LivingEntity copperca) {
         return world.getEntitiesByType(EntityType.AREA_EFFECT_CLOUD, copperca.getBoundingBox().expand(128), cloud -> cloud.getCommandTags().contains("copper_temple_zone"))
                 .stream()

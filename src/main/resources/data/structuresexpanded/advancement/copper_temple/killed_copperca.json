@@ -19,8 +19,5 @@
         }
       }
     }
-  },
-  "rewards": {
-    "function": "structuresexpanded:copper_temple/on_kill_copperca"
   }
 }
