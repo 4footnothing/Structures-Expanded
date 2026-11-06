@@ -232,6 +232,9 @@ public final class FlatLandStructure extends Structure {
         if (this.startPool.getKey().filter(pool -> pool.getValue().getPath().startsWith("log/")).isPresent()) {
             LogMushrooms.grow(world, random, box, pieces.getBoundingBox());
         }
+        if (this.startPool.getKey().filter(pool -> pool.getValue().getPath().startsWith("ice_spire/")).isPresent()) {
+            IceoliteVeins.place(world, box, pieces.getBoundingBox());
+        }
     }
 
     @Override

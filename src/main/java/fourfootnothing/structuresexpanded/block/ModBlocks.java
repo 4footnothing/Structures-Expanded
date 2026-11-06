@@ -71,7 +71,8 @@ public class ModBlocks {
     );
 
     public static final Item HARDENED_ICEOLITE = new Item(new Item.Settings().registryKey(HARDENED_ICEOLITE_KEY));
-    public static final Item ICEOLITE = new Item(new Item.Settings().registryKey(ICEOLITE_KEY));
+    public static final Item ICEOLITE = new Item(new Item.Settings().registryKey(ICEOLITE_KEY)
+            .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "iceolite")))); // data/structuresexpanded/trim_material/iceolite
 
     // Swamp plants (same settings as vanilla short grass / tall grass).
     public static final Block YELLOW_GRASS = registerPlant("yellow_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
@@ -132,6 +133,10 @@ public class ModBlocks {
 
         Registry.register(Registries.ITEM, HARDENED_ICEOLITE_KEY, HARDENED_ICEOLITE);
         Registry.register(Registries.ITEM, ICEOLITE_KEY, ICEOLITE);
+        // Iceolite in the creative tabs, next to diamond's.
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
         for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,
