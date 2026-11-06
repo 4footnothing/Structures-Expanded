@@ -473,23 +473,30 @@ public final class PupilIceHand {
     }
 
     // The arm from the rim to the wrist of a hand standing at 'origin': blue ice core, clear shell, spines jutting out along it.
+    // Everything is rolled by the rig's fixed hinge, not by the arm's direction: near vertical (or along the x axis) that flipped and spun.
     private static List<AffineTransformation> armPoses(Rig rig, Vec3d origin) {
         float scale = rig.scale;
         Vector3f wrist = origin.subtract(rig.rim).toVector3f().add(rig.frame.wrist());
-        List<AffineTransformation> arm = new ArrayList<>(List.of(segment(new Vector3f(), wrist, CORE * scale), segment(new Vector3f(), wrist, SHELL * scale)));
-        Vector3f side = new Vector3f(wrist).cross(0, 1, 0);
-        if (side.lengthSquared() < 1e-4) {
-            side.set(1, 0, 0);
-        }
-        side.normalize();
+        List<AffineTransformation> arm = new ArrayList<>(List.of(segment(new Vector3f(), wrist, CORE * scale, rig.hinge), segment(new Vector3f(), wrist, SHELL * scale, rig.hinge)));
+        Vector3f side = across(wrist, rig.hinge);
         Vector3f over = new Vector3f(wrist).cross(side).normalize();
         for (int i = 0; i < SPINES; i++) {
             double angle = i * 2.4;
             Vector3f base = new Vector3f(wrist).mul((i + 1) / (SPINES + 1F));
             Vector3f jut = new Vector3f(side).mul((float) Math.cos(angle)).add(new Vector3f(over).mul((float) Math.sin(angle)));
-            arm.add(segment(base, new Vector3f(jut).mul(1.9F * scale).add(base).add(new Vector3f(wrist).normalize(0.5F * scale)), SPINE * scale));
+            arm.add(segment(base, new Vector3f(jut).mul(1.9F * scale).add(base).add(new Vector3f(wrist).normalize(0.5F * scale)), SPINE * scale, side));
         }
         return arm;
+    }
+
+    // The unit direction square to 'along' that's closest to 'side' (any square direction if they're parallel).
+    private static Vector3f across(Vector3f along, Vector3f side) {
+        Vector3f x = new Vector3f(along).normalize();
+        Vector3f z = new Vector3f(side).sub(new Vector3f(x).mul(side.dot(x)));
+        if (z.lengthSquared() < 1e-4) {
+            z = new Vector3f(x).cross(Math.abs(x.y) < 0.9F ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0));
+        }
+        return z.normalize();
     }
 
     // A square bone from one point to another (display space).
@@ -497,6 +504,19 @@ public final class PupilIceHand {
         Vector3f along = new Vector3f(to).sub(from);
         float length = Math.max(0.01F, along.length());
         Quaternionf rotation = new Quaternionf().rotationTo(1, 0, 0, along.x, along.y, along.z);
+        Vector3f translation = new Vector3f(from).sub(rotation.transform(new Vector3f(0, thick / 2, thick / 2)));
+        return new AffineTransformation(translation, rotation, new Vector3f(length, thick, thick), new Quaternionf());
+    }
+
+    // The same bone with a steady roll: its side faces turned towards 'side' however the bone points.
+    private static AffineTransformation segment(Vector3f from, Vector3f to, float thick, Vector3f side) {
+        Vector3f along = new Vector3f(to).sub(from);
+        float length = along.length();
+        if (length < 0.01F) {
+            return segment(from, to, thick);
+        }
+        Vector3f x = new Vector3f(along).div(length), z = across(along, side), y = new Vector3f(z).cross(x);
+        Quaternionf rotation = new Quaternionf().setFromNormalized(new Matrix3f(x, y, z));
         Vector3f translation = new Vector3f(from).sub(rotation.transform(new Vector3f(0, thick / 2, thick / 2)));
         return new AffineTransformation(translation, rotation, new Vector3f(length, thick, thick), new Quaternionf());
     }

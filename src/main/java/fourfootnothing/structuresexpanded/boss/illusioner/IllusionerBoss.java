@@ -72,13 +72,15 @@ import java.util.UUID;
 // smashed (IllusionerWard). Each phase is a fifth of its health; between phases the fight stops while it changes (IllusionerShift).
 // 1: vanilla tricks, tiny ice spikes for arrows (IllusionerIcicles), 10 ice spikes every 15s (PupilWaterPillars), freezing swirls.
 // 2: + 2 scout evokers (IllusionerMinions), 10 giant ice cubes join an orbit round the arena one by one, then slam in (IllusionerGiantCubes),
-//    a giant ice blade sweeping round the arena every 30s (IllusionerBlade).
+//    a line of ice blocks spinning round the arena every 30s (IllusionerBlade).
 // 3: no more spikes; the cubes shatter into small ones, 4 evokers, ice cubes circle it and fire one by one (IllusionerOrbit), fang
 //    patterns that show first and shoot snowballs (IllusionerFangRings), copies of it spinning round a player (IllusionerDecoys).
 // 4: cubes slam onto the rim one by one, giant arms burst out (IllusionerArms): slice slams warned by snow, hail called from the sky,
 //    snowfall; ice walls (IllusionerWalls), strays on floating ice platforms (IllusionerPlatforms).
-// 5: it splits into 10 under the arms (IllusionerClones); its own arm's fist guards it: 3 hits shatter the hand, then one hit on it
-//    takes its health over the hands left (10 hits in all). It moves to another arm after each such hit or 15s. 4 evokers, hail, snowballs.
+// 5: it splits into 10 under the arms (IllusionerClones); its own arm's fist and a cage of ice bars guard it: 3 hits shatter the hand,
+//    then one hit on it takes its health over the hands left (10 hits in all). It moves to another arm after each such hit or 15s. Each
+//    broken hand lets out a stray-summoning evoker; hail, snowballs, giant ice blocks hurled by the hands (IllusionerThrow).
+// It always has a player of its fight as its target (phase 5: it turns to face them).
 // Everyone dead or gone: the arena goes, the tip comes back, it heals. Dead: arena drawn into the cube, loot, snow, the tip rebuilds.
 public class IllusionerBoss {
 
@@ -553,7 +555,6 @@ public class IllusionerBoss {
                 fight.walls = WALLS_FIRST;
                 fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight));
             }
-            case FIVE -> IllusionerMinions.spawn(world, fight, 4);
             default -> {
             }
         }
@@ -583,8 +584,8 @@ public class IllusionerBoss {
     // The running phase's attacks; a change starts once its health share is gone.
     private static void attack(ServerWorld world, MobEntity boss, Fight fight) {
         Phase next = phaseFor(boss);
-        if (next.number > fight.phase.number) {
-            enter(world, boss, fight, switch (next.number) {
+        if (next.number > fight.phase.number) { // one change at a time (bossphase can skip health: phase 5 needs phase 4's arms)
+            enter(world, boss, fight, switch (fight.phase.number + 1) {
                 case 2 -> Phase.TWO_IN;
                 case 3 -> Phase.THREE_IN;
                 case 4 -> Phase.FOUR_IN;
@@ -596,12 +597,18 @@ public class IllusionerBoss {
         Phase phase = fight.phase;
         if (phase != Phase.FIVE) {
             keepInside(boss, arena);
-            if (fight.age % 10 == 0) {
-                ServerPlayerEntity target = target(world, boss, fight);
-                if (target != null && boss.getTarget() != target) {
-                    boss.setTarget(target);
-                }
-            }
+        }
+        ServerPlayerEntity target = boss.getTarget() instanceof ServerPlayerEntity current && fight.age % 10 != 0 && isTarget(current, fight)
+                ? current : target(world, boss, fight); // always one of its fight's players, the nearest every half second
+        if (target != null && boss.getTarget() != target) {
+            boss.setTarget(target);
+        }
+        if (phase == Phase.FIVE && target != null) { // its AI is off under the arm: it still turns to them
+            float yaw = (float) Math.toDegrees(Math.atan2(target.getZ() - boss.getZ(), target.getX() - boss.getX())) - 90;
+            boss.setYaw(yaw);
+            boss.setHeadYaw(yaw);
+            boss.setBodyYaw(yaw);
+            boss.setPitch((float) -Math.toDegrees(Math.atan2(target.getEyeY() - boss.getEyeY(), Math.hypot(target.getX() - boss.getX(), target.getZ() - boss.getZ()))));
         }
         if (IllusionerSwirls.schedule(world, fight)) {
             cast(boss, fight);
@@ -739,12 +746,16 @@ public class IllusionerBoss {
         ServerPlayerEntity nearest = null;
         double best = Double.MAX_VALUE;
         for (UUID id : fight.inside) {
-            if (world.getPlayerByUuid(id) instanceof ServerPlayerEntity player && player.isAlive() && mob.squaredDistanceTo(player) < best) {
+            if (world.getPlayerByUuid(id) instanceof ServerPlayerEntity player && isTarget(player, fight) && mob.squaredDistanceTo(player) < best) {
                 best = mob.squaredDistanceTo(player);
                 nearest = player;
             }
         }
         return nearest;
+    }
+
+    private static boolean isTarget(ServerPlayerEntity player, Fight fight) {
+        return CoppercaDisplays.isFighter(player) && fight.inside.contains(player.getUuid());
     }
 
     // Players in the fight, alive.

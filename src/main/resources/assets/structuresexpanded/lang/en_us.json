@@ -275,6 +275,10 @@
   "enchantment.structuresexpanded.support": "Support",
   "enchantment.structuresexpanded.poison": "Poison",
   "block.structuresexpanded.iceolite_ore": "Iceolite Ore",
+  "block.structuresexpanded.arena_packed_ice": "Packed Ice",
+  "block.structuresexpanded.arena_blue_ice": "Blue Ice",
+  "block.structuresexpanded.arena_ice": "Ice",
+  "block.structuresexpanded.arena_snow": "Snow Block",
   "item.structuresexpanded.iceolite_ore": "Iceolite Ore",
   "item.structuresexpanded.hardened_iceolite": "Hardened Iceolite",
   "item.structuresexpanded.iceolite": "Iceolite",
@@ -466,6 +470,6 @@
   "effect.structuresexpanded.golden_touch.when_applied": "Your armour and tools turn to gold",
   "death.attack.structuresexpanded.ice_hand": "%1$s was crushed by a giant ice hand",
   "death.attack.structuresexpanded.ice_hand.player": "%1$s was crushed by a giant ice hand while fighting %2$s",
-  "death.attack.structuresexpanded.ice_blade": "%1$s was cut down by an ice blade",
-  "death.attack.structuresexpanded.ice_blade.player": "%1$s was cut down by an ice blade while fighting %2$s"
+  "death.attack.structuresexpanded.ice_blade": "%1$s was swept away by a spinning line of ice",
+  "death.attack.structuresexpanded.ice_blade.player": "%1$s was swept away by a spinning line of ice while fighting %2$s"
 }

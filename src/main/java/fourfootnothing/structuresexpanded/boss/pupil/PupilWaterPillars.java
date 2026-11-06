@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
@@ -208,7 +209,7 @@ public final class PupilWaterPillars {
         for (Voxel voxel : pillar.shape) {
             BlockPos pos = voxel.pos();
             if (world.getBlockState(pos).isAir() && world.getEntitiesByClass(ServerPlayerEntity.class, new Box(pos), player -> true).isEmpty()) {
-                world.setBlockState(pos, voxel.ice());
+                world.setBlockState(pos, ArenaIceBlock.of(voxel.ice())); // lets light through (ArenaIceBlock)
                 pillar.frozen.add(pos);
             }
         }

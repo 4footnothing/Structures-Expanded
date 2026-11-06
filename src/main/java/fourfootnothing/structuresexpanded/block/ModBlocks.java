@@ -115,6 +115,11 @@ public class ModBlocks {
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
+    // Boss arena ice and snow that let light through (ArenaIceBlock); no items, they drop nothing.
+    public static final Block ARENA_PACKED_ICE = registerBlock("arena_packed_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.PACKED_ICE).dropsNothing());
+    public static final Block ARENA_BLUE_ICE = registerBlock("arena_blue_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.BLUE_ICE).dropsNothing());
+    public static final Block ARENA_ICE = registerBlock("arena_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.ICE).dropsNothing());
+    public static final Block ARENA_SNOW = registerBlock("arena_snow", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.SNOW_BLOCK).dropsNothing());
 
     public static void register() {
         Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);
