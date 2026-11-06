@@ -26,7 +26,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 // The Illusioner's Pupil's arena: an ice circle (radius 20) around the snow tower at the floor of its room, and the tower's roof
 // above that floor, taken down layer by layer at the start and built back at the end. Summoned outside a tower: just the circle.
@@ -204,15 +206,19 @@ public final class PupilArena {
         });
     }
 
-    // Removes ring r of the circle and any ice above it (frozen pillars). Only ice goes, so the tower and trees stay.
+    // Removes ring r of the circle and any ice above it (frozen pillars). Only ice goes, so the tower and trees stay. With saveFloor the
+    // structure's own floor is put straight back under it, so nobody standing there (or the loot) drops a block.
     public void removeRing(int ring) {
         BlockStateParticleEffect bits = new BlockStateParticleEffect(ParticleTypes.BLOCK, CIRCLE);
+        Map<BlockPos, BlockState> floorBlocks = new HashMap<>();
+        roof.stream().filter(saved -> saved.pos().getY() == floorY).forEach(saved -> floorBlocks.put(saved.pos(), saved.state()));
         forRing(ring, floor -> {
             for (int dy = 0; dy <= CLEAR_HEIGHT; dy++) {
                 BlockPos pos = floor.up(dy);
                 BlockState state = world.getBlockState(pos);
                 if (isIce(state) || state.isOf(Blocks.WATER)) { // water: ice that melted
-                    world.setBlockState(pos, Blocks.AIR.getDefaultState(), REMOVE_FLAGS);
+                    BlockState under = dy == 0 ? floorBlocks.get(pos) : null;
+                    world.setBlockState(pos, under != null ? under : Blocks.AIR.getDefaultState(), under != null ? BUILD_FLAGS : REMOVE_FLAGS);
                     if (world.getBlockState(pos.up()).isOf(Blocks.SNOW)) {
                         world.setBlockState(pos.up(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS); // snow that settled on it
                     }

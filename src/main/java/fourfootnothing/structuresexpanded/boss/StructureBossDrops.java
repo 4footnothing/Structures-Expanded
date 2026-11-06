@@ -100,6 +100,10 @@ public class StructureBossDrops {
                     SnowPiercer.STACK)
     );
 
+    // Bosses that also drop a locator book: Illagossa the Illager Camp's, the Illusioner's Pupil the Ice Spire's (its recipe unlocks with
+    // Class Dismissed).
+    private static final Map<String, String> LOCATORS = Map.of(IllagossaBoss.TAG, IllagossaBoss.LOCATOR, PupilBoss.TAG, "ice_spire_locator");
+
     // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.
     public record Shown(ItemStack stack, int min, int max) {
     }
@@ -124,8 +128,9 @@ public class StructureBossDrops {
             ItemStack.CODEC.parse(registries.getOps(JsonOps.INSTANCE), JsonParser.parseString(loot.unique())).result()
                     .ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
         }
-        if (tag.equals(IllagossaBoss.TAG)) {
-            LocatorBooks.stack(IllagossaBoss.LOCATOR).ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
+        String locator = LOCATORS.get(tag);
+        if (locator != null) {
+            LocatorBooks.stack(locator).ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
         }
         return shown;
     }
@@ -162,8 +167,9 @@ public class StructureBossDrops {
                 stacks.add(LevelFiveBooks.book(world.getRegistryManager(), books.enchantment(), books.level()));
             }
         }
-        if (tag.equals(IllagossaBoss.TAG)) { // + an Illager Camp Locator (her 50 levels of XP: IllagossaBoss)
-            LocatorBooks.stack(IllagossaBoss.LOCATOR).ifPresent(stacks::add);
+        String locator = LOCATORS.get(tag);
+        if (locator != null) { // + a locator book (Illagossa: her 50 levels of XP are in IllagossaBoss)
+            LocatorBooks.stack(locator).ifPresent(stacks::add);
         }
         if (loot.unique() != null) {
             ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), JsonParser.parseString(loot.unique()))

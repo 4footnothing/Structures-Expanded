@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss.illusioner;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossArenas;
 import fourfootnothing.structuresexpanded.boss.BossScaling;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -197,6 +198,12 @@ public class IllusionerBoss {
         IllusionerBlade.clearAll();
         IllusionerDecoys.clearAll();
         IllusionerWalls.clearAll();
+    }
+
+    // Inside an ice spire's pieces, boss alive or not (its ice never turns to water, Heated Up leaves its snow alone).
+    public static boolean inSpire(World world, BlockPos pos) {
+        BlockBox box = world instanceof ServerWorld server ? BossArenas.structureBox(server, pos, SPIRE) : null;
+        return box != null && box.contains(pos);
     }
 
     public static boolean isIllusioner(Entity entity) {
