@@ -168,6 +168,14 @@ public final class CoppercaDisplays {
         ).forEach(Entity::discard);
     }
 
+    // Debug mode: [displays in use, displays of ours in this world nobody uses (orphans the next sweep takes)].
+    public static int[] displayCounts(ServerWorld world) {
+        int[] counts = {live.size(), 0};
+        world.getEntitiesByType(TypeFilter.instanceOf(DisplayEntity.class), display -> !live.contains(display.getUuid())
+                && !Collections.disjoint(display.getCommandTags(), TAGS)).forEach(display -> counts[1]++);
+        return counts;
+    }
+
     // Makes the sweep also catch displays with this tag before any have been spawned this session.
     public static void registerTag(String tag) {
         TAGS.add(tag);

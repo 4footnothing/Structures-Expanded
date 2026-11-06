@@ -1,6 +1,8 @@
 package fourfootnothing.structuresexpanded.command;
 
+import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
@@ -12,12 +14,14 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.structure.StructureStart;
 
 import java.util.Comparator;
 import java.util.Locale;
@@ -27,9 +31,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
+import java.util.stream.Stream;
 
 // Debug mode's live numbers for ops: a bar on top with server tick time (last 5 s, the bar fills towards a full 50 ms tick) and the chunks
-// generated since debug went on, and the nearest bosses' phase + HP over the hotbar.
+// generated since debug went on; a second bar with the op's world: entities (and how many are mobs), our effect displays in use and
+// orphaned ones (a leak shows as a number that keeps climbing), loaded chunks; over the hotbar the structure of ours they're in, the
+// nearest bosses' phase, HP and state (fighting, AI off, target) and the damage they took.
 public class DebugOverlay {
 
     private static final int INTERVAL = 10;
@@ -38,6 +45,7 @@ public class DebugOverlay {
     private static final double NANOS_PER_MS = 1_000_000.0;
     private static final float MS_PER_TICK = 50;
     private static final ServerBossBar BAR = new ServerBossBar(Text.empty(), BossBar.Color.WHITE, BossBar.Style.PROGRESS);
+    private static final Map<UUID, ServerBossBar> WORLD_BARS = new ConcurrentHashMap<>(); // per op: their own world's numbers
 
     // shortcut: keyed by chunk alone, so the same chunk generating in two dimensions at once adds up, split by dimension if that ever matters
     private static final Map<Long, Long> GENERATING = new ConcurrentHashMap<>();
@@ -55,6 +63,8 @@ public class DebugOverlay {
 
     static void reset() {
         BAR.clearPlayers();
+        WORLD_BARS.values().forEach(ServerBossBar::clearPlayers);
+        WORLD_BARS.clear();
         GENERATING.clear();
         CHUNKS.set(0);
         TOTAL.set(0);
@@ -83,10 +93,14 @@ public class DebugOverlay {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (player.hasPermissionLevel(2)) {
                 BAR.addPlayer(player);
-                String bosses = bosses(player);
+                ServerBossBar world = WORLD_BARS.computeIfAbsent(player.getUuid(), id -> new ServerBossBar(Text.empty(), BossBar.Color.YELLOW, BossBar.Style.NOTCHED_10));
+                world.addPlayer(player);
+                world.setName(Text.literal(worldStats(player.getWorld())));
+                world.setPercent(0);
+                String bosses = bosses(player), structure = structure(player);
                 float taken = TAKEN.getOrDefault(player.getUuid(), 0F);
                 String damage = String.format(Locale.ROOT, "Damage taken %.1f (%.1f hearts)", taken, taken / 2);
-                player.sendMessage(Text.literal(bosses.isEmpty() ? damage : bosses + " | " + damage).formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.literal(Stream.of(structure, bosses, damage).filter(part -> !part.isEmpty()).collect(Collectors.joining(" | "))).formatted(Formatting.GRAY), true);
             }
         }
     }
@@ -97,8 +111,26 @@ public class DebugOverlay {
                 LongStream.of(server.getTickTimes()).max().orElse(0) / NANOS_PER_MS, chunks, chunks == 0 ? 0 : TOTAL.get() / NANOS_PER_MS / chunks, SLOWEST.get() / NANOS_PER_MS);
     }
 
+    private static String worldStats(ServerWorld world) {
+        int entities = 0, mobs = 0;
+        for (Entity entity : world.iterateEntities()) {
+            entities++;
+            mobs += entity instanceof MobEntity ? 1 : 0;
+        }
+        int[] displays = CoppercaDisplays.displayCounts(world);
+        return String.format(Locale.ROOT, "%s %d entities (%d mobs) | fx %d, orphans %d | %d chunks",
+                world.getRegistryKey().getValue().getPath(), entities, mobs, displays[0], displays[1], world.getChunkManager().getLoadedChunkCount());
+    }
+
+    // Our structure they're standing in, "" if none.
+    private static String structure(ServerPlayerEntity player) {
+        StructureStart start = player.getWorld().getStructureAccessor().getStructureContaining(player.getBlockPos(),
+                entry -> entry.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false));
+        return start == null || !start.hasChildren() ? "" : "In " + player.getWorld().getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getId(start.getStructure()).getPath();
+    }
+
     private static String bosses(ServerPlayerEntity player) {
-        return ((ServerWorld) player.getWorld()).getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(BOSS_RANGE), DebugOverlay::isBoss).stream()
+        return player.getWorld().getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(BOSS_RANGE), DebugOverlay::isBoss).stream()
                 .sorted(Comparator.comparingDouble(boss -> boss.squaredDistanceTo((Entity) player))).limit(BOSSES_SHOWN).map(DebugOverlay::describe).collect(Collectors.joining(" | "));
     }
 
@@ -108,7 +140,9 @@ public class DebugOverlay {
 
     private static String describe(LivingEntity boss) {
         int phase = phase(boss);
-        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth());
+        String state = boss instanceof MobEntity mob ? (StructureBosses.isEngaged(mob) ? " fighting" : "") + (mob.isAiDisabled() ? " AI off" : "")
+                + (mob.getTarget() == null ? "" : " -> " + mob.getTarget().getName().getString()) : "";
+        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP%s", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth(), state);
     }
 
     // -1: no phases. 0: the Pupil / The Illusioner before its fight.

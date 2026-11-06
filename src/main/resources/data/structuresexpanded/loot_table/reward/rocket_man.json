@@ -11,21 +11,10 @@
             {
               "function": "minecraft:set_components",
               "components": {
-                "minecraft:custom_data": {
-                  "structuresexpanded:rocket_man": true
-                },
                 "minecraft:unbreakable": {},
-                "minecraft:item_name": {
-                  "text": "Rocket Man's Elytra"
-                },
-                "minecraft:rarity": "epic",
-                "minecraft:lore": [
-                  {
-                    "text": "Flies up to 10x faster",
-                    "color": "blue",
-                    "italic": false
-                  }
-                ]
+                "minecraft:enchantments": {
+                  "structuresexpanded:rocketry": 2
+                }
               }
             }
           ]

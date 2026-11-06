@@ -12,6 +12,10 @@
         "minecraft:trims/items/leggings_trim",
         "minecraft:trims/items/boots_trim"
       ]
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:gui/sprites/hud/air"
     }
   ]
 }

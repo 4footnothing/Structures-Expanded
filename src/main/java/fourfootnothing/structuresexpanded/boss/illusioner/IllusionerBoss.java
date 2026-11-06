@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMusicPayload;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilDeath;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilIceBeams;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilIceHand;
@@ -40,11 +41,9 @@ import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SpellcastingIllagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.PlaySoundFromEntityS2CPacket;
-import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.particle.ParticleTypes;
@@ -737,11 +736,7 @@ public class IllusionerBoss {
 
     // Brought onto the circle next to the middle.
     static void lift(ServerPlayerEntity player, PupilArena arena) {
-        Vec3d spot = arena.towerSpot(player.getPos(), 3);
-        player.networkHandler.requestTeleport(new PlayerPosition(spot, Vec3d.ZERO, 0, 0), PositionFlag.ROT);
-        player.onLanding();
-        CoppercaDisplays.particle((ServerWorld) player.getWorld(), ParticleTypes.SNOWFLAKE, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
-        CoppercaDisplays.playSound((ServerWorld) player.getWorld(), spot, "minecraft:entity.illusioner.mirror_move", 1.5F, 1F);
+        PupilBoss.lift(player, arena, 3);
     }
 
     private static void onDeath(ServerWorld world, MobEntity boss) {

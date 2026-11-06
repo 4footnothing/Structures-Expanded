@@ -167,4 +167,10 @@ public class BossProjectiles {
         Vector3f offset = block ? rotation.transform(new Vector3f(size / 2)).negate() : new Vector3f();
         return new AffineTransformation(offset, rotation, new Vector3f(size), new Quaternionf());
     }
+
+    // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).
+    public static void clearAll() {
+        PROJECTILES.clear();
+        LAUNCHED.clear();
+    }
 }
