@@ -280,7 +280,7 @@ public final class PupilIceHand {
 
     // scale: how big the hand is (the Illusioner's is twice the Pupil's).
     public static void grab(ServerPlayerEntity player, Entity pupil, PupilArena arena, float scale) {
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getWorld();
         Vec3d from = player.getPos();
         Vec3d middle = arena.surface(arena.centre.x, arena.centre.z);
         Vec3d apex = new Vec3d(from.x + (middle.x - from.x) * TOWARDS_MIDDLE, Math.max(arena.floorY + 1 + THROW_HEIGHT, from.y + 4), from.z + (middle.z - from.z) * TOWARDS_MIDDLE);

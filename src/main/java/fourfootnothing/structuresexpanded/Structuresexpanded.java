@@ -49,7 +49,6 @@ import fourfootnothing.structuresexpanded.item.UtilityBook;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
 import fourfootnothing.structuresexpanded.item.PortalPearl;
-import fourfootnothing.structuresexpanded.item.RocketElytra;
 import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.item.MusicDiscs;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
@@ -127,7 +126,6 @@ public class Structuresexpanded implements ModInitializer {
 		EndermanPearl.register();
 		LongRoadCarrot.register();
 		PortalPearl.register();
-		RocketElytra.register();
 		Insomniac.register();
 		MusicDiscs.register();
 		HelpCommand.register();

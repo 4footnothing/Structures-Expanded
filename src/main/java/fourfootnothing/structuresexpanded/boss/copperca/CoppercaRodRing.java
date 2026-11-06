@@ -309,4 +309,12 @@ public class CoppercaRodRing {
             CoppercaDisplays.discard(ring.world, id);
         }
     }
+
+    // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).
+    public static void clearAll() {
+        waves.clear();
+        lastWave.clear();
+        lastBarrierSound.clear();
+        rings.clear();
+    }
 }

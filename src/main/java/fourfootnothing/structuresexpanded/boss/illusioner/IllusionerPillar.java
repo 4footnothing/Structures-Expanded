@@ -60,6 +60,9 @@ final class IllusionerPillar {
             CoppercaDisplays.playSound(world, base, "minecraft:entity.illusioner.prepare_mirror", 4F, 0.6F);
             CoppercaDisplays.playSound(world, base, "minecraft:block.beacon.power_select", 3F, 0.5F);
         }
+        if (age == RISE_START) {
+            pushOff(world, fight, base, PUSH_RADIUS, 0.9, 0.35); // anyone who walked back on isn't built into it
+        }
         if (age < RISE_START) { // frost gathering under it
             CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, base.x, base.y + 0.2, base.z, 8, 1.4, 0.1, 1.4, 0.02);
         } else if (age <= RISE_END) {

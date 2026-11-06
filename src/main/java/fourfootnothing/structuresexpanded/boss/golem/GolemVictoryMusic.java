@@ -36,7 +36,7 @@ public class GolemVictoryMusic {
 
     // True while this player should hear it (every few ticks from StructureBosses.musicFor). Leaving the compound fades it out.
     public static boolean playing(ServerPlayerEntity player) {
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getWorld();
         if (!VillagerCompoundVillage.contains(world, player.getBlockPos())) {
             return false;
         }

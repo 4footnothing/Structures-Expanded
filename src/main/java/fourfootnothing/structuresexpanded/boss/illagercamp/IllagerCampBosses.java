@@ -98,7 +98,7 @@ public class IllagerCampBosses {
 
     // Inside a illager camp whose bosses are both dead.
     public static boolean inClearedCamp(ServerPlayerEntity player) {
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getWorld();
         return world.getStructureAccessor().getStructureContaining(player.getBlockPos(), entry -> entry.matchesKey(CAMP)).hasChildren()
                 && !world.getEntitiesByType(EntityType.MARKER, player.getBoundingBox().expand(CLEARED_RANGE),
                         marker -> marker.getCommandTags().contains(CLEARED_TAG)).isEmpty();

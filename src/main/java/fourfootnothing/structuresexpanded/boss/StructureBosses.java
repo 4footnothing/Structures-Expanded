@@ -15,6 +15,7 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRampage;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
+import fourfootnothing.structuresexpanded.boss.lancaster.LancasterShip;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
@@ -231,6 +232,8 @@ public class StructureBosses {
             IllagossaBoss.clear();
             WitheredBoss.clear();
             BossArenas.clear();
+            BossProjectiles.clearAll();
+            LancasterShip.clearAll();
         });
     }
 

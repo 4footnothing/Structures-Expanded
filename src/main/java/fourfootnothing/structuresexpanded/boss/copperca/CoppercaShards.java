@@ -127,4 +127,9 @@ public class CoppercaShards {
                 && !entity.getCommandTags().contains(CoppercaOrbitEvents.COPPERCA_TAG)
                 && !entity.getCommandTags().contains(CoppercaDeathAnimation.CORPSE_TAG);
     }
+
+    // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).
+    public static void clearAll() {
+        shards.clear();
+    }
 }

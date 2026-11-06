@@ -381,4 +381,11 @@ public class LancasterShip {
             entity.discard();
         }
     }
+
+    // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).
+    public static void clearAll() {
+        SHIPS.clear();
+        MARKERS.clear();
+        STALE.clear();
+    }
 }

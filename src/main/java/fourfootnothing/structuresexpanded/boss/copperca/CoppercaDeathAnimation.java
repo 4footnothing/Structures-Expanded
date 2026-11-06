@@ -148,4 +148,9 @@ public class CoppercaDeathAnimation {
             world.spawnEntity(orb);
         }
     }
+
+    // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).
+    public static void clearAll() {
+        deaths.clear();
+    }
 }

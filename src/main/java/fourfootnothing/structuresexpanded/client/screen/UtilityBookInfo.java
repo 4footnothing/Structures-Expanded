@@ -12,11 +12,11 @@ import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
+import fourfootnothing.structuresexpanded.enchant.Rocketry;
 import fourfootnothing.structuresexpanded.item.BoostedCarrot;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
 import fourfootnothing.structuresexpanded.item.PortalPearl;
-import fourfootnothing.structuresexpanded.item.RocketElytra;
 import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import net.minecraft.enchantment.Enchantment;
@@ -105,9 +105,9 @@ class UtilityBookInfo {
                 new Info("Portal Pearl", new ItemStack(PortalPearl.ITEM), "The Portal Gun advancement gives one.",
                         "Use it to go to the next dimension: Overworld, Nether, End (sneak to go back). You land on the nearest safe spot. Never used up, 5 s cooldown."),
                 new Info("Long Road Carrot", new ItemStack(LongRoadCarrot.ITEM), "The Taking The Long Road advancement gives one.",
-                        "Feed it to a horse: 2x health and 5x speed for good. Once per horse."),
-                new Info("Rocket Man's Elytra", RocketElytra.create(), "The Rocket Man advancement gives one.",
-                        "Unbreakable, and flies up to 10x faster than an elytra: the faster you glide, the more it stretches each move (10x from 20 blocks a second)."),
+                        "Feed it to a horse: 2x health and +60% speed for good (1.5x a Boosted Carrot; it replaces one, nothing stacks on it). Once per horse; foals don't inherit it."),
+                new Info("Rocket Man's Elytra", Rocketry.rocketManElytra(registries), "The Rocket Man advancement gives one.",
+                        "An unbreakable elytra with Rocketry II: firework rockets boost you 4x as hard."),
                 new Info("Insomniac", new ItemStack(Insomniac.ITEM), "The Late Nights advancement gives one and unlocks its recipe.",
                         "Eat it: no phantoms spawn on you until you die. Milk doesn't clear it."),
                 new Info("Iceolite", List.of(new ItemStack(ModBlocks.ICEOLITE_ORE), new ItemStack(ModBlocks.HARDENED_ICEOLITE), new ItemStack(ModBlocks.ICEOLITE),
@@ -171,7 +171,8 @@ class UtilityBookInfo {
                         "I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
                 ours(registries, "Strip Miner", "strip_miner", "Miner zombies you kill: 1%. II: two I books on an anvil.", "Pickaxes.",
                         "I-II. A broken block also breaks the 4 behind it, the way you look. II also breaks the block under each, a tunnel to walk down."),
-                ours(registries, "Rocketry", "rocketry", "Mile High Club, then crafted.", "Elytra.", "Firework rockets boost you twice as hard."),
+                ours(registries, "Rocketry", "rocketry", "Mile High Club, then crafted. II: Rocket Man, or two I books on an anvil after it.", "Elytra.",
+                        "I-II. Firework rockets boost you twice as hard, II 4x."),
                 ours(registries, "Takeoff", "takeoff", "Phantoms you kill: 5%.", "Elytra.", "Use a firework rocket standing on the ground to launch the way you look and start gliding."),
                 ours(registries, "Fertilizer", "fertiliser", "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.", "Boots.",
                         "I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
@@ -200,7 +201,7 @@ class UtilityBookInfo {
                 vanilla(registries, "Feather Falling V", Enchantments.FEATHER_FALLING, LevelFiveBooks.LEVEL, "Not obtainable yet.", "Boots.", "One level above vanilla's best."),
                 vanilla(registries, "Feather Falling VI", Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, "Illagossa: 1.", "Boots.", "Two levels above vanilla's best."),
                 vanilla(registries, "Depth Strider IV", Enchantments.DEPTH_STRIDER, 4, "Two Depth Strider III books on an anvil, once you have Olympic Swimmer.", "Boots.", "One level above vanilla's best: 30% faster in water than III."),
-                vanilla(registries, "Depth Strider X", Enchantments.DEPTH_STRIDER, 10, "The Going In For A Quick Dip advancement.", "Boots.", "Each level above III: +30% speed in water (X: +210%)."),
+                vanilla(registries, "Depth Strider V", Enchantments.DEPTH_STRIDER, 5, "The Going In For A Quick Dip advancement.", "Boots.", "Each level above III: +30% speed in water (V: +60%)."),
                 vanilla(registries, "Quick Charge IV", Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED, "Pillagers riding a ravager, killed by you: 20%.", "Crossbows.", "One level above vanilla's best. Loads in 0.25 s."),
                 vanilla(registries, "Quick Charge V", Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX, "Two Quick Charge IV books on an anvil.", "Crossbows.", "Two levels above vanilla's best. Loads at once."));
     }

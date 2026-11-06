@@ -114,6 +114,20 @@ final class IllusionerClones {
 
     // A still, harmless copy of it here (also the phase 3 decoys, IllusionerDecoys).
     static IllusionerEntity copy(ServerWorld world, MobEntity boss, Vec3d at, float yaw) {
+        IllusionerEntity copy = blank(world, at, yaw);
+        if (copy == null) {
+            return null;
+        }
+        copy.setCustomName(boss.getCustomName());
+        copy.setCustomNameVisible(boss.isCustomNameVisible());
+        world.spawnEntity(copy);
+        poof(world, at);
+        return copy;
+    }
+
+    // An illusioner standing still here with a bow, not spawned yet (copies, decoys, dash afterimages): no AI, never a raid captain,
+    // tagged so leftovers go when they load.
+    static IllusionerEntity blank(ServerWorld world, Vec3d at, float yaw) {
         IllusionerEntity copy = EntityType.ILLUSIONER.create(world, mob -> {}, BlockPos.ofFloored(at), SpawnReason.MOB_SUMMONED, false, false);
         if (copy == null) {
             return null;
@@ -124,13 +138,9 @@ final class IllusionerClones {
         copy.setAiDisabled(true);
         copy.setPatrolLeader(false); // created like a natural one: 6% would be a raid captain with the ominous banner
         copy.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        copy.setCustomName(boss.getCustomName());
-        copy.setCustomNameVisible(boss.isCustomNameVisible());
         copy.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         copy.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0);
         copy.addCommandTag(TAG);
-        world.spawnEntity(copy);
-        poof(world, at);
         return copy;
     }
 

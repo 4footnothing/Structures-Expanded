@@ -474,11 +474,16 @@ public class PupilBoss {
     }
 
     private static void lift(ServerPlayerEntity player, PupilArena arena) {
-        Vec3d spot = arena.towerSpot(player.getPos(), 2.5);
+        lift(player, arena, 2.5);
+    }
+
+    // Brought onto the circle, 'distance' out from the middle (also The Illusioner's fight, 3 out).
+    public static void lift(ServerPlayerEntity player, PupilArena arena, double distance) {
+        Vec3d spot = arena.towerSpot(player.getPos(), distance);
         player.networkHandler.requestTeleport(new PlayerPosition(spot, Vec3d.ZERO, 0, 0), PositionFlag.ROT);
         player.onLanding();
-        CoppercaDisplays.particle((ServerWorld) player.getWorld(), ParticleTypes.SNOWFLAKE, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
-        CoppercaDisplays.playSound((ServerWorld) player.getWorld(), spot, "minecraft:entity.illusioner.mirror_move", 1.5F, 1F);
+        CoppercaDisplays.particle(player.getWorld(), ParticleTypes.SNOWFLAKE, spot.x, spot.y + 1, spot.z, 20, 0.4, 0.8, 0.4, 0.05);
+        CoppercaDisplays.playSound(player.getWorld(), spot, "minecraft:entity.illusioner.mirror_move", 1.5F, 1F);
     }
 
     private static Phase phaseFor(MobEntity pupil) {

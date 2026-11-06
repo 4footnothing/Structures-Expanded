@@ -23,7 +23,7 @@ public final class PupilPull {
     private static final Map<UUID, Pull> PULLS = new HashMap<>();
 
     public static void start(ServerPlayerEntity player, double speed, Vec3d... path) {
-        PULLS.put(player.getUuid(), new Pull((ServerWorld) player.getWorld(), new ArrayList<>(List.of(path)), speed));
+        PULLS.put(player.getUuid(), new Pull(player.getWorld(), new ArrayList<>(List.of(path)), speed));
     }
 
     // Also while the ice hand has them (PupilIceHand).

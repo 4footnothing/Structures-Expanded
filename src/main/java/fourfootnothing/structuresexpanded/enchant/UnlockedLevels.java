@@ -12,13 +12,14 @@ import java.util.List;
 import java.util.Map;
 
 // Anvil levels that need an advancement (AnvilScreenHandlerMixin): Logger and Hasty level n needs that level's advancement (else no
-// result), Depth Strider III + III = IV needs Olympic Swimmer, Quick Charge IV + IV = V needs nothing. Checked on the server; it corrects
+// result), Rocketry II needs Rocket Man, Depth Strider III + III = IV needs Olympic Swimmer, Quick Charge IV + IV = V needs nothing. Checked on the server; it corrects
 // the client's preview.
 public class UnlockedLevels {
 
     private static final Map<RegistryKey<Enchantment>, List<String>> LEVELS = Map.of(
             LoggerEnchant.KEY, List.of("collection/logger", "collection/logging_co", "collection/deforestation", "collection/no_more_trees"),
-            Hasty.KEY, List.of("mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer"));
+            Hasty.KEY, List.of("mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer"),
+            Rocketry.KEY, List.of("explorer/mile_high_club", "explorer/rocket_man"));
     private static final int DEPTH_STRIDER_MAX = 4;
     private static final String DEPTH_STRIDER_ADVANCEMENT = "explorer/olympic_swimmer";
 

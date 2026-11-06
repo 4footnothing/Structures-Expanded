@@ -106,4 +106,10 @@ public class CoppercaMusic {
         }
         return CoppercaMusicPayload.SILENT;
     }
+
+    // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).
+    public static void clearAll() {
+        engaged.clear();
+        lastSent.clear();
+    }
 }

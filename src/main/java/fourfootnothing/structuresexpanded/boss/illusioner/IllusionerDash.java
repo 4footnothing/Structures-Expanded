@@ -2,17 +2,14 @@ package fourfootnothing.structuresexpanded.boss.illusioner;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
-import net.minecraft.entity.EntityType;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import org.jetbrains.annotations.Nullable;
@@ -108,22 +105,16 @@ final class IllusionerDash {
 
     // A still copy where it just was, gone after 'life' ticks (the first copies, at the far end, go first).
     private static void ghost(ServerWorld world, MobEntity boss, Vec3d at, float yaw, int life) {
-        IllusionerEntity copy = EntityType.ILLUSIONER.create(world, mob -> {}, BlockPos.ofFloored(at), SpawnReason.MOB_SUMMONED, false, false);
+        IllusionerEntity copy = IllusionerClones.blank(world, at, yaw);
         if (copy == null) {
             return;
         }
-        copy.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0);
-        copy.setHeadYaw(yaw);
-        copy.setBodyYaw(yaw);
-        copy.setAiDisabled(true);
         copy.setNoGravity(true);
         copy.setSilent(true);
         copy.setInvulnerable(true);
-        copy.setPatrolLeader(false);
-        copy.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        copy.equipStack(EquipmentSlot.MAINHAND, boss.getMainHandStack().isEmpty() ? ItemStack.EMPTY : new ItemStack(Items.BOW));
-        copy.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0);
-        copy.addCommandTag(IllusionerClones.TAG); // removed on load when no fight runs
+        if (boss.getMainHandStack().isEmpty()) {
+            copy.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        }
         world.spawnEntity(copy);
         GHOSTS.add(new Ghost(world, copy.getUuid(), world.getTime() + Math.max(1, life)));
         CoppercaDisplays.particle(world, VIOLET, at.x, at.y + 1, at.z, 4, 0.25, 0.6, 0.25, 0);
@@ -135,9 +126,10 @@ final class IllusionerDash {
             if (ghost.world != world || world.getTime() < ghost.until) {
                 return false;
             }
-            if (world.getEntity(ghost.id) != null) {
-                CoppercaDisplays.particle(world, CYAN, world.getEntity(ghost.id).getX(), world.getEntity(ghost.id).getY() + 1, world.getEntity(ghost.id).getZ(), 3, 0.2, 0.5, 0.2, 0);
-                world.getEntity(ghost.id).discard();
+            Entity copy = world.getEntity(ghost.id);
+            if (copy != null) {
+                CoppercaDisplays.particle(world, CYAN, copy.getX(), copy.getY() + 1, copy.getZ(), 3, 0.2, 0.5, 0.2, 0);
+                copy.discard();
             }
             return true;
         });

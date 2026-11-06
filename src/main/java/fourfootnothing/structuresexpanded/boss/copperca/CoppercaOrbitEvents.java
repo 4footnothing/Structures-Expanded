@@ -213,6 +213,11 @@ public class CoppercaOrbitEvents {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CoppercaRipple.revertAll(); // never leave ripple copper behind
             CoppercaBossBar.clear();
+            ArrowTrailEvents.clearAll();
+            CoppercaDeathAnimation.clearAll();
+            CoppercaRodRing.clearAll();
+            CoppercaShards.clearAll();
+            CoppercaMusic.clearAll();
         });
     }
 
