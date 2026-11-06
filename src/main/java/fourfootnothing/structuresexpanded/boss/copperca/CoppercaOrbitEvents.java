@@ -48,7 +48,7 @@ import java.util.UUID;
 public class CoppercaOrbitEvents {
 
     public static final String COPPERCA_TAG = "copperca";
-    public static final String PHASE_THREE_TAG = "copperca_phase3"; // read by the datapack (lightning only in phase 3)
+    public static final String PHASE_THREE_TAG = "copperca_phase3"; // his arrows call lightning in phase 3 (CoppercaTemple)
 
     private static final String ORBIT_TAG = "copperca_orbit_block";
     private static final String FLYING_TAG = "copperca_orb_flying";
@@ -60,7 +60,7 @@ public class CoppercaOrbitEvents {
     private static final EquipmentSlot[] ORB_ARMOR_SLOTS = {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final double[] ORB_TARGET_HEIGHT = {0.62, 0.36, 0.08}; // where each orb lands, as a fraction of his height
     private static final Item[] WEATHER_STAGES = {Items.COPPER_BLOCK, Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER};
-    private static final int ARMOR_BASE_COLOR = 0x287754;   // no orb hits (dyed_color=2651988)
+    static final int ARMOR_BASE_COLOR = 0x287754;   // no orb hits (dyed_color=2651988)
     private static final int ARMOR_COPPER_COLOR = 0xD37659; // orb destroyed
 
     // Orbit + orb hitbox (the armor stand's own hitbox is not used).
@@ -225,7 +225,8 @@ public class CoppercaOrbitEvents {
         boolean sweep = server.getTicks() % 40 == 0;
         for (ServerWorld world : server.getWorlds()) {
             ArrowTrailEvents.tick(world);
-            List<? extends SkeletonEntity> coppercas = world.getEntitiesByType(EntityType.SKELETON, entity -> entity.getCommandTags().contains(COPPERCA_TAG));
+            List<? extends SkeletonEntity> coppercas = world.getEntitiesByType(EntityType.SKELETON, CoppercaTemple::isCopperca);
+            CoppercaTemple.tick(world, coppercas);
             CoppercaProtection.update(world, coppercas);
             for (SkeletonEntity copperca : coppercas) {
                 tickOrbit(world, copperca);
@@ -643,7 +644,7 @@ public class CoppercaOrbitEvents {
                 stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(ARMOR_BASE_COLOR));
             }
         }
-        CoppercaDisplays.run(world, copperca.getPos(), "execute as " + uuid + " run scoreboard players reset @s copperca_firework_done"); // 75% firework can play again
+        copperca.removeCommandTag(CoppercaTemple.FIREWORK_TAG); // 75% firework can play again
     }
 
     private static void extinguishOrbs() {
@@ -817,7 +818,8 @@ public class CoppercaOrbitEvents {
         }
     }
 
-    // Places a "copper_temple_cleared" marker at the temple zone (or here) unless one is nearby; the datapack plays the temple music there.
+    // Places a "copper_temple_cleared" marker at the temple zone (or here) unless one is nearby; the cleared temple's music plays there
+    // (CoppercaTemple tags the players, CoppercaMusic).
     private static void markTempleCleared(ServerWorld world, Vec3d pos) {
         String noMarker = "unless entity @e[type=minecraft:marker,tag=copper_temple_cleared,distance=..64] ";
         String summon = "run summon minecraft:marker ~ ~ ~ {Tags:[\"copper_temple_cleared\"]}";

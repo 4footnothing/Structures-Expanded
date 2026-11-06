@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.BossKillCredit;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.ArrowTrailEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTemple;
 import fourfootnothing.structuresexpanded.boss.copperca.DegradationArrows;
 import fourfootnothing.structuresexpanded.boss.illagercamp.CampCleared;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
@@ -75,6 +76,7 @@ public class Structuresexpanded implements ModInitializer {
 		ArrowTrailEvents.register();
 		LocatorBooks.register();
 		CoppercaOrbitEvents.register();
+		CoppercaTemple.register();
 		ModBlocks.register();
 		FreezingArrow.register();
 		IceoliteUpgrade.register(); // before StructureBossDrops loads (its loot names the upgrade)

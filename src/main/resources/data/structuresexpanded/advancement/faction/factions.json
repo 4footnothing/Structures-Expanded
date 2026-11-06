@@ -24,6 +24,6 @@
     "recipes": [
       "structuresexpanded:book_of_illagers"
     ],
-    "function": "structuresexpanded:give_book_of_factions"
+    "loot": ["structuresexpanded:reward/book_of_factions"]
   }
 }
