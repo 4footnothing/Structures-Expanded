@@ -12,65 +12,88 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Phases 3-4: ice cubes circle the Illusioner (like the Pupil's shield), then shoot off one by one at the nearest player
-// (5 damage + Slowness II 2s). Once all are gone, a new set forms 3s later.
+// Phases 3-4: ice cubes join an orbit round the Illusioner one by one (frost gathers where each appears, then it spins up out of it),
+// then shoot off one by one at the nearest player (5 damage + Slowness II 2s). Once all are gone, a new set starts 3s later.
 final class IllusionerOrbit {
 
-    private static final int COUNT = 8, CIRCLE = 60, FIRE = 10, REGROW = 60;
+    private static final int COUNT = 8, JOIN = 8, GATHER = 5, GROW = 5, WAIT = 20, FIRE = 10, REGROW = 60;
     private static final double RADIUS = 1.7, SPIN = 0.16, SPEED = 1.3, GRAVITY = 0.01;
     private static final float SIZE = 0.6F, DAMAGE = 5;
     private static final int SLOW_TICKS = 40;
     private static final BlockState[] STATES = {Blocks.ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState(), Blocks.BLUE_ICE.getDefaultState()};
 
     static final class Orbit {
-        final List<UUID> cubes = new ArrayList<>();
-        int age, wait = 20;
+        final List<UUID> cubes = new ArrayList<>(); // in the air round it, oldest first
+        int age, wait = 20, joined, fired;
     }
 
     static Orbit create() {
         return new Orbit();
     }
 
-    private static Vec3d spot(MobEntity boss, Orbit orbit, int i, int count) {
-        double angle = orbit.age * SPIN + i * 2 * Math.PI / count;
+    // Where slot i of the orbit is now (each cube keeps its slot, so nothing jumps when one joins or flies off).
+    private static Vec3d spot(MobEntity boss, Orbit orbit, int i) {
+        double angle = orbit.age * SPIN + i * 2 * Math.PI / COUNT;
         return boss.getPos().add(Math.cos(angle) * RADIUS, 1 + (i % 2) * 0.7, Math.sin(angle) * RADIUS);
     }
 
     static void tick(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
         Orbit orbit = fight.orbit;
-        orbit.age++;
-        if (orbit.cubes.isEmpty()) {
-            if (--orbit.wait <= 0) { // a new set forms round it
-                for (int i = 0; i < COUNT; i++) {
-                    orbit.cubes.add(BossProjectiles.summonBlock(world, spot(boss, orbit, i, COUNT), STATES[i % STATES.length], SIZE));
-                }
-                orbit.age = 0;
-                CoppercaDisplays.playSound(world, boss.getPos(), "minecraft:block.amethyst_block.resonate", 2F, 0.6F);
-                CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, boss.getX(), boss.getY() + 1.2, boss.getZ(), 30, 1, 0.6, 1, 0.05);
-            }
+        if (orbit.wait > 0) {
+            orbit.wait--;
             return;
         }
-        for (int i = 0; i < orbit.cubes.size(); i++) {
-            CoppercaDisplays.move(world, orbit.cubes.get(i), spot(boss, orbit, i, orbit.cubes.size()));
+        orbit.age++;
+        if (orbit.joined < COUNT) {
+            int phase = orbit.age % JOIN;
+            Vec3d next = spot(boss, orbit, orbit.joined);
+            if (phase >= JOIN - GATHER) { // frost drawing in where the next one appears
+                gather(world, next);
+            }
+            if (phase == 0) {
+                UUID cube = BossProjectiles.summonBlock(world, next, STATES[orbit.joined % STATES.length], 0.05F);
+                CoppercaDisplays.animate(world, cube, BossProjectiles.spinTransform(SIZE, (float) Math.PI * 2, true), GROW);
+                orbit.cubes.add(cube);
+                orbit.joined++;
+                CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, next.x, next.y, next.z, 8, 0.1, 0.1, 0.1, 0.08);
+                CoppercaDisplays.playSound(world, next, "minecraft:block.amethyst_block.chime", 1.5F, 0.8F + orbit.joined * 0.1F);
+            }
         }
-        if (orbit.age >= CIRCLE && orbit.age % FIRE == 0) {
+        for (int i = 0; i < orbit.cubes.size(); i++) {
+            CoppercaDisplays.move(world, orbit.cubes.get(i), spot(boss, orbit, orbit.fired + i));
+        }
+        if (orbit.joined == COUNT && orbit.age >= COUNT * JOIN + WAIT && orbit.age % FIRE == 0 && !orbit.cubes.isEmpty()) {
             ServerPlayerEntity target = IllusionerBoss.target(world, boss, fight);
             if (target != null) {
                 fire(world, boss, orbit, target);
             }
-            if (orbit.cubes.isEmpty()) {
+            if (orbit.cubes.isEmpty()) { // all thrown: a break, then a new set
+                orbit.joined = 0;
+                orbit.fired = 0;
+                orbit.age = 0;
                 orbit.wait = REGROW;
             }
         }
     }
 
+    private static void gather(ServerWorld world, Vec3d at) {
+        Random random = world.getRandom();
+        for (int i = 0; i < 3; i++) {
+            Vec3d dir = new Vec3d(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+            Vec3d from = at.add(dir.multiply(1.2));
+            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, from.x, from.y, from.z, 0, -dir.x, -dir.y, -dir.z, 0.12);
+        }
+    }
+
     private static void fire(ServerWorld world, MobEntity boss, Orbit orbit, ServerPlayerEntity target) {
         UUID cube = orbit.cubes.removeFirst();
+        orbit.fired++;
         Vec3d from = world.getEntity(cube) != null ? world.getEntity(cube).getPos() : boss.getPos().add(0, 1.3, 0);
         Vec3d to = target.getPos().add(0, target.getHeight() * 0.5, 0);
         int ticks = BossProjectiles.flightTicks(from, to, SPEED, 4, 40);
