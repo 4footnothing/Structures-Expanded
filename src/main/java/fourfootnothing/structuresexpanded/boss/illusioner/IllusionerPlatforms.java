@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
@@ -34,7 +35,7 @@ final class IllusionerPlatforms {
 
     private static final int COUNT = 4, HEIGHT = 9, TARGET_EVERY = 20;
     private static final double DISTANCE = 0.6, LEASH = 1.3;
-    private static final BlockState PACKED = Blocks.PACKED_ICE.getDefaultState(), BLUE = Blocks.BLUE_ICE.getDefaultState();
+    private static final BlockState PACKED = ArenaIceBlock.of(Blocks.PACKED_ICE.getDefaultState()), BLUE = ArenaIceBlock.of(Blocks.BLUE_ICE.getDefaultState()); // let light through
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
     static final String TAG = "illusioner_platform";
 

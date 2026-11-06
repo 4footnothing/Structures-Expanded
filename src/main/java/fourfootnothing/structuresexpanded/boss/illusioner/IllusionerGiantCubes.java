@@ -73,10 +73,8 @@ final class IllusionerGiantCubes {
             ring.cubes.add(cube);
             flash(world, at);
         }
-        if (ring.age % 2 == 0) {
-            for (int i = 0; i < ring.cubes.size(); i++) {
-                CoppercaDisplays.move(world, ring.cubes.get(i), spot(arena, ring, i + ring.fired));
-            }
+        for (int i = 0; i < ring.cubes.size(); i++) { // every tick: displays glide one tick per move, so every other tick stuttered
+            CoppercaDisplays.move(world, ring.cubes.get(i), spot(arena, ring, i + ring.fired));
         }
         if (joined >= COUNT && !ring.cubes.isEmpty() && ring.age % FIRE == 0 && ring.age >= COUNT * JOIN + WAIT) {
             List<ServerPlayerEntity> players = IllusionerBoss.fighters(world, fight);
@@ -108,8 +106,8 @@ final class IllusionerGiantCubes {
                 }, (w, impact) -> smash(w, owner, impact, shatter));
     }
 
-    // Everyone close is hit and the floor bounces; phase 3 cubes burst into small ones.
-    private static void smash(ServerWorld world, UUID owner, Vec3d at, boolean shatter) {
+    // Everyone close is hit and the floor bounces; phase 3 cubes (and phase 5's thrown block, IllusionerArms) burst into small ones.
+    static void smash(ServerWorld world, UUID owner, Vec3d at, boolean shatter) {
         BlockPos ground = BlockPos.ofFloored(at.x, at.y - 0.5, at.z);
         CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[0]), at.x, at.y + 0.5, at.z, 50, 1.5, 0.5, 1.5, 0.2);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y + 0.5, at.z, 40, 2, 0.4, 2, 0.15);

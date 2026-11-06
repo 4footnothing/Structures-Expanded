@@ -66,6 +66,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
                 ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.ANTHRACOPHYLLUM, ModBlocks.MOSS_VINES);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
                 : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH);
+        BlockRenderLayerMap.putBlock(ModBlocks.ARENA_ICE, BlockRenderLayer.TRANSLUCENT); // like vanilla ice
         // Sparse leaves look and tint like the leaves they hang from.
         ModBlocks.SPARSE_LEAVES.forEach((leaves, sparse) -> {
             BlockRenderLayerMap.putBlock(sparse, BlockRenderLayer.CUTOUT_MIPPED);
