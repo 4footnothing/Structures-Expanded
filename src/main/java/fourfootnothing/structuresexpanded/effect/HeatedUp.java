@@ -100,7 +100,7 @@ public class HeatedUp {
     private static void melt(ServerWorld world, ServerPlayerEntity player) {
         for (BlockPos pos : new BlockPos[]{player.getBlockPos(), player.getSteppingPos()}) {
             BlockState state = world.getBlockState(pos);
-            if ((state.isOf(Blocks.SNOW) || state.isOf(Blocks.SNOW_BLOCK)) && world.canEntityModifyAt(player, pos) && !PupilBoss.guards(world, pos) && !IllusionerBoss.guards(world, pos)) {
+            if ((state.isOf(Blocks.SNOW) || state.isOf(Blocks.SNOW_BLOCK)) && world.canEntityModifyAt(player, pos) && !PupilBoss.guards(world, pos) && !IllusionerBoss.guards(world, pos) && !IllusionerBoss.inSpire(world, pos)) {
                 world.setBlockState(pos, Blocks.AIR.getDefaultState());
                 CoppercaDisplays.particle(world, ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 4, 0.3, 0.1, 0.3, 0.01);
                 CoppercaDisplays.playSound(world, player.getPos(), "minecraft:block.fire.extinguish", 0.4F, 1.6F);

@@ -314,7 +314,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "husks_hold_locator", OUT_AND_ABOUT), recipe(registries, "villager_compound_locator", OUT_AND_ABOUT),
                         recipe(registries, "mushroom_house_locator", OUT_AND_ABOUT), recipe(registries, "nether_cage_locator", OUT_AND_ABOUT),
                         recipe(registries, "skeleton_skull_locator", OUT_AND_ABOUT), recipe(registries, "illager_camp_locator", "scout/defensive_win"),
-                        recipe(registries, "ice_spire_locator", OUT_AND_ABOUT))),
+                        recipe(registries, "ice_spire_locator", "tower/class_dismissed"))),
                 new Kind("Enchanted Books", List.of(
                         recipe(registries, "logger_book", "collection/logger"),
                         levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4, logger),

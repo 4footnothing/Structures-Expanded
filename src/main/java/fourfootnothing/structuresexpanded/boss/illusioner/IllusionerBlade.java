@@ -25,11 +25,11 @@ import java.util.Set;
 import java.util.UUID;
 
 // Phase 2, every 30s: a line of ice blocks (blue ice and packed ice by turns) grows out of the arena's middle to its edge one block at a
-// time (a pale ring marks its reach), then spins once round the arena clockwise (seen from above) in 6s. One block high: jump it.
-// Anyone it catches takes exactly 3 hearts (through armour) and is frozen for 5s (Frozen; not while Heated Up).
+// time (a pale ring marks its reach), then spins twice round the arena clockwise (seen from above), 6s a turn. One block high: jump it.
+// Anyone it catches takes exactly 3 hearts (through armour) and is frozen for 5s (Frozen; not while Heated Up), once a turn.
 final class IllusionerBlade {
 
-    private static final int FORM = 30, SWEEP = 120, GROW = 3;
+    private static final int FORM = 30, TURN = 120, TURNS = 2, SWEEP = TURN * TURNS, GROW = 3;
     private static final float HEIGHT = 1;
     private static final float DAMAGE = 6;
     private static final int FREEZE_TICKS = 100;
@@ -44,7 +44,7 @@ final class IllusionerBlade {
         final List<UUID> blocks = new ArrayList<>(); // block i covers i to i + 1 out from the middle
         final Set<UUID> hit = new HashSet<>();
         double angle; // atan2(dz, dx): growing = clockwise from above
-        int age;
+        int age, turn;
 
         Blade(ServerWorld world, UUID owner, Vec3d centre, double length, double start) {
             this.world = world;
@@ -103,7 +103,11 @@ final class IllusionerBlade {
                 return true;
             }
             double previous = blade.angle;
-            blade.angle = blade.start + 2 * Math.PI * (age - FORM) / SWEEP;
+            blade.angle = blade.start + 2 * Math.PI * (age - FORM) / TURN;
+            if ((age - FORM) / TURN != blade.turn) { // a new turn: it can catch everyone again
+                blade.turn = (age - FORM) / TURN;
+                blade.hit.clear();
+            }
             for (int i = 0; i < blade.blocks.size(); i++) {
                 CoppercaDisplays.animate(world, blade.blocks.get(i), transform(i, blade.angle, 1), 1);
             }

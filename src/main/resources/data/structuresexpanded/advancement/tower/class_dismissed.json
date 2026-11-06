@@ -31,5 +31,8 @@
         ]
       }
     }
+  },
+  "rewards": {
+    "recipes": ["structuresexpanded:ice_spire_locator"]
   }
 }
