@@ -255,16 +255,16 @@ public class RevengeRaids {
     }
 
     private static void showBar(Raid raid) {
+        for (ServerPlayerEntity player : List.copyOf(raid.bar.getPlayers())) {
+            if (player.getWorld() != raid.world || player.isRemoved()) {
+                raid.bar.removePlayer(player); // changed dimension, or respawned / left (first, so its remove can't undo the new player's add)
+            }
+        }
         for (ServerPlayerEntity player : raid.world.getPlayers()) {
             if (!player.isSpectator() && player.getBlockPos().isWithinDistance(raid.centre, RANGE)) {
                 raid.bar.addPlayer(player); // no-op if already shown
             } else {
                 raid.bar.removePlayer(player);
-            }
-        }
-        for (ServerPlayerEntity player : List.copyOf(raid.bar.getPlayers())) {
-            if (player.getWorld() != raid.world) {
-                raid.bar.removePlayer(player); // changed dimension
             }
         }
     }

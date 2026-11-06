@@ -223,7 +223,9 @@ public class LocatorBooks {
         Optional<StructureMap.Found> result = SEEN.get(spot);
         if (result == null) {
             result = Optional.ofNullable(locate(world, calculator, set, chunk));
-            SEEN.put(spot, result);
+            if (world.getServer().isRunning()) { // a search outliving its server mustn't keep that world in memory
+                SEEN.put(spot, result);
+            }
         }
         return result.orElse(null);
     }
