@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:potion/potion_work",
   "display": {
     "icon": {
-      "id": "minecraft:ice"
+      "id": "minecraft:packed_ice"
     },
     "title": {
       "text": "Freeze! Don't Move"
