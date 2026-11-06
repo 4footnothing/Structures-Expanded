@@ -15,6 +15,7 @@
 		"item.CrossbowItemMixin",
 		"item.FireworkRocketItemMixin",
 		"item.ItemStackMixin",
+		"entity.ServerPlayNetworkHandlerMixin",
 		"block.BrewingStandBlockEntityMixin",
 		"block.CrafterBlockMixin",
 		"block.IceBlockMixin",

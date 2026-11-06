@@ -46,6 +46,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -324,7 +325,7 @@ public class ScoutParties {
         return pos != null ? pos : centre;
     }
 
-    // Surface spot in a loaded chunk: open sky, dry, not lit up (vanilla patrol rules).
+    // Surface spot in a loaded chunk: open sky, dry, not lit up (vanilla patrol rules), not on powder snow (they'd sink in).
     @Nullable
     static BlockPos surface(ServerWorld world, int x, int z) {
         if (!world.isChunkLoaded(x >> 4, z >> 4)) {
@@ -332,7 +333,8 @@ public class ScoutParties {
         }
         BlockPos top = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
         if (!world.getFluidState(top).isEmpty() || !world.getFluidState(top.down()).isEmpty()
-                || !world.isSkyVisible(top) || world.getLightLevel(LightType.BLOCK, top) > 8) {
+                || !world.isSkyVisible(top) || world.getLightLevel(LightType.BLOCK, top) > 8
+                || world.getBlockState(top).isOf(Blocks.POWDER_SNOW) || world.getBlockState(top.down()).isOf(Blocks.POWDER_SNOW)) {
             return null;
         }
         return top;

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:leap"
+    "structuresexpanded:leap",
+    "structuresexpanded:slam"
   ]
 }

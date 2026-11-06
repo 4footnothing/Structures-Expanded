@@ -351,7 +351,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         new Page(Text.literal("Iceolite Upgrade"), List.of(), ItemStack.EMPTY, List.of(), List.of(
                                 new Row(List.of(new ItemStack(IceoliteUpgrade.ITEM)), Text.literal("Iceolite Upgrade")),
                                 new Row(List.of(new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.NETHERITE_LEGGINGS),
-                                        new ItemStack(Items.LEATHER_BOOTS)), Text.literal("Any armour piece")),
+                                        new ItemStack(Items.LEATHER_BOOTS), new ItemStack(Items.ELYTRA)), Text.literal("Any armour piece or elytra")),
                                 new Row(List.of(new ItemStack(ModBlocks.HARDENED_ICEOLITE)), Text.literal("Hardened Iceolite"))),
                                 "In a smithing table: the piece gets +1 Armor Toughness, once. A diamond piece keeps it when upgraded to netherite.", List.of()))),
                 new Kind("Flora", Stream.concat(Stream.of(

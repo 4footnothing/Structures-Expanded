@@ -42,7 +42,7 @@ import net.minecraft.util.Rarity;
 import java.util.List;
 import java.util.function.Consumer;
 
-// Iceolite Upgrade (a smithing template; the Illusioner and its Pupil drop one, two come from one with 7 diamonds and an iceolite block,
+// Iceolite Upgrade (a smithing template for armour and elytra; the Illusioner and its Pupil drop one, two come from one with 7 diamonds and an iceolite block,
 // recipe/iceolite_upgrade_smithing_template): in a smithing table with any armour piece and a hardened iceolite, the piece gets +1 armour
 // toughness, once (IceoliteUpgradeRecipe). Kept as a mark in its custom data; where the game reads an item's modifiers (ItemStackMixin) its
 // own toughness comes through 1 higher, so it carries over a diamond -> netherite upgrade (which copies custom data) on netherite's stats.
@@ -131,11 +131,11 @@ public final class IceoliteUpgrade {
         private static final Text TITLE = Text.translatable("item.structuresexpanded.iceolite_upgrade_smithing_template.title").formatted(Formatting.GRAY);
         private static final Text APPLIES_TO = Text.translatable("item.minecraft.smithing_template.applies_to").formatted(Formatting.GRAY);
         private static final Text INGREDIENTS = Text.translatable("item.minecraft.smithing_template.ingredients").formatted(Formatting.GRAY);
-        private static final Text ARMOUR = Text.translatable("item.minecraft.smithing_template.armor_trim.applies_to").formatted(Formatting.BLUE);
+        private static final Text ARMOUR = Text.translatable("item.structuresexpanded.iceolite_upgrade_smithing_template.applies_to").formatted(Formatting.BLUE);
         private static final Text HARDENED = Text.translatable("item.structuresexpanded.hardened_iceolite").formatted(Formatting.BLUE);
 
         Template(Settings settings) {
-            super(ARMOUR, HARDENED, Text.translatable("item.minecraft.smithing_template.armor_trim.base_slot_description"),
+            super(ARMOUR, HARDENED, Text.translatable("item.structuresexpanded.iceolite_upgrade_smithing_template.base_slot_description"),
                     Text.translatable("item.structuresexpanded.iceolite_upgrade_smithing_template.additions_slot_description"),
                     List.of(Identifier.ofVanilla("container/slot/helmet"), Identifier.ofVanilla("container/slot/chestplate"),
                             Identifier.ofVanilla("container/slot/leggings"), Identifier.ofVanilla("container/slot/boots")),

@@ -107,7 +107,7 @@ class UtilityBookInfo {
                 new Info("Freezing Arrow", new ItemStack(FreezingArrow.ITEM), "Crafted: an arrow in a ring of 8 iceolite.",
                         "Freezes what it hits in ice for half a second (not bosses, not while Heated Up)."),
                 new Info("Iceolite Upgrade", new ItemStack(IceoliteUpgrade.ITEM), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and an iceolite block (makes 2).",
-                        "A smithing template. With any armour piece and a hardened iceolite: +1 Armor Toughness, once per piece. Kept when diamond is upgraded to netherite."),
+                        "A smithing template. With any armour piece or elytra and a hardened iceolite: +1 Armor Toughness, once per piece. Kept when diamond is upgraded to netherite."),
                 new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }
@@ -117,7 +117,7 @@ class UtilityBookInfo {
                 new Info("Copper Cure", UtilityBookScreen.potion(ModPotions.COPPER_CURE), "Brewed (see Brewery). 0:15, 0:45 or 2:00.",
                         "Degradation can't wear down your gear, which gets a copper shimmer. Mining is still slowed."),
                 new Info("Heated Up", UtilityBookScreen.potion(ModPotions.HEATED_UP), "Brewed (see Brewery). 0:15, 0:45 or 2:00.",
-                        "You can't freeze, snow melts around you, and you glow with a flame on your head. Gliding leaves a fire trail."),
+                        "You can't freeze, snow melts around you, and you glow with a flame on your head. Walking leaves burnt footprints, gliding a fire trail."),
                 new Info("Golden Touch", UtilityBookScreen.potion(ModPotions.GOLDEN_TOUCH), "Brewed (see Brewery). 0:10, 0:30 or 1:00. Mineshaft mobs' hits: 0:05.",
                         "Your armour and tools turn to gold: golden look and stats, same enchantments and names. Dropped or stored, they turn back."),
                 new Info("Ice Walker", UtilityBookScreen.potion(ModPotions.ICE_WALKER), "Brewed (see Brewery). 2:00 or 4:00.",
@@ -164,6 +164,8 @@ class UtilityBookInfo {
                         "I-IV. Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
                 ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "I-III. A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),
                 ours(registries, "Leap", "leap", "Crafted, or the enchanting table.", "Leggings.", "I-III. You jump higher."),
+                ours(registries, "Slam", "slam", "The enchanting table.", "Maces.",
+                        "I-III. Left click while falling to fall 15% / 30% / 60% faster. Once per fall."),
                 ours(registries, "Random Tip", "random_tip", "Crafted.", bows, "Each arrow becomes one of 8 kinds at random."),
                 ours(registries, "Fireball", "fireball", "Ghasts you kill: 1%, +1% per Looting level.", bows,
                         "I-III. Shoots fire charges that explode without breaking blocks. Each level: 1.5x damage, 1.2x radius. Crossbows load 50% / 75% slower at II / III, 60% / 95% with Multishot."),

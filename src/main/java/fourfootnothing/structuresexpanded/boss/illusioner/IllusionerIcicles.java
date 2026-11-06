@@ -54,8 +54,12 @@ final class IllusionerIcicles {
     private static final List<Icicle> ICICLES = new ArrayList<>();
 
     static void shoot(ServerWorld world, MobEntity boss, LivingEntity target) {
+        shoot(world, boss, target.getPos().add(0, target.getHeight() * 0.6, 0));
+    }
+
+    // At a spot (the phase 2 pillar's barrage).
+    static void shoot(ServerWorld world, MobEntity boss, Vec3d to) {
         Vec3d from = boss.getEyePos();
-        Vec3d to = target.getPos().add(0, target.getHeight() * 0.6, 0);
         Vec3d velocity = BossProjectiles.aim(from, to, Math.max(2, (int) Math.round(from.distanceTo(to) / SPEED)), GRAVITY);
         UUID id = CoppercaDisplays.summonBlock(world, from, ICE, IllusionerBoss.FX_TAG, SHAPE, 1);
         orient(world, id, velocity);

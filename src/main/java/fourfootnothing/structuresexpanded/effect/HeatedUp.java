@@ -55,6 +55,7 @@ public class HeatedUp {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (!player.isAlive() || player.isSpectator() || !player.hasStatusEffect(ModEffects.HEATED_UP)) {
                 removeLight(player.getUuid());
+                HeatedFootprints.forget(player.getUuid());
                 continue;
             }
             ServerWorld world = player.getWorld();
@@ -66,8 +67,11 @@ public class HeatedUp {
             if (player.isGliding()) {
                 fireTrail(world, player);
                 ScoutParties.grant(player, "potion/the_phoenix", "flew");
-            } else if (server.getTicks() % FLAME_INTERVAL == 0) {
-                CoppercaDisplays.particle(world, ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getHeight() + 0.15, player.getZ(), 1, 0.04, 0.02, 0.04, 0.005);
+            } else {
+                HeatedFootprints.step(world, player);
+                if (server.getTicks() % FLAME_INTERVAL == 0) {
+                    CoppercaDisplays.particle(world, ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getHeight() + 0.15, player.getZ(), 1, 0.04, 0.02, 0.04, 0.005);
+                }
             }
         }
         Iterator<Map.Entry<UUID, Light>> it = LIGHTS.entrySet().iterator();
