@@ -3,7 +3,7 @@ plugins {
 	id 'maven-publish'
 }
 
-version = "${project.mod_version}-${project.minecraft_version.replaceFirst(/^1\./, '')}" // our version - Minecraft's without the "1." (0.10.8-21.8; Minecraft 26.4: 0.10.8-26.4)
+version = "${project.minecraft_version.replaceFirst(/^1\./, '')}-${project.mod_version}" // Minecraft's version without the "1." - ours (21.8-0.10.8; Minecraft 26.4: 26.4-0.10.8)
 group = project.maven_group
 
 repositories {
