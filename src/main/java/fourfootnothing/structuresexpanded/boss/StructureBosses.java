@@ -401,16 +401,16 @@ public class StructureBosses {
             bar.setName(name);
         }
         bar.setPercent(Math.clamp(boss.getHealth() / boss.getMaxHealth(), 0F, 1F));
+        for (ServerPlayerEntity player : List.copyOf(bar.getPlayers())) {
+            if (player.getWorld() != world || player.isRemoved()) {
+                bar.removePlayer(player); // changed dimension, or respawned / left (first, so its remove can't undo the new player's add)
+            }
+        }
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (shown && !player.isSpectator() && player.squaredDistanceTo(boss) <= range * range) {
                 bar.addPlayer(player); // no-op if already shown
             } else {
                 bar.removePlayer(player);
-            }
-        }
-        for (ServerPlayerEntity player : List.copyOf(bar.getPlayers())) {
-            if (player.getWorld() != world) {
-                bar.removePlayer(player); // changed dimension
             }
         }
     }

@@ -78,6 +78,11 @@ class WitheredSummoning {
     private static final List<Entrance> ENTRANCES = new ArrayList<>();
 
     static void clear() {
+        for (Entrance entrance : ENTRANCES) {
+            if (entrance.boss == null) { // stopped before he appeared: spawn him now (WitheredBoss finishes his gear on load), the fortress is already used up
+                spawn(entrance.world, entrance.pos, null);
+            }
+        }
         ENTRANCES.clear();
     }
 
