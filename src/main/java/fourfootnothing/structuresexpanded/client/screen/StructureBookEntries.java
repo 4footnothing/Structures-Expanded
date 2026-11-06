@@ -31,7 +31,7 @@ class StructureBookEntries {
 
     static final List<Entry> MONUMENTS = List.of(
             new Entry("Copper Temple", Items.OXIDIZED_COPPER, "copper_temple", "Chests, Barrels, Mob Drops, The Bow Of Copperca, Copperca's Armour, Degradation Arrows, Copper Helmet, The Potion Of Copperca", "Copperca (Boss), Skeletons"),
-            new Entry("Ice Spire", Items.PACKED_ICE, "ice_spire", "Mob Drops, Snow Piercer, Frostspark III Book, Featherweight Book, Frost Walker II Book", "The Illusioner (Boss), Illusioner's Cult Evokers, Strays"));
+            new Entry("Ice Spire", Items.PACKED_ICE, "ice_spire", "Mob Drops, Snow Piercer, Iceolite, Iceolite Upgrade, Iceolite Ore (around it, y 0-30), Frostspark III Book, Featherweight Book, Frost Walker II Book", "The Illusioner (Boss), Illusioner's Cult Evokers, Strays"));
 
     static final List<Entry> OUTPOSTS = List.of(
             new Entry("Illager Camp", Items.CROSSBOW, "outpost/illager_camp", "Chests, Barrels, Mob Drops, Trading, The Blade of Alexnoseder, Deflection Book, Blast Protection V Book", "Alexnoseder The Great (Boss), Raverphalas (Boss), Pillagers, Vindicators, Allays, Slimes, Donkeys, Villagers, Wandering Traders"),
@@ -48,7 +48,7 @@ class StructureBookEntries {
 
     static final List<Entry> TOWERS = List.of(
             new Entry("Plains Tower", Items.STONE_BRICKS, "tower/tower_plains", BOTH, NONE),
-            new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/tower_snow", "Barrels, Mob Drops, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),
+            new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/tower_snow", "Barrels, Mob Drops, Iceolite, Iceolite Upgrade, Ice Spire Locator, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),
             new Entry("Dock Tower", Items.ANVIL, "tower/tower_dock", BARRELS, NONE));
 
     static final List<Entry> WATCHTOWERS = List.of(
@@ -83,7 +83,7 @@ class StructureBookEntries {
             new Entry("Hot Air Balloons", Items.RED_WOOL, "hot_air_balloon", BOTH, NONE),
             new Entry("Balloon Parade", Items.FIREWORK_ROCKET, "balloon_parade", BOTH, NONE),
             new Entry("Illager Airship", Items.TNT, "illager_airship", "Chests, Barrels, Mob Drops, Deflection Book, Feather Falling VI Book, Illager Camp Locator", "Illagossa (Boss), Vindicators, Pillagers, Donkeys"),
-            new Entry("Trading Airship", Items.EMERALD, "trading_airship", "Chests, Barrels, Mob Drops, Trading, Negotiator, Locator Books", "Lancaster (Boss), Villagers, Iron Golems, Trader Llamas"));
+            new Entry("Trading Airship", Items.EMERALD, "trading_airship", "Chests, Barrels, Mob Drops, Trading, Negotiator, Locator Books, Iceolite", "Lancaster (Boss), Villagers, Iron Golems, Trader Llamas"));
 
     static final List<Entry> WATER = List.of(
             new Entry("Rafts", Items.OAK_PLANKS, "raft/raft", "Chests, Barrels, Trading", "Villagers, Bees"),

@@ -49,7 +49,7 @@ public final class SnowPiercer {
     }
 
     // Bosses are hit like by any bow (ours can't take effects anyway; these are vanilla's).
-    private static boolean isBoss(LivingEntity entity) {
+    public static boolean isBoss(LivingEntity entity) {
         return StructureBosses.isStructureBoss(entity) || CoppercaOrbitEvents.isCopperca(entity) || entity instanceof WitherEntity
                 || entity instanceof EnderDragonEntity || entity instanceof ElderGuardianEntity || entity instanceof WardenEntity;
     }

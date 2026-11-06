@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.potion;
 
+import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
 import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
@@ -34,12 +35,16 @@ public class ModPotions {
     public static final RegistryEntry<Potion> LONG_GOLDEN_TOUCH = register("long_golden_touch", "golden_touch", ModEffects.GOLDEN_TOUCH, 30);
     public static final RegistryEntry<Potion> LONGER_GOLDEN_TOUCH = register("longer_golden_touch", "golden_touch", ModEffects.GOLDEN_TOUCH, 60);
     public static final RegistryEntry<Potion> NEGOTIATOR = register("negotiator", "negotiator", ModEffects.NEGOTIATOR, 300);
+    public static final RegistryEntry<Potion> ICE_WALKER = register("ice_walker", "ice_walker", ModEffects.ICE_WALKER, 120);
+    public static final RegistryEntry<Potion> LONG_ICE_WALKER = register("long_ice_walker", "ice_walker", ModEffects.ICE_WALKER, 240);
     public static final RegistryEntry<Potion> EVERLASTING_SPEED = forever("everlasting_speed", StatusEffects.SPEED);
     public static final RegistryEntry<Potion> ROWER = forever("rower", ModEffects.ROWER);
 
     public static void register() {
         FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
             builder.registerPotionRecipe(Potions.AWKWARD, Items.RAW_COPPER, COPPER_CURE);
+            builder.registerPotionRecipe(Potions.MUNDANE, ModBlocks.ICEOLITE, ICE_WALKER);
+            builder.registerPotionRecipe(ICE_WALKER, ModBlocks.HARDENED_ICEOLITE, LONG_ICE_WALKER);
             builder.registerPotionRecipe(COPPER_CURE, Items.COPPER_INGOT, LONG_COPPER_CURE);
             builder.registerPotionRecipe(LONG_COPPER_CURE, Items.COPPER_BLOCK, LONGER_COPPER_CURE);
             builder.registerPotionRecipe(Potions.FIRE_RESISTANCE, Items.MAGMA_CREAM, HEATED_UP);

@@ -73,7 +73,6 @@ final class IllusionerMinions {
         evoker.setPatrolLeader(false); // no ominous banner
         evoker.addCommandTag(TAG);
         evoker.addCommandTag(fight.group);
-        evoker.addCommandTag(ScoutParties.ILLUSIONER_TAG);
         if (strays) {
             evoker.addCommandTag(ScoutEvoker.TAG);
             evoker.addCommandTag(ScoutEvoker.ONE_STRAY_TAG);

@@ -16,6 +16,7 @@ public class ModEffects {
     public static final RegistryEntry<StatusEffect> ALEXNOSEDERS_REVENGE = register("alexnoseders_revenge", new RevengeEffect(RevengeRaids.Kind.ALEXNOSEDER, 0x8B1A1A));
     public static final RegistryEntry<StatusEffect> ILLUSIONERS_REVENGE = register("illusioners_revenge", new RevengeEffect(RevengeRaids.Kind.ILLUSIONER, 0x2B4C9E));
     public static final RegistryEntry<StatusEffect> FREEZE = register("freeze", new FreezeEffect());
+    public static final RegistryEntry<StatusEffect> ICE_WALKER = register("ice_walker", new IceWalkerEffect());
     public static final RegistryEntry<StatusEffect> HEATED_UP = register("heated_up", new HeatedUpEffect());
     public static final RegistryEntry<StatusEffect> NEGOTIATOR = register("negotiator", new NegotiatorEffect());
     public static final RegistryEntry<StatusEffect> BAD_DEALER = register("bad_dealer", new BadDealerEffect());

@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss;
 
+import fourfootnothing.structuresexpanded.block.ModBlocks;
+import fourfootnothing.structuresexpanded.item.IceoliteUpgrade;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -83,7 +85,7 @@ public class StructureBossDrops {
                     List.of(new Books(Enchantments.BLAST_PROTECTION, LevelFiveBooks.LEVEL, 1, 2)), null),
             PupilBoss.TAG, new Loot(List.of(
                     new Drop(Items.ICE, 10, 32), new Drop(Items.PACKED_ICE, 10, 32), new Drop(Items.BLUE_ICE, 10, 32),
-                    new Drop(Items.SNOW_BLOCK, 10, 32), new Drop(Items.DIAMOND, 5, 16)),
+                    new Drop(Items.SNOW_BLOCK, 10, 32), new Drop(Items.DIAMOND, 5, 16), new Drop(ModBlocks.ICEOLITE, 8, 12), new Drop(IceoliteUpgrade.ITEM, 1, 1)),
                     List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1)), ScoutParties.ILLUSIONER_BANNER),
             LancasterBoss.TAG, new Loot(List.of(
                     new Drop(Items.EXPERIENCE_BOTTLE, 20, 40), new Drop(Items.GOLD_INGOT, 3, 12), new Drop(Items.LAPIS_LAZULI, 8, 18)),
@@ -95,7 +97,8 @@ public class StructureBossDrops {
                     new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(), null), // + 10-20 levels of XP (WitheredBoss)
             IllusionerBoss.TAG, new Loot(List.of( // + 100 levels of XP (IllusionerBoss)
                     new Drop(Items.ICE, 20, 64), new Drop(Items.PACKED_ICE, 20, 64), new Drop(Items.BLUE_ICE, 20, 64), new Drop(Items.SNOWBALL, 8, 16),
-                    new Drop(Items.SNOW_BLOCK, 8, 16), new Drop(Items.LAPIS_LAZULI, 16, 32), new Drop(Items.DIAMOND, 8, 16)),
+                    new Drop(Items.SNOW_BLOCK, 8, 16), new Drop(Items.LAPIS_LAZULI, 16, 32), new Drop(Items.DIAMOND, 8, 16), new Drop(ModBlocks.ICEOLITE, 12, 48),
+                    new Drop(IceoliteUpgrade.ITEM, 1, 1)),
                     List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1), new Books(Enchantments.FROST_WALKER, 2, 1, 1)),
                     SnowPiercer.STACK)
     );
