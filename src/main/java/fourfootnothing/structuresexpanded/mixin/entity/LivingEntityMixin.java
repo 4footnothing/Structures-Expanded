@@ -164,6 +164,12 @@ public abstract class LivingEntityMixin {
         return BossScaling.damage(source, amount);
     }
 
+    // Freeze: half damage while frozen, so the frozen don't die as fast.
+    @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
+    private float structuresexpanded$frozen(float amount, ServerWorld world, DamageSource source) {
+        return ((LivingEntity) (Object) this).hasStatusEffect(ModEffects.FREEZE) ? amount * 0.5F : amount;
+    }
+
     // Support: 10% less damage.
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
     private float structuresexpanded$support(float amount, ServerWorld world, DamageSource source) {

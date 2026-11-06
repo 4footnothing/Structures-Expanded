@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 // Small ice platforms floating over the arena, a stray on each that can't leave it and shoots at the players: phase 2 has eight in a
-// ring near the rim (7 up), phase 4 four in a square round the middle (9 up). Killing the stray crumbles its platform; any player
+// ring near the rim (7 up), phase 4 four over slice lines, halfway between arms, so no hand runs into them (9 up). Killing the stray crumbles its platform; any player
 // projectile hitting the platform crumbles it and kills the stray. The phase's end crumbles whatever is left, strays and all.
 final class IllusionerPlatforms {
 
@@ -58,12 +58,11 @@ final class IllusionerPlatforms {
         }
     }
 
-    // count platforms evenly round the middle, 'distance' of the radius out, 'height' over the floor.
-    static List<Platform> spawn(ServerWorld world, IllusionerBoss.Fight fight, int count, double distance, int height) {
+    // Platforms at these angles round the middle (atan2 radians), 'distance' of the radius out, 'height' over the floor.
+    static List<Platform> spawn(ServerWorld world, IllusionerBoss.Fight fight, double[] angles, double distance, int height) {
         PupilArena arena = fight.arena;
         List<Platform> platforms = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            double angle = Math.PI / count + i * 2 * Math.PI / count;
+        for (double angle : angles) {
             Platform platform = new Platform(BlockPos.ofFloored(arena.centre.x + Math.cos(angle) * arena.radius * distance, arena.floorY + height,
                     arena.centre.z + Math.sin(angle) * arena.radius * distance));
             for (int dx = -2; dx <= 2; dx++) {
