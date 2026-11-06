@@ -17,6 +17,8 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.structure.Structure;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 // Keeps worldgen trees from growing into (or being cut off by) Structures Expanded structures.
@@ -86,25 +88,37 @@ public class StructureClearance {
 
     // This column is on a Copper Temple, outside its open middle.
     public static boolean growsOnTemple(ChunkRegion region, int x, int z) {
-        Map<Structure, LongSet> references = region.getChunk(x >> 4, z >> 4).getStructureReferences();
+        return onTempleRim(templeBoxes(region, x >> 4, z >> 4), x, z);
+    }
+
+    // The Copper Temple pieces reaching into this chunk (empty for nearly every chunk). ChunkRegionMixin keeps them per chunk for its
+    // region: plants and ores ask for the ground height many times a chunk.
+    public static List<BlockBox> templeBoxes(ChunkRegion region, int chunkX, int chunkZ) {
+        Map<Structure, LongSet> references = region.getChunk(chunkX, chunkZ).getStructureReferences();
         if (references.isEmpty()) {
-            return false;
+            return List.of();
         }
         Structure temple = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(COPPER_TEMPLE);
         LongSet starts = references.get(temple);
         if (starts == null) {
-            return false;
+            return List.of();
         }
+        List<BlockBox> boxes = new ArrayList<>();
         for (long startChunk : starts) {
             StructureStart start = getStart(region, startChunk, temple);
             if (start != null) {
-                for (StructurePiece piece : start.getChildren()) {
-                    BlockBox box = piece.getBoundingBox();
-                    if (x >= box.getMinX() && x <= box.getMaxX() && z >= box.getMinZ() && z <= box.getMaxZ()) {
-                        return x < box.getMinX() + TEMPLE_ARENA_INSET || x > box.getMaxX() - TEMPLE_ARENA_INSET
-                                || z < box.getMinZ() + TEMPLE_ARENA_INSET || z > box.getMaxZ() - TEMPLE_ARENA_INSET;
-                    }
-                }
+                start.getChildren().forEach(piece -> boxes.add(piece.getBoundingBox()));
+            }
+        }
+        return boxes;
+    }
+
+    // On one of these temple pieces, outside its open middle (the first piece the column is in decides).
+    public static boolean onTempleRim(List<BlockBox> boxes, int x, int z) {
+        for (BlockBox box : boxes) {
+            if (x >= box.getMinX() && x <= box.getMaxX() && z >= box.getMinZ() && z <= box.getMaxZ()) {
+                return x < box.getMinX() + TEMPLE_ARENA_INSET || x > box.getMaxX() - TEMPLE_ARENA_INSET
+                        || z < box.getMinZ() + TEMPLE_ARENA_INSET || z > box.getMaxZ() - TEMPLE_ARENA_INSET;
             }
         }
         return false;
