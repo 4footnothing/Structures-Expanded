@@ -22,7 +22,8 @@ import net.minecraft.util.Identifier;
 // Golden Touch: Regeneration (awkward + ghast tear) + gold nugget = 0:10, + gold ingot = 0:30, + gold block = 1:00; splash and arrows a tenth.
 // Negotiator: 5:00, not brewable (wandering traders sell it, effect/Negotiator).
 // Everlasting Swiftness (Speed I) and Rower last until death (milk-proof, LivingEntityMixin) and only brew for players with their advancement
-// (LockedBrews): long Swiftness + a Swiftness II potion as the ingredient; Swiftness II + a water bucket.
+// (LockedBrews): long Swiftness + a Swiftness II potion as the ingredient; Swiftness II + a water bucket. Their II versions (Speed II; boats 5x):
+// Everlasting Swiftness + sugar (I COULD Walk 500 Miles), Rower + a diamond shovel (Rowing Across The Channel).
 public class ModPotions {
 
     public static final RegistryEntry<Potion> COPPER_CURE = register("copper_cure", 15);
@@ -39,6 +40,8 @@ public class ModPotions {
     public static final RegistryEntry<Potion> LONG_ICE_WALKER = register("long_ice_walker", "ice_walker", ModEffects.ICE_WALKER, 240);
     public static final RegistryEntry<Potion> EVERLASTING_SPEED = forever("everlasting_speed", StatusEffects.SPEED);
     public static final RegistryEntry<Potion> ROWER = forever("rower", ModEffects.ROWER);
+    public static final RegistryEntry<Potion> EVERLASTING_SPEED_2 = forever("everlasting_speed_2", StatusEffects.SPEED, 1);
+    public static final RegistryEntry<Potion> ROWER_2 = forever("rower_2", ModEffects.ROWER, 1);
 
     public static void register() {
         FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
@@ -55,6 +58,8 @@ public class ModPotions {
             builder.registerPotionRecipe(LONG_GOLDEN_TOUCH, Items.GOLD_BLOCK, LONGER_GOLDEN_TOUCH);
             builder.registerPotionRecipe(Potions.LONG_SWIFTNESS, DefaultCustomIngredients.components(PotionContentsComponent.createStack(Items.POTION, Potions.STRONG_SWIFTNESS)), EVERLASTING_SPEED);
             builder.registerPotionRecipe(Potions.STRONG_SWIFTNESS, Ingredient.ofItem(Items.WATER_BUCKET), ROWER);
+            builder.registerPotionRecipe(EVERLASTING_SPEED, Items.SUGAR, EVERLASTING_SPEED_2);
+            builder.registerPotionRecipe(ROWER, Items.DIAMOND_SHOVEL, ROWER_2);
         });
     }
 
@@ -66,7 +71,11 @@ public class ModPotions {
     // No particles round the drinker (AbstractClientPlayerEntityMixin keeps never-ending Speed off the FOV too). The bottle would lose its colour
     // with them, so PotionContentsComponentMixin gives Everlasting Swiftness Swiftness' colour.
     private static RegistryEntry<Potion> forever(String id, RegistryEntry<StatusEffect> effect) {
-        return Registry.registerReference(Registries.POTION, Identifier.of("structuresexpanded", id), new Potion(id, new StatusEffectInstance(effect, StatusEffectInstance.INFINITE, 0, false, false, true)));
+        return forever(id, effect, 0);
+    }
+
+    private static RegistryEntry<Potion> forever(String id, RegistryEntry<StatusEffect> effect, int amplifier) {
+        return Registry.registerReference(Registries.POTION, Identifier.of("structuresexpanded", id), new Potion(id, new StatusEffectInstance(effect, StatusEffectInstance.INFINITE, amplifier, false, false, true)));
     }
 
     // name = the shared translation name (item.minecraft.potion.effect.<name>).

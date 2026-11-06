@@ -25,7 +25,7 @@ public class ModEffects {
     public static final RegistryEntry<StatusEffect> SUPPORT = register("support", new SupportEffect());
     public static final RegistryEntry<StatusEffect> INSOMNIAC = register("insomniac", new InsomniacEffect());
     public static final RegistryEntry<StatusEffect> GOLDEN_TOUCH = register("golden_touch", new GoldenTouchEffect());
-    public static final float ROWER_SPEED = 1.5F;
+    public static final float ROWER_SPEED = 1.5F, ROWER_SPEED_2 = 5F; // Rower, Rower II
 
     public static void register() {
         // loads the class (effects register in the static fields above)

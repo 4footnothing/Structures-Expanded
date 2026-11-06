@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:advancement_reward",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:elytra",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "structuresexpanded:rocket_man": true
+                },
+                "minecraft:unbreakable": {},
+                "minecraft:item_name": {
+                  "text": "Rocket Man's Elytra"
+                },
+                "minecraft:rarity": "epic",
+                "minecraft:lore": [
+                  {
+                    "text": "Flies up to 10x faster",
+                    "color": "blue",
+                    "italic": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -71,7 +71,10 @@ public class ProgressAdvancements {
             new Goal("other/breaking_up_the_mining_union", MINING_MOBS, 100),
             new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 30_000, CM),
             new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
-            new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM));
+            new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM),
+            new Goal("explorer/i_could_walk_500_miles", ON_FOOT, 804_672, CM), new Goal("explorer/going_in_for_a_quick_dip", Stats.SWIM_ONE_CM, 100_000, CM),
+            new Goal("explorer/rocket_man", Stats.AVIATE_ONE_CM, 5_000_000, CM), new Goal("explorer/portal_gun", PEARL_DISTANCE, 300_000, CM),
+            new Goal("explorer/taking_the_long_road", RIDING, 1_000_000, CM), new Goal("explorer/rowing_across_the_channel", Stats.BOAT_ONE_CM, 240_000, CM));
     private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
     private static final String EXPLORER = "explorer/explorer";
 

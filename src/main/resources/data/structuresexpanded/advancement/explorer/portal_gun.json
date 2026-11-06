@@ -1,0 +1,55 @@
+{
+  "parent": "structuresexpanded:explorer/teleporter",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:enderman_pearl"
+    },
+    "title": {
+      "text": "Portal Gun"
+    },
+    "description": {
+      "text": "Travel 300,000 blocks by ender pearl"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_8": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_9": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_10": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "structuresexpanded:reward/portal_pearl"
+    ]
+  }
+}

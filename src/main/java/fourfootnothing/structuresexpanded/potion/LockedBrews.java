@@ -19,7 +19,9 @@ public class LockedBrews {
 
     private static final Map<RegistryEntry<Potion>, String> LOCKED = Map.of(
             ModPotions.EVERLASTING_SPEED, "explorer/ultra_marathon",
-            ModPotions.ROWER, "explorer/row_row_row_your_boat");
+            ModPotions.ROWER, "explorer/row_row_row_your_boat",
+            ModPotions.EVERLASTING_SPEED_2, "explorer/i_could_walk_500_miles",
+            ModPotions.ROWER_2, "explorer/rowing_across_the_channel");
     private static final int BOTTLES = 3, INGREDIENT = 3;
 
     // False if a bottle would turn into a locked potion the brewer hasn't unlocked.
