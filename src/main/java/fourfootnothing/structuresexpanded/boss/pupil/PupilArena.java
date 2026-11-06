@@ -248,15 +248,12 @@ public final class PupilArena {
         }
     }
 
-    // The whole roof at once (the floor layer's saved ice stays); returns what was taken down.
-    public List<Saved> removeRoof() {
-        List<Saved> taken = new ArrayList<>();
-        for (Saved saved : roof) {
-            if (saved.pos().getY() > floorY) {
-                world.setBlockState(saved.pos(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS);
-                taken.add(saved);
-            }
-        }
+    // The roof over the floor in 'parts' shares, bottom up: takes share 'part' down at once (the floor layer's saved ice stays); returns
+    // what was taken down.
+    public List<Saved> removeRoof(int part, int parts) {
+        List<Saved> above = roof.stream().filter(saved -> saved.pos().getY() > floorY).toList();
+        List<Saved> taken = above.subList(above.size() * part / parts, above.size() * (part + 1) / parts);
+        taken.forEach(saved -> world.setBlockState(saved.pos(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS));
         removed = roof.size();
         return taken;
     }

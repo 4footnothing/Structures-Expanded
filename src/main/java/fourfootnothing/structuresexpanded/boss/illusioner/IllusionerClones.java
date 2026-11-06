@@ -27,7 +27,7 @@ import java.util.UUID;
 final class IllusionerClones {
 
     static final String TAG = "illusioner_clone";
-    private static final int RETURN = 100;
+    private static final int RETURN = 100, SWAP_BACK = 20;
 
     static final class Clones {
         final Map<Integer, UUID> byArm = new HashMap<>();
@@ -71,6 +71,18 @@ final class IllusionerClones {
             if (arm.index != fight.arms.guard) {
                 spawn(world, boss, clones, arm);
             }
+        }
+    }
+
+    // It moved from one hand to another: the copy at the new one goes, the one it left gets its copy back a moment later.
+    static void moveTo(ServerWorld world, Clones clones, int from, int to) {
+        UUID copy = clones.byArm.remove(to);
+        if (copy != null && world.getEntity(copy) != null) {
+            world.getEntity(copy).discard();
+        }
+        clones.gone.remove(to);
+        if (from >= 0 && from != to) {
+            clones.gone.put(from, SWAP_BACK);
         }
     }
 

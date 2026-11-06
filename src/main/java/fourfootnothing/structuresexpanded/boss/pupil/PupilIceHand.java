@@ -158,26 +158,40 @@ public final class PupilIceHand {
             frame = Hand.along(fingers.toVector3f(), hinge, scale);
         }
 
+        // The same with the thumb's side of the hand towards 'thumb' instead (e.g. up: the hand stands on its little finger's edge).
+        public void turn(Vec3d fingers, Vec3d thumb) {
+            frame = Hand.along(fingers.toVector3f(), thumb.toVector3f(), scale);
+        }
+
         public Rig smooth() {
             smooth = true;
             return this;
         }
 
-        // duration: how long the arm takes to reach the hand (0 = leave the arm for now).
+        // duration: how long the arm takes to reach the hand (0 = leave the arm for now). A smooth rig's arm stands where the hand does and
+        // moves with it, so its wrist end can't come apart from the hand (only its rim end, inside the rim, can lag).
         public void move(ServerWorld world, Vec3d pos, int duration) {
             Vec3d origin = frame.origin(pos);
             for (UUID id : hand) {
-                if (smooth && world.getEntity(id) instanceof DisplayEntity display) {
-                    display.setTeleportDuration(Math.max(1, duration));
-                }
-                CoppercaDisplays.move(world, id, origin);
+                glide(world, id, origin, duration);
             }
             if (duration > 0) {
-                List<AffineTransformation> poses = armPoses(this, origin);
+                Vec3d anchor = smooth ? origin : rim;
+                List<AffineTransformation> poses = armPoses(this, origin, anchor);
                 for (int i = 0; i < poses.size(); i++) {
+                    if (smooth) {
+                        glide(world, arm.get(i), anchor, duration);
+                    }
                     CoppercaDisplays.animate(world, arm.get(i), poses.get(i), duration);
                 }
             }
+        }
+
+        private void glide(ServerWorld world, UUID id, Vec3d to, int duration) {
+            if (smooth && world.getEntity(id) instanceof DisplayEntity display) {
+                display.setTeleportDuration(Math.max(1, duration));
+            }
+            CoppercaDisplays.move(world, id, to);
         }
 
         // Fingers and thumb bent to a share of fully closed (0 = open, 1 = curled over the player, WIDE = flung open).
@@ -201,8 +215,10 @@ public final class PupilIceHand {
                 FADING.add(new Fading(world, hand.get(i), new AffineTransformation(flung, spin, pose.getScale().mul(0.1F, new Vector3f()), new Quaternionf()), 0));
             }
             hand.clear();
-            for (UUID id : arm) {
-                FADING.add(new Fading(world, id, segment(new Vector3f(), new Vector3f(0, 0.01F, 0), 0.01F), 3));
+            for (UUID id : arm) { // drawn back into the rim, wherever the display stands
+                Entity display = world.getEntity(id);
+                Vector3f back = display == null ? new Vector3f() : rim.subtract(display.getPos()).toVector3f();
+                FADING.add(new Fading(world, id, segment(back, new Vector3f(back).add(0, 0.01F, 0), 0.01F), 3));
             }
             arm.clear();
         }
@@ -472,17 +488,19 @@ public final class PupilIceHand {
         }
     }
 
-    // The arm from the rim to the wrist of a hand standing at 'origin': blue ice core, clear shell, spines jutting out along it.
-    // Everything is rolled by the rig's fixed hinge, not by the arm's direction: near vertical (or along the x axis) that flipped and spun.
-    private static List<AffineTransformation> armPoses(Rig rig, Vec3d origin) {
+    // The arm from the rim to the wrist of a hand standing at 'origin', for displays standing at 'anchor': blue ice core, clear shell,
+    // spines jutting out along it. Everything is rolled by the rig's fixed hinge, not by the arm's direction (near vertical it flipped).
+    private static List<AffineTransformation> armPoses(Rig rig, Vec3d origin, Vec3d anchor) {
         float scale = rig.scale;
-        Vector3f wrist = origin.subtract(rig.rim).toVector3f().add(rig.frame.wrist());
-        List<AffineTransformation> arm = new ArrayList<>(List.of(segment(new Vector3f(), wrist, CORE * scale, rig.hinge), segment(new Vector3f(), wrist, SHELL * scale, rig.hinge)));
+        Vector3f root = rig.rim.subtract(anchor).toVector3f();
+        Vector3f end = origin.subtract(anchor).toVector3f().add(rig.frame.wrist());
+        Vector3f wrist = new Vector3f(end).sub(root); // along the arm
+        List<AffineTransformation> arm = new ArrayList<>(List.of(segment(root, end, CORE * scale, rig.hinge), segment(root, end, SHELL * scale, rig.hinge)));
         Vector3f side = across(wrist, rig.hinge);
         Vector3f over = new Vector3f(wrist).cross(side).normalize();
         for (int i = 0; i < SPINES; i++) {
             double angle = i * 2.4;
-            Vector3f base = new Vector3f(wrist).mul((i + 1) / (SPINES + 1F));
+            Vector3f base = new Vector3f(wrist).mul((i + 1) / (SPINES + 1F)).add(root);
             Vector3f jut = new Vector3f(side).mul((float) Math.cos(angle)).add(new Vector3f(over).mul((float) Math.sin(angle)));
             arm.add(segment(base, new Vector3f(jut).mul(1.9F * scale).add(base).add(new Vector3f(wrist).normalize(0.5F * scale)), SPINE * scale, side));
         }
