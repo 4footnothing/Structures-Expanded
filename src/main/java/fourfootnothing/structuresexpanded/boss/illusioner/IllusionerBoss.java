@@ -109,6 +109,7 @@ public class IllusionerBoss {
     private static final double EDGE = 15;               // the opening blast slides everyone out this far
     private static final Identifier RANGE_ID = Structuresexpanded.id("illusioner_range");
 
+    private static final double[] LINE_PLATFORMS = {0, 3 * 2 * Math.PI / IllusionerArms.COUNT, 5 * 2 * Math.PI / IllusionerArms.COUNT, 8 * 2 * Math.PI / IllusionerArms.COUNT}; // on slice lines
     static final PupilArena.Kind ARENA = new PupilArena.Kind(SPIRE, RADIUS, REACH, REACH_BELOW, true, IllusionerBoss::floor);
     private static final BlockState PACKED = Blocks.PACKED_ICE.getDefaultState(), BLUE = Blocks.BLUE_ICE.getDefaultState(), ICE = Blocks.ICE.getDefaultState();
 
@@ -554,7 +555,7 @@ public class IllusionerBoss {
                 fight.cubes = IllusionerGiantCubes.create();
                 fight.blade = BLADE_FIRST;
                 IllusionerMinions.spawn(world, fight, 2);
-                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, 8, 0.8, 7));
+                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, angles(8, Math.PI / 8), 0.8, 7));
             }
             case THREE -> {
                 fight.cubes = IllusionerGiantCubes.create();
@@ -567,11 +568,20 @@ public class IllusionerBoss {
                 fight.orbit = IllusionerOrbit.create();
                 fight.fangs = 60;
                 fight.walls = WALLS_FIRST;
-                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, 4, 0.6, 9));
+                fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, LINE_PLATFORMS, 0.6, 9));
             }
             default -> {
             }
         }
+    }
+
+    // count angles evenly round, from 'first'.
+    private static double[] angles(int count, double first) {
+        double[] angles = new double[count];
+        for (int i = 0; i < count; i++) {
+            angles[i] = first + i * 2 * Math.PI / count;
+        }
+        return angles;
     }
 
     // A change stops every attack in the air (the arena's spikes stay until they're torn out).
@@ -741,7 +751,10 @@ public class IllusionerBoss {
         boss.getNavigation().stop();
         boss.setTarget(null);
         boss.setAiDisabled(true);
-        boss.setInvisible(false); // reset while it was moving between hands
+        if (boss.isInvisible()) { // reset while it was moving between hands
+            boss.setInvisible(false);
+            boss.setCustomNameVisible(true);
+        }
         if (boss.getMainHandStack().isEmpty()) {
             boss.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         }

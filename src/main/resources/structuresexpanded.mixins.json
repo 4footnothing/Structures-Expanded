@@ -48,6 +48,7 @@
 		"entity.PlayerGeneratesContainerLootCriterionMixin",
 		"item.PotionContentsComponentMixin",
 		"block.PowderSnowBlockMixin",
+		"block.SnowBlockMixin",
 		"item.RangedWeaponItemMixin",
 		"world.ServerWorldMixin",
 		"world.SpawnHelperMixin",

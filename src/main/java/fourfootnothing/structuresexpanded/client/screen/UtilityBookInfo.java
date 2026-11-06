@@ -79,7 +79,7 @@ class UtilityBookInfo {
                 new Info("Pigticus's Axe", bossItem(registries, NetherCageBosses.PIGTICUS_TAG), "Pigticus, on every kill.",
                         "Looting X and Unbreaking III. Curse of Vanishing. Can't take Mending."),
                 new Info("Snow Piercer", bossItem(registries, IllusionerBoss.TAG), "The Illusioner, on every kill.",
-                        "A bow. Whatever it hits is frozen for 5 seconds (not while Heated Up)."),
+                        "A bow. Whatever it hits is frozen in ice for 5 seconds, taking half damage meanwhile (not while Heated Up, not bosses). Tipped arrows add their own effect. Curse of Vanishing, no Infinity."),
                 new Info("Indiana's Iron", json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",

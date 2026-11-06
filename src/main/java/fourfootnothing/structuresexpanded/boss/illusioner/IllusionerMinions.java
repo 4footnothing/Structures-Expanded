@@ -26,9 +26,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 // Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phase 3, one out of each hand broken in phase 5):
-// its banner, all in one scout group so they don't fight each other. Their fangs vanish as they appear and they drop no totem; the phase 2-3
-// ones summon nothing, phase 5's summon strays like the scout party's (ScoutEvoker). Kept on the circle, frozen during its phase changes;
-// gone when the fight ends.
+// its banner, all in one scout group so they don't fight each other. They drop no totem. The phase 2-3 ones summon nothing (their vexes
+// and fangs vanish as they appear); phase 5's summon one stray a cast (ScoutEvoker) and their fangs. Kept on the circle, frozen during its
+// phase changes; gone when the fight ends.
 final class IllusionerMinions {
 
     static final String TAG = "illusioner_minion";
@@ -36,7 +36,7 @@ final class IllusionerMinions {
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : entity instanceof EvokerFangsEntity fangs ? fangs.getOwner() : null;
-            if (owner != null && owner.getCommandTags().contains(TAG) && !(entity instanceof VexEntity && owner.getCommandTags().contains(ScoutEvoker.TAG))) { // stray evokers' vexes become strays
+            if (owner != null && owner.getCommandTags().contains(TAG) && !owner.getCommandTags().contains(ScoutEvoker.TAG)) { // stray evokers: vexes become strays, fangs bite
                 world.getServer().execute(entity::discard); // not while it's still being added
             }
         });
@@ -76,6 +76,7 @@ final class IllusionerMinions {
         evoker.addCommandTag(ScoutParties.ILLUSIONER_TAG);
         if (strays) {
             evoker.addCommandTag(ScoutEvoker.TAG);
+            evoker.addCommandTag(ScoutEvoker.ONE_STRAY_TAG);
         }
         ItemStack.CODEC.parse(world.getRegistryManager().getOps(JsonOps.INSTANCE), JsonParser.parseString(ScoutParties.ILLUSIONER_BANNER)).result()
                 .ifPresent(banner -> evoker.equipStack(EquipmentSlot.HEAD, banner));
