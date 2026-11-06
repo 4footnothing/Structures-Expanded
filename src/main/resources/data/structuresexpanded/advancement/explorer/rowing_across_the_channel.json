@@ -1,0 +1,55 @@
+{
+  "parent": "structuresexpanded:explorer/row_row_row_your_boat",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_shovel"
+    },
+    "title": {
+      "text": "Rowing Across The Channel"
+    },
+    "description": {
+      "text": "Row 240,000 blocks"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_8": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_9": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_10": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "structuresexpanded:reward/rower_2"
+    ]
+  }
+}

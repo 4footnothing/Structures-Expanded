@@ -14,6 +14,9 @@ import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.item.BoostedCarrot;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
+import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
+import fourfootnothing.structuresexpanded.item.PortalPearl;
+import fourfootnothing.structuresexpanded.item.RocketElytra;
 import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import net.minecraft.enchantment.Enchantment;
@@ -99,6 +102,12 @@ class UtilityBookInfo {
                         "Feed it to a horse: +40% speed for good. Once per horse."),
                 new Info("Enderman Pearl", new ItemStack(EndermanPearl.ITEM), "The Teleporter advancement gives one and unlocks its recipe.",
                         "Never used up and thrown 1.5x as far. Landing doesn't hurt and brings no endermites."),
+                new Info("Portal Pearl", new ItemStack(PortalPearl.ITEM), "The Portal Gun advancement gives one.",
+                        "Use it to go to the next dimension: Overworld, Nether, End (sneak to go back). You land on the nearest safe spot. Never used up, 5 s cooldown."),
+                new Info("Long Road Carrot", new ItemStack(LongRoadCarrot.ITEM), "The Taking The Long Road advancement gives one.",
+                        "Feed it to a horse: 2x health and 5x speed for good. Once per horse."),
+                new Info("Rocket Man's Elytra", RocketElytra.create(), "The Rocket Man advancement gives one.",
+                        "Unbreakable, and flies up to 10x faster than an elytra: the faster you glide, the more it stretches each move (10x from 20 blocks a second)."),
                 new Info("Insomniac", new ItemStack(Insomniac.ITEM), "The Late Nights advancement gives one and unlocks its recipe.",
                         "Eat it: no phantoms spawn on you until you die. Milk doesn't clear it."),
                 new Info("Iceolite", List.of(new ItemStack(ModBlocks.ICEOLITE_ORE), new ItemStack(ModBlocks.HARDENED_ICEOLITE), new ItemStack(ModBlocks.ICEOLITE),
@@ -128,6 +137,10 @@ class UtilityBookInfo {
                         "Speed I until you die. Milk doesn't clear it, and it doesn't widen your view."),
                 new Info("Rower", UtilityBookScreen.potion(ModPotions.ROWER), "Brewed, once you have Row Row Row Your Boat.",
                         "Boats you row go 1.5x as fast until you die. Milk doesn't clear it."),
+                new Info("Everlasting Swiftness II", UtilityBookScreen.potion(ModPotions.EVERLASTING_SPEED_2), "I COULD Walk 500 Miles gives one; then brewed from Everlasting Swiftness + sugar.",
+                        "Speed II until you die. Milk doesn't clear it, and it doesn't widen your view."),
+                new Info("Rower II", UtilityBookScreen.potion(ModPotions.ROWER_2), "Rowing Across The Channel gives one; then brewed from Rower + a diamond shovel.",
+                        "Boats you row go 5x as fast until you die. Milk doesn't clear it."),
                 new Info("The Potion Of Copperca", potion(registries, 6403972, "The Potion Of Copperca", "gold", """
                         {"id":"minecraft:speed","amplifier":1,"duration":6000},{"id":"minecraft:strength","amplifier":1,"duration":6000},\
                         {"id":"minecraft:absorption","amplifier":1,"duration":6000}"""), "Chests in the Copper Temple.",
@@ -186,7 +199,8 @@ class UtilityBookInfo {
                 vanilla(registries, "Projectile Protection V", Enchantments.PROJECTILE_PROTECTION, LevelFiveBooks.LEVEL, "Not obtainable yet.", armour, "One level above vanilla's best."),
                 vanilla(registries, "Feather Falling V", Enchantments.FEATHER_FALLING, LevelFiveBooks.LEVEL, "Not obtainable yet.", "Boots.", "One level above vanilla's best."),
                 vanilla(registries, "Feather Falling VI", Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, "Illagossa: 1.", "Boots.", "Two levels above vanilla's best."),
-                vanilla(registries, "Depth Strider IV", Enchantments.DEPTH_STRIDER, 4, "Two Depth Strider III books on an anvil, once you have Olympic Swimmer.", "Boots.", "One level above vanilla's best."),
+                vanilla(registries, "Depth Strider IV", Enchantments.DEPTH_STRIDER, 4, "Two Depth Strider III books on an anvil, once you have Olympic Swimmer.", "Boots.", "One level above vanilla's best: 30% faster in water than III."),
+                vanilla(registries, "Depth Strider X", Enchantments.DEPTH_STRIDER, 10, "The Going In For A Quick Dip advancement.", "Boots.", "Each level above III: +30% speed in water (X: +210%)."),
                 vanilla(registries, "Quick Charge IV", Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED, "Pillagers riding a ravager, killed by you: 20%.", "Crossbows.", "One level above vanilla's best. Loads in 0.25 s."),
                 vanilla(registries, "Quick Charge V", Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX, "Two Quick Charge IV books on an anvil.", "Crossbows.", "Two levels above vanilla's best. Loads at once."));
     }
