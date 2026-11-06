@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.client.screen;
 
+import fourfootnothing.structuresexpanded.item.IceoliteUpgrade;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -344,7 +345,15 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "boosted_carrot", "explorer/giddy_up"),
                         recipe(registries, "enderman_pearl", "explorer/teleporter"), recipe(registries, "insomniac", "other/late_nights"),
                         recipe(registries, "iceolite_block", null),
-                        recipe(registries, "iceolite_block_uncrafting", null))),
+                        recipe(registries, "iceolite_block_uncrafting", null),
+                        recipe(registries, "freezing_arrow", null),
+                        recipe(registries, "iceolite_upgrade_smithing_template", null),
+                        new Page(Text.literal("Iceolite Upgrade"), List.of(), ItemStack.EMPTY, List.of(), List.of(
+                                new Row(List.of(new ItemStack(IceoliteUpgrade.ITEM)), Text.literal("Iceolite Upgrade")),
+                                new Row(List.of(new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.NETHERITE_LEGGINGS),
+                                        new ItemStack(Items.LEATHER_BOOTS)), Text.literal("Any armour piece")),
+                                new Row(List.of(new ItemStack(ModBlocks.HARDENED_ICEOLITE)), Text.literal("Hardened Iceolite"))),
+                                "In a smithing table: the piece gets +1 Armor Toughness, once. A diamond piece keeps it when upgraded to netherite.", List.of()))),
                 new Kind("Flora", Stream.concat(Stream.of(
                         recipe(registries, "gray_dye_from_spanish_moss", null),
                         recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),
@@ -396,6 +405,9 @@ public class UtilityBookScreen extends GuideBookScreen {
                 brew(ModPotions.ROWER, "Boats you row go 1.5x as fast, until you die (milk doesn't clear it).", "explorer/row_row_row_your_boat",
                         step(Potions.AWKWARD, Items.SUGAR, Potions.SWIFTNESS), step(Potions.SWIFTNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SWIFTNESS),
                         step(Potions.STRONG_SWIFTNESS, Items.WATER_BUCKET, ModPotions.ROWER)),
+                brew(ModPotions.ICE_WALKER, "Frost Walker II without the enchantment: water under and round you freezes.", null,
+                        step(Potions.WATER, Items.REDSTONE, Potions.MUNDANE), step(Potions.MUNDANE, ModBlocks.ICEOLITE, ModPotions.ICE_WALKER),
+                        step(ModPotions.ICE_WALKER, ModBlocks.HARDENED_ICEOLITE, ModPotions.LONG_ICE_WALKER)),
                 new Page(Text.literal(potion(ModPotions.NEGOTIATOR).getName().getString()), List.of(), potion(ModPotions.NEGOTIATOR), List.of(),
                         List.of(new Row(List.of(potion(ModPotions.NEGOTIATOR)), Text.literal("Tradable from wandering trader."))), null, List.of()));
     }

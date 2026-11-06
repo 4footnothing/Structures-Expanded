@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded;
 
+import fourfootnothing.structuresexpanded.item.FreezingArrow;
+import fourfootnothing.structuresexpanded.item.IceoliteUpgrade;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.advancement.VariantAdvancements;
 import fourfootnothing.structuresexpanded.block.FloraBoneMeal;
@@ -69,6 +71,8 @@ public class Structuresexpanded implements ModInitializer {
 		LocatorBooks.register();
 		CoppercaOrbitEvents.register();
 		ModBlocks.register();
+		FreezingArrow.register();
+		IceoliteUpgrade.register(); // before StructureBossDrops loads (its loot names the upgrade)
 		FloraBoneMeal.register();
 		ModFeatures.register();
 		LevelFiveBooks.register();

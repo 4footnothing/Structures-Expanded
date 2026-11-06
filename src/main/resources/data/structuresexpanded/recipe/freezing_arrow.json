@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "IAI",
+    "III"
+  ],
+  "key": {
+    "I": "structuresexpanded:iceolite",
+    "A": "minecraft:arrow"
+  },
+  "result": {
+    "id": "structuresexpanded:freezing_arrow",
+    "count": 1
+  }
+}

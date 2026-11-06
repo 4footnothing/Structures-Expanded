@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.lancaster;
 
+import fourfootnothing.structuresexpanded.block.ModBlocks;
+import net.minecraft.item.ItemStack;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.BadDealer;
@@ -51,7 +53,7 @@ import java.util.UUID;
 public class LancasterBoss {
 
     public static final String TAG = "lancaster";
-    private static final String STOCKED_TAG = "lancaster_stocked";
+    private static final String STOCKED_TAG = "lancaster_stocked", ICEOLITE_TAG = "lancaster_iceolite";
     private static final String DAILY_TAG = "lancaster_daily";      // his trades were switched to DAILY_USES
     private static final String DAY_PREFIX = "lancaster_day:";      // + the day his trades last restocked
     private static final int DAILY_USES = 5;
@@ -118,6 +120,9 @@ public class LancasterBoss {
         if (trader.addCommandTag(DAILY_TAG)) {
             trader.getOffers().replaceAll(offer -> new TradeOffer(offer.getFirstBuyItem(), offer.getSecondBuyItem(), offer.getSellItem(),
                     Math.min(offer.getUses(), DAILY_USES), DAILY_USES, offer.getMerchantExperience(), offer.getPriceMultiplier(), offer.getDemandBonus()));
+        }
+        if (trader.addCommandTag(ICEOLITE_TAG)) { // once (also for Lancasters stocked before it existed): 4 iceolite for an emerald
+            trader.getOffers().add(new TradeOffer(new TradedItem(Items.EMERALD, 1), new ItemStack(ModBlocks.ICEOLITE, 4), DAILY_USES, 2, 0.05F));
         }
         if (world.getTime() % 20 == 0) {
             restockDaily(trader, world);

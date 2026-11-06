@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DUD",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "U": "structuresexpanded:iceolite_upgrade_smithing_template",
+    "B": "structuresexpanded:iceolite_block"
+  },
+  "result": {
+    "id": "structuresexpanded:iceolite_upgrade_smithing_template",
+    "count": 2
+  }
+}

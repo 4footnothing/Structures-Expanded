@@ -51,7 +51,7 @@ public class AdvancementLayout {
             "mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer",
             "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/dumb_deal", "trade/expansive_network", "trade/multi_dimensional_business",
             "trade/lancasters_trader", "trade/lancasters_partner", "trade/lancasters_friend", "trade/bulk_buy", "trade/no_deal",
-            "potion/potion_work", "potion/hot_n_sweaty", "potion/light_it_up", "potion/the_phoenix", "potion/cleansing_copper", "potion/they_wont_forget", "potion/freeze_dont_move", "potion/equilibrium", "potion/enhanced_abilities", "potion/frog_legs", "potion/support_role", "potion/a_hint_of_gold",
+            "potion/potion_work", "potion/hot_n_sweaty", "potion/light_it_up", "potion/the_phoenix", "potion/cleansing_copper", "potion/they_wont_forget", "potion/freeze_dont_move", "potion/equilibrium", "potion/enhanced_abilities", "potion/frog_legs", "potion/support_role", "potion/a_hint_of_gold", "potion/water_to_ice",
             "other/robber", "other/plundered",
             "explorer/explorer", "explorer/olympic_swimmer", "explorer/ultra_marathon", "explorer/mile_high_club",
             "explorer/row_row_row_your_boat", "explorer/giddy_up", "explorer/teleporter",

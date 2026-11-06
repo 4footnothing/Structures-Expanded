@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.client.screen;
 
+import fourfootnothing.structuresexpanded.block.ModBlocks;
+import fourfootnothing.structuresexpanded.item.IceoliteUpgrade;
+import fourfootnothing.structuresexpanded.item.FreezingArrow;
 import com.google.gson.JsonParser;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
@@ -98,6 +101,13 @@ class UtilityBookInfo {
                         "Never used up and thrown 1.5x as far. Landing doesn't hurt and brings no endermites."),
                 new Info("Insomniac", new ItemStack(Insomniac.ITEM), "The Late Nights advancement gives one and unlocks its recipe.",
                         "Eat it: no phantoms spawn on you until you die. Milk doesn't clear it."),
+                new Info("Iceolite", List.of(new ItemStack(ModBlocks.ICEOLITE_ORE), new ItemStack(ModBlocks.HARDENED_ICEOLITE), new ItemStack(ModBlocks.ICEOLITE),
+                        new ItemStack(ModBlocks.ICEOLITE_BLOCK)), "Ore in veins of 3-7 within 8 blocks of an ice spire, y 0-30. The Illusioner's Pupil: 8-12, The Illusioner: 12-48. Lancaster: 4 for an emerald.",
+                        "Smelt hardened iceolite into iceolite. Makes the Ice Spire Locator, Freezing Arrows and blocks, brews Ice Walker, and trims armour deep blue."),
+                new Info("Freezing Arrow", new ItemStack(FreezingArrow.ITEM), "Crafted: an arrow in a ring of 8 iceolite.",
+                        "Freezes what it hits in ice for half a second (not bosses, not while Heated Up)."),
+                new Info("Iceolite Upgrade", new ItemStack(IceoliteUpgrade.ITEM), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and an iceolite block (makes 2).",
+                        "A smithing template. With any armour piece and a hardened iceolite: +1 Armor Toughness, once per piece. Kept when diamond is upgraded to netherite."),
                 new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }
@@ -110,6 +120,8 @@ class UtilityBookInfo {
                         "You can't freeze, snow melts around you, and you glow with a flame on your head. Gliding leaves a fire trail."),
                 new Info("Golden Touch", UtilityBookScreen.potion(ModPotions.GOLDEN_TOUCH), "Brewed (see Brewery). 0:10, 0:30 or 1:00. Mineshaft mobs' hits: 0:05.",
                         "Your armour and tools turn to gold: golden look and stats, same enchantments and names. Dropped or stored, they turn back."),
+                new Info("Ice Walker", UtilityBookScreen.potion(ModPotions.ICE_WALKER), "Brewed (see Brewery). 2:00 or 4:00.",
+                        "Frost Walker II without the enchantment: water under and round you freezes into frosted ice as you walk."),
                 new Info("Negotiator", UtilityBookScreen.potion(ModPotions.NEGOTIATOR), "Lancaster always sells it, other wandering traders sometimes. 5:00.",
                         "Villager trades are 25% cheaper."),
                 new Info("Everlasting Swiftness", UtilityBookScreen.potion(ModPotions.EVERLASTING_SPEED), "Brewed, once you have Ultra Marathon.",
