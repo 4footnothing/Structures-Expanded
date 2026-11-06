@@ -14,19 +14,25 @@ import net.minecraft.util.math.Vec3d;
 // shake, a shockwave of snow rolling out across the whole arena) and floats back down.
 final class IllusionerShift {
 
-    static final int TICKS = 80;
-    private static final int RISE = 30, BURST = 42, FALL = 62, LAND = 76;
+    static final int TICKS = 80, BURST = 42;
+    private static final int RISE = 30, FALL = 62, LANDING = 14;
     private static final double LIFT = 5;
     private static final DustParticleEffect BLUE = CoppercaDisplays.dust(0x3A7BFF, 1.5F), WHITE = CoppercaDisplays.dust(0xF2FBFF, 1.3F),
             DARK = CoppercaDisplays.dust(0x101A3A, 1.4F);
 
     // Every tick of a change, from age 1; from = where it stood when the change began.
     static void tick(ServerWorld world, MobEntity boss, PupilArena arena, int age, Vec3d from) {
-        if (age > TICKS) {
+        tick(world, boss, arena, age, from, FALL);
+    }
+
+    // fall: the age it starts floating back down (phase 4's change holds it up until its arms are out).
+    static void tick(ServerWorld world, MobEntity boss, PupilArena arena, int age, Vec3d from, int fall) {
+        int land = fall + LANDING;
+        if (age > land + 4) {
             return;
         }
         double height = age <= RISE ? CoppercaDisplays.smooth(age / (double) RISE) * LIFT
-                : age < FALL ? LIFT + Math.sin((age - RISE) * 0.3) * 0.2 : age < LAND ? LIFT * (1 - CoppercaDisplays.smooth((age - FALL) / (double) (LAND - FALL))) : 0;
+                : age < fall ? LIFT + Math.sin((age - RISE) * 0.3) * 0.2 : age < land ? LIFT * (1 - CoppercaDisplays.smooth((age - fall) / (double) (land - fall))) : 0;
         boss.refreshPositionAndAngles(from.x, from.y + height, from.z, boss.getYaw() + (age < BURST ? 12 + age * 0.6F : 4), 0);
         boss.setBodyYaw(boss.getYaw());
         boss.setHeadYaw(boss.getYaw());
@@ -75,7 +81,7 @@ final class IllusionerShift {
                 CoppercaDisplays.particle(world, i % 3 == 0 ? BLUE : ParticleTypes.SNOWFLAKE, x, arena.floorY + 1.2, z, 1, 0, 0.2, 0, 0.02);
             }
         }
-        if (age == LAND) {
+        if (age == land) {
             CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y + 0.2, at.z, 60, 1.5, 0.1, 1.5, 0.15);
             CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.mirror_move", 4F, 0.6F);
         }

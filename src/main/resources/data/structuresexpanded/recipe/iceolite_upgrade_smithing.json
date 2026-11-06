@@ -1,6 +1,6 @@
 {
   "type": "structuresexpanded:iceolite_upgrade",
   "template": "structuresexpanded:iceolite_upgrade_smithing_template",
-  "base": "#minecraft:trimmable_armor",
+  "base": "#structuresexpanded:iceolite_upgradable",
   "addition": "structuresexpanded:hardened_iceolite"
 }

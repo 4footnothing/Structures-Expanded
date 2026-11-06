@@ -208,7 +208,8 @@ final class IllusionerArms {
 
     // Phase 4's change, by its age: a cube appears high over each arm's spot one by one and slams down onto the rim, then the arms burst out.
     static final int RISE_TICKS = 150;
-    private static final int CUBE_FIRST = 10, CUBE_GAP = 8, CUBE_FALL = 6, ARMS_AT = 112;
+    static final int ARMS_AT = 112;
+    private static final int CUBE_FIRST = 10, CUBE_GAP = 8, CUBE_FALL = 6;
 
     static void rise(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight, int age) {
         Arms arms = fight.arms;

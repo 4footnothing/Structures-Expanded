@@ -43,7 +43,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.s2c.play.PlaySoundFromEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -153,6 +156,10 @@ public class IllusionerBoss {
         IllusionerGiantCubes.Ring cubes;
         IllusionerOrbit.Orbit orbit;
         IllusionerArms.Arms arms;
+        IllusionerDash.Dash dash;
+        int dashIn = IllusionerDash.firstDelay();
+        IllusionerPillar.Pillar pillar;
+        int pillarIn = IllusionerPillar.FIRST;
 
         Fight(ServerWorld world, UUID id, PupilArena arena, Home home) {
             this.world = world;
@@ -199,6 +206,7 @@ public class IllusionerBoss {
         IllusionerBlade.clearAll();
         IllusionerDecoys.clearAll();
         IllusionerWalls.clearAll();
+        IllusionerDash.clearAll();
     }
 
     // Inside an ice spire's pieces, boss alive or not (its ice never turns to water, Heated Up leaves its snow alone).
@@ -367,6 +375,7 @@ public class IllusionerBoss {
         IllusionerBlade.tick(world);
         IllusionerDecoys.tick(world);
         IllusionerWalls.tick(world);
+        IllusionerDash.tickWorld(world);
         for (Fight fight : List.copyOf(FIGHTS.values())) {
             if (fight.world == world && world.getEntity(fight.id) == null) {
                 reset(fight, null); // the tip stays saved on it and is put back again when it loads (harmless)
@@ -417,6 +426,7 @@ public class IllusionerBoss {
             PupilTriggerRing.show(world, fight.id, arena, player -> !fight.inside.contains(player.getUuid()));
         }
         IllusionerWard.guard(world, fight, boss);
+        IllusionerDash.tick(world, boss, fight);
         if (!fight.phase.shielded) {
             IllusionerMinions.tick(world, fight);
         }
@@ -508,9 +518,18 @@ public class IllusionerBoss {
     // A phase change in progress: the shift animation, and phase 4's cubes and arms or phase 5's split.
     private static void change(ServerWorld world, MobEntity boss, Fight fight) {
         int age = fight.phaseAge;
-        IllusionerShift.tick(world, boss, fight.arena, age, fight.shiftFrom);
+        if (fight.phase != Phase.FOUR_IN) {
+            IllusionerShift.tick(world, boss, fight.arena, age, fight.shiftFrom);
+        }
         switch (fight.phase) {
-            case FOUR_IN -> {
+            case FOUR_IN -> { // it dashes to the middle and floats there, arms raised, until the arms are out
+                int shiftAge = age - IllusionerDash.TICKS;
+                if (shiftAge > 0) {
+                    IllusionerShift.tick(world, boss, fight.arena, shiftAge, fight.shiftFrom, IllusionerArms.ARMS_AT - IllusionerDash.TICKS + 8);
+                }
+                if (shiftAge == IllusionerShift.BURST + 6) {
+                    cast(boss, fight, IllusionerArms.ARMS_AT + 8 - age);
+                }
                 IllusionerArms.rise(world, boss, fight, age);
                 if (age >= IllusionerArms.RISE_TICKS) {
                     enter(world, boss, fight, Phase.FOUR);
@@ -536,15 +555,17 @@ public class IllusionerBoss {
         fight.phase = phase;
         fight.phaseAge = 0;
         if (phase.shielded) { // the fight stops: it changes in front of everyone
+            stopAttacks(world, fight); // first: the pillar gives its AI back as it goes
             boss.setAiDisabled(true);
             boss.getNavigation().stop();
             boss.setTarget(null);
             fight.shiftFrom = boss.getPos();
             IllusionerMinions.pause(world, fight, true);
-            stopAttacks(world, fight);
             IllusionerPlatforms.end(world, fight.platforms); // the last phase's platform strays go with it
             if (phase == Phase.FOUR_IN) {
                 fight.arms = IllusionerArms.create();
+                fight.shiftFrom = IllusionerDash.middle(fight.arena);
+                IllusionerDash.start(world, boss, fight, fight.shiftFrom);
             }
             return;
         }
@@ -554,6 +575,7 @@ public class IllusionerBoss {
             case TWO -> {
                 fight.cubes = IllusionerGiantCubes.create();
                 fight.blade = BLADE_FIRST;
+                fight.pillarIn = IllusionerPillar.FIRST;
                 IllusionerMinions.spawn(world, fight, 2);
                 fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, angles(8, Math.PI / 8), 0.8, 7));
             }
@@ -586,6 +608,8 @@ public class IllusionerBoss {
 
     // A change stops every attack in the air (the arena's spikes stay until they're torn out).
     private static void stopAttacks(ServerWorld world, Fight fight) {
+        fight.dash = null;
+        IllusionerPillar.clear(world, fight);
         if (fight.cubes != null) {
             IllusionerGiantCubes.breakAll(world, fight.cubes);
             fight.cubes = null;
@@ -634,12 +658,23 @@ public class IllusionerBoss {
             boss.setBodyYaw(yaw);
             boss.setPitch((float) -Math.toDegrees(Math.atan2(target.getEyeY() - boss.getEyeY(), Math.hypot(target.getX() - boss.getX(), target.getZ() - boss.getZ()))));
         }
+        if (phase != Phase.FIVE && fight.dash == null && fight.pillar == null) {
+            IllusionerDash.maybe(world, boss, fight, target);
+        }
+        if (phase == Phase.TWO) {
+            if (fight.pillar != null) {
+                IllusionerPillar.tick(world, boss, fight);
+            } else if (--fight.pillarIn <= 0 && fight.dash == null) {
+                IllusionerPillar.start(world, boss, fight);
+                fight.pillarIn = IllusionerPillar.EVERY;
+            }
+        }
         if (IllusionerSwirls.schedule(world, fight)) {
-            cast(boss, fight);
+            cast(boss, fight, CAST_TICKS);
         }
         if (phase.number <= 2 && --fight.spikes <= 0) {
             PupilWaterPillars.start(world, boss, arena, SPIKE_COUNT, List.of(arena.centre, boss.getPos()), SPIKE_KEEP_OUT);
-            cast(boss, fight);
+            cast(boss, fight, CAST_TICKS);
             fight.spikes = SPIKES;
         }
         if (phase != Phase.FIVE && boss.isInsideWall()) { // walked into a spike or wall after all: out to the nearest free spot
@@ -681,11 +716,11 @@ public class IllusionerBoss {
         }
     }
 
-    // Arms raised, casting, for a moment (clients show it while a spell is set).
-    private static void cast(MobEntity boss, Fight fight) {
+    // Arms raised, casting, for a while (clients show it while a spell is set).
+    static void cast(MobEntity boss, Fight fight, int ticks) {
         if (boss instanceof SpellcastingIllagerEntity) {
             boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 1); // 1: the summoning spell's grey-blue
-            fight.castEnd = fight.age + CAST_TICKS;
+            fight.castEnd = fight.age + ticks;
         }
     }
 
@@ -717,6 +752,9 @@ public class IllusionerBoss {
             return;
         }
         endAttacks(world, fight);
+        for (ServerPlayerEntity player : fighters(world, fight)) { // Tears (the music disc) plays to everyone who fought it, following them
+            player.networkHandler.sendPacket(new PlaySoundFromEntityS2CPacket(SoundEvents.MUSIC_DISC_TEARS, SoundCategory.RECORDS, player, 1F, 1F, world.getRandom().nextLong()));
+        }
         PupilDeath.start(world, fight.arena, TAG, BLUE, XP, "minecraft:entity.illusioner.death");
         world.setWeather(0, 12000, true, false); // it snows over the ice spikes for a while
     }
