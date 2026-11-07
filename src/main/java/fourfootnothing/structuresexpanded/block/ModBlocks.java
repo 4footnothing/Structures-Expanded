@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.FlowerPotBlock;
+import net.minecraft.block.FlowerbedBlock;
 import net.minecraft.block.GlowLichenBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.ShortPlantBlock;
@@ -113,6 +114,10 @@ public class ModBlocks {
     public static final Map<Block, Block> SPARSE_LEAVES = Stream.of(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.CHERRY_LEAVES,
             Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
     public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
+    // Cave mycena: blue stacks 1-4 a block and its caps glow (light 4-7), brown is one a block.
+    public static final Block MYCENA_BLUE = registerPlant("mycena_blue", MycenaBlock::new, plantSettings().mapColor(MapColor.BLUE).sounds(BlockSoundGroup.FUNGUS)
+            .luminance(state -> 3 + state.get(FlowerbedBlock.FLOWER_AMOUNT)));
+    public static final Block MYCENA_BROWN = registerPlant("mycena_brown", MycenaBrownBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
@@ -154,6 +159,8 @@ public class ModBlocks {
             FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60); // like leaves
         }
         CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(MYCENA_BLUE, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(MYCENA_BROWN, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MOSS_VINES, 0.3F);
         FlammableBlockRegistry.getDefaultInstance().add(MOSS_VINES, 15, 100); // like glow lichen
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS, 15, 100); // like vines
@@ -171,7 +178,7 @@ public class ModBlocks {
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));
-            entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM);
+            entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM, MYCENA_BLUE, MYCENA_BROWN);
             entries.addAfter(Items.GLOW_LICHEN, MOSS_VINES);
         });
     }
