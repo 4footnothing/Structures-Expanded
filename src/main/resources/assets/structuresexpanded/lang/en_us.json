@@ -334,6 +334,8 @@
   "block.structuresexpanded.oak_leaves_sparse": "Sparse Oak Leaves",
   "block.structuresexpanded.pale_oak_leaves_sparse": "Sparse Pale Oak Leaves",
   "block.structuresexpanded.anthracophyllum": "Anthracophyllum",
+  "block.structuresexpanded.mycena_blue": "Mycena Blue",
+  "block.structuresexpanded.mycena_brown": "Mycena Brown",
   "block.structuresexpanded.thick_dry_grass": "Thick Dry Grass",
   "structuresexpanded.settings.title": "Structures Expanded Settings",
   "structuresexpanded.settings.tab.worldgen": "World Generation",
