@@ -3,7 +3,6 @@ package fourfootnothing.structuresexpanded.boss.illusioner;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
-import fourfootnothing.structuresexpanded.effect.Frozen;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
@@ -26,13 +25,12 @@ import java.util.UUID;
 
 // Phase 2, every 30s: a line of ice blocks (blue ice and packed ice by turns) grows out of the arena's middle to its edge one block at a
 // time (a pale ring marks its reach), then spins twice round the arena clockwise (seen from above), 6s a turn. One block high: jump it.
-// Anyone it catches takes exactly 3 hearts (through armour) and is frozen for 5s (Frozen; not while Heated Up), once a turn.
+// Anyone it catches takes exactly 3 hearts (through armour), once a turn; no freeze.
 final class IllusionerBlade {
 
     private static final int FORM = 30, TURN = 120, TURNS = 2, SWEEP = TURN * TURNS, GROW = 3;
     private static final float HEIGHT = 1;
     private static final float DAMAGE = 6;
-    private static final int FREEZE_TICKS = 100;
     private static final BlockState[] STATES = {Blocks.BLUE_ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState()};
     private static final DustParticleEffect WARN = CoppercaDisplays.dust(0xBFEFFF, 1.2F);
 
@@ -129,7 +127,6 @@ final class IllusionerBlade {
                 if (into >= -margin && into <= swept + margin) {
                     blade.hit.add(player.getUuid());
                     player.damage(world, IllusionerBoss.frost(world, "ice_blade"), DAMAGE);
-                    Frozen.freeze(player, FREEZE_TICKS);
                     CoppercaDisplays.playSound(world, player.getPos(), "minecraft:entity.player.hurt_freeze", 2F, 0.6F);
                     CoppercaGuards.shake(world, player.getPos(), 6, 0.4F);
                 }

@@ -208,7 +208,7 @@ public final class PupilWaterPillars {
         pillar.water.clear();
         for (Voxel voxel : pillar.shape) {
             BlockPos pos = voxel.pos();
-            if (world.getBlockState(pos).isAir() && world.getEntitiesByClass(ServerPlayerEntity.class, new Box(pos), player -> true).isEmpty()) {
+            if (PupilArena.isClear(world.getBlockState(pos)) && world.getEntitiesByClass(ServerPlayerEntity.class, new Box(pos), player -> true).isEmpty()) {
                 world.setBlockState(pos, ArenaIceBlock.of(voxel.ice())); // lets light through (ArenaIceBlock)
                 pillar.frozen.add(pos);
             }

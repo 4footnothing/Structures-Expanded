@@ -30,6 +30,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.gen.chunk.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.structure.Structure;
@@ -152,7 +153,7 @@ public class LocatorBooks {
                 .flatMap(entry -> entry.getKey().stream()).map(key -> key.getValue().getPath()).collect(Collectors.toSet());
         StructurePlacementCalculator calculator = world.getChunkManager().getStructurePlacementCalculator();
         List<StructureSet> sets = calculator.getStructureSets().stream().map(RegistryEntry::value)
-                .filter(set -> set.placement() instanceof RandomSpreadStructurePlacement
+                .filter(set -> (set.placement() instanceof RandomSpreadStructurePlacement || set.placement() instanceof ConcentricRingsStructurePlacement)
                         && set.structures().stream().anyMatch(entry -> entry.structure().getKey().map(key -> paths.contains(key.getValue().getPath())).orElse(false)))
                 .toList();
         BlockPos from = player.getBlockPos();
@@ -191,10 +192,25 @@ public class LocatorBooks {
         List<StructureMap.Found> found = new ArrayList<>();
         Comparator<StructureMap.Found> byDistance = Comparator.comparingDouble(f -> distance(from, f));
         for (StructureSet set : sets) {
+            Function<ChunkPos, StructureMap.Found> check = chunk -> fast ? remembered(world, calculator, set, chunk) : locate(world, calculator, set, chunk);
+            if (set.placement() instanceof ConcentricRingsStructurePlacement rings) { // a set number per world (Copper Temple, ice spire): every slot nearest first, no MAX_RADIUS
+                List<ChunkPos> slots = new ArrayList<>(calculator.getPlacementPositions(rings));
+                slots.sort(Comparator.comparingDouble(chunk -> Math.hypot(chunk.getCenterX() - from.getX(), chunk.getCenterZ() - from.getZ())));
+                for (ChunkPos slot : slots) {
+                    if (found.size() >= results && Math.hypot(slot.getCenterX() - from.getX(), slot.getCenterZ() - from.getZ()) - 16 > distance(from, found.get(results - 1))) {
+                        break;
+                    }
+                    StructureMap.Found result = check.apply(slot);
+                    if (result != null && paths.contains(result.id())) {
+                        found.add(result);
+                        found.sort(byDistance);
+                    }
+                }
+                continue;
+            }
             RandomSpreadStructurePlacement placement = (RandomSpreadStructurePlacement) set.placement();
             int spacing = placement.getSpacing(), cellBlocks = spacing * 16;
             int cellX = Math.floorDiv(from.getX() >> 4, spacing), cellZ = Math.floorDiv(from.getZ() >> 4, spacing);
-            Function<ChunkPos, StructureMap.Found> check = chunk -> fast ? remembered(world, calculator, set, chunk) : locate(world, calculator, set, chunk);
             for (int ring = 0; ring <= MAX_RADIUS / cellBlocks + 1; ring++) {
                 if (found.size() >= results && (ring - 1) * cellBlocks > distance(from, found.get(results - 1))) {
                     break;

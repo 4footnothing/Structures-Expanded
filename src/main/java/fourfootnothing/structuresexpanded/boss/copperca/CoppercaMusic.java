@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.boss.copperca;
 
 import fourfootnothing.structuresexpanded.boss.BossScaling;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerTears;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -76,10 +77,11 @@ public class CoppercaMusic {
             int temple = templeStateFor(player);
             int structure = StructureBosses.musicFor(player);
             int pig = NetherCageBosses.musicFor(player);
-            int state = pig * 10000 + structure * 100 + boss * 10 + temple; // structure tracks go past 9
+            int tears = IllusionerTears.musicFor(player);
+            int state = tears * 100000 + pig * 10000 + structure * 100 + boss * 10 + temple; // structure tracks go past 9
             Integer previous = lastSent.get(player.getUuid());
             if ((previous == null || previous != state) && ServerPlayNetworking.canSend(player, CoppercaMusicPayload.ID)) {
-                ServerPlayNetworking.send(player, new CoppercaMusicPayload(boss, temple, structure, pig));
+                ServerPlayNetworking.send(player, new CoppercaMusicPayload(boss, temple, structure, pig, tears));
                 lastSent.put(player.getUuid(), state);
             }
         }

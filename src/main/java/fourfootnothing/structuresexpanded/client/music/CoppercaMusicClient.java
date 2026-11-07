@@ -20,6 +20,7 @@ public class CoppercaMusicClient {
     private static final SoundEvent TEMPLE_MUSIC = SoundEvent.of(Identifier.of("structuresexpanded", "music.copper_temple"));
     private static final SoundEvent BOSS_MUSIC = SoundEvent.of(Identifier.of("structuresexpanded", "music.copperca_boss"));
     private static final SoundEvent PIG_MUSIC = SoundEvent.of(Identifier.ofVanilla("music_disc.pigstep")); // nether cage fight
+    private static final SoundEvent TEARS_MUSIC = SoundEvent.of(Identifier.ofVanilla("music_disc.tears")); // cleared ice spire
     private static final float FADE_IN_SECONDS = 2.0F;
     private static final float FADE_OUT_SECONDS = 3.0F;
     private static final float MUSIC_VOLUME = 0.6F; // below 1 so his sound effects are easier to hear
@@ -28,9 +29,11 @@ public class CoppercaMusicClient {
     private static int templeState = CoppercaMusicPayload.OFF;
     private static int structureTrack = CoppercaMusicPayload.NONE;
     private static int pigState = CoppercaMusicPayload.OFF;
+    private static int tearsState = CoppercaMusicPayload.OFF;
     private static FadingMusic temple;
     private static FadingMusic boss;
     private static FadingMusic pig;
+    private static FadingMusic tears;
 
     public static void init() {
         StructureBossTunes.load();
@@ -39,6 +42,7 @@ public class CoppercaMusicClient {
             templeState = payload.temple();
             structureTrack = payload.structure();
             pigState = payload.pig();
+            tearsState = payload.tears();
             LOGGER.debug("Copperca music state -> boss {} temple {}", bossState, templeState);
         }));
         ClientTickEvents.END_CLIENT_TICK.register(CoppercaMusicClient::tick);
@@ -51,16 +55,18 @@ public class CoppercaMusicClient {
         }
         float bossTarget = target(bossState);
         float pigTarget = target(pigState);
+        float tearsTarget = target(tearsState);
         // Temple music goes silent (keeping its place) while the boss music plays or the player is outside.
         float templeTarget = templeState == CoppercaMusicPayload.OFF ? -1.0F
                 : templeState == CoppercaMusicPayload.ON && bossState != CoppercaMusicPayload.ON ? 1.0F : 0.0F;
         boss = update(client, boss, BOSS_MUSIC, bossTarget);
         temple = update(client, temple, TEMPLE_MUSIC, templeTarget);
         pig = update(client, pig, PIG_MUSIC, pigTarget);
+        tears = update(client, tears, TEARS_MUSIC, tearsTarget);
         if (!client.isPaused()) { // the tune is played note by note, so it holds its place on the pause menu
             StructureBossTunes.tick(client, structureTrack, MUSIC_VOLUME);
         }
-        if (bossTarget > 0 || templeTarget > 0 || pigTarget > 0 || StructureBossTunes.isPlaying()) { // keep vanilla music quiet while ours is audible
+        if (bossTarget > 0 || templeTarget > 0 || pigTarget > 0 || tearsTarget > 0 || StructureBossTunes.isPlaying()) { // keep vanilla music quiet while ours is audible
             client.getSoundManager().stopSounds(null, SoundCategory.MUSIC);
         }
     }
@@ -97,11 +103,16 @@ public class CoppercaMusicClient {
         templeState = CoppercaMusicPayload.OFF;
         structureTrack = CoppercaMusicPayload.NONE;
         pigState = CoppercaMusicPayload.OFF;
+        tearsState = CoppercaMusicPayload.OFF;
         StructureBossTunes.stop();
         MinecraftClient client = MinecraftClient.getInstance();
         if (pig != null) {
             client.getSoundManager().stop(pig);
             pig = null;
+        }
+        if (tears != null) {
+            client.getSoundManager().stop(tears);
+            tears = null;
         }
         if (temple != null) {
             client.getSoundManager().stop(temple);

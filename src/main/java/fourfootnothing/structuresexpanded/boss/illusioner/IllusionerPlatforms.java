@@ -69,7 +69,7 @@ final class IllusionerPlatforms {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (dx * dx + dz * dz <= 5) {
                         BlockPos pos = platform.centre.add(dx, 0, dz);
-                        if (world.getBlockState(pos).isAir()) {
+                        if (PupilArena.isClear(world.getBlockState(pos))) {
                             world.setBlockState(pos, dx * dx + dz * dz >= 4 ? BLUE : PACKED, FLAGS);
                             platform.blocks.add(pos);
                         }

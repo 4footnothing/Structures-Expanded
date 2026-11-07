@@ -8,8 +8,7 @@
           "data": {
             "Name": "structuresexpanded:mycena_blue",
             "Properties": {
-              "facing": "north",
-              "flower_amount": "1"
+              "variant": "1"
             }
           },
           "weight": 1
@@ -18,8 +17,7 @@
           "data": {
             "Name": "structuresexpanded:mycena_blue",
             "Properties": {
-              "facing": "north",
-              "flower_amount": "2"
+              "variant": "2"
             }
           },
           "weight": 1
@@ -28,8 +26,7 @@
           "data": {
             "Name": "structuresexpanded:mycena_blue",
             "Properties": {
-              "facing": "north",
-              "flower_amount": "3"
+              "variant": "3"
             }
           },
           "weight": 1
@@ -38,128 +35,7 @@
           "data": {
             "Name": "structuresexpanded:mycena_blue",
             "Properties": {
-              "facing": "north",
-              "flower_amount": "4"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "east",
-              "flower_amount": "1"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "east",
-              "flower_amount": "2"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "east",
-              "flower_amount": "3"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "east",
-              "flower_amount": "4"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "south",
-              "flower_amount": "1"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "south",
-              "flower_amount": "2"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "south",
-              "flower_amount": "3"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "south",
-              "flower_amount": "4"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "west",
-              "flower_amount": "1"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "west",
-              "flower_amount": "2"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "west",
-              "flower_amount": "3"
-            }
-          },
-          "weight": 1
-        },
-        {
-          "data": {
-            "Name": "structuresexpanded:mycena_blue",
-            "Properties": {
-              "facing": "west",
-              "flower_amount": "4"
+              "variant": "4"
             }
           },
           "weight": 1

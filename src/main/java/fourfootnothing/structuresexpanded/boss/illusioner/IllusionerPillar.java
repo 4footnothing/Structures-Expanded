@@ -119,7 +119,7 @@ final class IllusionerPillar {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 BlockPos pos = middle.add(dx, 0, dz);
-                if (world.getBlockState(pos).isAir()) {
+                if (PupilArena.isClear(world.getBlockState(pos))) {
                     world.setBlockState(pos, (dx == 0) != (dz == 0) || layer % 5 == 4 ? BLUE : PACKED, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                     pillar.placed.add(pos);
                 }

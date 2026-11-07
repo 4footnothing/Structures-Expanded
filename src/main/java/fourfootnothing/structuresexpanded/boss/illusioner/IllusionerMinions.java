@@ -13,7 +13,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.EvokerEntity;
-import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
@@ -26,8 +25,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 // Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phase 3, one out of each hand broken in phase 5):
-// its banner, all in one scout group so they don't fight each other. They drop no totem. The phase 2-3 ones summon nothing (their vexes
-// and fangs vanish as they appear); phase 5's summon one stray a cast (ScoutEvoker) and their fangs. Kept on the circle, frozen during its
+// its banner, all in one scout group so they don't fight each other. They drop no totem. All their fangs bite; the phase 2-3 ones' vexes
+// vanish as they appear, phase 5's summon one stray a cast (ScoutEvoker). Kept on the circle, frozen during its
 // phase changes; gone when the fight ends.
 final class IllusionerMinions {
 
@@ -35,8 +34,8 @@ final class IllusionerMinions {
 
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : entity instanceof EvokerFangsEntity fangs ? fangs.getOwner() : null;
-            if (owner != null && owner.getCommandTags().contains(TAG) && !owner.getCommandTags().contains(ScoutEvoker.TAG)) { // stray evokers: vexes become strays, fangs bite
+            Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : null; // fangs always bite
+            if (owner != null && owner.getCommandTags().contains(TAG) && !owner.getCommandTags().contains(ScoutEvoker.TAG)) { // stray evokers: vexes become strays
                 world.getServer().execute(entity::discard); // not while it's still being added
             }
         });

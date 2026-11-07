@@ -199,6 +199,9 @@ public final class PupilArena {
         forRing(ring, pos -> {
             if (world.getBlockState(pos).isAir() || (kind.saveFloor() && !(world.getBlockEntity(pos) instanceof Inventory))) {
                 world.setBlockState(pos, ArenaIceBlock.of(kind.floor().at(pos.getX() - cx, pos.getZ() - cz, ring, radius)), BUILD_FLAGS); // no neighbour updates
+                if (world.getBlockState(pos.up()).isOf(Blocks.SNOW)) {
+                    world.setBlockState(pos.up(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS); // snow lying there (none settles on the arena: snow_layer_cannot_survive_on)
+                }
                 if (world.getRandom().nextInt(4) == 0) {
                     CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 1, 0.3, 0.1, 0.3, 0.02);
                 }
@@ -228,6 +231,11 @@ public final class PupilArena {
                 }
             }
         });
+    }
+
+    // Room for a fight's ice (spikes, pillar, walls, platforms): air, or a snow layer it replaces.
+    public static boolean isClear(BlockState state) {
+        return state.isAir() || state.isOf(Blocks.SNOW);
     }
 
     // Vanilla ice, or the arenas' own ice and snow (ArenaIceBlock).
