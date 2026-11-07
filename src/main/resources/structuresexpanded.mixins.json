@@ -69,11 +69,15 @@
 		"world.IceSpikeFeatureMixin",
 		"world.DiskFeatureMixin",
 		"world.SpringFeatureMixin",
+		"world.ServerChunkLoadingManagerMixin",
+		"world.ChunkLevelManagerMixin",
+		"world.LevelPrioritizedQueueMixin",
 		"entity.VillagerEntityMixin",
 		"world.WorldMixin",
 		"entity.ZombieEntityMixin"
 	],
 	"client": [
+		"client.GameOptionsMixin",
 		"client.AbstractClientPlayerEntityMixin",
 		"client.AdvancementsScreenMixin",
 		"client.AdvancementTabMixin",
