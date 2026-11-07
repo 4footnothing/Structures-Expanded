@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 // The Illusioner's bow shoots tiny ice spikes instead of arrows (IllusionerEntityMixin): a thin pointed ice display flying like an
-// arrow, nose first. 4 damage, no freezing; shatters on what it hits. A Deflection chestplate bounces it off behind a totem.
+// arrow, nose first. 4 damage, no freezing; shatters on what it hits. A Deflection chestplate bounces its bow's off behind a totem (not the pillar barrage's).
 final class IllusionerIcicles {
 
     private static final double SPEED = 1.6, GRAVITY = 0.012, HIT_MARGIN = 0.25;
@@ -43,9 +43,11 @@ final class IllusionerIcicles {
         final UUID owner, display;
         Vec3d pos, velocity;
         int age;
+        final boolean deflectable; // its bow's: Deflection bounces them (the pillar barrage gets through)
         boolean bounced; // off a Deflection chestplate: hits no one any more
 
-        Icicle(ServerWorld world, UUID owner, UUID display, Vec3d pos, Vec3d velocity) {
+        Icicle(ServerWorld world, UUID owner, UUID display, Vec3d pos, Vec3d velocity, boolean deflectable) {
+            this.deflectable = deflectable;
             this.world = world;
             this.owner = owner;
             this.display = display;
@@ -56,17 +58,22 @@ final class IllusionerIcicles {
 
     private static final List<Icicle> ICICLES = new ArrayList<>();
 
+    // Its bow.
     static void shoot(ServerWorld world, MobEntity boss, LivingEntity target) {
-        shoot(world, boss, target.getPos().add(0, target.getHeight() * 0.6, 0));
+        shoot(world, boss, target.getPos().add(0, target.getHeight() * 0.6, 0), true);
     }
 
     // At a spot (the phase 2 pillar's barrage).
     static void shoot(ServerWorld world, MobEntity boss, Vec3d to) {
+        shoot(world, boss, to, false);
+    }
+
+    private static void shoot(ServerWorld world, MobEntity boss, Vec3d to, boolean deflectable) {
         Vec3d from = boss.getEyePos();
         Vec3d velocity = BossProjectiles.aim(from, to, Math.max(2, (int) Math.round(from.distanceTo(to) / SPEED)), GRAVITY);
         UUID id = CoppercaDisplays.summonBlock(world, from, ICE, IllusionerBoss.FX_TAG, SHAPE, 1);
         orient(world, id, velocity);
-        ICICLES.add(new Icicle(world, boss.getUuid(), id, from, velocity));
+        ICICLES.add(new Icicle(world, boss.getUuid(), id, from, velocity, deflectable));
         CoppercaDisplays.playSound(world, from, "minecraft:entity.arrow.shoot", 1.5F, 1.4F);
         CoppercaDisplays.playSound(world, from, "minecraft:block.glass.hit", 1F, 1.8F);
     }
@@ -98,7 +105,7 @@ final class IllusionerIcicles {
             ServerPlayerEntity hit = icicle.bounced ? null : world.getEntitiesByClass(ServerPlayerEntity.class, new Box(from, next).expand(1), player -> CoppercaDisplays.isFighter(player)
                     && (player.getBoundingBox().expand(HIT_MARGIN).contains(from) || player.getBoundingBox().expand(HIT_MARGIN).raycast(from, next).isPresent())).stream().findFirst().orElse(null);
             Vec3d end = null;
-            if (hit != null && Deflection.isWorn(hit)) { // bounces off a Deflection chestplate behind a totem, back the way it came
+            if (hit != null && icicle.deflectable && Deflection.isWorn(hit)) { // bounces off a Deflection chestplate behind a totem, back the way it came
                 AlexnosederTotemShield.block(world, hit, from, icicle.velocity);
                 icicle.bounced = true;
                 icicle.velocity = icicle.velocity.multiply(-0.6, 0.6, -0.6);
