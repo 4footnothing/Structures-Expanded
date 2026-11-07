@@ -113,7 +113,7 @@ public class ModBlocks {
     public static final Map<Block, Block> SPARSE_LEAVES = Stream.of(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.CHERRY_LEAVES,
             Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
     public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
-    // Cave mycena, one a block, off-centre like flowers: blue in four looks with glowing caps (light 4-7), brown.
+    // Cave mycena, one a block, off-centre like flowers: blue in three looks with glowing caps (light 4-6), brown.
     public static final Block MYCENA_BLUE = registerPlant("mycena_blue", MycenaBlueBlock::new, plantSettings().mapColor(MapColor.BLUE).sounds(BlockSoundGroup.FUNGUS)
             .offset(AbstractBlock.OffsetType.XZ).luminance(state -> 3 + state.get(MycenaBlueBlock.VARIANT)));
     public static final Block MYCENA_BROWN = registerPlant("mycena_brown", MycenaBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS)
