@@ -2,6 +2,8 @@ package fourfootnothing.structuresexpanded.boss.illusioner;
 
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
+import fourfootnothing.structuresexpanded.enchant.Deflection;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -25,7 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 // The Illusioner's bow shoots tiny ice spikes instead of arrows (IllusionerEntityMixin): a thin pointed ice display flying like an
-// arrow, nose first. 4 damage, no freezing; shatters on what it hits.
+// arrow, nose first. 4 damage, no freezing; shatters on what it hits. A Deflection chestplate bounces it off behind a totem.
 final class IllusionerIcicles {
 
     private static final double SPEED = 1.6, GRAVITY = 0.012, HIT_MARGIN = 0.25;
@@ -41,6 +43,7 @@ final class IllusionerIcicles {
         final UUID owner, display;
         Vec3d pos, velocity;
         int age;
+        boolean bounced; // off a Deflection chestplate: hits no one any more
 
         Icicle(ServerWorld world, UUID owner, UUID display, Vec3d pos, Vec3d velocity) {
             this.world = world;
@@ -92,10 +95,19 @@ final class IllusionerIcicles {
             }
             icicle.velocity = icicle.velocity.add(0, -GRAVITY, 0);
             Vec3d from = icicle.pos, next = from.add(icicle.velocity);
-            ServerPlayerEntity hit = world.getEntitiesByClass(ServerPlayerEntity.class, new Box(from, next).expand(1), player -> CoppercaDisplays.isFighter(player)
+            ServerPlayerEntity hit = icicle.bounced ? null : world.getEntitiesByClass(ServerPlayerEntity.class, new Box(from, next).expand(1), player -> CoppercaDisplays.isFighter(player)
                     && (player.getBoundingBox().expand(HIT_MARGIN).contains(from) || player.getBoundingBox().expand(HIT_MARGIN).raycast(from, next).isPresent())).stream().findFirst().orElse(null);
             Vec3d end = null;
-            if (hit != null) {
+            if (hit != null && Deflection.isWorn(hit)) { // bounces off a Deflection chestplate behind a totem, back the way it came
+                AlexnosederTotemShield.block(world, hit, from, icicle.velocity);
+                icicle.bounced = true;
+                icicle.velocity = icicle.velocity.multiply(-0.6, 0.6, -0.6);
+                icicle.age = Math.max(icicle.age, MAX_AGE - 15); // shatters soon after
+                icicle.pos = from.add(icicle.velocity);
+                display.setPosition(icicle.pos.x, icicle.pos.y, icicle.pos.z);
+                orient(world, icicle.display, icicle.velocity);
+                continue;
+            } else if (hit != null) {
                 end = hit.getBoundingBox().getCenter();
                 if (world.getEntity(icicle.owner) instanceof LivingEntity boss) {
                     hit.damage(world, world.getDamageSources().mobAttack(boss), DAMAGE);

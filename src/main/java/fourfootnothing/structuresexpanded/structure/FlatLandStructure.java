@@ -35,6 +35,7 @@ import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureType;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,6 +53,8 @@ import java.util.Optional;
 // blended to that layer instead of a block under it; overrides project_start_to_heightmap.
 // ground_level_delta: the piece height the terrain round it blends to (vanilla's 1 pulls the ground up to the bottom layer, burying it; 0
 // keeps the ground under it). Raising the structure alone can't do that: the ground just follows it up.
+// search_radius: for structures placed once per ring slot (Copper Temple, ice spire): when the slot itself won't do, spots on a 16-block grid up to
+// this far away are tried, nearest first; the first in its biome and flat enough is used.
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
@@ -74,6 +77,16 @@ public final class FlatLandStructure extends Structure {
     private final boolean grassSurroundings;
     private final Optional<Integer> groundLayer;
     private final Optional<Integer> groundLevelDelta;
+    private final int searchRadius;
+
+    // ground_layer, ground_level_delta and search_radius share one entry (a codec group takes at most 16); the JSON keeps them as plain fields.
+    private record Extra(Optional<Integer> groundLayer, Optional<Integer> groundLevelDelta, int searchRadius) {
+        static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(Extra::groundLayer),
+                Codec.intRange(0, 16).optionalFieldOf("ground_level_delta").forGetter(Extra::groundLevelDelta),
+                Codec.intRange(0, 96).optionalFieldOf("search_radius", 0).forGetter(Extra::searchRadius)
+        ).apply(instance, Extra::new));
+    }
 
     public static final MapCodec<FlatLandStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
@@ -91,8 +104,7 @@ public final class FlatLandStructure extends Structure {
                     Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
                     Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings),
                     Codec.BOOL.optionalFieldOf("grass_surroundings", false).forGetter(s -> s.grassSurroundings),
-                    Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(s -> s.groundLayer),
-                    Codec.intRange(0, 16).optionalFieldOf("ground_level_delta").forGetter(s -> s.groundLevelDelta)
+                    Extra.CODEC.forGetter(s -> new Extra(s.groundLayer, s.groundLevelDelta, s.searchRadius))
             ).apply(instance, FlatLandStructure::new)
     );
 
@@ -100,8 +112,7 @@ public final class FlatLandStructure extends Structure {
                              Optional<Identifier> startJigsawName, int size, boolean useExpansionHack,
                              Optional<Heightmap.Type> projectStartToHeightmap, int maxDistanceFromCenter,
                              List<StructurePoolAliasBinding> poolAliasBindings, int maxHeightVariance, float crowdedBiomeChance,
-                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, boolean grassSurroundings, Optional<Integer> groundLayer,
-                             Optional<Integer> groundLevelDelta) {
+                             Optional<FloatingPieces> floating, List<GroundPieces> ground, boolean lushSurroundings, boolean grassSurroundings, Extra extra) {
         super(config);
         this.startPool = startPool;
         this.startJigsawName = startJigsawName;
@@ -116,16 +127,17 @@ public final class FlatLandStructure extends Structure {
         this.ground = ground;
         this.lushSurroundings = lushSurroundings;
         this.grassSurroundings = grassSurroundings;
-        this.groundLayer = groundLayer;
-        this.groundLevelDelta = groundLevelDelta;
+        this.groundLayer = extra.groundLayer();
+        this.groundLevelDelta = extra.groundLevelDelta();
+        this.searchRadius = extra.searchRadius();
     }
 
     @Override
     public Optional<StructurePosition> getStructurePosition(Structure.Context context) {
         ChunkPos chunkPos = context.chunkPos();
         BlockPos layoutPos = new BlockPos(chunkPos.getStartX(), 0, chunkPos.getStartZ());
-        if (!biomeAllows(context, layoutPos)) {
-            return Optional.empty();
+        if (this.searchRadius == 0 && !biomeAllows(context, layoutPos)) {
+            return Optional.empty(); // a searching structure checks the biome at each spot it tries
         }
         Optional<StructurePosition> layout = StructurePoolBasedGenerator.generate(
                 context, this.startPool, this.startJigsawName, this.size, layoutPos,
@@ -138,10 +150,26 @@ public final class FlatLandStructure extends Structure {
             return Optional.empty();
         }
         StructurePiecesCollector pieces = layout.get().generate();
-        BlockBox box = pieces.getBoundingBox();
-        Integer ground = flatGround(context, box);
-        if (ground == null) {
+        BlockBox laidOut = pieces.getBoundingBox(), box = null;
+        Integer flat = null;
+        for (BlockPos offset : offsets(this.searchRadius)) {
+            BlockBox moved = laidOut.offset(offset.getX(), 0, offset.getZ());
+            if (this.searchRadius > 0 && !biomeAllows(context, moved.getCenter())) {
+                continue;
+            }
+            flat = flatGround(context, moved);
+            if (flat != null) {
+                box = moved;
+                break;
+            }
+        }
+        if (flat == null) {
             return Optional.empty();
+        }
+        int ground = flat;
+        int dx = box.getMinX() - laidOut.getMinX(), dz = box.getMinZ() - laidOut.getMinZ();
+        if (dx != 0 || dz != 0) {
+            pieces.toList().pieces().forEach(piece -> piece.translate(dx, 0, dz));
         }
         // Laid out with the bottom layer at y 0; move it so the bottom layer is at / just over the ground.
         int y = this.groundLayer.map(layer -> ground - layer).orElse(ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0));
@@ -162,7 +190,23 @@ public final class FlatLandStructure extends Structure {
                 return Optional.empty();
             }
         }
-        return Optional.of(new StructurePosition(layoutPos.up(y), Either.right(pieces)));
+        // a searching structure reports its centre: vanilla checks the biome there again (Structure.isBiomeValid), where the search looked
+        BlockPos position = this.searchRadius > 0 ? new BlockPos(box.getCenter().getX(), ground, box.getCenter().getZ()) : layoutPos.add(dx, y, dz);
+        return Optional.of(new StructurePosition(position, Either.right(pieces)));
+    }
+
+    // (0, 0), then for a searching structure every 16-block step within the radius, nearest first.
+    private static List<BlockPos> offsets(int radius) {
+        List<BlockPos> offsets = new ArrayList<>();
+        for (int x = -radius / 16 * 16; x <= radius; x += 16) {
+            for (int z = -radius / 16 * 16; z <= radius; z += 16) {
+                if (x * x + z * z <= radius * radius) {
+                    offsets.add(new BlockPos(x, 0, z));
+                }
+            }
+        }
+        offsets.sort(Comparator.comparingInt(offset -> offset.getX() * offset.getX() + offset.getZ() * offset.getZ()));
+        return offsets;
     }
 
     // Wrong biome at the start, or a skipped spot in a crowded biome: stop before the layout and terrain checks (/locate tries every candidate spot).

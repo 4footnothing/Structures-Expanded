@@ -6,9 +6,11 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 8,
-    "separation": 6,
-    "salt": 731904
+    "type": "minecraft:concentric_rings",
+    "salt": 731904,
+    "distance": 128,
+    "spread": 5,
+    "count": 24,
+    "preferred_biomes": "#structuresexpanded:ice_spire_rings"
   }
 }

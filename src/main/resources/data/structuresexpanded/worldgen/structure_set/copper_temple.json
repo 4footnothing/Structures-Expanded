@@ -6,9 +6,11 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 120,
-    "separation": 50,
-    "salt": 982711
+    "type": "minecraft:concentric_rings",
+    "salt": 982711,
+    "distance": 136,
+    "spread": 4,
+    "count": 24,
+    "preferred_biomes": "#structuresexpanded:copper_temple_rings"
   }
 }

@@ -19,7 +19,6 @@ import fourfootnothing.structuresexpanded.command.DebugCommand;
 import fourfootnothing.structuresexpanded.command.HelpCommand;
 import fourfootnothing.structuresexpanded.effect.BadDealer;
 import fourfootnothing.structuresexpanded.effect.Frozen;
-import fourfootnothing.structuresexpanded.effect.HeatedFootprints;
 import fourfootnothing.structuresexpanded.effect.HeatedUp;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import fourfootnothing.structuresexpanded.effect.Negotiator;
@@ -114,7 +113,6 @@ public class Structuresexpanded implements ModInitializer {
 		TempleDegradation.register();
 		Frozen.register();
 		HeatedUp.register();
-		HeatedFootprints.register();
 		Negotiator.register();
 		BadDealer.register();
 		DegradationArrows.register();

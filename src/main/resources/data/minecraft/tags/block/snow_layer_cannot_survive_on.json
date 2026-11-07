@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "structuresexpanded:arena_ice",
+    "structuresexpanded:arena_packed_ice",
+    "structuresexpanded:arena_blue_ice",
+    "structuresexpanded:arena_snow"
+  ]
+}

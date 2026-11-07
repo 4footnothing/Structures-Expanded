@@ -79,7 +79,7 @@ final class IllusionerWalls {
             int age = ++wall.age;
             if (age <= HEIGHT) { // rises a layer a tick
                 for (BlockPos pos : wall.layers.get(age - 1)) {
-                    if (world.getBlockState(pos).isAir() && world.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, new Box(pos), entity -> true).isEmpty()) {
+                    if (PupilArena.isClear(world.getBlockState(pos)) && world.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, new Box(pos), entity -> true).isEmpty()) {
                         world.setBlockState(pos, (pos.getX() + pos.getY() + pos.getZ()) % 3 == 0 ? BLUE : PACKED, FLAGS);
                         wall.placed.add(pos);
                         if (world.getRandom().nextInt(3) == 0) {

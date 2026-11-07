@@ -43,9 +43,6 @@ import net.minecraft.entity.mob.SpellcastingIllagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.packet.s2c.play.PlaySoundFromEntityS2CPacket;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -747,9 +744,6 @@ public class IllusionerBoss {
             return;
         }
         endAttacks(world, fight);
-        for (ServerPlayerEntity player : fighters(world, fight)) { // Tears (the music disc) plays to everyone who fought it, following them
-            player.networkHandler.sendPacket(new PlaySoundFromEntityS2CPacket(SoundEvents.MUSIC_DISC_TEARS, SoundCategory.RECORDS, player, 1F, 1F, world.getRandom().nextLong()));
-        }
         PupilDeath.start(world, fight.arena, TAG, BLUE, XP, "minecraft:entity.illusioner.death");
         world.setWeather(0, 12000, true, false); // it snows over the ice spikes for a while
     }

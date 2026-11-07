@@ -47,13 +47,18 @@ public class AlexnosederTotemShield {
     }
 
     public static void block(ServerWorld world, Entity alex, ProjectileEntity projectile) {
+        block(world, alex, projectile.getPos(), projectile.getVelocity());
+    }
+
+    // Also for things that aren't projectile entities (the Illusioner's icicles): where it met them and how it was moving.
+    public static void block(ServerWorld world, Entity alex, Vec3d at, Vec3d velocity) {
         Vec3d centre = alex.getBoundingBox().getCenter();
-        Vec3d towards = projectile.getPos().subtract(centre).multiply(1, 0, 1);
+        Vec3d towards = at.subtract(centre).multiply(1, 0, 1);
         if (towards.lengthSquared() < 1.0E-4) {
-            towards = projectile.getVelocity().multiply(-1, 0, -1);
+            towards = velocity.multiply(-1, 0, -1);
         }
         towards = towards.lengthSquared() < 1.0E-4 ? new Vec3d(0, 0, 1) : towards.normalize();
-        double y = MathHelper.clamp(projectile.getY(), alex.getY() + 0.4, alex.getBoundingBox().maxY - 0.3);
+        double y = MathHelper.clamp(at.y, alex.getY() + 0.4, alex.getBoundingBox().maxY - 0.3);
         Vec3d pos = new Vec3d(centre.x, y, centre.z).add(towards.multiply(alex.getWidth() / 2 + GAP));
 
         Shield shield = SHIELDS.get(alex.getUuid());

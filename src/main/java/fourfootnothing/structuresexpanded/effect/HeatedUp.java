@@ -47,6 +47,7 @@ public class HeatedUp {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(HeatedUp::tick);
+        CoppercaDisplays.registerTag("heated_footprint"); // burnt footprints (removed Nov 7) still in a world: swept
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> removeLight(handler.getPlayer().getUuid()));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> LIGHTS.keySet().stream().toList().forEach(HeatedUp::removeLight));
     }
@@ -55,7 +56,6 @@ public class HeatedUp {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (!player.isAlive() || player.isSpectator() || !player.hasStatusEffect(ModEffects.HEATED_UP)) {
                 removeLight(player.getUuid());
-                HeatedFootprints.forget(player.getUuid());
                 continue;
             }
             ServerWorld world = player.getWorld();
@@ -67,11 +67,8 @@ public class HeatedUp {
             if (player.isGliding()) {
                 fireTrail(world, player);
                 ScoutParties.grant(player, "potion/the_phoenix", "flew");
-            } else {
-                HeatedFootprints.step(world, player);
-                if (server.getTicks() % FLAME_INTERVAL == 0) {
-                    CoppercaDisplays.particle(world, ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getHeight() + 0.15, player.getZ(), 1, 0.04, 0.02, 0.04, 0.005);
-                }
+            } else if (server.getTicks() % FLAME_INTERVAL == 0) {
+                CoppercaDisplays.particle(world, ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getHeight() + 0.15, player.getZ(), 1, 0.04, 0.02, 0.04, 0.005);
             }
         }
         Iterator<Map.Entry<UUID, Light>> it = LIGHTS.entrySet().iterator();

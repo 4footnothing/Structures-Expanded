@@ -2,6 +2,11 @@
   "values": [
     "minecraft:snow",
     "minecraft:snow_block",
-    "minecraft:powder_snow"
+    "minecraft:powder_snow",
+    "#minecraft:ice",
+    "structuresexpanded:arena_ice",
+    "structuresexpanded:arena_packed_ice",
+    "structuresexpanded:arena_blue_ice",
+    "structuresexpanded:arena_snow"
   ]
 }

@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,7 +31,7 @@ final class IllusionerHandWall {
                 for (int dy = 0; dy <= HEIGHT; dy++) {
                     boolean wall = distance >= INNER && distance <= OUTER && dy < HEIGHT, roof = distance <= OUTER && dy == HEIGHT;
                     BlockPos pos = base.add(dx, dy, dz);
-                    if ((wall || roof) && world.getBlockState(pos).isAir() && world.getEntitiesByClass(PlayerEntity.class, new Box(pos), player -> true).isEmpty()) {
+                    if ((wall || roof) && PupilArena.isClear(world.getBlockState(pos)) && world.getEntitiesByClass(PlayerEntity.class, new Box(pos), player -> true).isEmpty()) {
                         world.setBlockState(pos, Blocks.BARRIER.getDefaultState(), FLAGS);
                         placed.add(pos);
                     }

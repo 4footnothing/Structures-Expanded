@@ -69,6 +69,7 @@
 		"world.IceSpikeFeatureMixin",
 		"world.DiskFeatureMixin",
 		"world.SpringFeatureMixin",
+		"world.StructurePlacementCalculatorMixin",
 		"entity.VillagerEntityMixin",
 		"world.WorldMixin",
 		"entity.ZombieEntityMixin"
