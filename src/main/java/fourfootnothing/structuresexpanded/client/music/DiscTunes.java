@@ -34,7 +34,6 @@ public class DiscTunes {
     private static final String ICE_TWINKLE = "20 . . 23 . . 22 . . 20 . . 15 . . .|. . . . 18 . . . 20 . . . . . . .";
     private static final String ICE_STOMP = "8 . . . 8 . . . . . . . 8 . 8 .|8 . . . 8 . . . . . . . 8 . 8 8";
     private static final String ICE_CLAP = ". . . . . . . . x . . . . . . x|. . . . . . . . x . . . . . x x";
-    private static final String ICE_EIGHTHS = ". x . x . x . x . x . x . x . x";
     private static final String BOOM = "8 . . . . . . . . . . . . . . .";
 
     private static final NoteTune THICK_ICE = of(3, ICE_ROOTS,
@@ -43,7 +42,6 @@ public class DiscTunes {
                     ICE_STOMP, BOOM, ICE_STOMP, rep(BOOM, 2) + "|8 . . . . . . . 8 . . . . . . .|" + BOOM)),
             part(SNARE, 0.65F, ice(EMPTY, ". . . . . . . . x . . . . . . .", rep(EMPTY, 2) + "|. . . . x . . . . . . . x . . .|x . x . x . x . x x x x x x x x",
                     ICE_CLAP, EMPTY, ICE_CLAP, EMPTY)),
-            part(HAT, 0.35F, ice(EMPTY, ". . x . . . x . . . x . . . x .", rep(EMPTY, 2) + "|" + rep(ICE_EIGHTHS, 2), ICE_EIGHTHS, EMPTY, ICE_EIGHTHS, EMPTY)),
             part(BASS, 0.9F, ice(rep(EMPTY, 2) + "|r . . . . . . . . . . . . . . .", "r . . . . . r . r . . . f . . .", "r . r . r . r . r . r . r . r .",
                     "r . . . r . . . r . . . f . r .", "r . . . . . . . . . . . . . . .", "r . . . r . . . r . . . f . r .", "r . . . . . . . . . . . . . . .")),
             part(DRONE, 0.5F, "r . . . . . . . . . . . . . . ."),
