@@ -8,8 +8,6 @@ import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -27,13 +25,13 @@ import java.util.List;
 // Every third platform's level has an ice line spinning round the pillar (IllusionerBlade, turns alternate). It stays up there raining
 // icicles (one at each player every 5 ticks for 10s, then one a second, landing within 2.5 of them) until a player climbs up and hits it;
 // then it slams pillar and platforms back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out. Anyone still up
-// high gets Slow Falling.
+// high falls (fall damage).
 final class IllusionerPillar {
 
     static final int FIRST = 480, EVERY = 600;
     private static final int RAISE = IllusionerDash.TICKS + 2, RISE_START = RAISE + 14, LAYER_TICKS = 2, HEIGHT = 20,
             RISE_END = RISE_START + HEIGHT * LAYER_TICKS, BARRAGE_END = RISE_END + 200, SETTLE = 10;
-    private static final int VOLLEY = 5, SLOW_VOLLEY = 20, PUSH_RADIUS = 3, THROW_RADIUS = 6, SLOW_FALL = 80;
+    private static final int VOLLEY = 5, SLOW_VOLLEY = 20, PUSH_RADIUS = 3, THROW_RADIUS = 6;
     private static final double SPREAD = 2.5;
     // Platforms: OUTER from the middle at the bottom to INNER at the top (last one level with the top, a jump from it), STEP apart centre to centre.
     private static final double OUTER = 14, INNER = 5, STEP = 5.5;
@@ -127,7 +125,6 @@ final class IllusionerPillar {
         pillar.slamAt = pillar.age;
         pillar.blades.forEach(blade -> IllusionerBlade.end(world, blade));
         pillar.blades.clear();
-        catchFallers(world, fight);
         CoppercaDisplays.playSound(world, IllusionerDash.middle(fight.arena).add(0, pillar.layers, 0), "minecraft:entity.illusioner.cast_spell", 4F, 0.5F);
     }
 
@@ -217,15 +214,6 @@ final class IllusionerPillar {
         }
     }
 
-    // Anyone still up on the pillar or its platforms floats down instead of falling.
-    private static void catchFallers(ServerWorld world, IllusionerBoss.Fight fight) {
-        for (ServerPlayerEntity player : IllusionerBoss.fighters(world, fight)) {
-            if (player.getY() > fight.arena.floorY + 3) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, SLOW_FALL, 0));
-            }
-        }
-    }
-
     // Takes the pillar out at once and gives it its AI back (end of the attack, a phase change, a reset).
     static void clear(ServerWorld world, IllusionerBoss.Fight fight) {
         Pillar pillar = fight.pillar;
@@ -234,9 +222,6 @@ final class IllusionerPillar {
         }
         fight.pillar = null;
         pillar.blades.forEach(blade -> IllusionerBlade.end(world, blade));
-        if (pillar.layers > 0) {
-            catchFallers(world, fight); // a phase change or reset with it still up
-        }
         pillar.placed.forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState(), FLAGS));
         if (world.getEntity(fight.id) instanceof MobEntity boss) {
             boss.setAiDisabled(false);
