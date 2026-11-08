@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1"
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1"
       },
       "when": {
         "facing": "north",
@@ -11,7 +11,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "y": 90
       },
       "when": {
@@ -21,7 +21,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "y": 180
       },
       "when": {
@@ -31,7 +31,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "y": 270
       },
       "when": {
@@ -41,7 +41,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2"
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2"
       },
       "when": {
         "facing": "north",
@@ -51,7 +51,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "y": 90
       },
       "when": {
@@ -62,7 +62,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "y": 180
       },
       "when": {
@@ -73,7 +73,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "y": 270
       },
       "when": {
@@ -84,7 +84,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3"
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3"
       },
       "when": {
         "facing": "north",
@@ -94,7 +94,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "y": 90
       },
       "when": {
@@ -105,7 +105,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "y": 180
       },
       "when": {
@@ -116,7 +116,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "y": 270
       },
       "when": {
@@ -127,7 +127,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4"
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4"
       },
       "when": {
         "facing": "north",
@@ -137,7 +137,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "y": 90
       },
       "when": {
@@ -148,7 +148,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "y": 180
       },
       "when": {
@@ -159,7 +159,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "y": 270
       },
       "when": {
@@ -170,7 +170,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "x": 90
       },
       "when": {
@@ -180,7 +180,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "x": 90,
         "y": 90
       },
@@ -191,7 +191,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "x": 90,
         "y": 180
       },
@@ -202,7 +202,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_1",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_1",
         "x": 90,
         "y": 270
       },
@@ -213,7 +213,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "x": 90
       },
       "when": {
@@ -224,7 +224,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "x": 90,
         "y": 90
       },
@@ -236,7 +236,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "x": 90,
         "y": 180
       },
@@ -248,7 +248,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_2",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_2",
         "x": 90,
         "y": 270
       },
@@ -260,7 +260,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "x": 90
       },
       "when": {
@@ -271,7 +271,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "x": 90,
         "y": 90
       },
@@ -283,7 +283,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "x": 90,
         "y": 180
       },
@@ -295,7 +295,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_3",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_3",
         "x": 90,
         "y": 270
       },
@@ -307,7 +307,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "x": 90
       },
       "when": {
@@ -318,7 +318,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "x": 90,
         "y": 90
       },
@@ -330,7 +330,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "x": 90,
         "y": 180
       },
@@ -342,7 +342,7 @@
     },
     {
       "apply": {
-        "model": "structuresexpanded:block/anthracophyllum_4",
+        "model": "structuresexpanded:block/anthracophyllum_yellow_4",
         "x": 90,
         "y": 270
       },

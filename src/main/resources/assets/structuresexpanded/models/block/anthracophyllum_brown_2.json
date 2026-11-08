@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "#cap",
-    "cap": "structuresexpanded:block/anthracophyllum",
+    "cap": "structuresexpanded:block/anthracophyllum_brown",
     "stem": "structuresexpanded:block/anthracophyllum_stem"
   },
   "elements": [

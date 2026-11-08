@@ -8,6 +8,9 @@
     },
     "variant=3": {
       "model": "structuresexpanded:block/mycena_blue_3"
+    },
+    "variant=4": {
+      "model": "structuresexpanded:block/mycena_blue_4"
     }
   }
 }

@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "structuresexpanded:anthracophyllum",
+          "name": "structuresexpanded:anthracophyllum_brown",
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -16,7 +16,7 @@
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
-                  "block": "structuresexpanded:anthracophyllum",
+                  "block": "structuresexpanded:anthracophyllum_brown",
                   "properties": {
                     "flower_amount": "1"
                   }
@@ -30,7 +30,7 @@
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
-                  "block": "structuresexpanded:anthracophyllum",
+                  "block": "structuresexpanded:anthracophyllum_brown",
                   "properties": {
                     "flower_amount": "2"
                   }
@@ -44,7 +44,7 @@
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
-                  "block": "structuresexpanded:anthracophyllum",
+                  "block": "structuresexpanded:anthracophyllum_brown",
                   "properties": {
                     "flower_amount": "3"
                   }
@@ -58,7 +58,7 @@
               "conditions": [
                 {
                   "condition": "minecraft:block_state_property",
-                  "block": "structuresexpanded:anthracophyllum",
+                  "block": "structuresexpanded:anthracophyllum_brown",
                   "properties": {
                     "flower_amount": "4"
                   }
@@ -73,5 +73,5 @@
       ]
     }
   ],
-  "random_sequence": "structuresexpanded:blocks/anthracophyllum"
+  "random_sequence": "structuresexpanded:blocks/anthracophyllum_brown"
 }

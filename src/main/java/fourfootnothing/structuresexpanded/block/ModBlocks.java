@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.BushBlock;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.FlowerPotBlock;
@@ -112,8 +113,9 @@ public class ModBlocks {
     // Vanilla leaves -> their sparse block.
     public static final Map<Block, Block> SPARSE_LEAVES = Stream.of(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.CHERRY_LEAVES,
             Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
-    public static final Block ANTHRACOPHYLLUM = registerPlant("anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
-    // Cave mycena, one a block, off-centre like flowers: blue in three looks with glowing caps (light 4-6), brown.
+    public static final Block ANTHRACOPHYLLUM_BROWN = registerPlant("anthracophyllum_brown", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
+    public static final Block ANTHRACOPHYLLUM_YELLOW = registerPlant("anthracophyllum_yellow", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.YELLOW).sounds(BlockSoundGroup.FUNGUS));
+    // Cave mycena, one a block, off-centre like flowers: blue in four looks with glowing caps (light 4-7), brown.
     public static final Block MYCENA_BLUE = registerPlant("mycena_blue", MycenaBlueBlock::new, plantSettings().mapColor(MapColor.BLUE).sounds(BlockSoundGroup.FUNGUS)
             .offset(AbstractBlock.OffsetType.XZ).luminance(state -> 3 + state.get(MycenaBlueBlock.VARIANT)));
     public static final Block MYCENA_BROWN = registerPlant("mycena_brown", MycenaBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS)
@@ -121,6 +123,8 @@ public class ModBlocks {
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
+    // Savanna bush, like the vanilla bush (grass-tinted, shears or silk touch).
+    public static final Block BALL_BUSH = registerPlant("ball_bush", BushBlock::new, AbstractBlock.Settings.copy(Blocks.BUSH));
     // Boss arena ice and snow that let light through (ArenaIceBlock); no items, they drop nothing.
     public static final Block ARENA_PACKED_ICE = registerBlock("arena_packed_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.PACKED_ICE).dropsNothing());
     public static final Block ARENA_BLUE_ICE = registerBlock("arena_blue_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.BLUE_ICE).dropsNothing());
@@ -158,7 +162,12 @@ public class ModBlocks {
             CompostingChanceRegistry.INSTANCE.add(leaves, 0.3F);
             FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60); // like leaves
         }
-        CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM, 0.65F);
+        Registries.BLOCK.addAlias(Identifier.of("structuresexpanded", "anthracophyllum"), Registries.BLOCK.getId(ANTHRACOPHYLLUM_BROWN)); // renamed Nov 8: old worlds keep theirs
+        Registries.ITEM.addAlias(Identifier.of("structuresexpanded", "anthracophyllum"), Registries.BLOCK.getId(ANTHRACOPHYLLUM_BROWN));
+        CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM_BROWN, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM_YELLOW, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(BALL_BUSH, 0.3F);
+        FlammableBlockRegistry.getDefaultInstance().add(BALL_BUSH, 60, 100);
         CompostingChanceRegistry.INSTANCE.add(MYCENA_BLUE, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MYCENA_BROWN, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MOSS_VINES, 0.3F);
@@ -172,13 +181,13 @@ public class ModBlocks {
             entries.addAfter(Items.POPPY, WARATAH);
             entries.addAfter(Items.TALL_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
             entries.addAfter(Items.LARGE_FERN, DICKSONIA);
-            entries.addAfter(Items.BUSH, LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK);
+            entries.addAfter(Items.BUSH, BALL_BUSH, LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK);
             entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);
             entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, LYCORIS);
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));
-            entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM, MYCENA_BLUE, MYCENA_BROWN);
+            entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM_BROWN, ANTHRACOPHYLLUM_YELLOW, MYCENA_BLUE, MYCENA_BROWN);
             entries.addAfter(Items.GLOW_LICHEN, MOSS_VINES);
         });
     }

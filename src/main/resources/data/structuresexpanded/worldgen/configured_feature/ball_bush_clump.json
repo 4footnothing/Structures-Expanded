@@ -1,0 +1,18 @@
+{
+  "type": "structuresexpanded:plant_clump",
+  "config": {
+    "plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "structuresexpanded:ball_bush"
+      }
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 7
+    },
+    "radius": 2,
+    "placement": "land"
+  }
+}

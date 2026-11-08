@@ -8,6 +8,8 @@ import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -21,25 +23,48 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Phase 2, every 30s (first 24s in, between the ice line's turns): it dashes to the middle, raises its arms, and a 3x3 pillar of ice rises
-// under it, a layer every 2 ticks, 20 high. Up there for 10s it rains icicles down on everyone (one at each player every 5 ticks,
-// landing within 2.5 of them), then slams the pillar back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out.
+// under it, a layer every 2 ticks, 20 high, each layer with a round ice platform floating beside it: a spiral in round the arena up to the top.
+// Every third platform's level has an ice line spinning round the pillar (IllusionerBlade, turns alternate). It stays up there raining
+// icicles (one at each player every 5 ticks for 10s, then one a second, landing within 2.5 of them) until a player climbs up and hits it;
+// then it slams pillar and platforms back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out. Anyone still up
+// high gets Slow Falling.
 final class IllusionerPillar {
 
     static final int FIRST = 480, EVERY = 600;
     private static final int RAISE = IllusionerDash.TICKS + 2, RISE_START = RAISE + 14, LAYER_TICKS = 2, HEIGHT = 20,
-            RISE_END = RISE_START + HEIGHT * LAYER_TICKS, BARRAGE_END = RISE_END + 200, SLAM_END = BARRAGE_END + HEIGHT / 2, DONE = SLAM_END + 10;
-    private static final int VOLLEY = 5, PUSH_RADIUS = 3, THROW_RADIUS = 6;
+            RISE_END = RISE_START + HEIGHT * LAYER_TICKS, BARRAGE_END = RISE_END + 200, SETTLE = 10;
+    private static final int VOLLEY = 5, SLOW_VOLLEY = 20, PUSH_RADIUS = 3, THROW_RADIUS = 6, SLOW_FALL = 80;
     private static final double SPREAD = 2.5;
+    // Platforms: OUTER from the middle at the bottom to INNER at the top (last one level with the top, a jump from it), STEP apart centre to centre.
+    private static final double OUTER = 14, INNER = 5, STEP = 5.5;
+    private static final int DISC = 4, BLADE_EVERY = 3, BLADE_TURN = 100; // platform radius squared; a blade every 3rd level, 5s a turn
+    private static final double BLADE_REACH = 2.5; // past the platform's centre
+    private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
     private static final BlockState PACKED = ArenaIceBlock.of(Blocks.PACKED_ICE.getDefaultState()), BLUE = ArenaIceBlock.of(Blocks.BLUE_ICE.getDefaultState());
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState());
 
     static final class Pillar {
-        final List<BlockPos> placed = new ArrayList<>(); // only blocks it put in air, taken out again
-        int age, layers;
+        final List<BlockPos> placed = new ArrayList<>(); // only blocks it put in air (pillar and platforms), taken out again
+        final List<IllusionerBlade.Blade> blades = new ArrayList<>();
+        final double[] angles = new double[HEIGHT]; // platform i's direction from the middle
+        int age, layers, slamAt = -1, doneAt = -1;
+
+        Pillar(Random random) {
+            double angle = random.nextDouble() * Math.PI * 2, way = random.nextBoolean() ? 1 : -1;
+            for (int i = 0; i < HEIGHT; i++) {
+                angles[i] = angle;
+                angle += way * STEP / radius(i);
+            }
+        }
+    }
+
+    // Platform i's distance from the middle.
+    private static double radius(int i) {
+        return OUTER + (INNER - OUTER) * i / (HEIGHT - 1);
     }
 
     static void start(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
-        fight.pillar = new Pillar();
+        fight.pillar = new Pillar(world.getRandom());
         boss.setAiDisabled(true);
         boss.getNavigation().stop();
         IllusionerDash.start(world, boss, fight, IllusionerDash.middle(fight.arena));
@@ -63,11 +88,19 @@ final class IllusionerPillar {
         if (age == RISE_START) {
             pushOff(world, fight, base, PUSH_RADIUS, 0.9, 0.35); // anyone who walked back on isn't built into it
         }
-        if (age < RISE_START) { // frost gathering under it
+        if (pillar.slamAt >= 0) {
+            for (int i = 0; i < 2 && pillar.layers > 0; i++) {
+                unlayer(world, pillar, arena, --pillar.layers);
+            }
+            if (pillar.layers == 0 && pillar.doneAt < 0) {
+                slam(world, fight, base);
+                pillar.doneAt = age + SETTLE;
+            }
+        } else if (age < RISE_START) { // frost gathering under it
             CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, base.x, base.y + 0.2, base.z, 8, 1.4, 0.1, 1.4, 0.02);
         } else if (age <= RISE_END) {
             if ((age - RISE_START) % LAYER_TICKS == 0 && pillar.layers < HEIGHT) {
-                layer(world, pillar, arena, pillar.layers++);
+                layer(world, boss, pillar, arena, pillar.layers++);
                 if (pillar.layers % 3 == 0) {
                     CoppercaDisplays.playSound(world, base.add(0, pillar.layers, 0), "minecraft:block.glass.place", 3F, 0.5F + pillar.layers * 0.04F);
                 }
@@ -76,22 +109,26 @@ final class IllusionerPillar {
             if (age % 10 == 0) {
                 CoppercaGuards.shake(world, base, 8, 0.25F);
             }
-        } else if (age <= BARRAGE_END) {
-            if (age % VOLLEY == 0) {
-                barrage(world, boss, fight);
-            }
-        } else if (age <= SLAM_END) {
-            for (int i = 0; i < 2 && pillar.layers > 0; i++) {
-                unlayer(world, pillar, arena, --pillar.layers);
-            }
-            if (age == SLAM_END) {
-                slam(world, fight, base);
-            }
+        } else if (age % (age <= BARRAGE_END ? VOLLEY : SLOW_VOLLEY) == 0) { // up there until a player hits it
+            barrage(world, boss, fight);
         }
         stand(boss, base.add(0, pillar.layers, 0));
-        if (age >= DONE) {
+        if (pillar.doneAt >= 0 && age >= pillar.doneAt) {
             clear(world, fight);
         }
+    }
+
+    // A player's hit while it's on top (IllusionerBoss, after damage): the blades shatter and the slam starts.
+    static void struck(ServerWorld world, IllusionerBoss.Fight fight) {
+        Pillar pillar = fight.pillar;
+        if (pillar.slamAt >= 0 || pillar.age <= RISE_END) {
+            return;
+        }
+        pillar.slamAt = pillar.age;
+        pillar.blades.forEach(blade -> IllusionerBlade.end(world, blade));
+        pillar.blades.clear();
+        catchFallers(world, fight);
+        CoppercaDisplays.playSound(world, IllusionerDash.middle(fight.arena).add(0, pillar.layers, 0), "minecraft:entity.illusioner.cast_spell", 4F, 0.5F);
     }
 
     // On top of the pillar, facing its target.
@@ -114,16 +151,33 @@ final class IllusionerPillar {
         }
     }
 
-    private static void layer(ServerWorld world, Pillar pillar, PupilArena arena, int layer) {
+    // Pillar layer 'layer', its platform, and on every third level a blade spinning round at the platform's top.
+    private static void layer(ServerWorld world, MobEntity boss, Pillar pillar, PupilArena arena, int layer) {
         BlockPos middle = BlockPos.ofFloored(arena.centre.x, arena.floorY + 1 + layer, arena.centre.z);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                BlockPos pos = middle.add(dx, 0, dz);
-                if (PupilArena.isClear(world.getBlockState(pos))) {
-                    world.setBlockState(pos, (dx == 0) != (dz == 0) || layer % 5 == 4 ? BLUE : PACKED, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-                    pillar.placed.add(pos);
+                place(world, pillar, middle.add(dx, 0, dz), (dx == 0) != (dz == 0) || layer % 5 == 4 ? BLUE : PACKED);
+            }
+        }
+        double r = radius(layer), angle = pillar.angles[layer];
+        BlockPos platform = BlockPos.ofFloored(arena.centre.x + Math.cos(angle) * r, middle.getY(), arena.centre.z + Math.sin(angle) * r);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (dx * dx + dz * dz <= DISC) {
+                    place(world, pillar, platform.add(dx, 0, dz), dx * dx + dz * dz >= 2 ? BLUE : PACKED);
                 }
             }
+        }
+        if (layer % BLADE_EVERY == BLADE_EVERY - 1) {
+            Vec3d centre = arena.surface(arena.centre.x, arena.centre.z).add(0, layer + 1, 0);
+            pillar.blades.add(IllusionerBlade.start(world, boss, centre, r + BLADE_REACH, (layer / BLADE_EVERY % 2 == 0 ? 1 : -1) * BLADE_TURN));
+        }
+    }
+
+    private static void place(ServerWorld world, Pillar pillar, BlockPos pos, BlockState state) {
+        if (PupilArena.isClear(world.getBlockState(pos))) {
+            world.setBlockState(pos, state, FLAGS);
+            pillar.placed.add(pos);
         }
     }
 
@@ -133,10 +187,10 @@ final class IllusionerPillar {
             if (pos.getY() != y) {
                 return false;
             }
-            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), FLAGS);
+            CoppercaDisplays.particle(world, BITS, pos.getX() + 0.5, y + 0.5, pos.getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.2);
             return true;
         });
-        CoppercaDisplays.particle(world, BITS, arena.centre.x, y + 0.5, arena.centre.z, 10, 1.2, 0.3, 1.2, 0.2);
     }
 
     private static void slam(ServerWorld world, IllusionerBoss.Fight fight, Vec3d base) {
@@ -163,6 +217,15 @@ final class IllusionerPillar {
         }
     }
 
+    // Anyone still up on the pillar or its platforms floats down instead of falling.
+    private static void catchFallers(ServerWorld world, IllusionerBoss.Fight fight) {
+        for (ServerPlayerEntity player : IllusionerBoss.fighters(world, fight)) {
+            if (player.getY() > fight.arena.floorY + 3) {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, SLOW_FALL, 0));
+            }
+        }
+    }
+
     // Takes the pillar out at once and gives it its AI back (end of the attack, a phase change, a reset).
     static void clear(ServerWorld world, IllusionerBoss.Fight fight) {
         Pillar pillar = fight.pillar;
@@ -170,7 +233,11 @@ final class IllusionerPillar {
             return;
         }
         fight.pillar = null;
-        pillar.placed.forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE));
+        pillar.blades.forEach(blade -> IllusionerBlade.end(world, blade));
+        if (pillar.layers > 0) {
+            catchFallers(world, fight); // a phase change or reset with it still up
+        }
+        pillar.placed.forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState(), FLAGS));
         if (world.getEntity(fight.id) instanceof MobEntity boss) {
             boss.setAiDisabled(false);
             if (boss.getY() > fight.arena.floorY + 1.5) {

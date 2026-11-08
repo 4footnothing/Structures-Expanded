@@ -185,6 +185,9 @@ public class IllusionerBoss {
             if (fight != null && fight.phase == Phase.FIVE && fight.arms != null && damage > 0 && entity.isAlive()) {
                 IllusionerArms.struck(fight.world, fight, (MobEntity) entity); // it moves on to another arm
             }
+            if (fight != null && fight.pillar != null && damage > 0 && entity.isAlive()) {
+                IllusionerPillar.struck(fight.world, fight); // reached on top: down it comes
+            }
         });
     }
 
@@ -668,7 +671,7 @@ public class IllusionerBoss {
         if (IllusionerSwirls.schedule(world, fight)) {
             cast(boss, fight, CAST_TICKS);
         }
-        if (phase.number <= 2 && --fight.spikes <= 0) {
+        if (phase.number <= 2 && fight.pillar == null && --fight.spikes <= 0) { // none while its pillar's platforms are up
             PupilWaterPillars.start(world, boss, arena, SPIKE_COUNT, List.of(arena.centre, boss.getPos()), SPIKE_KEEP_OUT);
             cast(boss, fight, CAST_TICKS);
             fight.spikes = SPIKES;

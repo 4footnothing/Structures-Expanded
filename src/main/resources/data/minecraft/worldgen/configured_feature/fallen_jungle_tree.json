@@ -38,7 +38,7 @@
                 "entries": [
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "1"
@@ -48,7 +48,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "2"
@@ -58,7 +68,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "3"
@@ -68,7 +88,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "4"
@@ -78,7 +108,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "1"
@@ -88,7 +128,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "2"
@@ -98,7 +148,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "3"
@@ -108,7 +168,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "4"
@@ -118,7 +188,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "1"
@@ -128,7 +208,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "2"
@@ -138,7 +228,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "3"
@@ -148,7 +248,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "4"
@@ -158,7 +268,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "1"
@@ -168,7 +288,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "2"
@@ -178,7 +308,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "3"
@@ -188,7 +328,27 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "4"
@@ -213,7 +373,7 @@
                 "entries": [
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "1"
@@ -223,7 +383,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "2"
@@ -233,7 +403,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "3"
@@ -243,7 +423,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "north",
                         "flower_amount": "4"
@@ -253,7 +443,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "north",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "1"
@@ -263,7 +463,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "2"
@@ -273,7 +483,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "3"
@@ -283,7 +503,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "east",
                         "flower_amount": "4"
@@ -293,7 +523,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "east",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "1"
@@ -303,7 +543,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "2"
@@ -313,7 +563,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "3"
@@ -323,7 +583,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "south",
                         "flower_amount": "4"
@@ -333,7 +603,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "south",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "1"
@@ -343,7 +623,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "1"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "2"
@@ -353,7 +643,17 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "2"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "3"
@@ -363,7 +663,27 @@
                   },
                   {
                     "data": {
-                      "Name": "structuresexpanded:anthracophyllum",
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "3"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_brown",
+                      "Properties": {
+                        "facing": "west",
+                        "flower_amount": "4"
+                      }
+                    },
+                    "weight": 1
+                  },
+                  {
+                    "data": {
+                      "Name": "structuresexpanded:anthracophyllum_yellow",
                       "Properties": {
                         "facing": "west",
                         "flower_amount": "4"

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "structuresexpanded:block/anthracophyllum"
+    "layer0": "structuresexpanded:block/anthracophyllum_brown"
   }
 }

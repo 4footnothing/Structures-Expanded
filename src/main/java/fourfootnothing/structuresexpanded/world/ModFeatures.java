@@ -104,6 +104,7 @@ public class ModFeatures {
         add("beetroot_patch", TAIGAS);
         add("sweet_berry_patch", TAIGAS);
         add("wheat_patch", SAVANNAS);
+        add("ball_bush_clump", List.of(BiomeKeys.SAVANNA)); // groups of 2-7, savanna only
     }
 
     private static void add(String name, List<RegistryKey<Biome>> biomes) {

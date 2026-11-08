@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "suspicious_stew",
+  "ingredients": [
+    "minecraft:bowl",
+    "structuresexpanded:mycena_blue",
+    "structuresexpanded:mycena_brown"
+  ],
+  "result": {
+    "id": "minecraft:suspicious_stew",
+    "count": 1,
+    "components": {
+      "minecraft:suspicious_stew_effects": [
+        {
+          "id": "minecraft:glowing",
+          "duration": 2400
+        },
+        {
+          "id": "minecraft:poison",
+          "duration": 200
+        }
+      ]
+    }
+  }
+}
