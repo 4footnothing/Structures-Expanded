@@ -363,6 +363,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "pink_dye_from_leptospermum_pink", null), recipe(registries, "pink_dye_from_bougainvillea", null),
                         recipe(registries, "white_dye_from_leptospermum_white", null),
                         recipe(registries, "white_dye_from_water_lily", null), recipe(registries, "brown_dye_from_ficinia", null), recipe(registries, "brown_dye_from_mycena_brown", null),
+                        noted(recipe(registries, "suspicious_stew_from_mycena", null), "Glowing for 2 minutes and Poison for 10 seconds."),
                         recipe(registries, "purple_dye_from_eichhornia", null)), sparseLeaves(registries)).toList()),
                 new Kind("Guide Books", List.of(
                         recipe(registries, "book_of_illagers", "faction/factions"), recipe(registries, "book_of_utility", null),
@@ -371,10 +372,11 @@ public class UtilityBookScreen extends GuideBookScreen {
 
     // One page per kind of sparse leaves, in id order.
     private static Stream<Page> sparseLeaves(RegistryWrapper.WrapperLookup registries) {
-        return ModBlocks.SPARSE_LEAVES.values().stream().map(block -> Registries.BLOCK.getId(block).getPath()).sorted().map(id -> {
-            Page page = recipe(registries, id, null);
-            return new Page(page.title(), page.grid(), page.result(), page.steps(), SPARSE_NOTE, page.advancements());
-        });
+        return ModBlocks.SPARSE_LEAVES.values().stream().map(block -> Registries.BLOCK.getId(block).getPath()).sorted().map(id -> noted(recipe(registries, id, null), SPARSE_NOTE));
+    }
+
+    private static Page noted(Page page, String note) {
+        return new Page(page.title(), page.grid(), page.result(), page.steps(), note, page.advancements());
     }
 
     // A book's higher levels: two equal books make the next level on an anvil (each once its advancement is done, if 'advancements'

@@ -25,7 +25,7 @@ import java.util.UUID;
 
 // Phase 2, every 30s: a line of ice blocks (blue ice and packed ice by turns) grows out of the arena's middle to its edge one block at a
 // time (a pale ring marks its reach), then spins twice round the arena clockwise (seen from above), 6s a turn. One block high: jump it.
-// Anyone it catches takes exactly 3 hearts (through armour), once a turn; no freeze.
+// Anyone it catches takes exactly 3 hearts (through armour), once a turn; no freeze. The phase 2 pillar spins shorter ones round it at its levels until it slams.
 final class IllusionerBlade {
 
     private static final int FORM = 30, TURN = 120, TURNS = 2, SWEEP = TURN * TURNS, GROW = 3;
@@ -34,17 +34,20 @@ final class IllusionerBlade {
     private static final BlockState[] STATES = {Blocks.BLUE_ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState()};
     private static final DustParticleEffect WARN = CoppercaDisplays.dust(0xBFEFFF, 1.2F);
 
-    private static final class Blade {
+    static final class Blade {
         final ServerWorld world;
         final UUID owner;
         final Vec3d centre;
         final double length, start;
+        final int period, life; // ticks a turn (negative: anticlockwise), age it shatters at (MAX_VALUE: when ended)
         final List<UUID> blocks = new ArrayList<>(); // block i covers i to i + 1 out from the middle
         final Set<UUID> hit = new HashSet<>();
         double angle; // atan2(dz, dx): growing = clockwise from above
         int age, turn;
 
-        Blade(ServerWorld world, UUID owner, Vec3d centre, double length, double start) {
+        Blade(ServerWorld world, UUID owner, Vec3d centre, double length, double start, int period, int life) {
+            this.period = period;
+            this.life = life;
             this.world = world;
             this.owner = owner;
             this.centre = centre;
@@ -58,14 +61,30 @@ final class IllusionerBlade {
 
     static void start(ServerWorld world, LivingEntity boss, PupilArena arena) {
         Vec3d centre = arena.surface(arena.centre.x, arena.centre.z);
+        start(world, boss, centre, arena.radius - 1, TURN, FORM + SWEEP);
+        CoppercaDisplays.playSound(world, centre, "minecraft:item.trident.riptide_3", 4F, 0.6F);
+        CoppercaDisplays.playSound(world, centre, "minecraft:entity.illusioner.prepare_mirror", 4F, 0.7F);
+    }
+
+    // A line round 'centre' that spins until end() (the pillar's levels).
+    static Blade start(ServerWorld world, LivingEntity boss, Vec3d centre, double length, int period) {
+        return start(world, boss, centre, length, period, Integer.MAX_VALUE);
+    }
+
+    private static Blade start(ServerWorld world, LivingEntity boss, Vec3d centre, double length, int period, int life) {
         double start = world.getRandom().nextDouble() * Math.PI * 2;
-        Blade blade = new Blade(world, boss.getUuid(), centre, arena.radius - 1, start);
+        Blade blade = new Blade(world, boss.getUuid(), centre, length, start, period, life);
         for (int i = 0; i < (int) blade.length; i++) {
             blade.blocks.add(CoppercaDisplays.summonBlock(world, centre, STATES[i % 2], IllusionerBoss.FX_TAG, transform(i, start, 0.01F), 1));
         }
         BLADES.add(blade);
-        CoppercaDisplays.playSound(world, centre, "minecraft:item.trident.riptide_3", 4F, 0.6F);
-        CoppercaDisplays.playSound(world, centre, "minecraft:entity.illusioner.prepare_mirror", 4F, 0.7F);
+        return blade;
+    }
+
+    static void end(ServerWorld world, Blade blade) {
+        if (BLADES.remove(blade)) {
+            shatter(world, blade);
+        }
     }
 
     // Block i of the line turned to the angle (atan2 convention), scaled round its own middle (0 = not there yet).
@@ -96,14 +115,14 @@ final class IllusionerBlade {
                 }
                 return false;
             }
-            if (age >= FORM + SWEEP) {
+            if (age >= blade.life) {
                 shatter(world, blade);
                 return true;
             }
             double previous = blade.angle;
-            blade.angle = blade.start + 2 * Math.PI * (age - FORM) / TURN;
-            if ((age - FORM) / TURN != blade.turn) { // a new turn: it can catch everyone again
-                blade.turn = (age - FORM) / TURN;
+            blade.angle = blade.start + 2 * Math.PI * (age - FORM) / blade.period;
+            if ((age - FORM) / Math.abs(blade.period) != blade.turn) { // a new turn: it can catch everyone again
+                blade.turn = (age - FORM) / Math.abs(blade.period);
                 blade.hit.clear();
             }
             for (int i = 0; i < blade.blocks.size(); i++) {
@@ -124,7 +143,7 @@ final class IllusionerBlade {
                 }
                 double swept = MathHelper.wrapDegrees(Math.toDegrees(blade.angle - previous)), into = MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(dz, dx) - previous));
                 double margin = Math.toDegrees(0.8 / Math.max(1, Math.hypot(dx, dz))); // the block's half width and a bit either side
-                if (into >= -margin && into <= swept + margin) {
+                if (into >= Math.min(0, swept) - margin && into <= Math.max(0, swept) + margin) {
                     blade.hit.add(player.getUuid());
                     player.damage(world, IllusionerBoss.frost(world, "ice_blade"), DAMAGE);
                     CoppercaDisplays.playSound(world, player.getPos(), "minecraft:entity.player.hurt_freeze", 2F, 0.6F);

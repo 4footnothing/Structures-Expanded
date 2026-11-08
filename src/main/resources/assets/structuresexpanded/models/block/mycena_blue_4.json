@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/cross_glowing_overlay",
+  "textures": {
+    "cross": "structuresexpanded:block/mycena_blue_4",
+    "overlay": "structuresexpanded:block/mycena_blue_4_glow"
+  }
+}

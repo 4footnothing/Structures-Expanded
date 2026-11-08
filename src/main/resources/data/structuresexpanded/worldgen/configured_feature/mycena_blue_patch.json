@@ -30,6 +30,15 @@
             }
           },
           "weight": 1
+        },
+        {
+          "data": {
+            "Name": "structuresexpanded:mycena_blue",
+            "Properties": {
+              "variant": "4"
+            }
+          },
+          "weight": 1
         }
       ]
     },

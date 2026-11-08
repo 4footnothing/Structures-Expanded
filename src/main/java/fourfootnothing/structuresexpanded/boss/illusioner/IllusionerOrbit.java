@@ -26,6 +26,7 @@ final class IllusionerOrbit {
     private static final double RADIUS = 1.7, SPIN = 0.16, SPEED = 1.3, GRAVITY = 0.01;
     private static final float SIZE = 0.6F, DAMAGE = 5;
     private static final int SLOW_TICKS = 40;
+    private static final double KNOCKBACK = 0.5; // share of the hit's knockback kept
     private static final BlockState[] STATES = {Blocks.ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState(), Blocks.BLUE_ICE.getDefaultState()};
 
     static final class Orbit {
@@ -100,7 +101,9 @@ final class IllusionerOrbit {
         UUID owner = boss.getUuid();
         BossProjectiles.launch(world, cube, true, SIZE, 0.4F, from, BossProjectiles.aim(from, to, ticks, GRAVITY), GRAVITY,
                 (w, player, impact) -> {
+                    Vec3d before = player.getVelocity();
                     player.damage(w, IllusionerGiantCubes.source(w, owner), DAMAGE);
+                    player.setVelocity(before.add(player.getVelocity().subtract(before).multiply(KNOCKBACK)));
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, SLOW_TICKS, 1));
                 },
                 (w, impact) -> CoppercaDisplays.particle(w, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[1]), impact.x, impact.y, impact.z, 10, 0.2, 0.2, 0.2, 0.1));
