@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:trade/lancasters_trader",
+  "parent": "structuresexpanded:trade/lancasters_partner",
   "display": {
     "icon": {
       "id": "minecraft:lapis_block"

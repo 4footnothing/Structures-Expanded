@@ -22,7 +22,7 @@ import java.util.List;
 
 // Phase 2, every 30s (first 24s in, between the ice line's turns): it dashes to the middle, raises its arms, and a 3x3 pillar of ice rises
 // under it, a layer every 2 ticks, 20 high, each layer with a round ice platform floating beside it: a spiral in round the arena up to the top.
-// Every third platform's level has an ice line spinning round the pillar (IllusionerBlade, turns alternate). It stays up there raining
+// Four platforms' levels (2, 7, 12, 17) have an ice line spinning round the pillar (IllusionerBlade, turns alternate). It stays up there raining
 // icicles (one at each player every 5 ticks for 10s, then one a second, landing within 2.5 of them) until a player climbs up and hits it;
 // then it slams pillar and platforms back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out. Anyone still up
 // high falls (fall damage).
@@ -35,7 +35,7 @@ final class IllusionerPillar {
     private static final double SPREAD = 2.5;
     // Platforms: OUTER from the middle at the bottom to INNER at the top (last one level with the top, a jump from it), STEP apart centre to centre.
     private static final double OUTER = 14, INNER = 5, STEP = 5.5;
-    private static final int DISC = 4, BLADE_EVERY = 3, BLADE_TURN = 100; // platform radius squared; a blade every 3rd level, 5s a turn
+    private static final int DISC = 4, BLADE_EVERY = 5, BLADE_TURN = 100; // platform radius squared; a blade every 5th level from 2 (4 of them), 5s a turn
     private static final double BLADE_REACH = 2.5; // past the platform's centre
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
     private static final BlockState PACKED = ArenaIceBlock.of(Blocks.PACKED_ICE.getDefaultState()), BLUE = ArenaIceBlock.of(Blocks.BLUE_ICE.getDefaultState());
@@ -148,7 +148,7 @@ final class IllusionerPillar {
         }
     }
 
-    // Pillar layer 'layer', its platform, and on every third level a blade spinning round at the platform's top.
+    // Pillar layer 'layer', its platform, and on every fifth level a blade spinning round at the platform's top.
     private static void layer(ServerWorld world, MobEntity boss, Pillar pillar, PupilArena arena, int layer) {
         BlockPos middle = BlockPos.ofFloored(arena.centre.x, arena.floorY + 1 + layer, arena.centre.z);
         for (int dx = -1; dx <= 1; dx++) {
@@ -165,7 +165,7 @@ final class IllusionerPillar {
                 }
             }
         }
-        if (layer % BLADE_EVERY == BLADE_EVERY - 1) {
+        if (layer % BLADE_EVERY == 2) {
             Vec3d centre = arena.surface(arena.centre.x, arena.centre.z).add(0, layer + 1, 0);
             pillar.blades.add(IllusionerBlade.start(world, boss, centre, r + BLADE_REACH, (layer / BLADE_EVERY % 2 == 0 ? 1 : -1) * BLADE_TURN));
         }

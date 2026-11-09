@@ -5,7 +5,12 @@ import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
+import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
+import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederBoss;
+import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
+import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -37,7 +42,7 @@ import java.util.stream.Stream;
 // Debug mode's live numbers for ops: a bar on top with server tick time (last 5 s, the bar fills towards a full 50 ms tick) and the chunks
 // generated since debug went on; a second bar with the op's world: entities (and how many are mobs), our effect displays in use and
 // orphaned ones (a leak shows as a number that keeps climbing), loaded chunks; over the hotbar the structure of ours they're in, the
-// nearest bosses' phase, HP and state (fighting, AI off, target) and the damage they took (from 0 again in each other structure of ours).
+// nearest bosses' phase, HP, state (fighting, AI off, target), seconds to each of their next attacks, and the damage they took (from 0 again in each other structure of ours).
 public class DebugOverlay {
 
     private static final int INTERVAL = 10;
@@ -152,7 +157,37 @@ public class DebugOverlay {
         int phase = phase(boss);
         String state = boss instanceof MobEntity mob ? (StructureBosses.isEngaged(mob) ? " fighting" : "") + (mob.isAiDisabled() ? " AI off" : "")
                 + (mob.getTarget() == null ? "" : " -> " + mob.getTarget().getName().getString()) : "";
-        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP%s", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth(), state);
+        String timers = timers(boss);
+        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP%s%s", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth(), state,
+                timers.isEmpty() ? "" : " [" + timers + "]");
+    }
+
+    // Time to each of its next attacks.
+    private static String timers(LivingEntity boss) {
+        if (CoppercaOrbitEvents.isCopperca(boss)) {
+            return CoppercaOrbitEvents.timers(boss);
+        }
+        if (!(boss instanceof MobEntity mob)) {
+            return "";
+        }
+        StructureBosses.Spec spec = StructureBosses.spec(mob);
+        if (PupilBoss.isPupil(mob)) {
+            return PupilBoss.timers(mob);
+        }
+        if (IllusionerBoss.isIllusioner(mob)) {
+            return IllusionerBoss.timers(mob);
+        }
+        if (IllagossaBoss.isIllagossa(mob)) {
+            return IllagossaBoss.timers(mob);
+        }
+        if (WitheredBoss.isWithered(mob)) {
+            return WitheredBoss.timers(mob);
+        }
+        if (NetherCageBosses.isPiglin(spec)) {
+            return NetherCageBosses.timers(mob);
+        }
+        return spec == StructureBosses.GOLEM ? GolemBoss.timers(mob) : spec == StructureBosses.ALEXNOSEDER ? AlexnosederBoss.timers(mob)
+                : spec == StructureBosses.RAVERPHALAS ? RaverphalasRoar.timers(mob) : "";
     }
 
     // -1: no phases. 0: the Pupil / The Illusioner before its fight.

@@ -12,7 +12,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
+import fourfootnothing.structuresexpanded.mixin.entity.PersistentProjectileAccessor;
 import net.minecraft.entity.mob.EvokerEntity;
+import net.minecraft.entity.mob.StrayEntity;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.util.math.Box;
 import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
@@ -31,6 +35,7 @@ import net.minecraft.util.math.random.Random;
 final class IllusionerMinions {
 
     static final String TAG = "illusioner_minion";
+    private static final int STRAY_ARROW_TICKS = 60;
 
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
@@ -44,6 +49,13 @@ final class IllusionerMinions {
                 drops.removeIf(stack -> stack.isOf(Items.TOTEM_OF_UNDYING));
             }
         });
+    }
+
+    // Strays' arrows go 3s after landing, so they don't pile up on the arena.
+    static void clearStrayArrows(ServerWorld world, PupilArena arena) {
+        Box box = new Box(arena.centre.x - arena.radius, arena.floorY - 2, arena.centre.z - arena.radius, arena.centre.x + arena.radius, arena.floorY + 60, arena.centre.z + arena.radius);
+        world.getEntitiesByClass(PersistentProjectileEntity.class, box, arrow -> arrow.getOwner() instanceof StrayEntity
+                && ((PersistentProjectileAccessor) arrow).structuresexpanded$inGroundTime() >= STRAY_ARROW_TICKS).forEach(Entity::discard);
     }
 
     static String newGroup(ServerWorld world) {

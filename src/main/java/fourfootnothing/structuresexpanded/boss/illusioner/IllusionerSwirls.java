@@ -43,6 +43,10 @@ final class IllusionerSwirls {
 
     // Every tick of a fight's attacks: opens new swirls on its timer.
     // True if it opened some (the Illusioner casts with arms raised).
+    static int left(IllusionerBoss.Fight fight) {
+        return Math.floorMod(EVERY / 2 - fight.phaseAge % EVERY, EVERY);
+    }
+
     static boolean schedule(ServerWorld world, IllusionerBoss.Fight fight) {
         if (fight.phaseAge % EVERY != EVERY / 2) {
             return false;

@@ -7,6 +7,7 @@
 		"entity.AbstractSkeletonEntityMixin",
 		"entity.ArrowEntityMixin",
 		"entity.TntEntityAccessor",
+		"entity.PersistentProjectileAccessor",
 		"entity.EntityInvoker",
 		"screen.AdvancementDisplaysMixin",
 		"screen.AdvancementPositionerMixin",

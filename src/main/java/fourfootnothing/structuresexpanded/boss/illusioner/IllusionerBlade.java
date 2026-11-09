@@ -29,6 +29,7 @@ import java.util.UUID;
 final class IllusionerBlade {
 
     private static final int FORM = 30, TURN = 120, TURNS = 2, SWEEP = TURN * TURNS, GROW = 3;
+    private static final int SMOOTH = 3; // spin interpolated over 3 ticks (1 jittered), drawn SMOOTH - 1 ticks ahead so it lines up with the hit check
     private static final float HEIGHT = 1;
     private static final float DAMAGE = 6;
     private static final BlockState[] STATES = {Blocks.BLUE_ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState()};
@@ -125,8 +126,9 @@ final class IllusionerBlade {
                 blade.turn = (age - FORM) / Math.abs(blade.period);
                 blade.hit.clear();
             }
+            double drawn = blade.angle + 2 * Math.PI * (SMOOTH - 1) / blade.period;
             for (int i = 0; i < blade.blocks.size(); i++) {
-                CoppercaDisplays.animate(world, blade.blocks.get(i), transform(i, blade.angle, 1), 1);
+                CoppercaDisplays.animate(world, blade.blocks.get(i), transform(i, drawn, 1), SMOOTH);
             }
             for (int i = 0; i < 3; i++) { // frost off the top
                 double r = 1 + world.getRandom().nextDouble() * (blade.length - 1);

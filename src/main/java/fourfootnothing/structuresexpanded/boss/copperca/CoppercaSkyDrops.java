@@ -71,6 +71,10 @@ public class CoppercaSkyDrops {
     }
 
     // Every tick for a Copperca in phase 3/4 (phase 4: every 5s, 5x5 around the player).
+    static int left(LivingEntity copperca) {
+        return (CoppercaOrbitEvents.isPhaseFour(copperca) ? DROP_INTERVAL_PHASE_FOUR : DROP_INTERVAL) - timers.getOrDefault(copperca.getUuid(), 0);
+    }
+
     public static void tick(ServerWorld world, LivingEntity copperca) {
         boolean phaseFour = CoppercaOrbitEvents.isPhaseFour(copperca);
         int radius = phaseFour ? 2 : 1;

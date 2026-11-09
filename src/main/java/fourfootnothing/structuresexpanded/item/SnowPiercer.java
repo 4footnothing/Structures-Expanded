@@ -19,13 +19,13 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-// Snow Piercer (The Illusioner's bow, StructureBossDrops): whatever it hits (its arrows, or a swing with it) is frozen for 5s
+// Snow Piercer (The Illusioner's bow, StructureBossDrops): whatever it hits (its arrows, or a swing with it) is frozen for 1s
 // (Freeze: held in a block of ice, Frozen; any arrow's own effect too). Heated Up keeps it off; bosses are hit like by any bow.
 // It comes with Curse of Vanishing and can't take Infinity.
 public final class SnowPiercer {
 
     private static final String KEY = "structuresexpanded:snow_piercer"; // custom data marking the bow
-    private static final int FREEZE_TICKS = 100;
+    private static final int FREEZE_TICKS = 20;
 
     public static final String STACK = """
             {"id":"minecraft:bow","components":{"minecraft:custom_name":[{"text":"Snow Piercer","italic":false,"color":"aqua"}],\

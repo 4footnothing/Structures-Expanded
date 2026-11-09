@@ -46,6 +46,13 @@ public class CoppercaMinions {
     private static final Map<UUID, Summoner> summoners = new HashMap<>();
 
     // Every tick for a living Copperca.
+    static int left(LivingEntity copperca) { // waiting to summon (phase 1 and 4)
+        Summoner summoner = summoners.get(copperca.getUuid());
+        boolean phaseFour = CoppercaOrbitEvents.isPhaseFour(copperca);
+        return summoner == null || summoner.castAge >= 0 || !(CoppercaOrbitEvents.isPhaseOne(copperca) || phaseFour) ? -1
+                : (phaseFour ? SUMMON_INTERVAL_PHASE_FOUR : SUMMON_INTERVAL) - summoner.timer;
+    }
+
     public static void tick(ServerWorld world, LivingEntity copperca) {
         Summoner summoner = summoners.computeIfAbsent(copperca.getUuid(), id -> new Summoner());
         boolean phaseFour = CoppercaOrbitEvents.isPhaseFour(copperca);

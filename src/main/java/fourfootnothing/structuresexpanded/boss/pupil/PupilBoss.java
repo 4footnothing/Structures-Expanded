@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -115,6 +116,16 @@ public class PupilBoss {
     }
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    // Debug overlay: the running phase's attacks.
+    public static String timers(MobEntity pupil) {
+        Fight fight = FIGHTS.get(pupil.getUuid());
+        if (fight == null || fight.phase == Phase.INTRO) {
+            return "";
+        }
+        return fight.phase == Phase.ONE ? BossTimers.of("spikes", fight.pillars) : BossTimers.of("move", fight.move, "beam", fight.beam, "ice balls", fight.balls,
+                "wave", fight.wave, "banner", fight.banner, "hail", fight.rain, "snowballs", fight.snowballs);
+    }
     private static final Map<UUID, PupilArena> IDLE = new HashMap<>(); // waiting Pupils' arenas (for the trigger check)
 
     public static void register() {

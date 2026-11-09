@@ -59,7 +59,7 @@ final class IllusionerArms {
     private static final int HAIL_SPOTS = 34, HAIL_EVERY = 30, HAIL_SPOTS_FIVE = 12, GUARD_TICKS = 300, SHIELD_HITS = 3;
     private static final int THROW_EVERY = 160, THROW_AT = 80, CONJURE = 16, CARRY = 28, WIND = 8, RELEASE = 5, FOLLOW = 16;
     private static final double CUP_BACK = 3.2, CUP_SIDE = 1.1, CUP_HEIGHT = 2.9, CUP_CURL = 1, HITBOX = 9, HITBOX_HEIGHT = 7;
-    private static final int REAPPEAR = 4; // ticks hidden while it moves to another hand (the client's 3-tick glide is never seen)
+    private static final int REAPPEAR = 10; // ticks hidden while it moves to another hand: mob positions reach clients every 3 ticks, then glide 3 (4 showed it midway)
     private static final float SLAM_DAMAGE = 10;
     private static final int POP_RADIUS = 7;
     private static final String HITBOX_TAG = "illusioner_hand";
@@ -283,6 +283,11 @@ final class IllusionerArms {
             start(world, arm, Action.NONE);
         });
         guard(world, boss, fight, world.getRandom().nextInt(COUNT), false);
+    }
+
+    static int moveLeft(IllusionerBoss.Fight fight) {
+        Arms arms = fight.arms;
+        return arms == null || arms.guard < 0 ? -1 : Math.max(0, arms.moveAt - arms.age);
     }
 
     // Phase 5: the guard hand and its 15s, hands in the sky calling hail, others slamming.
