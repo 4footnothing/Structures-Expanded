@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/light_but_strong",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:cerami_upgrade_smithing_template"
+    },
+    "title": {
+      "text": "Lesson In Ceramics"
+    },
+    "description": {
+      "text": "Obtain a Cerami Upgrade smithing template"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "structuresexpanded:cerami_upgrade_smithing_template"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

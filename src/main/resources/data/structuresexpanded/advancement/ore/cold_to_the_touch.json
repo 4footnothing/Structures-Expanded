@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/ore_galore",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:iceolite"
+    },
+    "title": {
+      "text": "Cold To The Touch"
+    },
+    "description": {
+      "text": "Obtain iceolite"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "structuresexpanded:iceolite"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

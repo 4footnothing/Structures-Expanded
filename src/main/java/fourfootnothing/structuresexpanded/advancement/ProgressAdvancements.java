@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.block.Block;
+import fourfootnothing.structuresexpanded.block.ModBlocks;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -94,7 +95,7 @@ public class ProgressAdvancements {
             Map.entry("redstone", List.of(Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE)), Map.entry("lapis", List.of(Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE)),
             Map.entry("diamond", List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE)), Map.entry("emerald", List.of(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE)),
             Map.entry("nether_gold", List.of(Blocks.NETHER_GOLD_ORE)), Map.entry("quartz", List.of(Blocks.NETHER_QUARTZ_ORE)),
-            Map.entry("ancient_debris", List.of(Blocks.ANCIENT_DEBRIS)));
+            Map.entry("ancient_debris", List.of(Blocks.ANCIENT_DEBRIS)), Map.entry("iceolite", List.of(ModBlocks.ICEOLITE_ORE)), Map.entry("cerami", List.of(ModBlocks.CERAMI_ORE)));
 
     @Nullable
     public static Goal goal(Identifier advancement) {

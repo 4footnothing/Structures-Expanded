@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/time_for_a_cold_approach",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_chestplate"
+    },
+    "title": {
+      "text": "Thick Ice"
+    },
+    "description": {
+      "text": "Upgrade armour with an Iceolite Upgrade"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "upgraded": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:custom_data": "{\"structuresexpanded:iceolite_upgrade\":1b}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

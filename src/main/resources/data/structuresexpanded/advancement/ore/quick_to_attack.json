@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/lesson_in_ceramics",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": {
+      "text": "Quick To Attack"
+    },
+    "description": {
+      "text": "Upgrade a tool with a Cerami Upgrade"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "upgraded": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:custom_data": "{\"structuresexpanded:cerami_upgrade\":1b}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
