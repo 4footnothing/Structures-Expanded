@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/ore_galore",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:cerami"
+    },
+    "title": {
+      "text": "Light But Strong"
+    },
+    "description": {
+      "text": "Obtain cerami"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "structuresexpanded:cerami"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

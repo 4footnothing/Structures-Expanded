@@ -311,11 +311,11 @@ public class UtilityBookScreen extends GuideBookScreen {
         List<String> hasty = List.of("mining/drilling_machine", "mining/excavator", "mining/tunnel_borer");
         return List.of(
                 new Kind("Locator Books", List.of(
-                        recipe(registries, "copper_temple_locator", OUT_AND_ABOUT), recipe(registries, "witches_tree_locator", OUT_AND_ABOUT),
+                        recipe(registries, "copper_temple_locator", "monument/enter_copper_temple"), recipe(registries, "witches_tree_locator", OUT_AND_ABOUT),
                         recipe(registries, "husks_hold_locator", OUT_AND_ABOUT), recipe(registries, "villager_compound_locator", OUT_AND_ABOUT),
                         recipe(registries, "mushroom_house_locator", OUT_AND_ABOUT), recipe(registries, "nether_cage_locator", OUT_AND_ABOUT),
                         recipe(registries, "skeleton_skull_locator", OUT_AND_ABOUT), recipe(registries, "illager_camp_locator", "scout/defensive_win"),
-                        recipe(registries, "ice_spire_locator", "tower/class_dismissed"))),
+                        recipe(registries, "ice_spire_locator", "monument/enter_ice_spire"))),
                 new Kind("Enchanted Books", List.of(
                         recipe(registries, "logger_book", "collection/logger"),
                         levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4, logger),

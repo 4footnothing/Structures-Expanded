@@ -9,8 +9,10 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.Set;
 
-// Recipes that only work for players who unlocked them (CraftingScreenHandlerMixin); crafters never make them (CrafterBlockMixin).
-// Fertiliser book: Nature's Gift. Illager camp locator: Defensive Win (stopping Alexnoseder's revenge raid). Ice spire locator: Class Dismissed. Logger, Hasty and
+// Every recipe of ours only crafts for players who unlocked it (CraftingScreenHandlerMixin), like vanilla with limited crafting: an advancement
+// unlocks it (advancement/recipes/* on getting an ingredient, made by claude-notes/gen_recipe_unlocks_nov9.js, or a visible one's reward).
+// The LOCKED ones below are also never made by crafters (CrafterBlockMixin).
+// Fertiliser book: Nature's Gift. Illager camp locator: Defensive Win (stopping Alexnoseder's revenge raid). Ice spire locator: Cold Feet (finding one). Logger, Hasty and
 // Rocketry books, Boosted Carrot, Enderman Pearl, Insomniac, Enchanted Golden Apple: Logger, Miner, Mile High Club, Giddy Up, Teleporter, Late Nights, E-Gap.
 public class LockedRecipes {
 
@@ -27,7 +29,7 @@ public class LockedRecipes {
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("enchanted_golden_apple")));
 
     public static boolean mayCraft(ServerPlayerEntity player, RecipeEntry<?> recipe) {
-        return !isLocked(recipe) || player.getRecipeBook().isUnlocked(recipe.id());
+        return !recipe.id().getValue().getNamespace().equals(Structuresexpanded.MOD_ID) || player.getRecipeBook().isUnlocked(recipe.id());
     }
 
     public static boolean isLocked(RecipeEntry<?> recipe) {

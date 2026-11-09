@@ -13,7 +13,7 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "dandelion": {
@@ -802,6 +802,56 @@
         "items": [
           {
             "items": "structuresexpanded:thick_dry_grass"
+          }
+        ]
+      }
+    },
+    "sword_grass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:sword_grass"
+          }
+        ]
+      }
+    },
+    "ball_bush": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:ball_bush"
+          }
+        ]
+      }
+    },
+    "bougainvillea": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:bougainvillea"
+          }
+        ]
+      }
+    },
+    "spanish_moss": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:spanish_moss"
+          }
+        ]
+      }
+    },
+    "lily_pad_bunch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:lily_pad_bunch"
           }
         ]
       }

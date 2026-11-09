@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_pickaxe"
+    },
+    "title": {
+      "text": "Ore Galore"
+    },
+    "description": {
+      "text": "Obtain a new ore"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "structuresexpanded:iceolite_ore",
+              "structuresexpanded:hardened_iceolite",
+              "structuresexpanded:iceolite",
+              "structuresexpanded:cerami_ore",
+              "structuresexpanded:cerami"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -4,12 +4,16 @@
     "icon": {
       "id": "minecraft:raw_copper"
     },
-    "title": { "text": "Praise Copper" },
-    "description": { "text": "Find a Copper Temple" },
+    "title": {
+      "text": "Praise Copper"
+    },
+    "description": {
+      "text": "Find a Copper Temple"
+    },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "entered": {
@@ -25,5 +29,10 @@
         ]
       }
     }
+  },
+  "rewards": {
+    "recipes": [
+      "structuresexpanded:copper_temple_locator"
+    ]
   }
 }

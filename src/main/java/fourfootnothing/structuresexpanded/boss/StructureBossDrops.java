@@ -103,8 +103,8 @@ public class StructureBossDrops {
                     SnowPiercer.STACK)
     );
 
-    // Bosses that also drop a locator book: Illagossa the Illager Camp's, the Illusioner's Pupil the Ice Spire's (its recipe unlocks with
-    // Class Dismissed).
+    // Bosses that also drop a locator book: Illagossa the Illager Camp's, the Illusioner's Pupil the Ice Spire's (its recipe unlocks on
+    // finding an ice spire).
     private static final Map<String, String> LOCATORS = Map.of(IllagossaBoss.TAG, IllagossaBoss.LOCATOR, PupilBoss.TAG, "ice_spire_locator");
 
     // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.

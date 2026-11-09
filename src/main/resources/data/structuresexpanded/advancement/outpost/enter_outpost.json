@@ -1,13 +1,19 @@
 {
   "parent": "structuresexpanded:root",
   "display": {
-    "icon": { "id": "minecraft:golden_sword" },
-    "title": { "text": "Out and About" },
-    "description": { "text": "Enter an outpost" },
+    "icon": {
+      "id": "minecraft:golden_sword"
+    },
+    "title": {
+      "text": "Out and About"
+    },
+    "description": {
+      "text": "Enter an outpost"
+    },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "entered": {
@@ -26,7 +32,6 @@
   },
   "rewards": {
     "recipes": [
-      "structuresexpanded:copper_temple_locator",
       "structuresexpanded:witches_tree_locator",
       "structuresexpanded:husks_hold_locator",
       "structuresexpanded:villager_compound_locator",

@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/cold_to_the_touch",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:iceolite_upgrade_smithing_template"
+    },
+    "title": {
+      "text": "Time For A Cold Approach"
+    },
+    "description": {
+      "text": "Obtain an Iceolite Upgrade smithing template"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "structuresexpanded:iceolite_upgrade_smithing_template"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

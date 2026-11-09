@@ -2,7 +2,6 @@ package fourfootnothing.structuresexpanded;
 
 import fourfootnothing.structuresexpanded.item.CeramiDrops;
 import fourfootnothing.structuresexpanded.item.FreezingArrow;
-import fourfootnothing.structuresexpanded.item.OpenRecipes;
 import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.advancement.VariantAdvancements;
@@ -81,7 +80,6 @@ public class Structuresexpanded implements ModInitializer {
 		ModBlocks.register();
 		FreezingArrow.register();
 		CeramiDrops.register();
-		OpenRecipes.register();
 		SmithingUpgrade.register(); // before StructureBossDrops loads (its loot names the upgrade)
 		FloraBoneMeal.register();
 		ModFeatures.register();
