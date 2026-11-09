@@ -3,10 +3,12 @@ package fourfootnothing.structuresexpanded.mixin.entity;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -25,7 +27,8 @@ public abstract class EntityMixin {
         return saveable || ((Entity) (Object) this).getCommandTags().contains(NaturesFollowers.CROWN_TAG);
     }
 
-    // Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang, Alexnoseder, Lancaster and Deflection wearers behind a totem.
+    // Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang, Alexnoseder, Lancaster and Deflection wearers behind a totem
+    // (not Copperca's arrows).
     @Inject(method = "getProjectileDeflection", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$bossDeflects(ProjectileEntity projectile, CallbackInfoReturnable<ProjectileDeflection> cir) {
         Entity entity = (Entity) (Object) this;
@@ -38,7 +41,8 @@ public abstract class EntityMixin {
                 }
             }
             cir.setReturnValue(ProjectileDeflection.SIMPLE);
-        } else if (entity instanceof PlayerEntity player && Deflection.isWorn(player)) {
+        } else if (entity instanceof PlayerEntity player && Deflection.isWorn(player)
+                && !(projectile.getOwner() instanceof LivingEntity owner && CoppercaOrbitEvents.isCopperca(owner))) {
             if (player.getWorld() instanceof ServerWorld world) {
                 AlexnosederTotemShield.block(world, player, projectile); // same totem as Alexnoseder
             }
