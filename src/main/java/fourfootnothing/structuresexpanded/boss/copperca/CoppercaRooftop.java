@@ -115,11 +115,17 @@ public class CoppercaRooftop {
             if (copperca.hasAttached(PLACED)) { // a restart cut the fight short
                 reset(world, copperca);
             }
-        } else if (rooftop.raised && copperca.getY() < rooftop.top.y - 1) { // off the rooftop: he flies back
+        } else if (rooftop.raised && !over(rooftop, copperca)) { // knocked off the rooftop (down, or onto the walls / grass around it): he flies back
             CoppercaLeash.recall(world, copperca);
         } else if (rooftop.raised) {
             stain(world, rooftop, copperca.getBlockPos().down());
         }
+    }
+
+    // Standing (or jumping) over one of the rooftop's blocks.
+    private static boolean over(Rooftop rooftop, LivingEntity copperca) {
+        int floor = (int) rooftop.top.y - 1;
+        return copperca.getY() >= floor && rooftop.floorCells.contains(new BlockPos(copperca.getBlockX(), floor, copperca.getBlockZ()));
     }
 
     // The floor under his feet turns to copper (blocks already weathering carry on).

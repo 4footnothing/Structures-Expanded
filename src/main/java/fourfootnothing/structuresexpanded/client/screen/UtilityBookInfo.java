@@ -192,7 +192,7 @@ class UtilityBookInfo {
                         "You and every player within 10 blocks get a golden heart (back every 30 s), Regeneration I and 10% less damage."),
                 ours(registries, "Poison", "poison", "Witches you kill: 2%. Bogged you kill: 1%.", "Shields.", "Blocking a melee hit gives the attacker 3 s of Poison III, then a 10 s cooldown."),
                 vanilla(registries, "Thorns", Enchantments.THORNS, 3, "Vanilla.", armour + " Shields too.", "On a shield, hits back when it blocks a melee hit."),
-                ours(registries, "Deflection", "deflection", "Alexnoseder The Great and Illagossa.", "Chestplates.", "Projectiles bounce off you behind a totem, and it works alongside Protection."),
+                ours(registries, "Deflection", "deflection", "Alexnoseder The Great and Illagossa.", "Chestplates.", "Projectiles bounce off you behind a totem (all but Copperca's arrows), and it works alongside Protection."),
                 ours(registries, "Resistance", "resistance", "Treasure: loot and villager trades.", armour, "+25% knockback resistance per piece. Bosses still knock you back."),
                 ours(registries, "Immunity", "immunity", "Not obtainable yet.", armour, "Harmful effects last 12.5% shorter per piece. Infinite and instant ones don't change."),
                 ours(registries, "Featherweight", "featherweight", "The Illusioner's Pupil and the evoker of an Illusioner's scout party.", "Boots.", "You walk on powder snow."),

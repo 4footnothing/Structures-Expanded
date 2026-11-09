@@ -59,10 +59,10 @@ public class CoppercaMusicClient {
         // Temple music goes silent (keeping its place) while the boss music plays or the player is outside.
         float templeTarget = templeState == CoppercaMusicPayload.OFF ? -1.0F
                 : templeState == CoppercaMusicPayload.ON && bossState != CoppercaMusicPayload.ON ? 1.0F : 0.0F;
-        boss = update(client, boss, BOSS_MUSIC, bossTarget);
-        temple = update(client, temple, TEMPLE_MUSIC, templeTarget);
-        pig = update(client, pig, PIG_MUSIC, pigTarget);
-        tears = update(client, tears, TEARS_MUSIC, tearsTarget);
+        boss = update(client, boss, BOSS_MUSIC, bossTarget, true);
+        temple = update(client, temple, TEMPLE_MUSIC, templeTarget, true);
+        pig = update(client, pig, PIG_MUSIC, pigTarget, true);
+        tears = update(client, tears, TEARS_MUSIC, tearsTarget, false); // once per visit to the spire
         if (!client.isPaused()) { // the tune is played note by note, so it holds its place on the pause menu
             StructureBossTunes.tick(client, structureTrack, MUSIC_VOLUME);
         }
@@ -75,9 +75,10 @@ public class CoppercaMusicClient {
         return state == CoppercaMusicPayload.ON ? 1.0F : state == CoppercaMusicPayload.SILENT ? 0.0F : -1.0F;
     }
 
-    // target: 1 = full volume, 0 = silent but keep playing, negative = fade out and stop.
-    private static FadingMusic update(MinecraftClient client, FadingMusic music, SoundEvent sound, float target) {
-        if (music != null && music.isDone()) {
+    // target: 1 = full volume, 0 = silent but keep playing, negative = fade out and stop. A song that doesn't repeat stays (finished) until
+    // its target goes negative, so it only starts again after that.
+    private static FadingMusic update(MinecraftClient client, FadingMusic music, SoundEvent sound, float target, boolean repeat) {
+        if (music != null && (music.isDone() || target < 0 && !client.getSoundManager().isPlaying(music))) {
             music = null;
         }
         if (target < 0) {
@@ -90,7 +91,7 @@ public class CoppercaMusicClient {
             if (target <= 0) { // don't start a song just to keep it silent
                 return null;
             }
-            music = new FadingMusic(sound);
+            music = new FadingMusic(sound, repeat);
             client.getSoundManager().play(music);
             LOGGER.debug("Copperca music started: {}", sound.id());
         }
@@ -124,7 +125,7 @@ public class CoppercaMusicClient {
         }
     }
 
-    // Looping song with a volume that fades towards its target.
+    // Song (looping or not) with a volume that fades towards its target.
     private static class FadingMusic extends MovingSoundInstance {
 
         private static final float FADE_IN_STEP = 1.0F / (FADE_IN_SECONDS * 20.0F);
@@ -133,9 +134,9 @@ public class CoppercaMusicClient {
         private float target = 1.0F;
         private boolean stopping = false;
 
-        FadingMusic(SoundEvent sound) {
+        FadingMusic(SoundEvent sound, boolean repeat) {
             super(sound, SoundCategory.AMBIENT, SoundInstance.createRandom());
-            this.repeat = true;
+            this.repeat = repeat;
             this.repeatDelay = 0;
             this.volume = 0.0F;
             this.relative = true;

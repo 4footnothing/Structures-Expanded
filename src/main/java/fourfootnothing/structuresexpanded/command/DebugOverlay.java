@@ -30,6 +30,7 @@ import net.minecraft.structure.StructureStart;
 import net.minecraft.world.gen.structure.Structure;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -42,7 +43,8 @@ import java.util.stream.Stream;
 // Debug mode's live numbers for ops: a bar on top with server tick time (last 5 s, the bar fills towards a full 50 ms tick) and the chunks
 // generated since debug went on; a second bar with the op's world: entities (and how many are mobs), our effect displays in use and
 // orphaned ones (a leak shows as a number that keeps climbing), loaded chunks; over the hotbar the structure of ours they're in, the
-// nearest bosses' phase, HP, state (fighting, AI off, target), seconds to each of their next attacks, and the damage they took (from 0 again in each other structure of ours).
+// nearest bosses' phase, HP, state (fighting, AI off, target) and the damage they took (from 0 again in each other structure of ours); a third
+// bar, only near a boss, with the seconds to each of its next attacks.
 public class DebugOverlay {
 
     private static final int INTERVAL = 10;
@@ -52,6 +54,7 @@ public class DebugOverlay {
     private static final float MS_PER_TICK = 50;
     private static final ServerBossBar BAR = new ServerBossBar(Text.empty(), BossBar.Color.WHITE, BossBar.Style.PROGRESS);
     private static final Map<UUID, ServerBossBar> WORLD_BARS = new ConcurrentHashMap<>(); // per op: their own world's numbers
+    private static final Map<UUID, ServerBossBar> TIMER_BARS = new ConcurrentHashMap<>(); // per op: the nearest bosses' attack countdowns
 
     // shortcut: keyed by chunk alone, so the same chunk generating in two dimensions at once adds up, split by dimension if that ever matters
     private static final Map<Long, Long> GENERATING = new ConcurrentHashMap<>();
@@ -75,6 +78,8 @@ public class DebugOverlay {
         BAR.clearPlayers();
         WORLD_BARS.values().forEach(ServerBossBar::clearPlayers);
         WORLD_BARS.clear();
+        TIMER_BARS.values().forEach(ServerBossBar::clearPlayers);
+        TIMER_BARS.clear();
         GENERATING.clear();
         CHUNKS.set(0);
         TOTAL.set(0);
@@ -112,7 +117,18 @@ public class DebugOverlay {
                 if (start != null && !new Where(start.getPos(), start.getStructure()).equals(LAST.put(player.getUuid(), new Where(start.getPos(), start.getStructure())))) {
                     TAKEN.remove(player.getUuid()); // a different structure (same kind or not): its damage counts from 0
                 }
-                String bosses = bosses(player), structure = start == null ? "" : "In " + player.getWorld().getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getId(start.getStructure()).getPath();
+                List<LivingEntity> near = bosses(player);
+                String timers = near.stream().map(boss -> new String[]{boss.getDisplayName().getString(), timers(boss)}).filter(pair -> !pair[1].isEmpty())
+                        .map(pair -> pair[0] + ": " + pair[1]).collect(Collectors.joining(" | "));
+                ServerBossBar timerBar = TIMER_BARS.computeIfAbsent(player.getUuid(), id -> new ServerBossBar(Text.empty(), BossBar.Color.RED, BossBar.Style.PROGRESS));
+                timerBar.setName(Text.literal(timers));
+                timerBar.setPercent(0);
+                if (timers.isEmpty()) {
+                    timerBar.removePlayer(player);
+                } else {
+                    timerBar.addPlayer(player);
+                }
+                String bosses = near.stream().map(DebugOverlay::describe).collect(Collectors.joining(" | ")), structure = start == null ? "" : "In " + player.getWorld().getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getId(start.getStructure()).getPath();
                 float taken = TAKEN.getOrDefault(player.getUuid(), 0F);
                 String damage = String.format(Locale.ROOT, "Damage taken %.1f (%.1f hearts)", taken, taken / 2);
                 player.sendMessage(Text.literal(Stream.of(structure, bosses, damage).filter(part -> !part.isEmpty()).collect(Collectors.joining(" | "))).formatted(Formatting.GRAY), true);
@@ -144,9 +160,9 @@ public class DebugOverlay {
         return start == null || !start.hasChildren() ? null : start;
     }
 
-    private static String bosses(ServerPlayerEntity player) {
+    private static List<LivingEntity> bosses(ServerPlayerEntity player) {
         return player.getWorld().getEntitiesByClass(LivingEntity.class, player.getBoundingBox().expand(BOSS_RANGE), DebugOverlay::isBoss).stream()
-                .sorted(Comparator.comparingDouble(boss -> boss.squaredDistanceTo((Entity) player))).limit(BOSSES_SHOWN).map(DebugOverlay::describe).collect(Collectors.joining(" | "));
+                .sorted(Comparator.comparingDouble(boss -> boss.squaredDistanceTo((Entity) player))).limit(BOSSES_SHOWN).toList();
     }
 
     private static boolean isBoss(LivingEntity entity) {
@@ -157,9 +173,7 @@ public class DebugOverlay {
         int phase = phase(boss);
         String state = boss instanceof MobEntity mob ? (StructureBosses.isEngaged(mob) ? " fighting" : "") + (mob.isAiDisabled() ? " AI off" : "")
                 + (mob.getTarget() == null ? "" : " -> " + mob.getTarget().getName().getString()) : "";
-        String timers = timers(boss);
-        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP%s%s", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth(), state,
-                timers.isEmpty() ? "" : " [" + timers + "]");
+        return String.format(Locale.ROOT, "%s%s %.1f/%.0f HP%s", boss.getDisplayName().getString(), phase < 0 ? "" : " phase " + phase, boss.getHealth(), boss.getMaxHealth(), state);
     }
 
     // Time to each of its next attacks.
