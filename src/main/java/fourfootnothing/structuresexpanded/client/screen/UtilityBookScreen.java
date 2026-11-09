@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.client.screen;
 
-import fourfootnothing.structuresexpanded.item.IceoliteUpgrade;
+import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -349,11 +349,18 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "freezing_arrow", null),
                         recipe(registries, "iceolite_upgrade_smithing_template", null),
                         new Page(Text.literal("Iceolite Upgrade"), List.of(), ItemStack.EMPTY, List.of(), List.of(
-                                new Row(List.of(new ItemStack(IceoliteUpgrade.ITEM)), Text.literal("Iceolite Upgrade")),
+                                new Row(List.of(new ItemStack(SmithingUpgrade.ICEOLITE.item)), Text.literal("Iceolite Upgrade")),
                                 new Row(List.of(new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.NETHERITE_LEGGINGS),
                                         new ItemStack(Items.LEATHER_BOOTS), new ItemStack(Items.ELYTRA)), Text.literal("Any armour piece or elytra")),
                                 new Row(List.of(new ItemStack(ModBlocks.HARDENED_ICEOLITE)), Text.literal("Hardened Iceolite"))),
-                                "In a smithing table: the piece gets +1 Armor Toughness, once. A diamond piece keeps it when upgraded to netherite.", List.of()))),
+                                "In a smithing table: the piece gets +1 Armor Toughness, once. A diamond piece keeps it when upgraded to netherite.", List.of()),
+                        recipe(registries, "cerami_upgrade_smithing_template", null),
+                        new Page(Text.literal("Cerami Upgrade"), List.of(), ItemStack.EMPTY, List.of(), List.of(
+                                new Row(List.of(new ItemStack(SmithingUpgrade.CERAMI.item)), Text.literal("Cerami Upgrade")),
+                                new Row(List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.NETHERITE_AXE),
+                                        new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.GOLDEN_HOE)), Text.literal("Any tool or sword")),
+                                new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami"))),
+                                "In a smithing table: the item gets +0.4 Attack Speed, once. A diamond one keeps it when upgraded to netherite.", List.of()))),
                 new Kind("Flora", Stream.concat(Stream.of(
                         recipe(registries, "gray_dye_from_spanish_moss", null),
                         recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),
@@ -455,7 +462,7 @@ public class UtilityBookScreen extends GuideBookScreen {
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
                 "Killed by a player."));
         pages.addAll(rowPages("Husk", List.of(new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami: 0-2"))),
-                "Husks killed inside the Husks Hold."));
+                "Any husk."));
         pages.addAll(rowPages("Scout Evoker", List.of(new Row(List.of(book(registries, Featherweight.KEY, 1)), Text.literal("Featherweight: 1"))),
                 "The evoker of an Illusioner's scout party."));
         return pages;

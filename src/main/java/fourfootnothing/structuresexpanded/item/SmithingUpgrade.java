@@ -1,0 +1,187 @@
+package fourfootnothing.structuresexpanded.item;
+
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttributeModifierSlot;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.component.type.TooltipDisplayComponent;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.SmithingTemplateItem;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.recipe.RecipeSerializer;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Rarity;
+import org.apache.commons.lang3.function.TriConsumer;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+// Smithing template upgrades (SmithingUpgradeRecipe: template + item + material -> the same item, once). Kept as a mark in its custom data; where the game
+// reads an item's modifiers (ItemStackMixin) its own modifier for the attribute comes through higher, so it carries over a diamond -> netherite upgrade.
+// Iceolite Upgrade: armour / elytra, +1 armour toughness (the Illusioner and its Pupil drop one). Cerami Upgrade: tools and swords, +0.4 attack speed
+// (desert ruin chests, 4%). Each is copied with 7 diamonds and its block (recipe/<name>_smithing_template).
+public final class SmithingUpgrade {
+
+    public static final SmithingUpgrade ICEOLITE = new SmithingUpgrade("iceolite_upgrade", EntityAttributes.ARMOR_TOUGHNESS, 1, stack -> {
+        EquippableComponent equippable = stack.get(DataComponentTypes.EQUIPPABLE);
+        return equippable == null ? null : equippable.slot();
+    }, "hardened_iceolite", List.of("helmet", "chestplate", "leggings", "boots"), "ingot");
+    public static final SmithingUpgrade CERAMI = new SmithingUpgrade("cerami_upgrade", EntityAttributes.ATTACK_SPEED, 0.4, stack -> EquipmentSlot.MAINHAND,
+            "cerami", List.of("sword", "pickaxe", "axe", "shovel", "hoe"), "amethyst_shard");
+    private static final List<SmithingUpgrade> ALL = List.of(ICEOLITE, CERAMI);
+
+    public final Item item;
+    final RecipeSerializer<SmithingUpgradeRecipe> serializer;
+    private final String name;
+    private final RegistryEntry<EntityAttribute> attribute;
+    private final double amount;
+    private final Function<ItemStack, EquipmentSlot> slotOf; // where the upgraded item counts (null: nowhere)
+
+    private SmithingUpgrade(String name, RegistryEntry<EntityAttribute> attribute, double amount, Function<ItemStack, EquipmentSlot> slotOf,
+                            String material, List<String> baseIcons, String materialIcon) {
+        this.name = name;
+        this.attribute = attribute;
+        this.amount = amount;
+        this.slotOf = slotOf;
+        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id(name + "_smithing_template"));
+        item = Registry.register(Registries.ITEM, key, new Template(name + "_smithing_template", material, baseIcons, materialIcon,
+                new Item.Settings().registryKey(key).rarity(Rarity.UNCOMMON)));
+        serializer = Registry.register(Registries.RECIPE_SERIALIZER, Structuresexpanded.id(name), new SmithingUpgradeRecipe.Serializer(this));
+    }
+
+    public static void register() {
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, ICEOLITE.item, CERAMI.item));
+    }
+
+    public boolean isUpgraded(ItemStack stack) {
+        NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
+        return data != null && data.contains(mark());
+    }
+
+    ItemStack upgrade(ItemStack base) {
+        ItemStack upgraded = base.copyWithCount(1);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, upgraded, nbt -> nbt.putBoolean(mark(), true));
+        return upgraded;
+    }
+
+    private String mark() {
+        return "structuresexpanded:" + name;
+    }
+
+    // What reads this item's modifiers for 'slot' (worn / held: an EquipmentSlot; tooltip: its AttributeModifierSlot), wrapped once per upgrade it has.
+    public static <T> T wrap(ItemStack stack, Object slot, T reader) {
+        Object wrapped = reader;
+        for (SmithingUpgrade upgrade : ALL) {
+            EquipmentSlot counts = upgrade.slotOf.apply(stack);
+            if (counts != null && (slot == counts || slot == AttributeModifierSlot.forEquipmentSlot(counts)) && upgrade.isUpgraded(stack)) {
+                wrapped = new Bump(wrapped, counts, upgrade);
+            }
+        }
+        @SuppressWarnings("unchecked")
+        T result = (T) wrapped;
+        return result;
+    }
+
+    // After the item's modifiers: an item that had no modifier of its own for the attribute gets the bonus as its own line.
+    public static void finish(Object reader) {
+        while (reader instanceof Bump bump) {
+            if (!bump.done) {
+                bump.done = true;
+                bump.pass(bump.upgrade.attribute, new EntityAttributeModifier(Structuresexpanded.id(bump.upgrade.name + "_" + bump.slot.getName()), bump.upgrade.amount,
+                        EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifiersComponent.Display.getDefault());
+            }
+            reader = bump.reader;
+        }
+    }
+
+    // Both kinds of reader: BiConsumer (worn) and TriConsumer (tooltip); the first plain modifier for the attribute comes through raised.
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static final class Bump implements BiConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier>,
+            TriConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier, AttributeModifiersComponent.Display> {
+        private final Object reader;
+        private final EquipmentSlot slot;
+        private final SmithingUpgrade upgrade;
+        private boolean done;
+
+        Bump(Object reader, EquipmentSlot slot, SmithingUpgrade upgrade) {
+            this.reader = reader;
+            this.slot = slot;
+            this.upgrade = upgrade;
+        }
+
+        @Override
+        public void accept(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+            accept(attribute, modifier, AttributeModifiersComponent.Display.getDefault());
+        }
+
+        @Override
+        public void accept(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, AttributeModifiersComponent.Display display) {
+            if (!done && attribute.equals(upgrade.attribute) && modifier.operation() == EntityAttributeModifier.Operation.ADD_VALUE) {
+                done = true;
+                modifier = new EntityAttributeModifier(modifier.id(), modifier.value() + upgrade.amount, modifier.operation());
+            }
+            pass(attribute, modifier, display);
+        }
+
+        void pass(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, AttributeModifiersComponent.Display display) {
+            if (reader instanceof TriConsumer tri) {
+                tri.accept(attribute, modifier, display);
+            } else {
+                ((BiConsumer) reader).accept(attribute, modifier);
+            }
+        }
+    }
+
+    // Shown like the netherite upgrade: the item is a Smithing Template, the line under it says which.
+    private static final class Template extends SmithingTemplateItem {
+
+        private final Text title, appliesTo, material;
+        private static final Text APPLIES_TO = Text.translatable("item.minecraft.smithing_template.applies_to").formatted(Formatting.GRAY);
+        private static final Text INGREDIENTS = Text.translatable("item.minecraft.smithing_template.ingredients").formatted(Formatting.GRAY);
+
+        Template(String id, String material, List<String> baseIcons, String materialIcon, Settings settings) {
+            this(id, Text.translatable("item.structuresexpanded." + id + ".applies_to").formatted(Formatting.BLUE),
+                    Text.translatable("item.structuresexpanded." + material).formatted(Formatting.BLUE), baseIcons, materialIcon, settings);
+        }
+
+        private Template(String id, Text appliesTo, Text material, List<String> baseIcons, String materialIcon, Settings settings) {
+            super(appliesTo, material, Text.translatable("item.structuresexpanded." + id + ".base_slot_description"),
+                    Text.translatable("item.structuresexpanded." + id + ".additions_slot_description"),
+                    baseIcons.stream().map(icon -> Identifier.ofVanilla("container/slot/" + icon)).toList(),
+                    List.of(Identifier.ofVanilla("container/slot/" + materialIcon)), settings);
+            this.title = Text.translatable("item.structuresexpanded." + id + ".title").formatted(Formatting.GRAY);
+            this.appliesTo = appliesTo;
+            this.material = material;
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer, TooltipType type) {
+            textConsumer.accept(title);
+            textConsumer.accept(ScreenTexts.EMPTY);
+            textConsumer.accept(APPLIES_TO);
+            textConsumer.accept(ScreenTexts.space().append(appliesTo));
+            textConsumer.accept(INGREDIENTS);
+            textConsumer.accept(ScreenTexts.space().append(material));
+        }
+    }
+}

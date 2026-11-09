@@ -1,7 +1,7 @@
 package fourfootnothing.structuresexpanded.client.screen;
 
 import fourfootnothing.structuresexpanded.block.ModBlocks;
-import fourfootnothing.structuresexpanded.item.IceoliteUpgrade;
+import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import fourfootnothing.structuresexpanded.item.FreezingArrow;
 import com.google.gson.JsonParser;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -115,10 +115,12 @@ class UtilityBookInfo {
                         "Smelt hardened iceolite into iceolite. Makes the Ice Spire Locator, Freezing Arrows and blocks, brews Ice Walker, and trims armour deep blue."),
                 new Info("Freezing Arrow", new ItemStack(FreezingArrow.ITEM), "Crafted: an arrow in a ring of 8 iceolite.",
                         "Freezes what it hits in ice for half a second (not bosses, not while Heated Up)."),
-                new Info("Iceolite Upgrade", new ItemStack(IceoliteUpgrade.ITEM), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and an iceolite block (makes 2).",
+                new Info("Iceolite Upgrade", new ItemStack(SmithingUpgrade.ICEOLITE.item), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and an iceolite block (makes 2).",
                         "A smithing template. With any armour piece or elytra and a hardened iceolite: +1 Armor Toughness, once per piece. Kept when diamond is upgraded to netherite."),
-                new Info("Cerami", List.of(new ItemStack(ModBlocks.CERAMI_ORE), new ItemStack(ModBlocks.CERAMI)), "Ore in desert sandstone, clumps of 3-6, 1-3 a block (Fortune adds more). Husks in the Husks Hold: 0-2. Desert and Mesa Ruins chests: 0-3.",
-                        "Any pickaxe mines it. Trims armour terracotta orange."),
+                new Info("Cerami", List.of(new ItemStack(ModBlocks.CERAMI_ORE), new ItemStack(ModBlocks.CERAMI)), "Ore in desert sandstone, clumps of 3-6, 1-3 a block (Fortune adds more). Husks: 0-2. Desert and Mesa Ruins chests: 0-3.",
+                        "Any pickaxe mines it. Trims armour terracotta orange, and the Cerami Upgrade takes one."),
+                new Info("Cerami Upgrade", new ItemStack(SmithingUpgrade.CERAMI.item), "Desert Ruins chests: 4%. Copied with 7 diamonds and a sandstone (makes 2).",
+                        "A smithing template. With any tool or sword and a cerami: +0.4 Attack Speed, once per item. Kept when diamond is upgraded to netherite."),
                 new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }
