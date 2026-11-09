@@ -36,7 +36,7 @@ class StructureBookEntries {
     static final List<Entry> OUTPOSTS = List.of(
             new Entry("Illager Camp", Items.CROSSBOW, "outpost/illager_camp", "Chests, Barrels, Mob Drops, Trading, The Blade of Alexnoseder, Deflection Book, Blast Protection V Book", "Alexnoseder The Great (Boss), Raverphalas (Boss), Pillagers, Vindicators, Allays, Slimes, Donkeys, Villagers, Wandering Traders"),
             new Entry("Villager Compound", Items.IRON_BLOCK, "outpost/villager_compound", "Chests, Barrels, Mob Drops, Trading, Harold's Hoe, Protection V Book", "Golem (Boss), Harold, Villagers, Pigs, Horses"),
-            new Entry("Husks Hold", Items.SANDSTONE, "outpost/husks_hold", "Chests, Mob Drops, Indiana's Iron, Cerami", "Husks"),
+            new Entry("Husks Hold", Items.SANDSTONE, "outpost/husks_hold", "Chests, Indiana's Iron", "Husks"),
             new Entry("Mushroom House", Items.RED_MUSHROOM_BLOCK, "outpost/mushroom_house", "Chests, Barrels, Mushroom Mover", "Mushroom Movers"),
             new Entry("Witches Tree", Items.CAULDRON, "outpost/witches_tree", "Chests, Barrels, Mob Drops, Speed, God, Giants Strength, Obsidian, Fertilizer Book", "Witches"),
             new Entry("Nether Cage", Items.NETHER_BRICKS, "outpost/nether_cage", "Chests, Mob Drops, Pigticus's Axe, Fire Protection V Book", "Porky (Boss), Piggy (Boss), Pigspeare (Boss), Pigticus (Boss), Blazes, Magma Cubes"),
@@ -66,7 +66,7 @@ class StructureBookEntries {
     static final List<Entry> RUINS = List.of(
             new Entry("Copper Temple Ruins", Items.WEATHERED_COPPER, "ruin/copper_temple_ruin", NONE, NONE),
             new Entry("Beach Ruins", Items.SAND, "ruin/ruin_beach", CHESTS, NONE),
-            new Entry("Desert Ruins", Items.CHISELED_SANDSTONE, "ruin/ruin_desert", "Chests, Cerami", NONE),
+            new Entry("Desert Ruins", Items.CHISELED_SANDSTONE, "ruin/ruin_desert", "Chests, Cerami, Cerami Upgrade", NONE),
             new Entry("Jungle Ruins", Items.MOSSY_COBBLESTONE, "ruin/ruin_jungle", CHESTS, NONE),
             new Entry("Mesa Ruins", Items.TERRACOTTA, "ruin/ruin_mesa", "Chests, Cerami", NONE),
             new Entry("Plains Ruins", Items.COBBLESTONE, "ruin/ruin_plains", BOTH, NONE),
