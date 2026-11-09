@@ -358,7 +358,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                         new Page(Text.literal("Cerami Upgrade"), List.of(), ItemStack.EMPTY, List.of(), List.of(
                                 new Row(List.of(new ItemStack(SmithingUpgrade.CERAMI.item)), Text.literal("Cerami Upgrade")),
                                 new Row(List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.NETHERITE_AXE),
-                                        new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.GOLDEN_HOE)), Text.literal("Any tool or sword")),
+                                        new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.MACE)), Text.literal("Any tool, sword or mace")),
                                 new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami"))),
                                 "In a smithing table: the item gets +0.4 Attack Speed, once. A diamond one keeps it when upgraded to netherite.", List.of()))),
                 new Kind("Flora", Stream.concat(Stream.of(
@@ -429,7 +429,7 @@ public class UtilityBookScreen extends GuideBookScreen {
         List<Page> pages = new ArrayList<>(rowPages("Copperca", Stream.concat(bossRows(CoppercaLoot.shown()).stream(), lootRows(registries, "copperca").stream()).toList(),
                 "On top of a skeleton's drops, every kill."));
         pages.addAll(rowPages("Copper Skeleton", List.of(new Row(List.of(DegradationArrows.arrow(10, 1)), Text.literal("Degradation Arrow (0:10): 1-2, 25%")),
-                new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 1, 8%"))), "Summoned by Copperca, killed by a player."));
+                new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 8%"))), "Summoned by Copperca, killed by a player."));
         for (String[] boss : new String[][]{{"Golem", GolemBoss.TAG}, {"Alexnoseder The Great", IllagerCampBosses.ALEXNOSEDER_TAG},
                 {"Raverphalas", IllagerCampBosses.RAVERPHALAS_TAG}, {"Pigticus", NetherCageBosses.PIGTICUS_TAG}, {"Illusioner's Pupil", PupilBoss.TAG},
                 {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}, {"The Withered", WitheredBoss.TAG}, {"The Illusioner", IllusionerBoss.TAG}}) {
@@ -495,10 +495,11 @@ public class UtilityBookScreen extends GuideBookScreen {
 
     private static List<Row> bossRows(List<StructureBossDrops.Shown> shown) {
         return shown.stream().map(drop -> new Row(List.of(drop.stack()), Text.literal(name(drop.stack()).getString() + ": "
-                + (drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max())))).toList();
+                + (drop.min() == 0 && drop.max() == 1 ? "50%" : drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max())))).toList();
     }
 
-    // One row per pool of a loot table: its item(s), how many and how likely (random_chance condition).
+    // One row per pool of a loot table: its item(s), how many and how likely (random chance conditions, empty entries, a 0-1 count); a single item
+    // that may drop shows only its chance.
     private static List<Row> lootRows(RegistryWrapper.WrapperLookup registries, String table) {
         List<Row> rows = new ArrayList<>();
         JsonObject json = read("loot_table/" + table);
@@ -507,18 +508,30 @@ public class UtilityBookScreen extends GuideBookScreen {
         }
         for (JsonElement poolJson : json.getAsJsonArray("pools")) {
             JsonObject pool = poolJson.getAsJsonObject();
-            List<JsonElement> entries = pool.getAsJsonArray("entries").asList();
+            List<JsonElement> all = pool.getAsJsonArray("entries").asList();
+            List<JsonElement> entries = all.stream().filter(entry -> entry.getAsJsonObject().has("name")).toList(); // not minecraft:empty
+            if (entries.isEmpty()) {
+                continue;
+            }
             List<ItemStack> stacks = entries.stream().map(entry -> lootStack(registries, entry.getAsJsonObject())).toList();
-            String chance = "";
-            if (pool.has("conditions")) {
-                for (JsonElement condition : pool.getAsJsonArray("conditions")) {
-                    if (condition.getAsJsonObject().get("condition").getAsString().equals("minecraft:random_chance")) {
-                        chance = new DecimalFormat("0.#").format(condition.getAsJsonObject().get("chance").getAsDouble() * 100) + "%";
+            double chance = entries.stream().mapToDouble(UtilityBookScreen::weight).sum() / all.stream().mapToDouble(UtilityBookScreen::weight).sum();
+            for (JsonElement conditionJson : pool.has("conditions") ? pool.getAsJsonArray("conditions").asList() : List.<JsonElement>of()) {
+                JsonObject condition = conditionJson.getAsJsonObject();
+                switch (condition.get("condition").getAsString()) {
+                    case "minecraft:random_chance" -> chance *= condition.get("chance").getAsDouble();
+                    case "minecraft:random_chance_with_enchanted_bonus" -> chance *= condition.get("unenchanted_chance").getAsDouble(); // without Looting
+                    default -> {
                     }
                 }
             }
+            String count = lootCount(entries.getFirst().getAsJsonObject());
+            if (count.equals("0-1")) {
+                chance /= 2;
+                count = "";
+            }
             String what = entries.size() > 1 ? "One of " + entries.size() : name(stacks.getFirst()).getString();
-            String amount = String.join(", ", Stream.of(lootCount(entries.getFirst().getAsJsonObject()), chance).filter(part -> !part.isEmpty()).toList());
+            String percent = chance < 1 ? new DecimalFormat("0.#").format(chance * 100) + "%" : "";
+            String amount = String.join(", ", Stream.of(count.equals("1") && !percent.isEmpty() ? "" : count, percent).filter(part -> !part.isEmpty()).toList());
             rows.add(new Row(stacks, Text.literal(what + ": " + (amount.isEmpty() ? "1" : amount))));
         }
         return rows;
@@ -560,6 +573,10 @@ public class UtilityBookScreen extends GuideBookScreen {
     }
 
     // set_count as "n" or "min-max" ("" without one, i.e. 1).
+    private static double weight(JsonElement entry) {
+        return entry.getAsJsonObject().has("weight") ? entry.getAsJsonObject().get("weight").getAsDouble() : 1;
+    }
+
     private static String lootCount(JsonObject entry) {
         for (JsonElement functionJson : entry.has("functions") ? entry.getAsJsonArray("functions").asList() : List.<JsonElement>of()) {
             JsonObject function = functionJson.getAsJsonObject();

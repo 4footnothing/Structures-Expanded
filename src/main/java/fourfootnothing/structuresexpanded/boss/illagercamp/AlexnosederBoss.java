@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illagercamp;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -23,6 +24,13 @@ public class AlexnosederBoss {
     }
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    // Debug overlay: his attacks (horn from half health, arrow rain once his totem is used).
+    public static String timers(MobEntity alex) {
+        Fight fight = FIGHTS.get(alex.getUuid());
+        return fight == null ? "" : BossTimers.of("axe", fight.axe, "horn", BossTimers.when(StructureBosses.isHalfHealth(alex), fight.horn),
+                "arrow rain", BossTimers.when(IllagerCampBosses.usedTotem(alex), fight.rain));
+    }
 
     public static void clear() {
         FIGHTS.clear();

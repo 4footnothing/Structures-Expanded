@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -168,6 +169,20 @@ public class IllusionerBoss {
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
     private static final Map<UUID, PupilArena> IDLE = new HashMap<>(); // waiting Illusioners' arenas (guards, fatigue)
+
+    // Debug overlay: the running phase's attacks.
+    public static String timers(MobEntity boss) {
+        Fight fight = FIGHTS.get(boss.getUuid());
+        if (fight == null || fight.phase.shielded) {
+            return "";
+        }
+        int p = fight.phase.number;
+        return BossTimers.of("swirls", IllusionerSwirls.left(fight), "dash", BossTimers.when(p < 5 && fight.dash == null && fight.pillar == null, fight.dashIn),
+                "spikes", BossTimers.when(p <= 2 && fight.pillar == null, fight.spikes), "ice line", BossTimers.when(p == 2, fight.blade),
+                "pillar", BossTimers.when(p == 2 && fight.pillar == null, fight.pillarIn), "fangs", BossTimers.when(p == 3 || p == 4, fight.fangs),
+                "decoys", BossTimers.when(p == 3, fight.decoys), "walls", BossTimers.when(p == 4, fight.walls),
+                "snowballs", BossTimers.when(p == 5, fight.snowballs), "next hand", p == 5 ? IllusionerArms.moveLeft(fight) : -1);
+    }
 
     public static void register() {
         CoppercaDisplays.registerTag(FX_TAG);
@@ -413,6 +428,9 @@ public class IllusionerBoss {
             boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 0);
         }
         PupilArena arena = fight.arena;
+        if (fight.age % 10 == 0) {
+            IllusionerMinions.clearStrayArrows(world, arena);
+        }
         List<ServerPlayerEntity> players = players(world, boss, fight);
         if (players.isEmpty()) {
             if (++fight.empty >= RESET_TICKS) {

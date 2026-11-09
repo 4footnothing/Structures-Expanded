@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.withered;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -69,6 +70,17 @@ public class WitheredBoss {
     }
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    // Debug overlay: the running phase's attacks.
+    public static String timers(MobEntity boss) {
+        Fight fight = FIGHTS.get(boss.getUuid());
+        if (fight == null || fight.phase == 0) {
+            return "";
+        }
+        int p = fight.phase;
+        return BossTimers.of("skull", BossTimers.when(!boss.getCommandTags().contains(SPLIT_TAG), fight.skull), "volley", BossTimers.when(p == 3, fight.volley),
+                "minion", BossTimers.when(p >= 2, fight.minion), "slam", BossTimers.when(p >= 2, fight.slam), "traps", BossTimers.when(p == 3, fight.trap));
+    }
 
     public static boolean isWithered(Entity entity) {
         return entity.getCommandTags().contains(TAG);

@@ -6,11 +6,11 @@ import net.minecraft.util.math.MathHelper;
 import java.util.List;
 import java.util.stream.Stream;
 
-// The Structures Expanded tab's background (AdvancementTabMixin): andesite at the top, then cobblestone, mossy cobblestone and tuff at
-// the bottom, the whole gradient within the tab's first view; andesite carries on above it, tuff below. Band edges wave across the columns and are speckled per tile, so they blend unevenly instead of in lines.
+// The Structures Expanded tab's background (AdvancementTabMixin): stone at the top, then andesite, cobblestone, mossy cobblestone, tuff and deepslate at
+// the bottom, the whole gradient within the tab's first view; stone carries on above it, deepslate below. Band edges wave across the columns and are speckled per tile, so they blend unevenly instead of in lines.
 public final class AdvancementBackground {
 
-    private static final List<Identifier> BANDS = Stream.of("andesite", "cobblestone", "mossy_cobblestone", "tuff")
+    private static final List<Identifier> BANDS = Stream.of("stone", "andesite", "cobblestone", "mossy_cobblestone", "tuff", "deepslate")
             .map(block -> Identifier.ofVanilla("textures/block/" + block + ".png")).toList();
     private static final int TILE = 16;
 

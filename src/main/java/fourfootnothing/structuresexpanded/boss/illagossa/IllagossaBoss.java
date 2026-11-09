@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illagossa;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -76,6 +77,17 @@ public class IllagossaBoss {
     }
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    // Debug overlay: the running phase's attacks.
+    public static String timers(MobEntity boss) {
+        Fight fight = FIGHTS.get(boss.getUuid());
+        if (fight == null || fight.phase < 0) {
+            return "";
+        }
+        int p = fight.phase;
+        return BossTimers.of("tnt", BossTimers.when(TNT[p] > 0, fight.tnt), "tnt rain", BossTimers.when(RAIN[p] > 0, fight.rain), "axes", BossTimers.when(AXES[p] > 0, fight.axes),
+                "sweep", BossTimers.when(SWEEP[p] > 0, fight.sweep), "horn", fight.horn, "vexes", BossTimers.when(VEXES[p] > 0, fight.vexes), "cannons", fight.cannons);
+    }
     private static final Map<UUID, Ship> SHIPS = new HashMap<>(); // per Illagossa, found the first time she ticks
 
     public static boolean isIllagossa(MobEntity mob) {

@@ -9,7 +9,7 @@
   "key": {
     "D": "minecraft:diamond",
     "U": "structuresexpanded:cerami_upgrade_smithing_template",
-    "B": "minecraft:sandstone"
+    "B": "structuresexpanded:cerami"
   },
   "result": {
     "id": "structuresexpanded:cerami_upgrade_smithing_template",

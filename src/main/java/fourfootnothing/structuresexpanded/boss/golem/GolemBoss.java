@@ -1,9 +1,11 @@
 package fourfootnothing.structuresexpanded.boss.golem;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -47,6 +49,16 @@ public class GolemBoss {
     }
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    // Debug overlay: his attacks (anvil before half health, iron ring after).
+    public static String timers(MobEntity golem) {
+        Fight fight = FIGHTS.get(golem.getUuid());
+        if (fight == null) {
+            return "";
+        }
+        boolean half = StructureBosses.isHalfHealth(golem);
+        return BossTimers.of("blast", fight.blast, "slam", fight.slam, "roses", fight.rose, "anvil", BossTimers.when(!half, fight.anvil), "iron ring", BossTimers.when(half, fight.ring));
+    }
 
     public static boolean isGolem(Entity entity) {
         return entity instanceof IronGolemEntity && entity.getCommandTags().contains(TAG);

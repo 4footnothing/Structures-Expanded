@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.illagercamp;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBlast;
 import net.minecraft.block.BlockState;
@@ -56,6 +57,12 @@ public class RaverphalasRoar {
 
     private static final Map<UUID, Integer> TIMERS = new HashMap<>();
     private static final List<Pop> POPS = new ArrayList<>();
+
+    // Debug overlay.
+    public static String timers(MobEntity raver) {
+        Integer left = TIMERS.get(raver.getUuid());
+        return left == null ? "" : BossTimers.of("roar", left);
+    }
 
     public static void clear() {
         TIMERS.clear();

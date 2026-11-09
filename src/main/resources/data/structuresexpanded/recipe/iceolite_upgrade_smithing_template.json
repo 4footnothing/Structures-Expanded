@@ -9,7 +9,7 @@
   "key": {
     "D": "minecraft:diamond",
     "U": "structuresexpanded:iceolite_upgrade_smithing_template",
-    "B": "structuresexpanded:iceolite_block"
+    "B": "structuresexpanded:hardened_iceolite"
   },
   "result": {
     "id": "structuresexpanded:iceolite_upgrade_smithing_template",

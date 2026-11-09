@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -107,6 +108,12 @@ public class NetherCageBosses {
     private static final Map<UUID, Cage> CAGE_OF = new HashMap<>();
     private static final Set<UUID> NO_CAGE = new HashSet<>(); // summoned elsewhere: a normal structure boss (attacks while engaged)
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    // Debug overlay: the fighting piglin's attacks (Pigticus also slams).
+    public static String timers(MobEntity piglin) {
+        Fight fight = FIGHTS.get(piglin.getUuid());
+        return fight == null || fight.falling ? "" : BossTimers.of("attack", fight.attack, "slam", BossTimers.when(piglin.getCommandTags().contains(PIGTICUS_TAG), fight.slam));
+    }
 
     public static void register() {
         NetherCageLock.register();

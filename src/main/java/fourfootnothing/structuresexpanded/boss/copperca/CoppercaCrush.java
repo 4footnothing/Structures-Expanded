@@ -61,6 +61,10 @@ public class CoppercaCrush {
     }
 
     // Every tick for a Copperca in phase 4.
+    static int left(LivingEntity copperca) {
+        return CRUSH_INTERVAL - timers.getOrDefault(copperca.getUuid(), 0);
+    }
+
     public static void tick(ServerWorld world, LivingEntity copperca) {
         int timer = timers.getOrDefault(copperca.getUuid(), 0) + 1;
         if (timer < CRUSH_INTERVAL) {

@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -326,6 +327,15 @@ public class CoppercaOrbitEvents {
     public static int phase(LivingEntity entity) {
         UUID uuid = entity.getUuid();
         return phaseFive.contains(uuid) ? 5 : phaseFour.contains(uuid) ? 4 : shieldBroken.contains(uuid) ? 3 : activeOrbits.containsKey(uuid) ? 2 : 1;
+    }
+
+    // Debug overlay: his attacks in this phase.
+    public static String timers(LivingEntity copperca) {
+        UUID uuid = copperca.getUuid();
+        boolean late = shieldBroken.contains(uuid);
+        OrbitData orb = late ? phaseThreeAttacks.get(uuid) : CoppercaTrials.isActive(uuid) ? null : activeOrbits.get(uuid);
+        return BossTimers.of("orb", orb == null || orb.attackAge >= 0 ? -1 : ATTACK_INTERVAL - orb.attackTimer, "minions", CoppercaMinions.left(copperca),
+                "sky drops", late ? CoppercaSkyDrops.left(copperca) : -1, "crush", phaseFour.contains(uuid) ? CoppercaCrush.left(copperca) : -1);
     }
 
     public static boolean isTransitioning(LivingEntity entity) {
