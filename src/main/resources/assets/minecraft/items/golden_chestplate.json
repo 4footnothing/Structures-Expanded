@@ -85,6 +85,13 @@
           "model": "structuresexpanded:item/golden_chestplate_iceolite_trim"
         },
         "when": "structuresexpanded:iceolite"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "structuresexpanded:item/golden_chestplate_cerami_trim"
+        },
+        "when": "structuresexpanded:cerami"
       }
     ],
     "fallback": {

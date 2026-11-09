@@ -117,6 +117,8 @@ class UtilityBookInfo {
                         "Freezes what it hits in ice for half a second (not bosses, not while Heated Up)."),
                 new Info("Iceolite Upgrade", new ItemStack(IceoliteUpgrade.ITEM), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and an iceolite block (makes 2).",
                         "A smithing template. With any armour piece or elytra and a hardened iceolite: +1 Armor Toughness, once per piece. Kept when diamond is upgraded to netherite."),
+                new Info("Cerami", List.of(new ItemStack(ModBlocks.CERAMI_ORE), new ItemStack(ModBlocks.CERAMI)), "Ore in desert sandstone, clumps of 3-6, 1-3 a block (Fortune adds more). Husks in the Husks Hold: 0-2. Desert and Mesa Ruins chests: 0-3.",
+                        "Any pickaxe mines it. Trims armour terracotta orange."),
                 new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }

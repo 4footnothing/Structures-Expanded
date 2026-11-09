@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": "structuresexpanded:cerami_ore",
+  "result": {
+    "id": "structuresexpanded:cerami"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

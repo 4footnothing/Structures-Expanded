@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "structuresexpanded:block/leptospermum_pink",
-    "layer1": "structuresexpanded:block/leptospermum_pink_overlay"
-  }
-}

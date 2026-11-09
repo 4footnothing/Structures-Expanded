@@ -4,7 +4,8 @@
       "type": "minecraft:paletted_permutations",
       "palette_key": "minecraft:trims/color_palettes/trim_palette",
       "permutations": {
-        "iceolite": "structuresexpanded:trims/color_palettes/iceolite"
+        "iceolite": "structuresexpanded:trims/color_palettes/iceolite",
+        "cerami": "structuresexpanded:trims/color_palettes/cerami"
       },
       "textures": [
         "minecraft:trims/entity/humanoid/sentry",

@@ -766,32 +766,32 @@
         ]
       }
     },
-    "leptospermum_green": {
+    "green_leptospermum": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "structuresexpanded:leptospermum_green"
+            "items": "structuresexpanded:green_leptospermum"
           }
         ]
       }
     },
-    "leptospermum_white": {
+    "white_leptospermum": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "structuresexpanded:leptospermum_white"
+            "items": "structuresexpanded:white_leptospermum"
           }
         ]
       }
     },
-    "leptospermum_pink": {
+    "pink_leptospermum": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "structuresexpanded:leptospermum_pink"
+            "items": "structuresexpanded:pink_leptospermum"
           }
         ]
       }

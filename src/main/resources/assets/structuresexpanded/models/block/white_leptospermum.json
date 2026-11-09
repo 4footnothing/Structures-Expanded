@@ -1,0 +1,7 @@
+{
+  "parent": "structuresexpanded:block/tinted_cross_overlay",
+  "textures": {
+    "cross": "structuresexpanded:block/white_leptospermum",
+    "overlay": "structuresexpanded:block/white_leptospermum_overlay"
+  }
+}

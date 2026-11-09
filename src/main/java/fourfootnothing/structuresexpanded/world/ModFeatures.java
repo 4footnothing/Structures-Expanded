@@ -31,6 +31,7 @@ public class ModFeatures {
     public static final SpanishMossFeature SPANISH_MOSS_CLUMP = new SpanishMossFeature();
     public static final MossVinesFeature MOSS_VINES_PATCH = new MossVinesFeature();
     public static final CavePatchFeature CAVE_PATCH = new CavePatchFeature();
+    public static final OreClumpFeature ORE_CLUMP = new OreClumpFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -61,6 +62,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "spanish_moss_clump"), SPANISH_MOSS_CLUMP);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "moss_vines_patch"), MOSS_VINES_PATCH);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "cave_patch"), CAVE_PATCH); // mycena groups
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
@@ -85,19 +87,20 @@ public class ModFeatures {
         add("frozen_river_ice", List.of(BiomeKeys.FROZEN_RIVER), GenerationStep.Feature.TOP_LAYER_MODIFICATION); // after vanilla freezes the water
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
+        add("cerami_ore", DESERTS, GenerationStep.Feature.UNDERGROUND_ORES); // clumps of 3-6 in the sandstone under the sand
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
         add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
         add("sword_grass_clump", List.of(BiomeKeys.RIVER));
         add("moss_vines_lush_caves", List.of(BiomeKeys.LUSH_CAVES)); // moss vines grow only in lush caves
-        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom", "anthracophyllum_cave", "spanish_moss_caves", "mycena_blue_caves", "mycena_brown_caves")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
+        for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom", "anthracophyllum_cave", "spanish_moss_caves", "blue_mycena_caves", "brown_mycena_caves")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
         }
-        add("leptospermum_green_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest
-        add("leptospermum_white_patch", SPRUCE_AND_SNOWY);
-        add("leptospermum_pink_patch", SPRUCE_AND_SNOWY);
+        add("green_leptospermum_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest
+        add("white_leptospermum_patch", SPRUCE_AND_SNOWY);
+        add("pink_leptospermum_patch", SPRUCE_AND_SNOWY);
         // Wild crop patches: 4-16 crops of one kind at random growth stages, each kind in 1 of 80 chunks of its biomes.
         add("carrot_patch", PLAINS);
         add("potato_patch", Stream.concat(PLAINS.stream(), BIRCH_FORESTS.stream()).toList());

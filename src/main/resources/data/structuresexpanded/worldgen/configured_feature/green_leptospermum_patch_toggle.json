@@ -1,0 +1,18 @@
+{
+  "type": "structuresexpanded:setting_toggle",
+  "config": {
+    "setting": "custom_plants",
+    "enabled": {
+      "feature": "structuresexpanded:green_leptospermum_patch",
+      "placement": []
+    },
+    "disabled": {
+      "feature": {
+        "type": "minecraft:no_op",
+        "config": {}
+      },
+      "placement": []
+    },
+    "disabled_chance": 0
+  }
+}

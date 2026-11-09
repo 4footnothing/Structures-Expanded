@@ -1,0 +1,356 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1"
+      },
+      "when": {
+        "facing": "north",
+        "wall": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2"
+      },
+      "when": {
+        "facing": "north",
+        "wall": "false",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "false",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "false",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "false",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3"
+      },
+      "when": {
+        "facing": "north",
+        "wall": "false",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "false",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "false",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "false",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4"
+      },
+      "when": {
+        "facing": "north",
+        "wall": "false",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "false",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "false",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "false",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_1",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_2",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true",
+        "flower_amount": "2|3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_3",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true",
+        "flower_amount": "3|4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "x": 90
+      },
+      "when": {
+        "facing": "north",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "structuresexpanded:block/brown_anthracophyllum_4",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "wall": "true",
+        "flower_amount": "4"
+      }
+    }
+  ]
+}
