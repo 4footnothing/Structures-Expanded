@@ -359,10 +359,10 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),
                         recipe(registries, "yellow_dye_from_yellow_bulb_grass", null), recipe(registries, "yellow_dye_from_yellow_grass", null),
                         recipe(registries, "yellow_dye_from_lomandra", null), recipe(registries, "orange_dye_from_orange_weeds", null),
-                        recipe(registries, "blue_dye_from_blue_weeds", null), recipe(registries, "blue_dye_from_mycena_blue", null), recipe(registries, "pink_dye_from_pink_grass", null),
-                        recipe(registries, "pink_dye_from_leptospermum_pink", null), recipe(registries, "pink_dye_from_bougainvillea", null),
-                        recipe(registries, "white_dye_from_leptospermum_white", null),
-                        recipe(registries, "white_dye_from_water_lily", null), recipe(registries, "brown_dye_from_ficinia", null), recipe(registries, "brown_dye_from_mycena_brown", null),
+                        recipe(registries, "blue_dye_from_blue_weeds", null), recipe(registries, "blue_dye_from_blue_mycena", null), recipe(registries, "pink_dye_from_pink_grass", null),
+                        recipe(registries, "pink_dye_from_pink_leptospermum", null), recipe(registries, "pink_dye_from_bougainvillea", null),
+                        recipe(registries, "white_dye_from_white_leptospermum", null),
+                        recipe(registries, "white_dye_from_water_lily", null), recipe(registries, "brown_dye_from_ficinia", null), recipe(registries, "brown_dye_from_brown_mycena", null),
                         noted(recipe(registries, "suspicious_stew_from_mycena", null), "Glowing for 2 minutes and Poison for 10 seconds."),
                         recipe(registries, "purple_dye_from_eichhornia", null)), sparseLeaves(registries)).toList()),
                 new Kind("Guide Books", List.of(
@@ -454,6 +454,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                 "Killed by a player."));
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
                 "Killed by a player."));
+        pages.addAll(rowPages("Husk", List.of(new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami: 0-2"))),
+                "Husks killed inside the Husks Hold."));
         pages.addAll(rowPages("Scout Evoker", List.of(new Row(List.of(book(registries, Featherweight.KEY, 1)), Text.literal("Featherweight: 1"))),
                 "The evoker of an Illusioner's scout party."));
         return pages;

@@ -75,6 +75,12 @@ public class ModBlocks {
     public static final Item ICEOLITE = new Item(new Item.Settings().registryKey(ICEOLITE_KEY)
             .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "iceolite")))); // data/structuresexpanded/trim_material/iceolite
 
+    // Cerami: desert sandstone ore (any pickaxe, mines like sandstone), its shard is an armour trim material (data/structuresexpanded/trim_material/cerami).
+    public static final Block CERAMI_ORE = registerPlant("cerami_ore", Block::new, AbstractBlock.Settings.copy(Blocks.SANDSTONE));
+    private static final RegistryKey<Item> CERAMI_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("structuresexpanded", "cerami"));
+    public static final Item CERAMI = Registry.register(Registries.ITEM, CERAMI_KEY, new Item(new Item.Settings().registryKey(CERAMI_KEY)
+            .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "cerami")))));
+
     // Swamp plants (same settings as vanilla short grass / tall grass).
     public static final Block YELLOW_GRASS = registerPlant("yellow_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     public static final Block PINK_GRASS = registerPlant("pink_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
@@ -91,9 +97,9 @@ public class ModBlocks {
     public static final Block ORANGE_WEEDS = registerPlant("orange_weeds", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     public static final Block YELLOW_BULB_GRASS = registerPlant("yellow_bulb_grass", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     // Leptospermum (tea tree): short-grass style, biome-tinted leaves, white / pink flowers untinted.
-    public static final Block LEPTOSPERMUM_GREEN = registerPlant("leptospermum_green", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
-    public static final Block LEPTOSPERMUM_WHITE = registerPlant("leptospermum_white", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
-    public static final Block LEPTOSPERMUM_PINK = registerPlant("leptospermum_pink", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block GREEN_LEPTOSPERMUM = registerPlant("green_leptospermum", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block WHITE_LEPTOSPERMUM = registerPlant("white_leptospermum", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    public static final Block PINK_LEPTOSPERMUM = registerPlant("pink_leptospermum", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     // Two-block dry grass at the heart of desert dry grass patches.
     public static final Block THICK_DRY_GRASS = registerPlant("thick_dry_grass", ThickDryGrassBlock::new, plantSettings().mapColor(MapColor.PALE_YELLOW).replaceable().offset(AbstractBlock.OffsetType.XZ));
     // Flower like a poppy; suspicious stew gives Fire Resistance (waratahs regrow after bushfires).
@@ -113,12 +119,12 @@ public class ModBlocks {
     // Vanilla leaves -> their sparse block.
     public static final Map<Block, Block> SPARSE_LEAVES = Stream.of(Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.CHERRY_LEAVES,
             Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
-    public static final Block ANTHRACOPHYLLUM_BROWN = registerPlant("anthracophyllum_brown", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
-    public static final Block ANTHRACOPHYLLUM_YELLOW = registerPlant("anthracophyllum_yellow", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.YELLOW).sounds(BlockSoundGroup.FUNGUS));
+    public static final Block BROWN_ANTHRACOPHYLLUM = registerPlant("brown_anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
+    public static final Block YELLOW_ANTHRACOPHYLLUM = registerPlant("yellow_anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.YELLOW).sounds(BlockSoundGroup.FUNGUS));
     // Cave mycena, one a block, off-centre like flowers: blue in four looks with glowing caps (light 4-7), brown.
-    public static final Block MYCENA_BLUE = registerPlant("mycena_blue", MycenaBlueBlock::new, plantSettings().mapColor(MapColor.BLUE).sounds(BlockSoundGroup.FUNGUS)
+    public static final Block BLUE_MYCENA = registerPlant("blue_mycena", MycenaBlueBlock::new, plantSettings().mapColor(MapColor.BLUE).sounds(BlockSoundGroup.FUNGUS)
             .offset(AbstractBlock.OffsetType.XZ).luminance(state -> 3 + state.get(MycenaBlueBlock.VARIANT)));
-    public static final Block MYCENA_BROWN = registerPlant("mycena_brown", MycenaBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS)
+    public static final Block BROWN_MYCENA = registerPlant("brown_mycena", MycenaBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS)
             .offset(AbstractBlock.OffsetType.XZ));
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
@@ -143,13 +149,13 @@ public class ModBlocks {
         Registry.register(Registries.ITEM, HARDENED_ICEOLITE_KEY, HARDENED_ICEOLITE);
         Registry.register(Registries.ITEM, ICEOLITE_KEY, ICEOLITE);
         // Iceolite in the creative tabs, next to diamond's.
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE, CERAMI_ORE));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK));
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
         for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,
-                LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK, THICK_DRY_GRASS, SWORD_GRASS}) {
+                GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM, THICK_DRY_GRASS, SWORD_GRASS}) {
             FlammableBlockRegistry.getDefaultInstance().add(plant, 60, 100);
             CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock ? 0.5F : 0.3F);
         }
@@ -162,14 +168,19 @@ public class ModBlocks {
             CompostingChanceRegistry.INSTANCE.add(leaves, 0.3F);
             FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60); // like leaves
         }
-        Registries.BLOCK.addAlias(Identifier.of("structuresexpanded", "anthracophyllum"), Registries.BLOCK.getId(ANTHRACOPHYLLUM_BROWN)); // renamed Nov 8: old worlds keep theirs
-        Registries.ITEM.addAlias(Identifier.of("structuresexpanded", "anthracophyllum"), Registries.BLOCK.getId(ANTHRACOPHYLLUM_BROWN));
-        CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM_BROWN, 0.65F);
-        CompostingChanceRegistry.INSTANCE.add(ANTHRACOPHYLLUM_YELLOW, 0.65F);
+        Registries.BLOCK.addAlias(Identifier.of("structuresexpanded", "anthracophyllum"), Registries.BLOCK.getId(BROWN_ANTHRACOPHYLLUM)); // renamed Nov 8: old worlds keep theirs
+        Registries.ITEM.addAlias(Identifier.of("structuresexpanded", "anthracophyllum"), Registries.BLOCK.getId(BROWN_ANTHRACOPHYLLUM));
+        for (Block plant : new Block[] {BROWN_ANTHRACOPHYLLUM, YELLOW_ANTHRACOPHYLLUM, GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM, BLUE_MYCENA, BROWN_MYCENA}) { // renamed Nov 9 to colour_name: old worlds keep theirs
+            Identifier id = Registries.BLOCK.getId(plant), old = Identifier.of("structuresexpanded", id.getPath().replaceFirst("^(\\w+?)_(\\w+)$", "$2_$1"));
+            Registries.BLOCK.addAlias(old, id);
+            Registries.ITEM.addAlias(old, id);
+        }
+        CompostingChanceRegistry.INSTANCE.add(BROWN_ANTHRACOPHYLLUM, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(YELLOW_ANTHRACOPHYLLUM, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(BALL_BUSH, 0.3F);
         FlammableBlockRegistry.getDefaultInstance().add(BALL_BUSH, 60, 100);
-        CompostingChanceRegistry.INSTANCE.add(MYCENA_BLUE, 0.65F);
-        CompostingChanceRegistry.INSTANCE.add(MYCENA_BROWN, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(BLUE_MYCENA, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(BROWN_MYCENA, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MOSS_VINES, 0.3F);
         FlammableBlockRegistry.getDefaultInstance().add(MOSS_VINES, 15, 100); // like glow lichen
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS, 15, 100); // like vines
@@ -181,13 +192,13 @@ public class ModBlocks {
             entries.addAfter(Items.POPPY, WARATAH);
             entries.addAfter(Items.TALL_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
             entries.addAfter(Items.LARGE_FERN, DICKSONIA);
-            entries.addAfter(Items.BUSH, BALL_BUSH, LEPTOSPERMUM_GREEN, LEPTOSPERMUM_WHITE, LEPTOSPERMUM_PINK);
+            entries.addAfter(Items.BUSH, BALL_BUSH, GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM);
             entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);
             entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, LYCORIS);
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));
-            entries.addAfter(Items.RED_MUSHROOM, ANTHRACOPHYLLUM_BROWN, ANTHRACOPHYLLUM_YELLOW, MYCENA_BLUE, MYCENA_BROWN);
+            entries.addAfter(Items.RED_MUSHROOM, BROWN_ANTHRACOPHYLLUM, YELLOW_ANTHRACOPHYLLUM, BLUE_MYCENA, BROWN_MYCENA);
             entries.addAfter(Items.GLOW_LICHEN, MOSS_VINES);
         });
     }

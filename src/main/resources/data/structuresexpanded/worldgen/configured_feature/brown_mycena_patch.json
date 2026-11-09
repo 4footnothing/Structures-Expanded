@@ -1,0 +1,16 @@
+{
+  "type": "structuresexpanded:cave_patch",
+  "config": {
+    "plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "structuresexpanded:brown_mycena"
+      }
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 5
+    }
+  }
+}

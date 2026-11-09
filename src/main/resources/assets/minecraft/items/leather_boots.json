@@ -157,6 +157,19 @@
           ]
         },
         "when": "structuresexpanded:iceolite"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "structuresexpanded:item/leather_boots_cerami_trim",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -6265536
+            }
+          ]
+        },
+        "when": "structuresexpanded:cerami"
       }
     ],
     "fallback": {

@@ -27,7 +27,7 @@ public final class LogMushrooms {
             for (int z = Math.max(chunk.getMinZ(), log.getMinZ() - REACH); z <= Math.min(chunk.getMaxZ(), log.getMaxZ() + REACH); z++) {
                 BlockPos top = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
                 if (random.nextFloat() < (world.getBlockState(top.down()).isIn(BlockTags.LOGS) ? ON_LOG : AROUND)) {
-                    BlockState mushroom = (random.nextBoolean() ? ModBlocks.ANTHRACOPHYLLUM_BROWN : ModBlocks.ANTHRACOPHYLLUM_YELLOW).getDefaultState().with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4))
+                    BlockState mushroom = (random.nextBoolean() ? ModBlocks.BROWN_ANTHRACOPHYLLUM : ModBlocks.YELLOW_ANTHRACOPHYLLUM).getDefaultState().with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4))
                             .with(FlowerbedBlock.HORIZONTAL_FACING, Direction.Type.HORIZONTAL.random(random));
                     if (world.isAir(top) && mushroom.canPlaceAt(world, top) && Math.abs(top.getY() - log.getMinY()) <= MAX_STEP) {
                         world.setBlockState(top, mushroom, Block.NOTIFY_LISTENERS);

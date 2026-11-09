@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "variant=1": {
+      "model": "structuresexpanded:block/blue_mycena_1"
+    },
+    "variant=2": {
+      "model": "structuresexpanded:block/blue_mycena_2"
+    },
+    "variant=3": {
+      "model": "structuresexpanded:block/blue_mycena_3"
+    },
+    "variant=4": {
+      "model": "structuresexpanded:block/blue_mycena_4"
+    }
+  }
+}

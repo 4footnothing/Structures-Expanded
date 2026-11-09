@@ -85,6 +85,13 @@
           "model": "structuresexpanded:item/diamond_leggings_iceolite_trim"
         },
         "when": "structuresexpanded:iceolite"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "structuresexpanded:item/diamond_leggings_cerami_trim"
+        },
+        "when": "structuresexpanded:cerami"
       }
     ],
     "fallback": {

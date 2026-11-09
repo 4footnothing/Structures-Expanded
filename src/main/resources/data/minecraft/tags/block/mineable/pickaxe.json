@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "structuresexpanded:iceolite_ore",
-    "structuresexpanded:iceolite_block"
+    "structuresexpanded:iceolite_block",
+    "structuresexpanded:cerami_ore"
   ]
 }
