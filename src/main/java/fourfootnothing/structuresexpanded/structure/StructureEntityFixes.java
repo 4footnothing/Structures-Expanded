@@ -31,6 +31,9 @@ public class StructureEntityFixes {
         boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES);
         List<StructureTemplate.StructureEntityInfo> fixed = new ArrayList<>(entities.size());
         for (StructureTemplate.StructureEntityInfo info : entities) {
+            if (!info.nbt.contains("id")) {
+                continue; // a leash knot, saved empty ("Skipping Entity with id [invalid]"); the moved leash makes a new one
+            }
             NbtCompound nbt = info.nbt.copy(); // the template's own copy is shared by every placement
             nbt.putBoolean("PersistenceRequired", true); // ignored by non-mobs
             FollowerSect sect = FollowerSect.of(nbt);
