@@ -46,6 +46,9 @@ class StructureBookEntries {
             new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
             new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
 
+    static final List<Entry> HOMES = List.of(
+            new Entry("Alchemist's Home", Items.BREWING_STAND, "homes/alchemists_home", "Chests, Barrels, Trading", "Swamp Clerics"));
+
     static final List<Entry> TOWERS = List.of(
             new Entry("Plains Tower", Items.STONE_BRICKS, "tower/tower_plains", BOTH, NONE),
             new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/tower_snow", "Barrels, Mob Drops, Iceolite, Iceolite Upgrade, Ice Spire Locator, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),

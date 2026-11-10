@@ -36,7 +36,7 @@ public class StructuresBookScreen extends GuideBookScreen {
 
     private static final Group GROUND = new Group("Ground", new ItemStack(Items.GRASS_BLOCK), List.of(), List.of(part("Towers", StructureBookEntries.TOWERS),
             part("Watchtowers", StructureBookEntries.WATCHTOWERS), part("Outposts", StructureBookEntries.OUTPOSTS), part("Wells", StructureBookEntries.WELLS),
-            part("Tents", StructureBookEntries.TENTS), part("Nature's Followers", StructureBookEntries.NATURES_FOLLOWERS),
+            part("Tents", StructureBookEntries.TENTS), part("Homes", StructureBookEntries.HOMES), part("Nature's Followers", StructureBookEntries.NATURES_FOLLOWERS),
             part("Monuments", StructureBookEntries.MONUMENTS), part("Ruins", StructureBookEntries.RUINS)));
 
     private static final List<Group> GROUPS = List.of(
