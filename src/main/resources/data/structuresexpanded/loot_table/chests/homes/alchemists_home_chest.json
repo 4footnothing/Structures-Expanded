@@ -1,0 +1,63 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 7
+      },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:glass_bottle", "weight": 20, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}] },
+        { "type": "minecraft:item", "name": "minecraft:nether_wart", "weight": 16, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}] },
+        { "type": "minecraft:item", "name": "minecraft:redstone", "weight": 15, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}] },
+        { "type": "minecraft:item", "name": "minecraft:lapis_lazuli", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}] },
+        { "type": "minecraft:item", "name": "minecraft:glowstone_dust", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 5}}] },
+        { "type": "minecraft:item", "name": "minecraft:rotten_flesh", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}] },
+        { "type": "minecraft:item", "name": "minecraft:sugar", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}] },
+        { "type": "minecraft:item", "name": "minecraft:spider_eye", "weight": 12, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}] },
+        { "type": "minecraft:item", "name": "minecraft:gunpowder", "weight": 10, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}] },
+        { "type": "minecraft:item", "name": "minecraft:fermented_spider_eye", "weight": 8, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}] },
+        { "type": "minecraft:item", "name": "minecraft:blaze_powder", "weight": 6, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}] },
+        { "type": "minecraft:item", "name": "minecraft:glistering_melon_slice", "weight": 6, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}] },
+        { "type": "minecraft:item", "name": "minecraft:magma_cream", "weight": 5, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}] },
+        { "type": "minecraft:item", "name": "minecraft:golden_carrot", "weight": 5, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}] },
+        { "type": "minecraft:item", "name": "minecraft:rabbit_foot", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:phantom_membrane", "weight": 3 }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 10, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:healing"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 10, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:swiftness"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 10, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:night_vision"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 8, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:fire_resistance"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 8, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:regeneration"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 6, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:strength"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 6, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:water_breathing"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 6, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:leaping"}] },
+        { "type": "minecraft:item", "name": "minecraft:potion", "weight": 3, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:invisibility"}] },
+        { "type": "minecraft:item", "name": "minecraft:splash_potion", "weight": 5, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:healing"}] },
+        { "type": "minecraft:item", "name": "minecraft:splash_potion", "weight": 4, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:poison"}] },
+        { "type": "minecraft:item", "name": "minecraft:lingering_potion", "weight": 2, "functions": [{"function": "minecraft:set_potion", "id": "minecraft:regeneration"}] }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:emerald", "weight": 10, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}] },
+        { "type": "minecraft:item", "name": "minecraft:experience_bottle", "weight": 8, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}] },
+        { "type": "minecraft:item", "name": "minecraft:ender_pearl", "weight": 6, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}] },
+        { "type": "minecraft:item", "name": "minecraft:brewing_stand", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:cauldron", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 2, "functions": [{"function": "minecraft:enchant_randomly"}] },
+        { "type": "minecraft:empty", "weight": 10 }
+      ]
+    }
+  ]
+}

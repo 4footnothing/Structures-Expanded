@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:homes/alchemists_home",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 520481937,
+    "exclusion_zone": {
+      "other_set": "structuresexpanded:landmarks",
+      "chunk_count": 4
+    }
+  }
+}

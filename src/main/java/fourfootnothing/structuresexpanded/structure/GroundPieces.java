@@ -29,9 +29,9 @@ import java.util.Optional;
 // beside: next to a random piece of the earlier groups instead of the main outline (log piles by the tents).
 // Every piece needs dry ground that varies at most max_height_variance under it and keeps SPACING blocks from the others.
 // y_offset 0: the bottom layer replaces the top ground block; 1: the piece sits on the ground. Terrain adaptation meets that ground.
-// If fewer than count's minimum clumps fit, the whole structure is skipped.
+// If fewer than required (default: count's minimum) clumps fit, the whole structure is skipped.
 public record GroundPieces(RegistryEntry<StructurePool> pool, IntProvider count, IntProvider clump, IntProvider gap, int yOffset, int maxHeightVariance,
-                           boolean ring, Optional<Direction> front, boolean beside) {
+                           boolean ring, Optional<Direction> front, boolean beside, Optional<Integer> required) {
 
     public static final Codec<GroundPieces> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             StructurePool.REGISTRY_CODEC.fieldOf("pool").forGetter(GroundPieces::pool),
@@ -42,7 +42,8 @@ public record GroundPieces(RegistryEntry<StructurePool> pool, IntProvider count,
             Codec.intRange(0, 8).optionalFieldOf("max_height_variance", 2).forGetter(GroundPieces::maxHeightVariance),
             Codec.BOOL.optionalFieldOf("ring", false).forGetter(GroundPieces::ring),
             Direction.CODEC.optionalFieldOf("front").forGetter(GroundPieces::front),
-            Codec.BOOL.optionalFieldOf("beside", false).forGetter(GroundPieces::beside)
+            Codec.BOOL.optionalFieldOf("beside", false).forGetter(GroundPieces::beside),
+            Codec.intRange(0, 16).optionalFieldOf("required").forGetter(GroundPieces::required)
     ).apply(instance, GroundPieces::new));
 
     private static final int TRIES = 12;  // spots tried per piece
@@ -77,7 +78,7 @@ public record GroundPieces(RegistryEntry<StructurePool> pool, IntProvider count,
                 }
             }
         }
-        return placed >= this.count.getMin();
+        return placed >= this.required.orElse(this.count.getMin());
     }
 
     private static void add(PoolStructurePiece piece, StructurePiecesCollector pieces, List<BlockBox> taken) {
