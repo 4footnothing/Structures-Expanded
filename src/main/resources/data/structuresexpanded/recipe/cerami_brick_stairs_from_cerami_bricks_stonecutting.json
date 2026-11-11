@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "structuresexpanded:cerami_bricks",
+  "result": {
+    "count": 1,
+    "id": "structuresexpanded:cerami_brick_stairs"
+  }
+}

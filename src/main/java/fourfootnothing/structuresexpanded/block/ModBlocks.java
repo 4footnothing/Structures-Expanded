@@ -12,6 +12,9 @@ import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.GlowLichenBlock;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.WallBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.ShortPlantBlock;
 import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.piston.PistonBehavior;
@@ -124,11 +127,22 @@ public class ModBlocks {
             Blocks.DARK_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).collect(Collectors.toMap(leaves -> leaves, ModBlocks::sparseLeaves));
     public static final Block BROWN_ANTHRACOPHYLLUM = registerPlant("brown_anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS));
     public static final Block YELLOW_ANTHRACOPHYLLUM = registerPlant("yellow_anthracophyllum", AnthracophyllumBlock::new, plantSettings().mapColor(MapColor.YELLOW).sounds(BlockSoundGroup.FUNGUS));
-    // Cave mycena, one a block, off-centre like flowers: blue in four looks with glowing caps (light 4-7), brown.
+    // Cave mycena, one a block, off-centre like flowers: blue in four looks with glowing caps (light 4-7), brown and orange glow all over
+    // (light 3 / 7), pink only its cap (light 5).
     public static final Block BLUE_MYCENA = registerPlant("blue_mycena", MycenaBlueBlock::new, plantSettings().mapColor(MapColor.BLUE).sounds(BlockSoundGroup.FUNGUS)
             .offset(AbstractBlock.OffsetType.XZ).luminance(state -> 3 + state.get(MycenaBlueBlock.VARIANT)));
     public static final Block BROWN_MYCENA = registerPlant("brown_mycena", MycenaBlock::new, plantSettings().mapColor(MapColor.BROWN).sounds(BlockSoundGroup.FUNGUS)
-            .offset(AbstractBlock.OffsetType.XZ));
+            .offset(AbstractBlock.OffsetType.XZ).luminance(state -> 3));
+    public static final Block ORANGE_MYCENA = registerPlant("orange_mycena", settings -> new MycenaBlock(settings, 13), plantSettings().mapColor(MapColor.ORANGE)
+            .sounds(BlockSoundGroup.FUNGUS).offset(AbstractBlock.OffsetType.XZ).luminance(state -> 7));
+    public static final Block PINK_MYCENA = registerPlant("pink_mycena", settings -> new MycenaBlock(settings, 8), plantSettings().mapColor(MapColor.PINK)
+            .sounds(BlockSoundGroup.FUNGUS).offset(AbstractBlock.OffsetType.XZ).luminance(state -> 5));
+    // Cerami bricks (2x2 cerami) and their stairs, slab and wall: like vanilla bricks.
+    public static final Block CERAMI_BRICKS = registerPlant("cerami_bricks", Block::new, AbstractBlock.Settings.copy(Blocks.BRICKS).mapColor(MapColor.ORANGE));
+    public static final Block CERAMI_BRICK_STAIRS = registerPlant("cerami_brick_stairs", settings -> new StairsBlock(CERAMI_BRICKS.getDefaultState(), settings),
+            AbstractBlock.Settings.copy(CERAMI_BRICKS));
+    public static final Block CERAMI_BRICK_SLAB = registerPlant("cerami_brick_slab", SlabBlock::new, AbstractBlock.Settings.copy(CERAMI_BRICKS));
+    public static final Block CERAMI_BRICK_WALL = registerPlant("cerami_brick_wall", WallBlock::new, AbstractBlock.Settings.copy(CERAMI_BRICKS).solid());
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
@@ -153,7 +167,10 @@ public class ModBlocks {
         Registry.register(Registries.ITEM, ICEOLITE_KEY, ICEOLITE);
         // Iceolite in the creative tabs, next to diamond's.
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE, CERAMI_ORE));
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
+            entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK);
+            entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL);
+        });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
@@ -184,6 +201,8 @@ public class ModBlocks {
         FlammableBlockRegistry.getDefaultInstance().add(BALL_BUSH, 60, 100);
         CompostingChanceRegistry.INSTANCE.add(BLUE_MYCENA, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(BROWN_MYCENA, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(ORANGE_MYCENA, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(PINK_MYCENA, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MOSS_VINES, 0.3F);
         FlammableBlockRegistry.getDefaultInstance().add(MOSS_VINES, 15, 100); // like glow lichen
         FlammableBlockRegistry.getDefaultInstance().add(SPANISH_MOSS, 15, 100); // like vines
@@ -201,7 +220,7 @@ public class ModBlocks {
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));
-            entries.addAfter(Items.RED_MUSHROOM, BROWN_ANTHRACOPHYLLUM, YELLOW_ANTHRACOPHYLLUM, BLUE_MYCENA, BROWN_MYCENA);
+            entries.addAfter(Items.RED_MUSHROOM, BROWN_ANTHRACOPHYLLUM, YELLOW_ANTHRACOPHYLLUM, BLUE_MYCENA, BROWN_MYCENA, ORANGE_MYCENA, PINK_MYCENA);
             entries.addAfter(Items.GLOW_LICHEN, MOSS_VINES);
         });
     }

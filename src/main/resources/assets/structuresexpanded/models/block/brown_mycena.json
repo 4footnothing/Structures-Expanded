@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cross",
+  "parent": "structuresexpanded:block/cross_glowing",
   "textures": {
     "cross": "structuresexpanded:block/brown_mycena"
   }

@@ -4,21 +4,19 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.PlantBlock;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.shape.VoxelShape;
 
 // Mycena blue: one of four looks (VARIANT, picked by the spot so client and server agree), its caps glow (light 3 + variant).
 public class MycenaBlueBlock extends MycenaBlock {
 
     public static final MapCodec<MycenaBlueBlock> CODEC = createCodec(MycenaBlueBlock::new);
     public static final IntProperty VARIANT = IntProperty.of("variant", 1, 4);
-    private static final VoxelShape SHAPE = Block.createCuboidShape(4, 0, 4, 12, 9, 12);
 
     public MycenaBlueBlock(Settings settings) {
-        super(settings);
+        super(settings, 9);
         setDefaultState(getDefaultState().with(VARIANT, 1));
     }
 
@@ -33,12 +31,7 @@ public class MycenaBlueBlock extends MycenaBlock {
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext context) {
-        return getDefaultState().with(VARIANT, 1 + (int) Math.floorMod(MathHelper.hashCode(context.getBlockPos()), 4L));
-    }
-
-    @Override
-    protected VoxelShape shape() {
-        return SHAPE;
+    protected BlockState stateAt(BlockPos pos) {
+        return getDefaultState().with(VARIANT, 1 + (int) Math.floorMod(MathHelper.hashCode(pos), 4L));
     }
 }
