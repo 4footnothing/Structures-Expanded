@@ -11,10 +11,17 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMusicPayload;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.mob.BlazeEntity;
+import net.minecraft.entity.mob.MagmaCubeEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -54,6 +61,7 @@ public class NetherCageBosses {
     private static final int LEAVE_GRACE = 20;   // nobody inside this long = reset
     private static final double MUSIC_RANGE = 45, MUSIC_KEEP_RANGE = 128; // Pigstep on / playing silently
     private static final double FIELD_PUSH = 0.6;
+    private static final Identifier PIGTICUS_AXE = Structuresexpanded.id("pigticus_axe"); // item model he holds while fighting
 
     private static final int FIRST_ATTACK = 60, ATTACK_INTERVAL = 100, PIGGY_INTERVAL = 140; // 5s (Piggy 7s)
     private static final int FIRST_SLAM = 140, SLAM_INTERVAL = 200, VOLLEY = 3, AXE_GAP = 8;  // Pigticus
@@ -195,6 +203,12 @@ public class NetherCageBosses {
             return;
         }
         Fight fight = FIGHTS.computeIfAbsent(piglin.getUuid(), id -> new Fight(cage != null));
+        if (who.equals(PIGTICUS_TAG) && !PIGTICUS_AXE.equals(piglin.getMainHandStack().get(DataComponentTypes.ITEM_MODEL))) {
+            ItemStack axe = new ItemStack(Items.GOLDEN_AXE);
+            axe.set(DataComponentTypes.ITEM_MODEL, PIGTICUS_AXE);
+            piglin.equipStack(EquipmentSlot.MAINHAND, axe);
+            piglin.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0); // his real axe comes from StructureBossDrops
+        }
         if (cage != null) {
             forceField(piglin, world, cage);
         }
@@ -295,17 +309,28 @@ public class NetherCageBosses {
                     cage.active = true;
                     cage.delay = START_DELAY;
                     cage.empty = 0;
+                    world.getEntitiesByClass(MagmaCubeEntity.class, Box.from(cage.box), LivingEntity::isAlive).forEach(cube -> cube.kill(world));
                 }
             } else if (!someoneInside) {
+                calmArena(world, cage);
                 if (++cage.empty >= LEAVE_GRACE) {
                     reset(cage);
                 }
             } else {
+                calmArena(world, cage);
                 cage.empty = 0;
                 if (cage.current == null && --cage.delay <= 0) {
                     release(world, cage);
                 }
             }
+        }
+    }
+
+    // During a fight: magma cubes (spawner, splits) vanish, and blazes inside the cage only attack between two piglins.
+    private static void calmArena(ServerWorld world, Cage cage) {
+        world.getEntitiesByClass(MagmaCubeEntity.class, Box.from(cage.box), LivingEntity::isAlive).forEach(MagmaCubeEntity::discard);
+        if (cage.current != null) {
+            world.getEntitiesByClass(BlazeEntity.class, cage.inside, blaze -> blaze.getTarget() != null).forEach(blaze -> blaze.setTarget(null));
         }
     }
 

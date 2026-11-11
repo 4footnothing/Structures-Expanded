@@ -54,11 +54,13 @@ public class StructureBossDrops {
     private static final String BLADE_OF_ALEXNOSEDER = """
             {"id":"minecraft:iron_sword","components":{"minecraft:custom_name":[{"text":"The Blade of Alexnoseder","italic":false,"color":"red"}],\
             "minecraft:lore":[[{"text":"Used in his campaigns across the villagers great plains.","italic":false}]],"minecraft:rarity":"epic",\
-            "minecraft:enchantments":{"minecraft:knockback":2,"minecraft:sharpness":12,"minecraft:sweeping_edge":5,"minecraft:vanishing_curse":1}}}""";
+            "minecraft:item_model":"structuresexpanded:alexnoseder_sword",\
+            "minecraft:enchantments":{"minecraft:breach":4,"minecraft:knockback":2,"minecraft:sharpness":12,"minecraft:sweeping_edge":5,"minecraft:vanishing_curse":1}}}""";
 
     private static final String PIGTICUS_AXE = """
             {"id":"minecraft:golden_axe","components":{"minecraft:custom_name":[{"text":"Pigticus's Axe","italic":false,"color":"dark_red"}],\
             "minecraft:lore":[[{"text":"Whoever controls it, wields imaginable loot on kills. ","italic":false}]],"minecraft:rarity":"epic",\
+            "minecraft:item_model":"structuresexpanded:pigticus_axe",\
             "minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1},\
             "minecraft:custom_data":{"structuresexpanded:no_mending":true}}}""";
     private static final String NO_MENDING = "structuresexpanded:no_mending"; // custom data: the anvil won't add Mending

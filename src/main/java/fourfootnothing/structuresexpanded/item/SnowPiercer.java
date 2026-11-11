@@ -29,7 +29,7 @@ public final class SnowPiercer {
 
     public static final String STACK = """
             {"id":"minecraft:bow","components":{"minecraft:custom_name":[{"text":"Snow Piercer","italic":false,"color":"aqua"}],\
-            "minecraft:lore":[[{"text":"Freezes whatever it hits.","italic":false,"color":"gray"}]],"minecraft:rarity":"epic",\
+            "minecraft:lore":[[{"text":"Freezes whatever it hits.","italic":false,"color":"gray"}]],"minecraft:rarity":"epic","minecraft:item_model":"structuresexpanded:snowpiercer_bow",\
             "minecraft:custom_data":{"structuresexpanded:snow_piercer":true},"minecraft:enchantments":{"minecraft:vanishing_curse":1}}}""";
 
     public static void register() {
