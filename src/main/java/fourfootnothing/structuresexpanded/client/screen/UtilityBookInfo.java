@@ -81,7 +81,7 @@ class UtilityBookInfo {
                 new Info("Copper Helmet", json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
                         "A head with Thorns X. Hurts whoever hits you, but gives no armour."),
                 new Info("The Blade of Alexnoseder", bossItem(registries, IllagerCampBosses.ALEXNOSEDER_TAG), "Alexnoseder The Great, on every kill.",
-                        "Sharpness XII, Sweeping Edge V and Knockback II. Curse of Vanishing."),
+                        "Sharpness XII, Sweeping Edge V, Knockback II and Breach IV (cuts through armour like a mace). Curse of Vanishing."),
                 new Info("Pigticus's Axe", bossItem(registries, NetherCageBosses.PIGTICUS_TAG), "Pigticus, on every kill.",
                         "Looting X and Unbreaking III. Curse of Vanishing. Can't take Mending."),
                 new Info("Snow Piercer", bossItem(registries, IllusionerBoss.TAG), "The Illusioner, on every kill.",
