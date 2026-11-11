@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.world;
 
+import fourfootnothing.structuresexpanded.block.LilyPadStemBlock;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.settings.StructureSettings;
@@ -172,6 +173,7 @@ public class PlantClumpFeature extends Feature<PlantClumpFeature.Config> {
             TallPlantBlock.placeAt(world, state, pos, 2); // both halves, waterlogged where in water
         } else {
             world.setBlockState(pos, state, 2);
+            LilyPadStemBlock.grow(world, pos, random); // lily pads only
         }
         return true;
     }

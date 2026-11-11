@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -110,10 +111,22 @@ public abstract class AdvancementWidgetMixin {
         ProgressAdvancements.Goal goal = ProgressAdvancements.goal(advancement.getAdvancementEntry().id());
         if (goal != null) {
             TextRenderer text = MinecraftClient.getInstance().textRenderer;
-            String total = ProgressAdvancements.shortCount(goal.total());
             int titleWidth = Math.max(80, title.stream().mapToInt(text::getWidth).max().orElse(0));
-            cir.setReturnValue(Math.min(text.getWidth(total + "/" + total) + 8, 200 - 8 - 29 - titleWidth));
+            cir.setReturnValue(Math.min(structuresexpanded$countWidth(goal), 200 - 8 - 29 - titleWidth));
         }
+    }
+
+    // A long title wraps onto more lines so the count beside it still fits in the 200 pixels (else the count covers its end).
+    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/font/TextRenderer;wrapLines(Lnet/minecraft/text/StringVisitable;I)Ljava/util/List;"), index = 1)
+    private int structuresexpanded$titleWrap(int width) {
+        ProgressAdvancements.Goal goal = ProgressAdvancements.goal(advancement.getAdvancementEntry().id());
+        return goal == null ? width : Math.min(width, 200 - 8 - 29 - structuresexpanded$countWidth(goal));
+    }
+
+    @Unique
+    private static int structuresexpanded$countWidth(ProgressAdvancements.Goal goal) {
+        String total = ProgressAdvancements.shortCount(goal.total());
+        return MinecraftClient.getInstance().textRenderer.getWidth(total + "/" + total) + 8;
     }
 
     @WrapOperation(method = "renderLines", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawHorizontalLine(IIII)V"))

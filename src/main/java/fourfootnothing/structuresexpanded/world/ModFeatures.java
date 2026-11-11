@@ -33,6 +33,7 @@ public class ModFeatures {
     public static final CavePatchFeature CAVE_PATCH = new CavePatchFeature();
     public static final OreClumpFeature ORE_CLUMP = new OreClumpFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
+    public static final TrunkPlacerType<GiantSpruceTrunkPlacer> GIANT_SPRUCE_TRUNK_PLACER = new TrunkPlacerType<>(GiantSpruceTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
     private static final List<RegistryKey<Biome>> SWAMPS = List.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
@@ -65,6 +66,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
+        Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "giant_spruce_trunk_placer"), GIANT_SPRUCE_TRUNK_PLACER); // 3x3 spruce
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
         add("yellow_grass_clump", SWAMPS);
         add("cattail_clump", SWAMPS);
@@ -93,6 +95,7 @@ public class ModFeatures {
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
         add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
         add("sword_grass_clump", List.of(BiomeKeys.RIVER));
+        add("giant_spruce_grove", List.of(BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA), GenerationStep.Feature.FLUID_SPRINGS); // a step before vanilla trees, which then fill in round them
         add("moss_vines_lush_caves", List.of(BiomeKeys.LUSH_CAVES)); // moss vines grow only in lush caves
         for (String mushroom : List.of("cave_brown_mushroom", "cave_red_mushroom", "anthracophyllum_cave", "spanish_moss_caves", "blue_mycena_caves", "brown_mycena_caves")) { // every overworld biome reaches below y=0, the two with their own floors stay as they are
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,

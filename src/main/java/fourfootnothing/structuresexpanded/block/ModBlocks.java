@@ -110,6 +110,9 @@ public class ModBlocks {
     public static final Block WATER_LILY = registerPlant("water_lily", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
     public static final Block LYCORIS = registerPlant("lycoris", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
     public static final Block LILY_PAD_BUNCH = registerPlant("lily_pad_bunch", LilyPadBunchBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadBunchItem::new);
+    // Stem hanging under worldgen lily pads (no item).
+    public static final Block LILY_PAD_STEM = registerBlock("lily_pad_stem", LilyPadStemBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.WATER_BLUE)
+            .replaceable().noCollision().breakInstantly().sounds(BlockSoundGroup.WET_GRASS).pistonBehavior(PistonBehavior.DESTROY));
     // Upward vine: tip + the part below it, which has no item of its own.
     public static final Block BOUGAINVILLEA = registerPlant("bougainvillea", BougainvilleaBlock::new, bougainvilleaSettings());
     public static final Block BOUGAINVILLEA_PLANT = registerBlock("bougainvillea_plant", BougainvilleaPlantBlock::new, bougainvilleaSettings());
