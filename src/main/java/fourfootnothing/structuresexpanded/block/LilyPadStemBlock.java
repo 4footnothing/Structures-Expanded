@@ -5,7 +5,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidFillable;
-import net.minecraft.block.LilyPadBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.Fluid;
@@ -22,7 +21,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-// Lily pad stem: hangs 0-3 blocks into the water under a worldgen lily pad (no item). bottom = the lowest one. Always waterlogged;
+// Lily pad stem: hangs 0-3 blocks into the water under a worldgen vanilla lily pad (no item). bottom = the lowest one. Always waterlogged;
 // turns back into water once nothing holds it (pad gone -> the whole stem goes).
 public class LilyPadStemBlock extends Block implements FluidFillable {
 
@@ -51,7 +50,7 @@ public class LilyPadStemBlock extends Block implements FluidFillable {
     }
 
     private static boolean isPad(BlockState state) {
-        return state.getBlock() instanceof LilyPadBlock || state.isOf(ModBlocks.LILY_PAD_BUNCH);
+        return state.isOf(Blocks.LILY_PAD); // not our flower pads or bunches
     }
 
     @Override
