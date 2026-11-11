@@ -4,12 +4,15 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Fertilizable;
 import net.minecraft.block.FluidFillable;
+import net.minecraft.block.LilyPadBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
@@ -17,13 +20,15 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
 // Lily pad stem: hangs 0-3 blocks into the water under a worldgen vanilla lily pad (no item). bottom = the lowest one. Always waterlogged;
-// turns back into water once nothing holds it (pad gone -> the whole stem goes).
-public class LilyPadStemBlock extends Block implements FluidFillable {
+// turns back into water once nothing holds it (pad gone -> the whole stem goes; a pad bone mealed into a flower pad keeps it).
+// Bone meal on any of it adds a block at the bottom while there is still water under it.
+public class LilyPadStemBlock extends Block implements FluidFillable, Fertilizable {
 
     public static final MapCodec<LilyPadStemBlock> CODEC = createCodec(LilyPadStemBlock::new);
     public static final BooleanProperty BOTTOM = BooleanProperty.of("bottom");
@@ -36,7 +41,7 @@ public class LilyPadStemBlock extends Block implements FluidFillable {
 
     // Worldgen: a stem under a new pad (or none), as far down as the still water goes.
     public static void grow(WorldAccess world, BlockPos pad, Random random) {
-        if (!isPad(world.getBlockState(pad))) {
+        if (!world.getBlockState(pad).isOf(Blocks.LILY_PAD)) {
             return;
         }
         int roll = random.nextInt(20), length = roll < 7 ? 0 : roll < 13 ? 1 : roll < 18 ? 2 : 3; // 35 / 30 / 25 / 10 %
@@ -49,14 +54,35 @@ public class LilyPadStemBlock extends Block implements FluidFillable {
         }
     }
 
-    private static boolean isPad(BlockState state) {
-        return state.isOf(Blocks.LILY_PAD); // not our flower pads or bunches
-    }
-
     @Override
     protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
         BlockState above = world.getBlockState(pos.up());
-        return above.isOf(this) || isPad(above);
+        return above.isOf(this) || above.getBlock() instanceof LilyPadBlock;
+    }
+
+    // The water block under the stem's lowest block.
+    private BlockPos below(WorldView world, BlockPos pos) {
+        BlockPos.Mutable at = pos.mutableCopy();
+        while (world.getBlockState(at).isOf(this)) {
+            at.move(Direction.DOWN);
+        }
+        return at.toImmutable();
+    }
+
+    @Override
+    public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
+        BlockPos below = below(world, pos);
+        return world.getBlockState(below).isOf(Blocks.WATER) && world.getFluidState(below).isStill();
+    }
+
+    @Override
+    public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
+        world.setBlockState(below(world, pos), getDefaultState()); // the block above turns non-bottom on the neighbour update
     }
 
     @Override
