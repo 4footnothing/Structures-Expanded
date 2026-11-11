@@ -15,7 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
-// Spinning golden axes thrown by the nether cage piglins: Piggy's (7s, Weakness for 1s) and Pigticus's three in a row (5s).
+// Spinning golden axes (or the axe it holds) thrown by the nether cage piglins: Piggy's (7s, Weakness for 1s) and Pigticus's three in a row (5s).
 public class PiglinAxes {
 
     private static final float DAMAGE = 6; // 3 hearts
@@ -39,7 +39,7 @@ public class PiglinAxes {
         piglin.swingHand(Hand.MAIN_HAND);
         CoppercaDisplays.playSound(world, from, "minecraft:item.trident.throw", 1.0F, 0.8F);
         CoppercaDisplays.playSound(world, from, "minecraft:entity.piglin_brute.angry", 1.0F, 1.1F);
-        BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, new ItemStack(Items.GOLDEN_AXE), SIZE), false, SIZE, SPIN,
+        BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, axe(piglin), SIZE), false, SIZE, SPIN,
                 from, BossProjectiles.aim(from, to, ticks, GRAVITY), GRAVITY,
                 (w, player, impact) -> {
                     player.damage(w, w.getDamageSources().mobAttack(piglin), DAMAGE);
@@ -49,6 +49,12 @@ public class PiglinAxes {
                     CoppercaDisplays.playSound(w, impact, "minecraft:entity.player.attack.crit", 1.0F, 0.8F);
                 },
                 PiglinAxes::land);
+    }
+
+    // What it holds (Pigticus his own axe), else a golden axe.
+    private static ItemStack axe(MobEntity piglin) {
+        ItemStack held = piglin.getMainHandStack();
+        return held.isEmpty() ? new ItemStack(Items.GOLDEN_AXE) : held.copy();
     }
 
     private static void land(ServerWorld world, Vec3d at) {

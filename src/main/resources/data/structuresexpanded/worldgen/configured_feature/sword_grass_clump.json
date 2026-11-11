@@ -9,8 +9,8 @@
     },
     "count": {
       "type": "minecraft:uniform",
-      "min_inclusive": 4,
-      "max_inclusive": 10
+      "min_inclusive": 6,
+      "max_inclusive": 14
     },
     "radius": 4,
     "placement": "river_bank"

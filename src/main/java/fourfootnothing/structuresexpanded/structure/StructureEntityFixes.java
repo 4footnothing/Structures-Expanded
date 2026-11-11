@@ -23,6 +23,7 @@ import java.util.List;
 public class StructureEntityFixes {
 
     private static final String[] BLOCK_LINKS = {"leash", "home_pos", "block_pos"}; // block_pos: item frames and paintings
+    private static final List<String> LEFTOVERS = List.of("minecraft:item", "minecraft:experience_orb");
     private static final String AIRSHIP_TEMPLATES = "illager_airship/";
     private static final List<String> CREW = List.of("minecraft:pillager", "minecraft:vindicator");
 
@@ -33,6 +34,9 @@ public class StructureEntityFixes {
         for (StructureTemplate.StructureEntityInfo info : entities) {
             if (!info.nbt.contains("id")) {
                 continue; // a leash knot, saved empty ("Skipping Entity with id [invalid]"); the moved leash makes a new one
+            }
+            if (LEFTOVERS.contains(info.nbt.getString("id", ""))) {
+                continue; // dropped items / XP saved with the build (mushroom house, ice tent)
             }
             NbtCompound nbt = info.nbt.copy(); // the template's own copy is shared by every placement
             nbt.putBoolean("PersistenceRequired", true); // ignored by non-mobs
@@ -45,14 +49,19 @@ public class StructureEntityFixes {
                 tags.add(NbtString.of(IllagossaCrew.CREW_TAG));
                 nbt.put("Tags", tags);
             }
-            nbt.get("Pos", Vec3d.CODEC).ifPresent(saved -> {
+            Vec3d at = info.pos;
+            Vec3d saved = nbt.get("Pos", Vec3d.CODEC).orElse(null);
+            if (saved != null) {
                 BlockPos builtAt = BlockPos.ofFloored(saved.subtract(info.pos).add(0.5, 0.5, 0.5));
                 for (String key : BLOCK_LINKS) {
                     nbt.get(key, BlockPos.CODEC).ifPresent(linked -> nbt.put(key, BlockPos.CODEC,
                             StructureTemplate.transformAround(linked.subtract(builtAt), mirror, rotation, pivot).add(pos)));
                 }
-            });
-            fixed.add(new StructureTemplate.StructureEntityInfo(info.pos, info.blockPos, nbt));
+                // vanilla re-hangs it on the block under its (moved) centre, which an even-sized painting has on a block edge: rotated, half
+                // of them landed beside their wall and dropped. Its centre is set inside the block it hangs on instead.
+                at = info.nbt.get("block_pos", BlockPos.CODEC).map(linked -> Vec3d.ofCenter(linked.subtract(builtAt))).orElse(at);
+            }
+            fixed.add(new StructureTemplate.StructureEntityInfo(at, info.blockPos, nbt));
         }
         return fixed;
     }

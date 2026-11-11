@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.block.LilyPadStemBlock;
 import fourfootnothing.structuresexpanded.block.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -63,6 +64,7 @@ public class LilyPadColonyFeature extends Feature<LilyPadColonyFeature.Config> {
                 world.setBlockState(pos.up(), random.nextDouble() < BUNCH_EDGE * out * out * out * out ? ModBlocks.LILY_PAD_BUNCH.getDefaultState()
                         .with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4)).with(FlowerbedBlock.HORIZONTAL_FACING, Direction.Type.HORIZONTAL.random(random))
                         : Blocks.LILY_PAD.getDefaultState(), Block.NOTIFY_LISTENERS);
+                LilyPadStemBlock.grow(world, pos.up(), random);
             }
             for (Direction direction : Direction.Type.HORIZONTAL) {
                 BlockPos next = pos.offset(direction);
