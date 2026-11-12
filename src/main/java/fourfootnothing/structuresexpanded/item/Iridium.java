@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.ClampedEntityAttribute;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -22,7 +23,8 @@ public class Iridium {
     public static void register() {
         FabricDefaultAttributeRegistry.register(EntityType.PLAYER, PlayerEntity.createPlayerAttributes().add(LIFE_STEAL));
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
-            if (!blocked && damageTaken > 0 && source.getAttacker() instanceof PlayerEntity player && source.getSource() == player) { // a direct hit, not an arrow
+            if (!blocked && damageTaken > 0 && source.getAttacker() instanceof PlayerEntity player && source.getSource() == player
+                    && !source.isOf(DamageTypes.THORNS)) { // a direct hit, not an arrow (thorns names its wearer as both)
                 double points = player.getAttributeValue(LIFE_STEAL);
                 if (points > 0) player.heal((float) (damageTaken * HEAL_PER_POINT * points));
             }

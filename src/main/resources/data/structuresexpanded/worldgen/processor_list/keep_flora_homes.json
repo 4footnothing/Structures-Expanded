@@ -1,7 +1,8 @@
 {
   "processors": [
     {
-      "processor_type": "structuresexpanded:keep_flora"
+      "processor_type": "structuresexpanded:keep_flora",
+      "trees_only": true
     }
   ]
 }

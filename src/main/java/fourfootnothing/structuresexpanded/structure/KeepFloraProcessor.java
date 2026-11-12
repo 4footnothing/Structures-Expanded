@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.structure;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.world.StructureClearance;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -18,22 +19,30 @@ import net.minecraft.world.WorldView;
 // next chunk). Its air now leaves trees and plants alone, except in his open arena (temple_arena). Homes use it too, for crowns over their yards.
 public class KeepFloraProcessor extends StructureProcessor {
 
-    public static final MapCodec<KeepFloraProcessor> CODEC = Codec.BOOL.optionalFieldOf("temple_arena", false).xmap(KeepFloraProcessor::new, p -> p.templeArena);
-    private final boolean templeArena;
+    // trees_only: just logs and leaves stay (homes: grass and flowers a neighbouring chunk grew would end up indoors or floating)
+    public static final MapCodec<KeepFloraProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Codec.BOOL.optionalFieldOf("temple_arena", false).forGetter(p -> p.templeArena),
+            Codec.BOOL.optionalFieldOf("trees_only", false).forGetter(p -> p.treesOnly)
+    ).apply(instance, KeepFloraProcessor::new));
+    private final boolean templeArena, treesOnly;
 
-    private KeepFloraProcessor(boolean templeArena) {
+    private KeepFloraProcessor(boolean templeArena, boolean treesOnly) {
         this.templeArena = templeArena;
+        this.treesOnly = treesOnly;
     }
 
     @Override
     public StructureTemplate.StructureBlockInfo process(WorldView world, BlockPos pos, BlockPos pivot, StructureTemplate.StructureBlockInfo original,
             StructureTemplate.StructureBlockInfo current, StructurePlacementData data) {
-        boolean keep = current.state().isAir() && !(this.templeArena && StructureClearance.inTempleArena(original.pos())) && isFlora(world.getBlockState(current.pos()));
+        boolean keep = current.state().isAir() && !(this.templeArena && StructureClearance.inTempleArena(original.pos())) && isFlora(world.getBlockState(current.pos()), this.treesOnly);
         return keep ? null : current;
     }
 
     // Water counts as replaceable by trees, but the temple's air should still clear it.
-    private static boolean isFlora(BlockState state) {
+    private static boolean isFlora(BlockState state, boolean treesOnly) {
+        if (treesOnly) {
+            return state.isIn(BlockTags.LOGS) || state.isIn(BlockTags.LEAVES);
+        }
         return (state.isIn(BlockTags.LOGS) || state.isIn(BlockTags.REPLACEABLE_BY_TREES) || state.isOf(Blocks.COCOA) || state.isOf(Blocks.BAMBOO))
                 && state.getFluidState().isEmpty();
     }
