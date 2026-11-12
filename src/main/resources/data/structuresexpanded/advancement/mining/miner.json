@@ -54,6 +54,9 @@
     },
     "cerami": {
       "trigger": "minecraft:impossible"
+    },
+    "iridium": {
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {

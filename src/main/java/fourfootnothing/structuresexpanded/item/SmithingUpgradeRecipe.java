@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 // Smithing: an upgrade template + an item it applies to + its material -> the same item, upgraded (SmithingUpgrade). Like vanilla's trim
-// recipe it keeps the item; it refuses one that already has it. Data: recipe/iceolite_upgrade_smithing, recipe/cerami_upgrade_smithing.
+// recipe it keeps the item; it refuses one that already has it, and a II one without its I. Data: recipe/iceolite_upgrade_smithing, recipe/cerami_upgrade_smithing.
 public class SmithingUpgradeRecipe implements SmithingRecipe {
 
     private final SmithingUpgrade upgrade;
@@ -39,12 +39,12 @@ public class SmithingUpgradeRecipe implements SmithingRecipe {
 
     @Override
     public boolean matches(SmithingRecipeInput input, World world) {
-        return SmithingRecipe.super.matches(input, world) && !upgrade.isUpgraded(input.base());
+        return SmithingRecipe.super.matches(input, world) && upgrade.canApply(input.base());
     }
 
     @Override
     public ItemStack craft(SmithingRecipeInput input, RegistryWrapper.WrapperLookup registries) {
-        return upgrade.isUpgraded(input.base()) ? ItemStack.EMPTY : upgrade.upgrade(input.base());
+        return upgrade.canApply(input.base()) ? upgrade.upgrade(input.base()) : ItemStack.EMPTY;
     }
 
     @Override

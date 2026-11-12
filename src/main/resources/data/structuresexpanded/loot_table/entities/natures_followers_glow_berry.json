@@ -71,6 +71,12 @@
           "minecraft:dyed_color": 16359487, "minecraft:item_name": { "text": "Glow Berry Helmet" }, "minecraft:rarity": "rare",
           "minecraft:custom_data": { "structuresexpanded:glow_berry_helmet": true } } }] }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type":"minecraft:item","name":"structuresexpanded:iridium","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":1}}]}
+      ]
     }
   ]
 }

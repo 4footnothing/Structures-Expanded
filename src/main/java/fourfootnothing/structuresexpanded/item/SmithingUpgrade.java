@@ -31,6 +31,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import org.apache.commons.lang3.function.TriConsumer;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -38,19 +40,24 @@ import java.util.function.Function;
 
 // Smithing template upgrades (SmithingUpgradeRecipe: template + item + material -> the same item, once). Kept as a mark in its custom data; where the game
 // reads an item's modifiers (ItemStackMixin) its own modifier for the attribute comes through higher, so it carries over a diamond -> netherite upgrade.
-// Iceolite Upgrade: armour / elytra, +1 armour toughness (the Illusioner and its Pupil drop one). Cerami Upgrade: tools, swords and maces, +0.4 attack speed
-// (desert ruin chests, 4%). Iridium Upgrade: swords, axes, maces, tridents, +1 Life Steal (Iridium; jungle temple chests). Each is copied with 7 diamonds and its material (recipe/<name>_smithing_template).
+// Iceolite Upgrade: armour / elytra, +1 armour toughness (the Illusioner and its Pupil drop one). Cerami Upgrade: tools, swords and maces, +0.2 attack speed
+// (desert ruin chests, 4%), II another +0.2. Iridium Upgrade: swords, axes, maces, tridents, +1 Life Steal (Nature's Followers chests, or crafted), II another +1.
+// A II (requires) only goes on an item with its I; II templates are made from diamond blocks, one at a time, never copied, and glint.
 public final class SmithingUpgrade {
 
     public static final SmithingUpgrade ICEOLITE = new SmithingUpgrade("iceolite_upgrade", EntityAttributes.ARMOR_TOUGHNESS, 1, stack -> {
         EquippableComponent equippable = stack.get(DataComponentTypes.EQUIPPABLE);
         return equippable == null ? null : equippable.slot();
-    }, "hardened_iceolite", List.of("helmet", "chestplate", "leggings", "boots"), "ingot");
-    public static final SmithingUpgrade CERAMI = new SmithingUpgrade("cerami_upgrade", EntityAttributes.ATTACK_SPEED, 0.4, stack -> EquipmentSlot.MAINHAND,
-            "cerami", List.of("sword", "pickaxe", "axe", "shovel", "hoe"), "amethyst_shard");
+    }, "hardened_iceolite", List.of("helmet", "chestplate", "leggings", "boots"), "ingot", null);
+    public static final SmithingUpgrade CERAMI = new SmithingUpgrade("cerami_upgrade", EntityAttributes.ATTACK_SPEED, 0.2, stack -> EquipmentSlot.MAINHAND,
+            "cerami", List.of("sword", "pickaxe", "axe", "shovel", "hoe"), "amethyst_shard", null);
+    public static final SmithingUpgrade CERAMI_2 = new SmithingUpgrade("cerami_upgrade_2", EntityAttributes.ATTACK_SPEED, 0.2, stack -> EquipmentSlot.MAINHAND,
+            "cerami", List.of("sword", "pickaxe", "axe", "shovel", "hoe"), "amethyst_shard", CERAMI);
     public static final SmithingUpgrade IRIDIUM = new SmithingUpgrade("iridium_upgrade", Iridium.LIFE_STEAL, 1, stack -> EquipmentSlot.MAINHAND,
-            "iridium", List.of("sword", "axe"), "emerald");
-    private static final List<SmithingUpgrade> ALL = List.of(ICEOLITE, CERAMI, IRIDIUM);
+            "iridium", List.of("sword", "axe"), "emerald", null);
+    public static final SmithingUpgrade IRIDIUM_2 = new SmithingUpgrade("iridium_upgrade_2", Iridium.LIFE_STEAL, 1, stack -> EquipmentSlot.MAINHAND,
+            "iridium", List.of("sword", "axe"), "emerald", IRIDIUM);
+    private static final List<SmithingUpgrade> ALL = List.of(ICEOLITE, CERAMI, CERAMI_2, IRIDIUM, IRIDIUM_2);
 
     public final Item item;
     final RecipeSerializer<SmithingUpgradeRecipe> serializer;
@@ -58,26 +65,35 @@ public final class SmithingUpgrade {
     private final RegistryEntry<EntityAttribute> attribute;
     private final double amount;
     private final Function<ItemStack, EquipmentSlot> slotOf; // where the upgraded item counts (null: nowhere)
+    @Nullable
+    private final SmithingUpgrade requires; // the upgrade a II goes on top of
 
     private SmithingUpgrade(String name, RegistryEntry<EntityAttribute> attribute, double amount, Function<ItemStack, EquipmentSlot> slotOf,
-                            String material, List<String> baseIcons, String materialIcon) {
+                            String material, List<String> baseIcons, String materialIcon, @Nullable SmithingUpgrade requires) {
         this.name = name;
+        this.requires = requires;
         this.attribute = attribute;
         this.amount = amount;
         this.slotOf = slotOf;
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id(name + "_smithing_template"));
         item = Registry.register(Registries.ITEM, key, new Template(name + "_smithing_template", material, baseIcons, materialIcon,
-                new Item.Settings().registryKey(key).rarity(Rarity.UNCOMMON)));
+                requires == null ? new Item.Settings().registryKey(key).rarity(Rarity.UNCOMMON)
+                        : new Item.Settings().registryKey(key).rarity(Rarity.RARE).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)));
         serializer = Registry.register(Registries.RECIPE_SERIALIZER, Structuresexpanded.id(name), new SmithingUpgradeRecipe.Serializer(this));
     }
 
     public static void register() {
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, ICEOLITE.item, CERAMI.item, IRIDIUM.item));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, ICEOLITE.item, CERAMI.item, CERAMI_2.item, IRIDIUM.item, IRIDIUM_2.item));
     }
 
     public boolean isUpgraded(ItemStack stack) {
         NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
         return data != null && data.contains(mark());
+    }
+
+    // Not on an item that has it already; a II only on one with its I.
+    boolean canApply(ItemStack stack) {
+        return !isUpgraded(stack) && (requires == null || requires.isUpgraded(stack));
     }
 
     ItemStack upgrade(ItemStack base) {

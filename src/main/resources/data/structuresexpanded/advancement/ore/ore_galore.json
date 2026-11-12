@@ -26,7 +26,10 @@
               "structuresexpanded:hardened_iceolite",
               "structuresexpanded:iceolite",
               "structuresexpanded:cerami_ore",
-              "structuresexpanded:cerami"
+              "structuresexpanded:cerami",
+              "structuresexpanded:iridium_ore",
+              "structuresexpanded:deepslate_iridium_ore",
+              "structuresexpanded:iridium"
             ]
           }
         ]

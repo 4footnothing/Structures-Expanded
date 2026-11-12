@@ -44,6 +44,13 @@
         { "type": "minecraft:item", "name": "minecraft:crafting_table", "weight": 2 },
         { "type": "minecraft:item", "name": "minecraft:barrel", "weight": 2 }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.02 }],
+      "entries": [
+        { "type": "minecraft:item", "name": "structuresexpanded:iridium_upgrade_smithing_template" }
+      ]
     }
   ]
 }
