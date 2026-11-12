@@ -21,7 +21,8 @@ import net.minecraft.util.math.Vec3d;
 // Phase 4, every 15s: the giant ice hand that puts escapers back on the field (PupilIceHand.Rig, twice the Pupil's) bursts out of the rim
 // with its fist shut round five vindicators, lifts them high and slams them down onto the field (a ring marks the spot), shattering as it
 // lets them out. They are of the Illusioner's group (IllusionerMinions keeps them on the circle, stills them in its changes and removes
-// them with the fight). The hand brings no more while any of the last five lives.
+// them with the fight). The hand brings no more while any of the last five lives. Phase 5: a floating hand slams them into the middle
+// instead, on the same countdown (IllusionerFloatingHands).
 final class IllusionerVindicators {
 
     static final int EVERY = 300;
@@ -54,14 +55,19 @@ final class IllusionerVindicators {
             }
             return;
         }
+        if (due(world, fight)) {
+            fight.vindicatorSlam = start(world, fight.arena);
+            fight.vindicatorsIn = EVERY;
+        }
+    }
+
+    // Counts down; true once the 15s are over and the last five are dead (the caller starts a hand and sets vindicatorsIn again).
+    static boolean due(ServerWorld world, IllusionerBoss.Fight fight) {
         fight.vindicators.removeIf(id -> !(world.getEntity(id) instanceof VindicatorEntity vindicator && vindicator.isAlive()));
         if (fight.vindicatorsIn > 0) {
             fight.vindicatorsIn--;
         }
-        if (fight.vindicatorsIn == 0 && fight.vindicators.isEmpty()) {
-            fight.vindicatorSlam = start(world, fight.arena);
-            fight.vindicatorsIn = EVERY;
-        }
+        return fight.vindicatorsIn == 0 && fight.vindicators.isEmpty();
     }
 
     private static Slam start(ServerWorld world, PupilArena arena) {
@@ -102,13 +108,18 @@ final class IllusionerVindicators {
             land(world, fight, slam);
             return false;
         }
-        if (age % 4 == 0) { // where they will land
-            for (int i = 0; i < 24; i++) {
-                double angle = i * Math.PI / 12;
-                CoppercaDisplays.particle(world, WARN, slam.land.x + Math.cos(angle) * RING, slam.land.y + 0.2, slam.land.z + Math.sin(angle) * RING);
-            }
+        if (age % 4 == 0) {
+            ring(world, slam.land);
         }
         return true;
+    }
+
+    // Marks where they will land.
+    static void ring(ServerWorld world, Vec3d at) {
+        for (int i = 0; i < 24; i++) {
+            double angle = i * Math.PI / 12;
+            CoppercaDisplays.particle(world, WARN, at.x + Math.cos(angle) * RING, at.y + 0.2, at.z + Math.sin(angle) * RING);
+        }
     }
 
     // The fist follows the arm, re-posed over 'duration' ticks.
@@ -119,8 +130,12 @@ final class IllusionerVindicators {
     }
 
     private static void land(ServerWorld world, IllusionerBoss.Fight fight, Slam slam) {
-        Vec3d at = slam.land;
         slam.rig.shatter(world);
+        release(world, fight, slam.land);
+    }
+
+    // A hand hits the floor here and lets the five out.
+    static void release(ServerWorld world, IllusionerBoss.Fight fight, Vec3d at) {
         RaverphalasRoar.popAround(world, BlockPos.ofFloored(at.x, fight.arena.floorY, at.z), 5);
         CoppercaDisplays.particle(world, BITS, at.x, at.y, at.z, 80, 2, 0.3, 2, 0.3);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y + 0.3, at.z, 40, 2, 0.2, 2, 0.1);

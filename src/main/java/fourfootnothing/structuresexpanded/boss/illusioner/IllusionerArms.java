@@ -45,8 +45,8 @@ import java.util.UUID;
 // under the arms; its own arm's hand comes down round it, cupping it on its little finger's edge. Three hits crack and shatter that hand (and its arm and cube),
 // then one melee hit on the Illusioner counts and it moves to another arm; after 15s it moves anyway. Each hit takes its health over the
 // hands left, so the last hand's hit kills it. The guard hand can't be walked through (IllusionerHandWall); each broken hand
-// lets out a stray-summoning evoker (IllusionerMinions) and comes back as a floating hand that throws giant ice blocks
-// (IllusionerFloatingHands). Two arms stay up in the sky calling hail all the time; others still slam.
+// lets out a stray-summoning evoker (IllusionerMinions) and shoots up off its crumbling arm to float round the arena, throwing giant
+// ice blocks and slamming vindicators into the middle (IllusionerFloatingHands). Two arms stay up in the sky calling hail all the time; others still slam.
 // Every move is stepped every 1-2 ticks with the hand gliding as long as the arm's stretch, so hand, fingers and arm stay joined.
 final class IllusionerArms {
 
@@ -338,7 +338,8 @@ final class IllusionerArms {
             return;
         }
         breakArm(world, arm, at);
-        IllusionerFloatingHands.spawn(world, arms.floating, arm.angle); // it comes back floating, without its arm
+        IllusionerFloatingHands.spawn(world, fight.arena, arms.floating, arm.rig, arm.angle); // the arm crumbles, the hand shoots up and floats
+        arm.rig = null;
         IllusionerHandWall.remove(world, arms.wall);
         discardHitbox(world, arms);
         arms.exposed = true;
@@ -678,12 +679,11 @@ final class IllusionerArms {
         }
     }
 
-    // The guard hand bursts: a flash, shards flung out, the arm crumbling back into its cube, which bursts too. The arm is gone for good.
+    // The guard hand is broken off: a flash, shards flung out, its cube bursts. The arm is gone for good (it crumbles as the hand leaves it: IllusionerFloatingHands).
     private static void breakArm(ServerWorld world, Arm arm, Vec3d at) {
         arm.alive = false;
         unsnow(world, arm);
         Random random = world.getRandom();
-        arm.rig.shatter(world);
         CoppercaDisplays.particle(world, ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         CoppercaDisplays.particle(world, ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, CUBE_STATE), at.x, at.y, at.z, 150, 2.5, 3, 2.5, 0.5);

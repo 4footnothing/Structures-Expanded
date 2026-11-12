@@ -168,11 +168,26 @@ public final class PupilIceHand {
             return this;
         }
 
-        // Just the hand, gliding (the Illusioner's floating hands): the arm is gone.
-        public Rig handOnly(ServerWorld world) {
-            arm.forEach(id -> CoppercaDisplays.discard(world, id));
-            arm.clear();
+        // The arm crumbles back into the rim; the hand stays whole (cracks healed) and glides on its own: the Illusioner's floating hands.
+        public Rig detach(ServerWorld world) {
+            drawBack(world);
+            List<BlockState> parts = partBlocks();
+            for (int i = 0; i < hand.size(); i++) {
+                if (world.getEntity(hand.get(i)) instanceof DisplayEntity.BlockDisplayEntity display) {
+                    display.setBlockState(parts.get(i));
+                }
+            }
             return smooth();
+        }
+
+        // The arm draws back into the rim, wherever its displays stand.
+        private void drawBack(ServerWorld world) {
+            for (UUID id : arm) {
+                Entity display = world.getEntity(id);
+                Vector3f back = display == null ? new Vector3f() : rim.subtract(display.getPos()).toVector3f();
+                FADING.add(new Fading(world, id, segment(back, new Vector3f(back).add(0, 0.01F, 0), 0.01F), 3));
+            }
+            arm.clear();
         }
 
         // duration: how long the arm takes to reach the hand (0 = leave the arm for now). A smooth rig's arm stands where the hand does and
@@ -222,12 +237,7 @@ public final class PupilIceHand {
                 FADING.add(new Fading(world, hand.get(i), new AffineTransformation(flung, spin, pose.getScale().mul(0.1F, new Vector3f()), new Quaternionf()), 0));
             }
             hand.clear();
-            for (UUID id : arm) { // drawn back into the rim, wherever the display stands
-                Entity display = world.getEntity(id);
-                Vector3f back = display == null ? new Vector3f() : rim.subtract(display.getPos()).toVector3f();
-                FADING.add(new Fading(world, id, segment(back, new Vector3f(back).add(0, 0.01F, 0), 0.01F), 3));
-            }
-            arm.clear();
+            drawBack(world);
         }
 
         // The held point that puts the middle of the palm's face here (the hand turned as it is now).
