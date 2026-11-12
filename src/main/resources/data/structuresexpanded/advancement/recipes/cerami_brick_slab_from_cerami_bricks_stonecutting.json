@@ -1,27 +1,29 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cerami_bricks": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "structuresexpanded:cerami_brick_slab_from_cerami_bricks_stonecutting"
+      }
+    },
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "structuresexpanded:cerami_bricks"
+            "items": [
+              "structuresexpanded:cerami_bricks"
+            ]
           }
         ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_the_recipe": {
-      "conditions": {
-        "recipe": "structuresexpanded:cerami_brick_slab_from_cerami_bricks_stonecutting"
-      },
-      "trigger": "minecraft:recipe_unlocked"
+      }
     }
   },
   "requirements": [
     [
       "has_the_recipe",
-      "has_cerami_bricks"
+      "has_item"
     ]
   ],
   "rewards": {

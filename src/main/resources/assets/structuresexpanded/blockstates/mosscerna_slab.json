@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "structuresexpanded:block/mosscerna_slab"
+    },
+    "type=double": {
+      "model": "structuresexpanded:block/mosscerna_planks"
+    },
+    "type=top": {
+      "model": "structuresexpanded:block/mosscerna_slab_top"
+    }
+  }
+}
