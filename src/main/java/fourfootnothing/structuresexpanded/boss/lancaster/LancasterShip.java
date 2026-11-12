@@ -71,7 +71,7 @@ public class LancasterShip {
     public static final int TRADES_PER_CONTAINER = 3;
     public static final RegistryKey<Structure> AIRSHIP = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("trading_airship"));
     private static final String MARKER_TAG = "lancaster_marker";
-    private static final String SESSION_TAG = "lancaster_marker_" + Long.toHexString(System.currentTimeMillis()); // older markers are dropped on load
+    private static String sessionTag = newSession(); // a new one per server run: markers of an earlier run are dropped on load
     private static final int SPIN_TICKS = 10; // per quarter turn of the emerald
     private static final float EMERALD_SIZE = 0.6F;
     private static final double LOOT_TABLE_VALUE = 20; // a container whose loot isn't rolled yet
@@ -159,7 +159,7 @@ public class LancasterShip {
             return player.isCreative();
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity.getCommandTags().contains(MARKER_TAG) && !entity.getCommandTags().contains(SESSION_TAG)) {
+            if (entity.getCommandTags().contains(MARKER_TAG) && !entity.getCommandTags().contains(sessionTag)) {
                 STALE.add(entity);
             }
         });
@@ -366,7 +366,7 @@ public class LancasterShip {
     private static UUID spawn(ServerWorld world, DisplayEntity display, Vec3d pos, AffineTransformation transform) {
         display.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0, 0);
         display.addCommandTag(MARKER_TAG);
-        display.addCommandTag(SESSION_TAG);
+        display.addCommandTag(sessionTag);
         display.setTransformation(transform);
         display.setBrightness(new Brightness(15, 15));
         display.setGlowing(true);
@@ -387,5 +387,10 @@ public class LancasterShip {
         SHIPS.clear();
         MARKERS.clear();
         STALE.clear();
+        sessionTag = newSession(); // the same world reopened without a game restart: its saved markers are stale too
+    }
+
+    private static String newSession() {
+        return "lancaster_marker_" + Long.toHexString(System.nanoTime());
     }
 }
