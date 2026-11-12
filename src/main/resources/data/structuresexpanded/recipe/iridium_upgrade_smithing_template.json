@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DUD",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "U": "structuresexpanded:iridium_upgrade_smithing_template",
+    "B": "structuresexpanded:iridium"
+  },
+  "result": {
+    "id": "structuresexpanded:iridium_upgrade_smithing_template",
+    "count": 2
+  }
+}

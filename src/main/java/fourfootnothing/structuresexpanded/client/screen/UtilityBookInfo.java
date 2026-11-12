@@ -121,6 +121,11 @@ class UtilityBookInfo {
                         "Any pickaxe mines it. Trims armour terracotta orange, and the Cerami Upgrade takes one."),
                 new Info("Cerami Upgrade", new ItemStack(SmithingUpgrade.CERAMI.item), "Desert Ruins chests: 4%. Copied with 7 diamonds and a cerami (makes 2).",
                         "A smithing template. With any tool, sword or mace and a cerami: +0.4 Attack Speed, once per item. Kept when diamond is upgraded to netherite."),
+                new Info("Iridium", List.of(new ItemStack(ModBlocks.IRIDIUM_ORE), new ItemStack(ModBlocks.DEEPSLATE_IRIDIUM_ORE), new ItemStack(ModBlocks.IRIDIUM)),
+                        "Ore in jungles and mangrove swamps, y -30 to 30, clumps of 1-3 (deepslate kind in deepslate), 1 a block (Fortune adds more). Smelts to 1.",
+                        "An iron pickaxe or better mines it. The Iridium Upgrade takes one."),
+                new Info("Iridium Upgrade", new ItemStack(SmithingUpgrade.IRIDIUM.item), "Jungle Temple chests: 1 in 3. Copied with 7 diamonds and an iridium (makes 2).",
+                        "A smithing template. With a sword, axe, mace or trident and an iridium: +1 Life Steal, once per item (each point heals you 10% of the damage your hits deal)."),
                 new Info("Locator Books", UtilityBookScreen.recipeResult(registries, "copper_temple_locator"), "Crafted (see Crafting).",
                         "Lists the nearest structures of its kind, with coordinates and distance."));
     }
