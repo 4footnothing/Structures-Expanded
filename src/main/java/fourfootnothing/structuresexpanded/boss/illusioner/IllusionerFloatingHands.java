@@ -18,8 +18,8 @@ import java.util.UUID;
 // round the arena, outside its rim (clear of the arms still standing), palm to the middle. All of them drift the same way at the same
 // speed, each in its own slot, so they never cross. They throw the giant ice blocks (IllusionerThrow): one conjures a block in its palm,
 // draws back and flings it at a player; the more of them, the sooner the next throw (8s with one, 0.6s less per hand, 2.5s at least).
-// Every 15s, once the last five are dead, one of them makes a fist, flies over the middle and slams five vindicators down there
-// (IllusionerVindicators), then goes back to its slot. They can't be hurt and go with the fight.
+// Every 15s, once the last five are dead, one of them makes a fist, swoops in an arc into the middle of the arena turning palm down, rears
+// up, slams five vindicators into the floor there (IllusionerVindicators), springs open to let them out and arcs back to its slot. They can't be hurt and go with the fight.
 final class IllusionerFloatingHands {
 
     private static final double OUTSIDE = 8, HEIGHT = 15, BOB = 1.5, SPEED = 0.008; // blocks past the rim, over the floor, radians a tick
@@ -29,9 +29,9 @@ final class IllusionerFloatingHands {
     private static final int GATHER = 10, HOLD = 44, WIND = 8, RELEASE = 5, FOLLOW = 16;
     private static final int WOUND = GATHER + HOLD, FLUNG = WOUND + WIND, DONE = FLUNG + RELEASE + FOLLOW;
     private static final double BACK = 3, FORWARD = 6, OPEN = 0.3, HOLDING = 0.45, FIST = 1; // blocks drawn back / flung in; finger curl
-    private static final int CLENCH = 10, REACH = 24, HANG = 6, DROP = 5, REST = 15, RETURN = 30; // the vindicator slam
+    private static final int CLENCH = 10, REACH = 26, HANG = 8, DROP = 5, REST = 16, RETURN = 34; // the vindicator slam
     private static final int OVER = CLENCH + REACH, DROPPED = OVER + HANG + DROP, LEAVE = DROPPED + REST, HOME = LEAVE + RETURN;
-    private static final double APEX = 18;
+    private static final double APEX = 14, REAR = 5, ARC = 5, CLENCHED = 1.12, SPRUNG = -0.2; // over the middle, reared up further, the swoop's rise; curls
     private static final Vec3d UP = new Vec3d(0, 1, 0);
 
     private static final class Hand {
@@ -102,7 +102,7 @@ final class IllusionerFloatingHands {
         PupilArena arena = fight.arena;
         Vec3d out = out(hand.angle);
         if (hand.slamAge >= 0) {
-            slam(world, fight, hands, hand, out);
+            slam(world, fight, hand, out);
             return;
         }
         int t = hand.throwAge;
@@ -133,25 +133,39 @@ final class IllusionerFloatingHands {
     }
 
     // It makes a fist, flies over the arena's middle, slams the vindicators down there and goes back to its slot.
-    private static void slam(ServerWorld world, IllusionerBoss.Fight fight, Hands hands, Hand hand, Vec3d out) {
+    private static void slam(ServerWorld world, IllusionerBoss.Fight fight, Hand hand, Vec3d out) {
         int s = hand.slamAge++;
         PupilArena arena = fight.arena;
         Vec3d middle = arena.surface(arena.centre.x, arena.centre.z);
+        Vec3d slot = palm(arena, out, hand.age, 0), high = middle.add(0, APEX, 0), low = middle.add(0, 0.35, 0);
+        Vec3d up = UP.subtract(out.multiply(0.2)).normalize(), down = out.negate(); // fingers: upright in its slot, level (palm down) over the middle
         if (s == 0) {
-            pose(world, hand, UP, side(out), FIST, palm(arena, out, hand.age + CLENCH, 0), CLENCH);
+            pose(world, hand, up, side(out), FIST, slot, CLENCH);
             CoppercaDisplays.playSound(world, middle, "minecraft:entity.vindicator.celebrate", 4F, 0.7F);
             CoppercaDisplays.playSound(world, middle, "minecraft:entity.evoker.prepare_attack", 4F, 0.8F);
-        } else if (s == CLENCH) { // palm down over the middle
-            pose(world, hand, out.negate(), side(out), FIST, middle.add(0, APEX, 0), REACH);
-        } else if (s == OVER + HANG) {
-            pose(world, hand, out.negate(), side(out), FIST, middle.add(0, 0.35, 0), DROP);
-            CoppercaDisplays.playSound(world, middle, "minecraft:entity.illusioner.cast_spell", 4F, 0.6F);
-        } else if (s == DROPPED) {
+        } else if (s >= CLENCH && s < OVER) { // swoops in over the arena, turning palm down
+            if ((s - CLENCH) % 2 == 0) {
+                double u = CoppercaDisplays.smooth((s - CLENCH + 2) / (double) REACH);
+                pose(world, hand, up.lerp(down, u).normalize(), side(out), FIST, slot.lerp(high, u).add(0, Math.sin(u * Math.PI) * ARC, 0), 2);
+            }
+        } else if (s == OVER) { // rears up, squeezing
+            pose(world, hand, down.add(0, 0.35, 0).normalize(), side(out), CLENCHED, high.add(0, REAR, 0), HANG);
+            CoppercaDisplays.playSound(world, high, "minecraft:block.amethyst_block.break", 4F, 0.6F);
+        } else if (s >= OVER + HANG && s < DROPPED) { // and comes down hard
+            double t = (s - OVER - HANG + 1) / (double) DROP;
+            pose(world, hand, down, side(out), CLENCHED, high.add(0, REAR, 0).lerp(low, t * t), 1);
+            if (s == OVER + HANG) {
+                CoppercaDisplays.playSound(world, middle, "minecraft:entity.illusioner.cast_spell", 4F, 0.6F);
+            }
+        } else if (s == DROPPED) { // springs open: out they come
+            pose(world, hand, down, side(out), SPRUNG, low.add(0, 1.5, 0), 4);
             IllusionerVindicators.release(world, fight, middle);
             CoppercaGuards.shake(world, middle, 12, 0.8F);
-        } else if (s == LEAVE) { // back to where its slot will be by then
-            Vec3d then = out(hand.angle + hands.way * SPEED * RETURN);
-            upright(world, hand, then, palm(arena, then, hand.age + RETURN, 0), RETURN);
+        } else if (s >= LEAVE && s < HOME) { // arcs back to its slot (which has drifted on), turning upright
+            if ((s - LEAVE) % 2 == 0) {
+                double u = CoppercaDisplays.smooth((s - LEAVE + 2) / (double) RETURN);
+                pose(world, hand, down.lerp(up, u).normalize(), side(out), SPRUNG + (OPEN - SPRUNG) * u, low.add(0, 1.5, 0).lerp(slot, u).add(0, Math.sin(u * Math.PI) * ARC, 0), 2);
+            }
         } else if (s >= HOME) {
             hand.slamAge = -1;
         }
