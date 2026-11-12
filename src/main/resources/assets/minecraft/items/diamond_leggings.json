@@ -92,6 +92,13 @@
           "model": "structuresexpanded:item/diamond_leggings_cerami_trim"
         },
         "when": "structuresexpanded:cerami"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "structuresexpanded:item/diamond_leggings_iridium_trim"
+        },
+        "when": "structuresexpanded:iridium"
       }
     ],
     "fallback": {

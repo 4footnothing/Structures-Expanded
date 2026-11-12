@@ -92,6 +92,13 @@
           "model": "structuresexpanded:item/chainmail_chestplate_cerami_trim"
         },
         "when": "structuresexpanded:cerami"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "structuresexpanded:item/chainmail_chestplate_iridium_trim"
+        },
+        "when": "structuresexpanded:iridium"
       }
     ],
     "fallback": {

@@ -125,7 +125,7 @@ class UtilityBookInfo {
                         "With a Cerami Upgraded tool, sword or mace and a cerami: another +0.2 Attack Speed, once per item."),
                 new Info("Iridium", List.of(new ItemStack(ModBlocks.IRIDIUM_ORE), new ItemStack(ModBlocks.DEEPSLATE_IRIDIUM_ORE), new ItemStack(ModBlocks.IRIDIUM)),
                         "Ore in jungles and mangrove swamps, y -30 to 30, clumps of 1-3 (deepslate kind in deepslate), 1 a block (Fortune adds more). Smelts to 1. Nature's Followers: 0-1.",
-                        "An iron pickaxe or better mines it. The Iridium Upgrade takes one."),
+                        "An iron pickaxe or better mines it. Trims armour jade green, and the Iridium Upgrade takes one."),
                 new Info("Iridium Upgrade", new ItemStack(SmithingUpgrade.IRIDIUM.item), "Nature's Followers houses' chests and barrels: rare (about one a house). Crafted: 2 iridium in 7 diamonds (makes 2).",
                         "A smithing template. With a sword, axe, mace or trident and an iridium: +1 Life Steal, once per item (each point heals you 10% of the damage your hits deal)."),
                 new Info("Iridium Upgrade II", new ItemStack(SmithingUpgrade.IRIDIUM_2.item), "Crafted: 2 iridium in 7 diamond blocks (makes 1, can't be copied).",

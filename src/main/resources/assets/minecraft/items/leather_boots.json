@@ -170,6 +170,19 @@
           ]
         },
         "when": "structuresexpanded:cerami"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "structuresexpanded:item/leather_boots_iridium_trim",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -6265536
+            }
+          ]
+        },
+        "when": "structuresexpanded:iridium"
       }
     ],
     "fallback": {
