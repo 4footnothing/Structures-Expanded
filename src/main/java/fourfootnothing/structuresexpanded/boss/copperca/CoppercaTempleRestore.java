@@ -76,6 +76,10 @@ public class CoppercaTempleRestore {
         templeAreas.remove(coppercaId);
     }
 
+    static void clearAll() {
+        templeAreas.clear();
+    }
+
     // Temple bounding box from the structure data, checked at Copperca and at his spawn point (temple zone).
     private static BlockBox findTempleArea(ServerWorld world, LivingEntity copperca) {
         List<BlockPos> probes = new ArrayList<>();

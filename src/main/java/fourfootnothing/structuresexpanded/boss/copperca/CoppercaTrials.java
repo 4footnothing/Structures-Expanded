@@ -192,6 +192,11 @@ public class CoppercaTrials {
         tickShots(world, copperca, trial);
     }
 
+    // Server stopping: a hidden Copperca shows again as he loads (CoppercaHiddenGear).
+    static void clearAll() {
+        trials.clear();
+    }
+
     public static void clear(ServerWorld world, UUID coppercaId) {
         Trial trial = trials.remove(coppercaId);
         if (trial == null) {

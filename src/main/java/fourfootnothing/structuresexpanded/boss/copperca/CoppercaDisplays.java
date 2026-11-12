@@ -176,6 +176,12 @@ public final class CoppercaDisplays {
         return counts;
     }
 
+    // Server stopping: displays still in the world are nobody's in the next one, so its sweep takes them.
+    static void clearAll() {
+        live.clear();
+        particles.clear();
+    }
+
     // Makes the sweep also catch displays with this tag before any have been spawned this session.
     public static void registerTag(String tag) {
         TAGS.add(tag);

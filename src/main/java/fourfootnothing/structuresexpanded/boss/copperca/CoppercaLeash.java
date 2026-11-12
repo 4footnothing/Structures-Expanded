@@ -91,6 +91,11 @@ public class CoppercaLeash {
         flights.remove(coppercaId);
     }
 
+    static void clearAll() {
+        spawnPoints.clear();
+        flights.clear();
+    }
+
     private static void startFlight(ServerWorld world, LivingEntity copperca, Vec3d spawn) {
         Vec3d from = copperca.getPos();
         int duration = Math.max(MIN_RETURN_TICKS, (int) Math.ceil(from.distanceTo(spawn) / RETURN_SPEED));

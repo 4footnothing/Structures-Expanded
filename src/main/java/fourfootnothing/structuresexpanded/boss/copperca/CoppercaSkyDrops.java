@@ -170,6 +170,11 @@ public class CoppercaSkyDrops {
         timers.remove(coppercaId);
     }
 
+    static void clearAll() {
+        timers.clear();
+        drops.clear(); // displays are swept as orphans
+    }
+
     // Top of the first solid block at or below y (up to 6 down).
     private static double floorY(ServerWorld world, double x, double y, double z) {
         BlockPos start = BlockPos.ofFloored(x, y, z);
