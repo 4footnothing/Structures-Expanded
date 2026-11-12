@@ -38,8 +38,8 @@ public final class PupilWaterPillars {
     private static final double APART = 5;      // between random spikes
     private static final int WARN = 30, RISE = 8, HOLD = 12, STAND = 400;
     private static final int LIFT = 12, TURN = 12, DROP = 4, SINK = 12, STEP = 2; // topple ticks; displays updated every STEP ticks
-    private static final double LIFT_HEIGHT = 6, SLAM_RADIUS = 3.5;
-    private static final int RIPPLE = 7; // ripple radius
+    private static final double LIFT_HEIGHT = 6;
+    private static final int RIPPLE = 7; // ripple radius: everyone on it is hit
     private static final int HEIGHT = 10;            // fits under PupilArena.CLEAR_HEIGHT
     private static final double BASE = 2.6, TOP = 0.3; // spike radius: BASE + TOP at the bottom, TOP at the tip
     private static final double BLEND = 0.12;        // how ragged the ice colour borders are
@@ -262,7 +262,7 @@ public final class PupilWaterPillars {
         }
         if (t > LIFT && t % 4 == 0) { // where it will land
             Vec3d ground = Vec3d.ofBottomCenter(pillar.base.up());
-            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, ground.x, ground.y + 0.2, ground.z, 16, SLAM_RADIUS / 2, 0.05, SLAM_RADIUS / 2, 0.01);
+            CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, ground.x, ground.y + 0.2, ground.z, 40, RIPPLE / 2.0, 0.05, RIPPLE / 2.0, 0.01);
         }
         return true;
     }
@@ -290,16 +290,16 @@ public final class PupilWaterPillars {
         CoppercaDisplays.playSound(world, pivot, "minecraft:entity.illusioner.cast_spell", 2F, 0.6F);
     }
 
-    // It hits the circle tip first: an ice ripple spreads out from it, damage + launch around it.
+    // It hits the circle tip first: an ice ripple spreads out from it, damage + launch for everyone on it (radius RIPPLE).
     private static void slam(ServerWorld world, Pillar pillar) {
         Vec3d ground = Vec3d.ofBottomCenter(pillar.base.up());
         RaverphalasRoar.popAround(world, pillar.base, RIPPLE);
-        CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, ground.x, ground.y + 0.5, ground.z, 60, SLAM_RADIUS / 2, 0.3, SLAM_RADIUS / 2, 0.15);
+        CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, ground.x, ground.y + 0.5, ground.z, 60, RIPPLE / 2.0, 0.3, RIPPLE / 2.0, 0.15);
         CoppercaDisplays.playSound(world, ground, "minecraft:item.mace.smash_ground_heavy", 2.5F, 0.6F);
         CoppercaDisplays.playSound(world, ground, "minecraft:entity.player.hurt_freeze", 2.5F, 0.5F);
         Entity pupil = world.getEntity(pillar.pupil);
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, ground, SLAM_RADIUS + 1)) {
-            if (Math.hypot(player.getX() - ground.x, player.getZ() - ground.z) <= SLAM_RADIUS && Math.abs(player.getY() - ground.y) < 3) {
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, ground, RIPPLE + 3)) {
+            if (Math.hypot(player.getX() - ground.x, player.getZ() - ground.z) <= RIPPLE && Math.abs(player.getY() - ground.y) < 3) {
                 player.damage(world, pupil instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().magic(), DAMAGE);
                 player.setVelocity(player.getVelocity().x, LAUNCH * 0.6, player.getVelocity().z);
                 player.velocityModified = true;
@@ -325,6 +325,16 @@ public final class PupilWaterPillars {
             CoppercaDisplays.playSound(world, Vec3d.ofCenter(pillar.base.up(HEIGHT / 2)), "minecraft:block.glass.break", 1.5F, 0.7F);
         }
         pillar.frozen.clear();
+    }
+
+    // A standing spike's block here now belongs to the caller (the Illusioner's pillar and platforms): the spike leaves it when torn out.
+    public static boolean release(ServerWorld world, BlockPos pos) {
+        for (Pillar pillar : PILLARS) {
+            if (pillar.world == world && pillar.frozen.remove(pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // This Pupil's fight is over (death, reset): every spike shatters now.

@@ -5,6 +5,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilWaterPillars;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -14,6 +15,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
@@ -21,20 +23,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Phase 2, every 30s (first 24s in, between the ice line's turns): it dashes to the middle, raises its arms, and a 3x3 pillar of ice rises
-// under it, a layer every 2 ticks, 20 high, each layer with a round ice platform floating beside it: a spiral in round the arena up to the top.
-// Four platforms' levels (2, 7, 12, 17) have an ice line spinning round the pillar (IllusionerBlade, turns alternate). It stays up there raining
-// icicles (one at each player every 5 ticks for 10s, then one a second, landing within 2.5 of them) until a player climbs up and hits it;
-// then it slams pillar and platforms back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out. Anyone still up
-// high falls (fall damage).
+// under it, a layer every 2 ticks, 20 high, each layer with a round ice platform floating beside it: a spiral in round the arena up to the top,
+// every platform exactly GAP blocks from the last. Four platforms' levels (2, 7, 12, 17) have an ice line spinning round the pillar
+// (IllusionerBlade, turns alternate). It waits up there (no shooting) until a player climbs up and hits it; then it slams pillar and
+// platforms back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out. Anyone still up high falls (fall damage).
+// Blocks of ice spikes standing in the way become the pillar's (PupilWaterPillars.release), so a spike torn out leaves no holes.
 final class IllusionerPillar {
 
     static final int FIRST = 480, EVERY = 600;
     private static final int RAISE = IllusionerDash.TICKS + 2, RISE_START = RAISE + 14, LAYER_TICKS = 2, HEIGHT = 20,
-            RISE_END = RISE_START + HEIGHT * LAYER_TICKS, BARRAGE_END = RISE_END + 200, SETTLE = 10;
-    private static final int VOLLEY = 5, SLOW_VOLLEY = 20, PUSH_RADIUS = 3, THROW_RADIUS = 6;
-    private static final double SPREAD = 2.5;
-    // Platforms: OUTER from the middle at the bottom to INNER at the top (last one level with the top, a jump from it), STEP apart centre to centre.
-    private static final double OUTER = 14, INNER = 5, STEP = 5.5;
+            RISE_END = RISE_START + HEIGHT * LAYER_TICKS, SETTLE = 10;
+    private static final int PUSH_RADIUS = 3, THROW_RADIUS = 6;
+    // Platforms: OUTER from the middle at the bottom to INNER at the top (last one level with the top, a jump from it), GAP blocks of air between two.
+    private static final double OUTER = 14, INNER = 5, GAP = 1, SEARCH = 0.05; // SEARCH: blocks along the spiral per try
     private static final int DISC = 4, BLADE_EVERY = 5, BLADE_TURN = 100; // platform radius squared; a blade every 5th level from 2 (4 of them), 5s a turn
     private static final double BLADE_REACH = 2.5; // past the platform's centre
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
@@ -42,17 +43,16 @@ final class IllusionerPillar {
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState());
 
     static final class Pillar {
-        final List<BlockPos> placed = new ArrayList<>(); // only blocks it put in air (pillar and platforms), taken out again
+        final List<BlockPos> placed = new ArrayList<>(); // only blocks it put in air or took over from a spike (pillar and platforms), taken out again
         final List<IllusionerBlade.Blade> blades = new ArrayList<>();
-        final double[] angles = new double[HEIGHT]; // platform i's direction from the middle
+        final double way; // the spiral's direction
+        double angle;     // the last platform's direction from the middle
+        BlockPos last;    // its middle block
         int age, layers, slamAt = -1, doneAt = -1;
 
         Pillar(Random random) {
-            double angle = random.nextDouble() * Math.PI * 2, way = random.nextBoolean() ? 1 : -1;
-            for (int i = 0; i < HEIGHT; i++) {
-                angles[i] = angle;
-                angle += way * STEP / radius(i);
-            }
+            angle = random.nextDouble() * Math.PI * 2;
+            way = random.nextBoolean() ? 1 : -1;
         }
     }
 
@@ -107,8 +107,6 @@ final class IllusionerPillar {
             if (age % 10 == 0) {
                 CoppercaGuards.shake(world, base, 8, 0.25F);
             }
-        } else if (age % (age <= BARRAGE_END ? VOLLEY : SLOW_VOLLEY) == 0) { // up there until a player hits it
-            barrage(world, boss, fight);
         }
         stand(boss, base.add(0, pillar.layers, 0));
         if (pillar.doneAt >= 0 && age >= pillar.doneAt) {
@@ -138,16 +136,6 @@ final class IllusionerPillar {
         boss.setVelocity(Vec3d.ZERO);
     }
 
-    // One icicle at every player of the fight, aimed within SPREAD of where they're heading.
-    private static void barrage(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
-        Random random = world.getRandom();
-        for (ServerPlayerEntity player : IllusionerBoss.fighters(world, fight)) {
-            Vec3d lead = player.getMovement().multiply(1, 0, 1).multiply(12);
-            Vec3d to = player.getPos().add(lead).add((random.nextDouble() - 0.5) * 2 * SPREAD, 0.6, (random.nextDouble() - 0.5) * 2 * SPREAD);
-            IllusionerIcicles.shoot(world, boss, to);
-        }
-    }
-
     // Pillar layer 'layer', its platform, and on every fifth level a blade spinning round at the platform's top.
     private static void layer(ServerWorld world, MobEntity boss, Pillar pillar, PupilArena arena, int layer) {
         BlockPos middle = BlockPos.ofFloored(arena.centre.x, arena.floorY + 1 + layer, arena.centre.z);
@@ -156,8 +144,8 @@ final class IllusionerPillar {
                 place(world, pillar, middle.add(dx, 0, dz), (dx == 0) != (dz == 0) || layer % 5 == 4 ? BLUE : PACKED);
             }
         }
-        double r = radius(layer), angle = pillar.angles[layer];
-        BlockPos platform = BlockPos.ofFloored(arena.centre.x + Math.cos(angle) * r, middle.getY(), arena.centre.z + Math.sin(angle) * r);
+        double r = radius(layer);
+        BlockPos platform = platform(pillar, arena, r, middle.getY());
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 if (dx * dx + dz * dz <= DISC) {
@@ -171,8 +159,46 @@ final class IllusionerPillar {
         }
     }
 
+    // The next platform's middle block: on along the spiral from the last one to the first spot that leaves GAP blocks between them.
+    private static BlockPos platform(Pillar pillar, PupilArena arena, double r, int y) {
+        BlockPos spot = spot(arena, pillar.angle, r, y);
+        for (int tries = 0; pillar.last != null && tries < 2000 && gap(pillar.last, spot) < GAP; tries++) {
+            pillar.angle += pillar.way * SEARCH / r;
+            spot = spot(arena, pillar.angle, r, y);
+        }
+        for (Direction side : Direction.Type.HORIZONTAL) { // a diagonal step went a little past GAP: a block beside it fits exactly
+            if (pillar.last != null && gap(pillar.last, spot) > GAP && gap(pillar.last, spot.offset(side)) == GAP) {
+                spot = spot.offset(side);
+            }
+        }
+        pillar.last = spot;
+        return spot;
+    }
+
+    private static BlockPos spot(PupilArena arena, double angle, double r, int y) {
+        return BlockPos.ofFloored(arena.centre.x + Math.cos(angle) * r, y, arena.centre.z + Math.sin(angle) * r);
+    }
+
+    // Blocks of air between two platforms' nearest blocks, seen from above (0 = touching, corners too).
+    private static double gap(BlockPos a, BlockPos b) {
+        double least = Double.MAX_VALUE;
+        for (int ax = -2; ax <= 2; ax++) {
+            for (int az = -2; az <= 2; az++) {
+                for (int bx = -2; bx <= 2; bx++) {
+                    for (int bz = -2; bz <= 2; bz++) {
+                        if (ax * ax + az * az <= DISC && bx * bx + bz * bz <= DISC) {
+                            least = Math.min(least, Math.hypot(Math.max(0, Math.abs(b.getX() + bx - a.getX() - ax) - 1), Math.max(0, Math.abs(b.getZ() + bz - a.getZ() - az) - 1)));
+                        }
+                    }
+                }
+            }
+        }
+        return least;
+    }
+
+    // Into air, or over a standing ice spike's block (it becomes the pillar's, so the spike being torn out leaves it).
     private static void place(ServerWorld world, Pillar pillar, BlockPos pos, BlockState state) {
-        if (PupilArena.isClear(world.getBlockState(pos))) {
+        if (PupilArena.isClear(world.getBlockState(pos)) || PupilWaterPillars.release(world, pos)) {
             world.setBlockState(pos, state, FLAGS);
             pillar.placed.add(pos);
         }

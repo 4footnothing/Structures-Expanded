@@ -322,7 +322,7 @@ public class ScoutParties {
     static BlockPos spot(ServerWorld world, BlockPos centre) {
         Random random = world.getRandom();
         BlockPos pos = surface(world, centre.getX() + random.nextInt(SPREAD * 2 + 1) - SPREAD, centre.getZ() + random.nextInt(SPREAD * 2 + 1) - SPREAD);
-        return pos != null ? pos : centre;
+        return pos != null && !inOurStructure(world, pos) ? pos : centre; // the party's middle was checked, its members' spots are too
     }
 
     // Surface spot in a loaded chunk: open sky, dry, not lit up (vanilla patrol rules), not on powder snow (they'd sink in).

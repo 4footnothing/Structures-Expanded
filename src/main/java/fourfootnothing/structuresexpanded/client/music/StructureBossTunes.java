@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 
 import java.util.Map;
 
+import static fourfootnothing.structuresexpanded.client.music.NoteTune.from;
 import static fourfootnothing.structuresexpanded.client.music.NoteTune.of;
 import static fourfootnothing.structuresexpanded.client.music.NoteTune.part;
 import static fourfootnothing.structuresexpanded.client.music.NoteTune.rep;
@@ -15,7 +16,8 @@ import static fourfootnothing.structuresexpanded.client.music.NoteTune.rep;
 // Illusioner's Pupil: an icy D-minor boss theme in three rising intensities (its phases).
 // Illagossa: a bouncing D-minor sea shanty on the illager airship, one step fiercer each phase.
 // The Illusioner: a grand, icy E harmonic minor boss theme, a battle from the first note, three steps up; phase 4 (the arms) its own darker
-// tune, phase 5 a dark-souls finale (choir, church bells, timpani, strings in threes, thunder and sonic booms).
+// tune, phase 5 a dark-souls finale (choir, church bells, timpani, strings in threes, thunder and sonic booms) that gains a layer with every
+// hand the players break (tracks past ILLUSIONER_5 = that many layers; the tune keeps its place).
 public class StructureBossTunes {
 
     static final String KICK ="block.note_block.basedrum", SNARE = "block.note_block.snare", HAT = "block.note_block.hat",
@@ -439,7 +441,18 @@ public class StructureBossTunes {
             part(CAST, 0.5F, ". . x . . . x . . . x . . . x ."),
             part(GLASS, 0.6F, "x . . x . . x . x . . x . . x ."),
             part(THUNDER, 0.6F, "x . . . . . . . x . . . . . . ."),
-            part(BOOM, 0.6F, "0 . . . 0 . . . 0 . . . 0 . . ."));
+            part(BOOM, 0.6F, "0 . . . 0 . . . 0 . . . 0 . . ."),
+            // one more layer per hand broken (1-10)
+            from(1, part(KICK, 0.9F, "r r r r r r r r r r r r r r r r")),
+            from(2, part(SNARE, 0.7F, "x x x x x x x x x x x x x x x x")),
+            from(3, part(THUNDER, 0.5F, ". . . . x . . . . . . . x . . .")),
+            from(4, part(BANJO, 0.9F, FINALE_THEME)),
+            from(5, part(RAID_HORN, 0.6F, ". . . . . . . . x . . . . . . .")),
+            from(6, part(SONIC, 0.45F, ". . . . . . . . x . . . . . . .")),
+            from(7, part(BOOM, 0.7F, ". . 0 . . . 0 . . . 0 . . . 0 .")),
+            from(8, part(GROWL, 0.45F, "x . . . . . . . . . . . . . . .")),
+            from(9, part(CHOIR, 0.8F, "R . . . f . . . R . . . f . . .")),
+            from(10, part(CRASH, 0.7F, "x . x . x . x . x . x . x . x .")));
 
     private static final Map<Integer, NoteTune> TRACKS = Map.ofEntries(
             Map.entry(CoppercaMusicPayload.CAMP_1, CAMP_1), Map.entry(CoppercaMusicPayload.CAMP_2, CAMP_2), Map.entry(CoppercaMusicPayload.CAMP_3, CAMP_3),
@@ -460,7 +473,8 @@ public class StructureBossTunes {
     }
 
     static void tick(MinecraftClient client, int track, float maxVolume) {
-        PLAYER.tick(client, TRACKS.get(track), maxVolume);
+        PLAYER.level = Math.max(0, track - CoppercaMusicPayload.ILLUSIONER_5); // phase 5: hands broken
+        PLAYER.tick(client, TRACKS.get(Math.min(track, CoppercaMusicPayload.ILLUSIONER_5)), maxVolume);
     }
 
     static boolean isPlaying() {

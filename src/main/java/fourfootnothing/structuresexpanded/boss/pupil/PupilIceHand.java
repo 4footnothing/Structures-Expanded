@@ -168,6 +168,13 @@ public final class PupilIceHand {
             return this;
         }
 
+        // Just the hand, gliding (the Illusioner's floating hands): the arm is gone.
+        public Rig handOnly(ServerWorld world) {
+            arm.forEach(id -> CoppercaDisplays.discard(world, id));
+            arm.clear();
+            return smooth();
+        }
+
         // duration: how long the arm takes to reach the hand (0 = leave the arm for now). A smooth rig's arm stands where the hand does and
         // moves with it, so its wrist end can't come apart from the hand (only its rim end, inside the rim, can lag).
         public void move(ServerWorld world, Vec3d pos, int duration) {
@@ -175,7 +182,7 @@ public final class PupilIceHand {
             for (UUID id : hand) {
                 glide(world, id, origin, duration);
             }
-            if (duration > 0) {
+            if (duration > 0 && !arm.isEmpty()) {
                 Vec3d anchor = smooth ? origin : rim;
                 List<AffineTransformation> poses = armPoses(this, origin, anchor);
                 for (int i = 0; i < poses.size(); i++) {

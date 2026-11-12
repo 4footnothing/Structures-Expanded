@@ -1,0 +1,154 @@
+package fourfootnothing.structuresexpanded.boss.illusioner;
+
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
+import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilIceHand;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.VindicatorEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+// Phase 4, every 15s: the giant ice hand that puts escapers back on the field (PupilIceHand.Rig, twice the Pupil's) bursts out of the rim
+// with its fist shut round five vindicators, lifts them high and slams them down onto the field (a ring marks the spot), shattering as it
+// lets them out. They are of the Illusioner's group (IllusionerMinions keeps them on the circle, stills them in its changes and removes
+// them with the fight). The hand brings no more while any of the last five lives.
+final class IllusionerVindicators {
+
+    static final int EVERY = 300;
+    private static final int COUNT = 5;
+    private static final int BURST = 5, RISE = 18, HANG = 8, SLAM = 7, STEP = 2;
+    private static final double APEX = 16, LAND = 0.45, RING = 4; // apex over the floor; the landing spot's share of the radius from the middle
+    private static final float SCALE = 2;
+    private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState());
+    private static final DustParticleEffect WARN = CoppercaDisplays.dust(0x7FD4FF, 1.5F);
+
+    static final class Slam {
+        final PupilIceHand.Rig rig;
+        final Vec3d rim, first, apex, land;
+        int age;
+
+        Slam(PupilIceHand.Rig rig, Vec3d rim, Vec3d first, Vec3d apex, Vec3d land) {
+            this.rig = rig;
+            this.rim = rim;
+            this.first = first;
+            this.apex = apex;
+            this.land = land;
+        }
+    }
+
+    // Every tick of phase 4: the next hand's countdown waits at 0 for the last five to die.
+    static void tick(ServerWorld world, IllusionerBoss.Fight fight) {
+        if (fight.vindicatorSlam != null) {
+            if (!step(world, fight, fight.vindicatorSlam)) {
+                fight.vindicatorSlam = null;
+            }
+            return;
+        }
+        fight.vindicators.removeIf(id -> !(world.getEntity(id) instanceof VindicatorEntity vindicator && vindicator.isAlive()));
+        if (fight.vindicatorsIn > 0) {
+            fight.vindicatorsIn--;
+        }
+        if (fight.vindicatorsIn == 0 && fight.vindicators.isEmpty()) {
+            fight.vindicatorSlam = start(world, fight.arena);
+            fight.vindicatorsIn = EVERY;
+        }
+    }
+
+    private static Slam start(ServerWorld world, PupilArena arena) {
+        double angle = world.getRandom().nextDouble() * Math.PI * 2;
+        Vec3d out = new Vec3d(Math.cos(angle), 0, Math.sin(angle)), middle = arena.surface(arena.centre.x, arena.centre.z);
+        Vec3d rim = middle.add(out.multiply(arena.radius)).subtract(0, 0.5, 0), land = middle.add(out.multiply(arena.radius * LAND));
+        Vec3d first = rim.subtract(out.multiply(4)).add(0, 4, 0), apex = rim.lerp(land, 0.5).add(0, APEX, 0);
+        Slam slam = new Slam(new PupilIceHand.Rig(world, rim, out.negate(), SCALE, IllusionerBoss.FX_TAG), rim, first, apex, land);
+        slam.rig.aim(first);
+        CoppercaDisplays.particle(world, BITS, rim.x, rim.y + 0.5, rim.z, 50, 1.4, 0.3, 1.4, 0.25);
+        CoppercaDisplays.playSound(world, rim, "minecraft:block.glass.break", 4F, 0.5F);
+        CoppercaDisplays.playSound(world, rim, "minecraft:entity.evoker.prepare_attack", 4F, 0.8F);
+        CoppercaDisplays.playSound(world, rim, "minecraft:entity.vindicator.celebrate", 4F, 0.7F);
+        CoppercaGuards.shake(world, rim, 6, 0.5F);
+        return slam;
+    }
+
+    // One tick of the hand; false once it has slammed them down.
+    private static boolean step(ServerWorld world, IllusionerBoss.Fight fight, Slam slam) {
+        int age = slam.age++;
+        PupilIceHand.Rig rig = slam.rig;
+        if (age < BURST) { // out of the rim
+            rig.move(world, slam.rim.lerp(slam.first, CoppercaDisplays.easeOut((age + 1) / (double) BURST)), 1);
+        } else if (age == BURST) { // the fist shuts round them
+            rig.curl(world, 1, 3);
+            CoppercaDisplays.playSound(world, slam.first, "minecraft:entity.player.hurt_freeze", 3F, 0.6F);
+        } else if (age < BURST + RISE + HANG) { // lifted high, held there
+            if ((age - BURST) % STEP == 0) {
+                swing(world, rig, slam.first.lerp(slam.apex, CoppercaDisplays.easeOut(Math.min(1, (age - BURST + STEP) / (double) RISE))), STEP);
+            }
+            if (age == BURST + RISE) {
+                CoppercaDisplays.playSound(world, slam.apex, "minecraft:entity.illusioner.cast_spell", 4F, 0.6F);
+            }
+        } else if (age < BURST + RISE + HANG + SLAM) { // and slammed down
+            double t = (age - BURST - RISE - HANG + 1) / (double) SLAM;
+            swing(world, rig, slam.apex.lerp(slam.land, t * t), 1);
+        } else {
+            land(world, fight, slam);
+            return false;
+        }
+        if (age % 4 == 0) { // where they will land
+            for (int i = 0; i < 24; i++) {
+                double angle = i * Math.PI / 12;
+                CoppercaDisplays.particle(world, WARN, slam.land.x + Math.cos(angle) * RING, slam.land.y + 0.2, slam.land.z + Math.sin(angle) * RING);
+            }
+        }
+        return true;
+    }
+
+    // The fist follows the arm, re-posed over 'duration' ticks.
+    private static void swing(ServerWorld world, PupilIceHand.Rig rig, Vec3d pos, int duration) {
+        rig.aim(pos);
+        rig.curl(world, 1, duration);
+        rig.move(world, pos, duration);
+    }
+
+    private static void land(ServerWorld world, IllusionerBoss.Fight fight, Slam slam) {
+        Vec3d at = slam.land;
+        slam.rig.shatter(world);
+        RaverphalasRoar.popAround(world, BlockPos.ofFloored(at.x, fight.arena.floorY, at.z), 5);
+        CoppercaDisplays.particle(world, BITS, at.x, at.y, at.z, 80, 2, 0.3, 2, 0.3);
+        CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y + 0.3, at.z, 40, 2, 0.2, 2, 0.1);
+        CoppercaDisplays.playSound(world, at, "minecraft:item.mace.smash_ground_heavy", 4F, 0.7F);
+        CoppercaDisplays.playSound(world, at, "minecraft:block.glass.break", 4F, 0.5F);
+        CoppercaGuards.shake(world, at, 10, 0.7F);
+        for (int i = 0; i < COUNT; i++) {
+            double angle = i * 2 * Math.PI / COUNT;
+            Vec3d spot = IllusionerBoss.inside(fight.arena, at.add(Math.cos(angle) * 1.5, 0, Math.sin(angle) * 1.5), 3);
+            VindicatorEntity vindicator = EntityType.VINDICATOR.create(world, mob -> {}, BlockPos.ofFloored(spot), SpawnReason.MOB_SUMMONED, true, false);
+            if (vindicator == null) {
+                continue;
+            }
+            vindicator.setPatrolLeader(false); // never a captain
+            vindicator.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
+            vindicator.addCommandTag(IllusionerMinions.TAG);
+            vindicator.addCommandTag(fight.group);
+            vindicator.setTarget(IllusionerBoss.target(world, vindicator, fight));
+            world.spawnEntity(vindicator);
+            fight.vindicators.add(vindicator.getUuid());
+        }
+    }
+
+    // A phase change or the fight's end: a hand on its way is gone (vindicators already out stay with the group).
+    static void clear(ServerWorld world, IllusionerBoss.Fight fight) {
+        if (fight.vindicatorSlam != null) {
+            fight.vindicatorSlam.rig.discard(world);
+            fight.vindicatorSlam = null;
+        }
+    }
+}

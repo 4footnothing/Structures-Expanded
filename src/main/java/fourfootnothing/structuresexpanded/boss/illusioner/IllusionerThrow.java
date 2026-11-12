@@ -13,8 +13,8 @@ import net.minecraft.util.math.Vec3d;
 import java.util.List;
 import java.util.UUID;
 
-// Phase 5 (with the hail): one hand at a time conjures a giant ice block in its palm (IllusionerArms holds it up and winds back), then
-// hurls it at a player: a ring marks where it lands, it smashes down (10 damage close by, the floor pops) and bursts into small ice
+// Phase 5 (with the hail): one floating hand at a time conjures a giant ice block in its palm (IllusionerFloatingHands holds it and draws
+// back), then hurls it at a player: a ring marks where it lands, it smashes down (10 damage close by, the floor pops) and bursts into small ice
 // blocks flying out (IllusionerGiantCubes.smash).
 final class IllusionerThrow {
 

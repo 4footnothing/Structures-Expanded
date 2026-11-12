@@ -165,6 +165,9 @@ public class ModBlocks {
     public static final Block MOSSCERNA_LOG = registerPlant("mosscerna_log", PillarBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_GREEN));
     public static final Block STRIPPED_MOSSCERNA_LOG = registerPlant("stripped_mosscerna_log", PillarBlock::new,
             AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_LOG).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_WOOD = registerPlant("mosscerna_wood", PillarBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).mapColor(MapColor.TERRACOTTA_GREEN)); // bark all round
+    public static final Block STRIPPED_MOSSCERNA_WOOD = registerPlant("stripped_mosscerna_wood", PillarBlock::new,
+            AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_WOOD).mapColor(MapColor.GREEN));
     public static final Block MOSSCERNA_PLANKS = registerPlant("mosscerna_planks", Block::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(MapColor.GREEN));
     public static final Block MOSSCERNA_STAIRS = registerPlant("mosscerna_stairs", settings -> new StairsBlock(MOSSCERNA_PLANKS.getDefaultState(), settings),
             AbstractBlock.Settings.copy(MOSSCERNA_PLANKS));
@@ -204,13 +207,13 @@ public class ModBlocks {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
             entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK);
             entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL);
-            entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE,
+            entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_LOG, STRIPPED_MOSSCERNA_WOOD, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE,
                     MOSSCERNA_DOOR, MOSSCERNA_TRAPDOOR, MOSSCERNA_BUTTON);
         });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.PALE_OAK_LOG, MOSSCERNA_LOG));
         StrippableBlockRegistry.register(MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG);
-        FlammableBlockRegistry.getDefaultInstance().add(MOSSCERNA_LOG, 5, 5); // like oak
-        FlammableBlockRegistry.getDefaultInstance().add(STRIPPED_MOSSCERNA_LOG, 5, 5);
+        StrippableBlockRegistry.register(MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_WOOD);
+        for (Block log : new Block[] {MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_WOOD}) FlammableBlockRegistry.getDefaultInstance().add(log, 5, 5); // like oak
         for (Block wood : new Block[] {MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE}) FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 20);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI, IRIDIUM));
 

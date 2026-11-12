@@ -43,11 +43,12 @@ import java.util.stream.Stream;
 // Debug mode's live numbers for ops: a bar on top with server tick time (last 5 s, the bar fills towards a full 50 ms tick) and the chunks
 // generated since debug went on; a second bar with the op's world: entities (and how many are mobs), our effect displays in use and
 // orphaned ones (a leak shows as a number that keeps climbing), loaded chunks; over the hotbar the structure of ours they're in, the
-// nearest bosses' phase, HP, state (fighting, AI off, target) and the damage they took (from 0 again in each other structure of ours); a third
+// nearest bosses' phase, HP, state (fighting, AI off, target) and the damage they took (counted with debug off too; from 0 again when a boss fight starts and in each other structure of ours); a third
 // bar, only near a boss, with the seconds to each of its next attacks.
 public class DebugOverlay {
 
     private static final int INTERVAL = 10;
+    private static final double FIGHT_RANGE = 128;
     private static final double BOSS_RANGE = 64;
     private static final int BOSSES_SHOWN = 2; // the illager camp's pair
     private static final double NANOS_PER_MS = 1_000_000.0;
@@ -59,7 +60,7 @@ public class DebugOverlay {
     // shortcut: keyed by chunk alone, so the same chunk generating in two dimensions at once adds up, split by dimension if that ever matters
     private static final Map<Long, Long> GENERATING = new ConcurrentHashMap<>();
     private static final AtomicLong CHUNKS = new AtomicLong(), TOTAL = new AtomicLong(), SLOWEST = new AtomicLong();
-    private static final Map<UUID, Float> TAKEN = new ConcurrentHashMap<>(); // damage each player took since debug went on or they entered another of our structures
+    private static final Map<UUID, Float> TAKEN = new ConcurrentHashMap<>(); // damage each player took since their boss fight began or they entered another of our structures (counted with debug off too)
     private static final Map<UUID, Where> LAST = new ConcurrentHashMap<>();  // the structure of ours each player was last in
 
     private record Where(ChunkPos start, Structure structure) {
@@ -68,13 +69,21 @@ public class DebugOverlay {
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(DebugOverlay::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
-            if (DebugCommand.isOn() && entity instanceof ServerPlayerEntity player && damage > 0) {
+            if (entity instanceof ServerPlayerEntity player && damage > 0) {
                 TAKEN.merge(player.getUuid(), damage, Float::sum);
             }
         });
     }
 
-    static void reset() {
+    // A boss fight starts (BossScaling): the players round it count their damage from 0, debug on or not.
+    public static void fightStarted(LivingEntity boss) {
+        if (boss.getWorld() instanceof ServerWorld world) {
+            world.getPlayers(player -> player.squaredDistanceTo(boss) <= FIGHT_RANGE * FIGHT_RANGE).forEach(player -> TAKEN.remove(player.getUuid()));
+        }
+    }
+
+    // damage: the damage counts too (the server stopping; turning debug on or off keeps them).
+    static void reset(boolean damage) {
         BAR.clearPlayers();
         WORLD_BARS.values().forEach(ServerBossBar::clearPlayers);
         WORLD_BARS.clear();
@@ -84,7 +93,9 @@ public class DebugOverlay {
         CHUNKS.set(0);
         TOTAL.set(0);
         SLOWEST.set(0);
-        TAKEN.clear();
+        if (damage) {
+            TAKEN.clear();
+        }
         LAST.clear();
     }
 
@@ -114,7 +125,8 @@ public class DebugOverlay {
                 world.setName(Text.literal(worldStats(player.getWorld())));
                 world.setPercent(0);
                 StructureStart start = structureStart(player);
-                if (start != null && !new Where(start.getPos(), start.getStructure()).equals(LAST.put(player.getUuid(), new Where(start.getPos(), start.getStructure())))) {
+                Where before = start == null ? null : LAST.put(player.getUuid(), new Where(start.getPos(), start.getStructure()));
+                if (before != null && !before.equals(LAST.get(player.getUuid()))) {
                     TAKEN.remove(player.getUuid()); // a different structure (same kind or not): its damage counts from 0
                 }
                 List<LivingEntity> near = bosses(player);

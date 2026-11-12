@@ -45,8 +45,8 @@ import java.util.UUID;
 // under the arms; its own arm's hand comes down round it, cupping it on its little finger's edge. Three hits crack and shatter that hand (and its arm and cube),
 // then one melee hit on the Illusioner counts and it moves to another arm; after 15s it moves anyway. Each hit takes its health over the
 // hands left, so the last hand's hit kills it. The guard hand can't be walked through (IllusionerHandWall); each broken hand
-// lets out a stray-summoning evoker (IllusionerMinions). Two arms stay up in the sky calling hail all the time; others still slam, and
-// every 8s one conjures a giant ice block and hurls it at a player (IllusionerThrow).
+// lets out a stray-summoning evoker (IllusionerMinions) and comes back as a floating hand that throws giant ice blocks
+// (IllusionerFloatingHands). Two arms stay up in the sky calling hail all the time; others still slam.
 // Every move is stepped every 1-2 ticks with the hand gliding as long as the arm's stretch, so hand, fingers and arm stay joined.
 final class IllusionerArms {
 
@@ -57,7 +57,6 @@ final class IllusionerArms {
     private static final int SLAM_EVERY = 100, SUMMON_OFFSET = 50, SLAMMERS = 2, SUMMONERS = 3, SKY_HOLDERS = 2;
     private static final int WINDUP = 14, WARN = 32, SLAM = 4, HOLD = 16, BACK = 20, RAISE = 16, SHAKE = 32;
     private static final int HAIL_SPOTS = 34, HAIL_EVERY = 30, HAIL_SPOTS_FIVE = 12, GUARD_TICKS = 300, SHIELD_HITS = 3;
-    private static final int THROW_EVERY = 160, THROW_AT = 80, CONJURE = 16, CARRY = 28, WIND = 8, RELEASE = 5, FOLLOW = 16;
     private static final double CUP_BACK = 3.2, CUP_SIDE = 1.1, CUP_HEIGHT = 2.9, CUP_CURL = 1, HITBOX = 9, HITBOX_HEIGHT = 7;
     private static final int REAPPEAR = 10; // ticks hidden while it moves to another hand: mob positions reach clients every 3 ticks, then glide 3 (4 showed it midway)
     private static final float SLAM_DAMAGE = 10;
@@ -67,7 +66,7 @@ final class IllusionerArms {
             SNOW = ArenaIceBlock.of(Blocks.SNOW_BLOCK.getDefaultState()), CRACKED = Blocks.ICE.getDefaultState(), SHATTERED = Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState();
     private static final Vec3d UP = new Vec3d(0, 1, 0);
 
-    private enum Action { NONE, SLAM, SUMMON, SKY, GUARD, THROW }
+    private enum Action { NONE, SLAM, SUMMON, SKY, GUARD }
 
     // Where the palm's middle is, which way the fingers point, how curled they are, which way the thumb's side of the hand faces.
     private record Pose(Vec3d palm, Vec3d fingers, double curl, Vec3d thumb) {
@@ -90,7 +89,6 @@ final class IllusionerArms {
         final Vec3d stand;  // phase 5: where an Illusioner stands under it
         final Vec3d slam;   // the floor spot its hand slams on, in its slice
         UUID cubeId;
-        UUID thrown; // the ice block it holds before a throw
         PupilIceHand.Rig rig;
         boolean alive = true;
         Action action = Action.NONE;
@@ -143,24 +141,6 @@ final class IllusionerArms {
         Vec3d front() {
             return stand.add(0, 2.5, 0);
         }
-
-        // A throw: held up high behind its rim, palm to the middle (the block sits in it), wound back, then flung forward open.
-        Pose carry() {
-            return poseAt(root.subtract(out.multiply(7)).add(0, 16, 0), UP.add(out.multiply(0.15)).normalize(), 0.45);
-        }
-
-        Pose windBack() {
-            return poseAt(root.subtract(out.multiply(4)).add(0, 18, 0), UP.add(out.multiply(0.45)).normalize(), 0.45);
-        }
-
-        Pose released() {
-            return poseAt(root.subtract(out.multiply(13)).add(0, 11, 0), UP.multiply(0.7).subtract(out.multiply(0.7)).normalize(), 0.1);
-        }
-
-        // The middle of a held ice block: against the palm, towards the arena's middle.
-        Vec3d held(Pose pose) {
-            return pose.palm().subtract(out.multiply(IllusionerThrow.SIZE / 2 + 0.4));
-        }
     }
 
     // A small ice cube flying up out of a summoning hand into the sky.
@@ -170,6 +150,7 @@ final class IllusionerArms {
     static final class Arms {
         final List<Arm> arms = new ArrayList<>();
         final List<Rising> rising = new ArrayList<>();
+        final IllusionerFloatingHands.Hands floating = new IllusionerFloatingHands.Hands(); // phase 5: the broken hands, back without arms
         IllusionerClones.Clones clones;
         final List<BlockPos> wall = new ArrayList<>(); // the guard hand's barrier blocks (IllusionerHandWall)
         int age, guard = -1, moveAt;
@@ -199,6 +180,11 @@ final class IllusionerArms {
 
     static boolean exposed(Arms arms) {
         return arms != null && arms.exposed;
+    }
+
+    // Phase 5: hands broken so far (its music grows with them).
+    static int broken(Arms arms) {
+        return arms == null ? 0 : (int) arms.arms.stream().filter(arm -> !arm.alive).count();
     }
 
     // Phase 5: the share of its health one hit takes (the hands left, counting the one just broken).
@@ -327,12 +313,7 @@ final class IllusionerArms {
         if (arms.age % HAIL_EVERY == 0) {
             hail(world, boss, fight, HAIL_SPOTS_FIVE);
         }
-        if (arms.age % THROW_EVERY == THROW_AT) { // one hand conjures a giant ice block and hurls it
-            List<Arm> idle = idle(arms);
-            if (!idle.isEmpty()) {
-                start(world, idle.get(world.getRandom().nextInt(idle.size())), Action.THROW);
-            }
-        }
+        IllusionerFloatingHands.tick(world, boss, fight, arms.floating); // they throw the giant ice blocks
         IllusionerClones.tick(world, boss, fight);
         tickArms(world, boss, fight);
     }
@@ -357,6 +338,7 @@ final class IllusionerArms {
             return;
         }
         breakArm(world, arm, at);
+        IllusionerFloatingHands.spawn(world, arms.floating, arm.angle); // it comes back floating, without its arm
         IllusionerHandWall.remove(world, arms.wall);
         discardHitbox(world, arms);
         arms.exposed = true;
@@ -497,10 +479,6 @@ final class IllusionerArms {
     }
 
     private static void start(ServerWorld world, Arm arm, Action action) {
-        if (arm.thrown != null) { // taken off a throw (made the guard, phase over)
-            CoppercaDisplays.discard(world, arm.thrown);
-            arm.thrown = null;
-        }
         arm.action = action;
         arm.t = 0;
         if (action == Action.NONE && arm.rig != null) {
@@ -622,32 +600,6 @@ final class IllusionerArms {
                     start(world, arm, Action.NONE);
                 }
             }
-            case THROW -> {
-                if (t == 0) {
-                    go(arm, arm.carry(), RAISE, 2, false);
-                    CoppercaDisplays.playSound(world, arm.root, "minecraft:entity.illusioner.prepare_mirror", 3F, 0.5F);
-                } else if (t > RAISE - 10 && t < RAISE) { // ice gathers in the palm
-                    IllusionerGiantCubes.gather(world, arm.held(arm.carry()), (t - RAISE + 10) / 10.0);
-                } else if (t == RAISE) {
-                    arm.thrown = IllusionerThrow.conjure(world, arm.held(arm.pose));
-                } else if (t > RAISE && t < RAISE + CONJURE + CARRY) { // held up, trembling
-                    if (t % 2 == 0) {
-                        apply(world, arm, arm.carry().sway(t, 0.25), 2);
-                    }
-                } else if (t == RAISE + CONJURE + CARRY) {
-                    go(arm, arm.windBack(), WIND, 1, false);
-                    CoppercaDisplays.playSound(world, arm.root, "minecraft:entity.evoker.prepare_attack", 3F, 0.5F);
-                } else if (t == RAISE + CONJURE + CARRY + WIND) { // flung forward, the block let go
-                    go(arm, arm.released(), RELEASE, 1, true);
-                    IllusionerThrow.hurl(world, boss, fight, arm.thrown, arm.held(arm.pose));
-                    arm.thrown = null;
-                } else if (t == RAISE + CONJURE + CARRY + WIND + RELEASE + FOLLOW) {
-                    start(world, arm, Action.NONE);
-                }
-                if (arm.thrown != null) {
-                    IllusionerThrow.hold(world, arm.thrown, arm.held(arm.pose));
-                }
-            }
             case GUARD -> {
                 if (t == 0) { // comes down round it
                     arm.hits = 0;
@@ -729,10 +681,6 @@ final class IllusionerArms {
     // The guard hand bursts: a flash, shards flung out, the arm crumbling back into its cube, which bursts too. The arm is gone for good.
     private static void breakArm(ServerWorld world, Arm arm, Vec3d at) {
         arm.alive = false;
-        if (arm.thrown != null) {
-            CoppercaDisplays.discard(world, arm.thrown);
-            arm.thrown = null;
-        }
         unsnow(world, arm);
         Random random = world.getRandom();
         arm.rig.shatter(world);
@@ -764,9 +712,9 @@ final class IllusionerArms {
                 arm.rig.discard(world);
             }
             CoppercaDisplays.discard(world, arm.cubeId);
-            CoppercaDisplays.discard(world, arm.thrown);
         }
         arms.arms.clear();
+        IllusionerFloatingHands.clear(world, arms.floating);
         IllusionerHandWall.remove(world, arms.wall);
         arms.rising.forEach(cube -> CoppercaDisplays.discard(world, cube.id()));
         arms.rising.clear();
