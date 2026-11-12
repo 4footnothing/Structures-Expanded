@@ -1,8 +1,7 @@
 {
   "type": "structuresexpanded:flat_land",
   "biomes": [
-    "minecraft:forest",
-    "minecraft:plains"
+    "minecraft:forest"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

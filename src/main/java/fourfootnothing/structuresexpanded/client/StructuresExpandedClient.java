@@ -63,7 +63,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
                 ModBlocks.GREEN_LEPTOSPERMUM, ModBlocks.WHITE_LEPTOSPERMUM, ModBlocks.PINK_LEPTOSPERMUM, ModBlocks.BALL_BUSH);
         // Lily pad flowers: pad and grey stems take whatever colour the game gives lily pads.
         BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT,
-                ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.BROWN_ANTHRACOPHYLLUM, ModBlocks.YELLOW_ANTHRACOPHYLLUM, ModBlocks.BLUE_MYCENA, ModBlocks.BROWN_MYCENA, ModBlocks.ORANGE_MYCENA, ModBlocks.PINK_MYCENA, ModBlocks.MOSS_VINES, ModBlocks.LILY_PAD_STEM);
+                ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.BROWN_ANTHRACOPHYLLUM, ModBlocks.YELLOW_ANTHRACOPHYLLUM, ModBlocks.BLUE_MYCENA, ModBlocks.BROWN_MYCENA, ModBlocks.ORANGE_MYCENA, ModBlocks.PINK_MYCENA, ModBlocks.MOSS_VINES, ModBlocks.LILY_PAD_STEM, ModBlocks.MOSSCERNA_TRAPDOOR);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
                 : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.LILY_PAD_STEM);
         BlockRenderLayerMap.putBlock(ModBlocks.ARENA_ICE, BlockRenderLayer.TRANSLUCENT); // like vanilla ice

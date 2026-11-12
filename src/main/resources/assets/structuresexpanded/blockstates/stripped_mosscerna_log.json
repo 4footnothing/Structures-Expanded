@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "structuresexpanded:block/stripped_mosscerna_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "structuresexpanded:block/stripped_mosscerna_log"
+    },
+    "axis=z": {
+      "model": "structuresexpanded:block/stripped_mosscerna_log_horizontal",
+      "x": 90
+    }
+  }
+}

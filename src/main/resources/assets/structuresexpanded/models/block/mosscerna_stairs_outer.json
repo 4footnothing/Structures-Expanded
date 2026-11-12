@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "structuresexpanded:block/mosscerna_planks",
+    "side": "structuresexpanded:block/mosscerna_planks",
+    "top": "structuresexpanded:block/mosscerna_planks"
+  }
+}

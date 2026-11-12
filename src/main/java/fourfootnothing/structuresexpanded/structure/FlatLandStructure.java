@@ -173,8 +173,8 @@ public final class FlatLandStructure extends Structure {
         }
         // Laid out with the bottom layer at y 0; move it so the bottom layer is at / just over the ground.
         int y = this.groundLayer.map(layer -> ground - layer).orElse(ground + (this.projectStartToHeightmap.isPresent() ? 1 : 0));
-        // the terrain round it blends to the ground layer (vanilla leaves it at bottom + delta - 2, delta 1: a ditch one block under)
-        this.groundLayer.map(layer -> layer + 2).or(() -> this.groundLevelDelta).ifPresent(delta -> pieces.toList().pieces().forEach(piece -> {
+        // the terrain round it blends to the ground layer (its top ends at bottom + delta - 1: vanilla delta 1 buries the bottom layer)
+        this.groundLayer.map(layer -> layer + 1).or(() -> this.groundLevelDelta).ifPresent(delta -> pieces.toList().pieces().forEach(piece -> {
             if (piece instanceof PoolStructurePiece pool) {
                 ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(delta);
             }

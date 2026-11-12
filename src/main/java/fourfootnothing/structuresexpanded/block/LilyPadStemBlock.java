@@ -44,7 +44,7 @@ public class LilyPadStemBlock extends Block implements FluidFillable, Fertilizab
         if (!world.getBlockState(pad).isOf(Blocks.LILY_PAD)) {
             return;
         }
-        int roll = random.nextInt(20), length = roll < 7 ? 0 : roll < 13 ? 1 : roll < 18 ? 2 : 3; // 35 / 30 / 25 / 10 %
+        int roll = random.nextInt(20), length = roll < 5 ? 0 : roll < 11 ? 1 : roll < 17 ? 2 : 3; // 25 / 30 / 30 / 15 %
         int depth = 0;
         while (depth < length && world.getBlockState(pad.down(depth + 1)).isOf(Blocks.WATER) && world.getFluidState(pad.down(depth + 1)).isStill()) {
             depth++;

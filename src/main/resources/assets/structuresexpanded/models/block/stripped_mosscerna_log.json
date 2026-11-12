@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "structuresexpanded:block/stripped_mosscerna_log_top",
+    "side": "structuresexpanded:block/stripped_mosscerna_log"
+  }
+}

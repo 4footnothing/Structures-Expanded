@@ -1,5 +1,5 @@
 {
-  "name": "structuresexpanded:homes/alchemists_home",
+  "name": "structuresexpanded:homes/clerics_home",
   "fallback": "minecraft:empty",
   "elements": [
     {
@@ -7,7 +7,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "structuresexpanded:homes/alchemists_home",
+        "location": "structuresexpanded:homes/clerics_home",
         "processors": "minecraft:empty",
         "override_liquid_settings": "ignore_waterlogging"
       }
