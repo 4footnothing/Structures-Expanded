@@ -1,46 +1,58 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilIceHand;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Phase 5: every hand the players break comes back a second later as a giant hand of ice with no arm, floating round the arena high over
-// the floor, palm to the middle. They are the ones that throw the giant ice blocks (IllusionerThrow): one of them conjures a block in its
-// palm, draws back and flings it at a player; the more of them, the sooner the next throw (8s with one, 0.6s less per hand, 2.5s at least).
-// They can't be hurt and go with the fight.
+// Phase 5: when the players break a hand, its arm crumbles but the palm and fingers shoot up and become a giant hand of ice floating
+// round the arena, outside its rim (clear of the arms still standing), palm to the middle. All of them drift the same way at the same
+// speed, each in its own slot, so they never cross. They throw the giant ice blocks (IllusionerThrow): one conjures a block in its palm,
+// draws back and flings it at a player; the more of them, the sooner the next throw (8s with one, 0.6s less per hand, 2.5s at least).
+// Every 15s, once the last five are dead, one of them makes a fist, flies over the middle and slams five vindicators down there
+// (IllusionerVindicators), then goes back to its slot. They can't be hurt and go with the fight.
 final class IllusionerFloatingHands {
 
-    private static final double ORBIT = 0.72, HEIGHT = 15, BOB = 1.5, SPEED = 0.008; // share of the arena's radius, over the floor, radians a tick
-    private static final int APPEAR = 20, STEP = 4;                                  // ice gathers first; re-posed every STEP ticks
+    private static final double OUTSIDE = 8, HEIGHT = 15, BOB = 1.5, SPEED = 0.008; // blocks past the rim, over the floor, radians a tick
+    private static final double APART = 0.5;                                        // radians between two hands' slots at least
+    private static final int RISE = 20, STEP = 4;                                   // ticks up from its broken arm; re-posed every STEP ticks
     private static final int THROW_EVERY = 160, THROW_LESS = 12, THROW_MIN = 50;
     private static final int GATHER = 10, HOLD = 44, WIND = 8, RELEASE = 5, FOLLOW = 16;
     private static final int WOUND = GATHER + HOLD, FLUNG = WOUND + WIND, DONE = FLUNG + RELEASE + FOLLOW;
-    private static final double BACK = 3, FORWARD = 6, OPEN = 0.3, HOLDING = 0.45;   // blocks drawn back / flung in; finger curl
+    private static final double BACK = 3, FORWARD = 6, OPEN = 0.3, HOLDING = 0.45, FIST = 1; // blocks drawn back / flung in; finger curl
+    private static final int CLENCH = 10, REACH = 24, HANG = 6, DROP = 5, REST = 15, RETURN = 30; // the vindicator slam
+    private static final int OVER = CLENCH + REACH, DROPPED = OVER + HANG + DROP, LEAVE = DROPPED + REST, HOME = LEAVE + RETURN;
+    private static final double APEX = 18;
     private static final Vec3d UP = new Vec3d(0, 1, 0);
 
     private static final class Hand {
-        final double way;      // which way round it drifts
+        final PupilIceHand.Rig rig;
         double angle;
-        PupilIceHand.Rig rig;  // null while the ice gathers
-        UUID block;            // the ice block in its palm
-        int age = -APPEAR, throwAge = -1;
+        UUID block; // the ice block in its palm
+        int age, throwAge = -1, slamAge = -1;
 
-        Hand(double angle, double way) {
+        Hand(PupilIceHand.Rig rig, double angle) {
+            this.rig = rig;
             this.angle = angle;
-            this.way = way;
+        }
+
+        boolean idle() {
+            return age >= RISE && throwAge < 0 && slamAge < 0;
         }
     }
 
     static final class Hands {
         private final List<Hand> hands = new ArrayList<>();
+        private final double way = Math.random() < 0.5 ? 1 : -1; // they all drift this way round
         private int next = THROW_EVERY / 2;
     }
 
@@ -49,52 +61,58 @@ final class IllusionerFloatingHands {
         return hands.hands.isEmpty() ? -1 : hands.next;
     }
 
-    // A hand was broken at this angle round the arena: it comes back floating there.
-    static void spawn(ServerWorld world, Hands hands, double angle) {
-        hands.hands.add(new Hand(angle, world.getRandom().nextBoolean() ? 1 : -1));
+    // A hand was broken at this angle round the arena: its arm crumbles, the hand itself shoots up to the nearest free slot out there.
+    static void spawn(ServerWorld world, PupilArena arena, Hands hands, PupilIceHand.Rig rig, double angle) {
+        for (int tries = 0; tries < 40 && taken(hands, angle); tries++) {
+            angle += APART / 2;
+        }
+        Hand hand = new Hand(rig.detach(world), angle);
+        hands.hands.add(hand);
+        Vec3d out = out(angle + hands.way * SPEED * RISE), palm = palm(arena, out, RISE, 0);
+        upright(world, hand, out, palm, RISE);
+        CoppercaDisplays.playSound(world, palm, "minecraft:entity.illusioner.mirror_move", 4F, 0.5F);
+        CoppercaDisplays.playSound(world, palm, "minecraft:item.trident.riptide_3", 4F, 0.6F);
+    }
+
+    private static boolean taken(Hands hands, double angle) {
+        return hands.hands.stream().anyMatch(hand -> Math.abs(MathHelper.wrapDegrees(Math.toDegrees(hand.angle - angle))) < Math.toDegrees(APART));
     }
 
     // Every tick of phase 5.
     static void tick(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight, Hands hands) {
-        if (!hands.hands.isEmpty() && --hands.next <= 0) {
-            List<Hand> idle = hands.hands.stream().filter(hand -> hand.rig != null && hand.throwAge < 0).toList();
-            if (!idle.isEmpty()) {
-                idle.get(world.getRandom().nextInt(idle.size())).throwAge = 0;
-                hands.next = Math.max(THROW_MIN, THROW_EVERY - THROW_LESS * hands.hands.size());
-            }
+        List<Hand> idle = hands.hands.stream().filter(Hand::idle).toList();
+        if (!hands.hands.isEmpty() && --hands.next <= 0 && !idle.isEmpty()) {
+            idle.get(world.getRandom().nextInt(idle.size())).throwAge = 0;
+            hands.next = Math.max(THROW_MIN, THROW_EVERY - THROW_LESS * hands.hands.size());
+        } else if (IllusionerVindicators.due(world, fight) && !idle.isEmpty()) { // none without a floating hand to bring them
+            idle.get(world.getRandom().nextInt(idle.size())).slamAge = 0;
+            fight.vindicatorsIn = IllusionerVindicators.EVERY;
         }
         for (Hand hand : hands.hands) {
-            tick(world, boss, fight, hand);
+            tick(world, boss, fight, hands, hand);
         }
     }
 
-    private static void tick(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight, Hand hand) {
+    private static void tick(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight, Hands hands, Hand hand) {
         int age = hand.age++;
-        PupilArena arena = fight.arena;
-        Vec3d out = new Vec3d(Math.cos(hand.angle), 0, Math.sin(hand.angle));
-        if (age < 0) { // ice gathers where it will appear
-            IllusionerGiantCubes.gather(world, palm(arena, hand, out, 0), (age + APPEAR) / (double) APPEAR);
+        hand.angle += hands.way * SPEED; // its slot drifts on whatever it does, so it never meets another
+        if (age < RISE) { // still gliding up from its arm
             return;
         }
-        if (hand.rig == null) {
-            Vec3d at = palm(arena, hand, out, 0);
-            hand.rig = new PupilIceHand.Rig(world, at, out.negate(), IllusionerArms.SCALE, IllusionerBoss.FX_TAG).handOnly(world);
-            pose(world, hand, out, at, 1);
-            IllusionerGiantCubes.flash(world, at);
-            CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.mirror_move", 4F, 0.5F);
-            CoppercaDisplays.playSound(world, at, "minecraft:block.amethyst_block.break", 4F, 0.5F);
+        PupilArena arena = fight.arena;
+        Vec3d out = out(hand.angle);
+        if (hand.slamAge >= 0) {
+            slam(world, fight, hands, hand, out);
             return;
         }
         int t = hand.throwAge;
-        if (t < 0) {
-            hand.angle += hand.way * SPEED; // it holds still while it throws
-        } else {
+        if (t >= 0) {
             hand.throwAge = t + 1 > DONE ? -1 : t + 1;
         }
-        Vec3d palm = palm(arena, hand, out, lunge(t)), held = palm.subtract(out.multiply(IllusionerThrow.SIZE / 2 + 0.4)); // the block sits against the palm
+        Vec3d palm = palm(arena, out, age, lunge(t)), held = palm.subtract(out.multiply(IllusionerThrow.SIZE / 2 + 0.4)); // the block sits against the palm
         int step = t >= WOUND ? 1 : STEP;
         if (age % step == 0) {
-            pose(world, hand, out, palm, step);
+            upright(world, hand, out, palm, step);
         }
         if (t >= 0 && t < GATHER) {
             IllusionerGiantCubes.gather(world, held, t / (double) GATHER);
@@ -114,13 +132,48 @@ final class IllusionerFloatingHands {
         }
     }
 
-    // Where the palm's middle is: on its orbit, bobbing, 'lunge' blocks towards the arena's middle.
-    private static Vec3d palm(PupilArena arena, Hand hand, Vec3d out, double lunge) {
-        return arena.surface(arena.centre.x, arena.centre.z).add(out.multiply(arena.radius * ORBIT - lunge))
-                .add(0, HEIGHT + Math.sin(hand.age * 0.05 + hand.angle) * BOB, 0);
+    // It makes a fist, flies over the arena's middle, slams the vindicators down there and goes back to its slot.
+    private static void slam(ServerWorld world, IllusionerBoss.Fight fight, Hands hands, Hand hand, Vec3d out) {
+        int s = hand.slamAge++;
+        PupilArena arena = fight.arena;
+        Vec3d middle = arena.surface(arena.centre.x, arena.centre.z);
+        if (s == 0) {
+            pose(world, hand, UP, side(out), FIST, palm(arena, out, hand.age + CLENCH, 0), CLENCH);
+            CoppercaDisplays.playSound(world, middle, "minecraft:entity.vindicator.celebrate", 4F, 0.7F);
+            CoppercaDisplays.playSound(world, middle, "minecraft:entity.evoker.prepare_attack", 4F, 0.8F);
+        } else if (s == CLENCH) { // palm down over the middle
+            pose(world, hand, out.negate(), side(out), FIST, middle.add(0, APEX, 0), REACH);
+        } else if (s == OVER + HANG) {
+            pose(world, hand, out.negate(), side(out), FIST, middle.add(0, 0.35, 0), DROP);
+            CoppercaDisplays.playSound(world, middle, "minecraft:entity.illusioner.cast_spell", 4F, 0.6F);
+        } else if (s == DROPPED) {
+            IllusionerVindicators.release(world, fight, middle);
+            CoppercaGuards.shake(world, middle, 12, 0.8F);
+        } else if (s == LEAVE) { // back to where its slot will be by then
+            Vec3d then = out(hand.angle + hands.way * SPEED * RETURN);
+            upright(world, hand, then, palm(arena, then, hand.age + RETURN, 0), RETURN);
+        } else if (s >= HOME) {
+            hand.slamAge = -1;
+        }
+        if (s < DROPPED && s % 4 == 0) {
+            IllusionerVindicators.ring(world, middle);
+        }
     }
 
-    // Blocks towards the middle at throw age t: drawn back, flung forward, then back to its orbit.
+    private static Vec3d out(double angle) {
+        return new Vec3d(Math.cos(angle), 0, Math.sin(angle));
+    }
+
+    private static Vec3d side(Vec3d out) {
+        return new Vec3d(-out.z, 0, out.x);
+    }
+
+    // Where the palm's middle is at this age: in its slot outside the rim, bobbing, 'lunge' blocks towards the arena's middle.
+    private static Vec3d palm(PupilArena arena, Vec3d out, int age, double lunge) {
+        return arena.surface(arena.centre.x, arena.centre.z).add(out.multiply(arena.radius + OUTSIDE - lunge)).add(0, HEIGHT + Math.sin(age * 0.05) * BOB, 0);
+    }
+
+    // Blocks towards the middle at throw age t: drawn back, flung forward, then back to its slot.
     private static double lunge(int t) {
         if (t < WOUND) {
             return 0;
@@ -134,18 +187,21 @@ final class IllusionerFloatingHands {
         return FORWARD * (1 - CoppercaDisplays.smooth((t - FLUNG - RELEASE + 1) / (double) FOLLOW));
     }
 
-    // Fingers up, palm to the middle, gliding to the spot over 'duration' ticks.
-    private static void pose(ServerWorld world, Hand hand, Vec3d out, Vec3d palm, int duration) {
-        hand.rig.turn(UP.subtract(out.multiply(0.2)).normalize(), new Vec3d(-out.z, 0, out.x));
-        hand.rig.curl(world, hand.block != null ? HOLDING : OPEN, duration);
+    // Fingers up, palm to the middle.
+    private static void upright(ServerWorld world, Hand hand, Vec3d out, Vec3d palm, int duration) {
+        pose(world, hand, UP.subtract(out.multiply(0.2)).normalize(), side(out), hand.block != null ? HOLDING : OPEN, palm, duration);
+    }
+
+    // The hand turned and curled like this, gliding to the spot over 'duration' ticks.
+    private static void pose(ServerWorld world, Hand hand, Vec3d fingers, Vec3d thumb, double curl, Vec3d palm, int duration) {
+        hand.rig.turn(fingers, thumb);
+        hand.rig.curl(world, curl, duration);
         hand.rig.move(world, hand.rig.holding(palm), duration);
     }
 
     static void clear(ServerWorld world, Hands hands) {
         for (Hand hand : hands.hands) {
-            if (hand.rig != null) {
-                hand.rig.discard(world);
-            }
+            hand.rig.discard(world);
             CoppercaDisplays.discard(world, hand.block);
         }
         hands.hands.clear();

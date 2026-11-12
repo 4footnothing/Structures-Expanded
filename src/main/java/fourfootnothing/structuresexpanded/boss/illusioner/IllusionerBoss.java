@@ -84,8 +84,9 @@ import java.util.UUID;
 //    Every 15s the ice hand slams 5 vindicators onto the field, once the last five are dead (IllusionerVindicators).
 // 5: it splits into 10 under the arms (IllusionerClones); its own arm's hand cups it, ice bars inside: 3 hits shatter the hand,
 //    then one hit on it takes its health over the hands left (10 hits in all). It moves to another arm after each such hit or 15s. Each
-//    broken hand lets out a stray-summoning evoker, sends the ice line round and comes back as a hand floating round the arena that hurls
-//    giant ice blocks (IllusionerFloatingHands, IllusionerThrow); hail, snowballs. Its music gains a layer with every hand broken.
+//    broken hand lets out a stray-summoning evoker, sends the ice line round and shoots up to float round the arena outside its rim, hurling
+//    giant ice blocks and slamming 5 vindicators into the middle every 15s (IllusionerFloatingHands, IllusionerThrow); hail, snowballs.
+//    Its music gains a layer and gets louder with every hand broken.
 // It always has a player of its fight as its target (phase 5: it turns to face them).
 // Everyone dead or gone: the arena goes, the tip comes back, it heals. Dead: arena drawn into the cube, loot, snow, the tip rebuilds.
 public class IllusionerBoss {
@@ -186,7 +187,7 @@ public class IllusionerBoss {
                 "spikes", BossTimers.when(p <= 2 && fight.pillar == null, fight.spikes), "ice line", BossTimers.when(p == 2, fight.blade),
                 "pillar", BossTimers.when(p == 2 && fight.pillar == null, fight.pillarIn), "fangs", BossTimers.when(p == 3 || p == 4, fight.fangs),
                 "decoys", BossTimers.when(p == 3, fight.decoys), "walls", BossTimers.when(p == 4, fight.walls),
-                "vindicators", BossTimers.when(p == 4 && fight.vindicatorSlam == null && fight.vindicators.isEmpty(), fight.vindicatorsIn),
+                "vindicators", BossTimers.when((p == 4 || p == 5) && fight.vindicatorSlam == null && fight.vindicators.isEmpty(), fight.vindicatorsIn),
                 "snowballs", BossTimers.when(p == 5, fight.snowballs), "next hand", p == 5 ? IllusionerArms.moveLeft(fight) : -1,
                 "throw", p == 5 ? IllusionerFloatingHands.throwLeft(fight.arms.floating) : -1);
     }
