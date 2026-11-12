@@ -381,6 +381,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                                 "In a smithing table: another +1 Life Steal, once, only on an item with the Iridium Upgrade.", List.of()),
                         recipe(registries, "cerami_bricks", null), recipe(registries, "cerami_brick_stairs", null),
                         recipe(registries, "cerami_brick_slab", null), recipe(registries, "cerami_brick_wall", null),
+                        recipe(registries, "mosscerna_wood", null), recipe(registries, "stripped_mosscerna_wood", null),
                         recipe(registries, "mosscerna_planks", null), recipe(registries, "mosscerna_stairs", null), recipe(registries, "mosscerna_slab", null),
                         recipe(registries, "mosscerna_fence", null), recipe(registries, "mosscerna_fence_gate", null),
                         recipe(registries, "mosscerna_door", null), recipe(registries, "mosscerna_trapdoor", null), recipe(registries, "mosscerna_button", null))),

@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.boss;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.command.DebugOverlay;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -19,6 +20,7 @@ public class BossScaling {
 
     // A fight starts: rescale to the current player count, keeping its health fraction.
     public static void onFightStart(LivingEntity boss, MinecraftServer server) {
+        DebugOverlay.fightStarted(boss);
         EntityAttributeInstance health = boss.getAttributeInstance(EntityAttributes.MAX_HEALTH);
         if (health == null) {
             return;

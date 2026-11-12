@@ -24,8 +24,8 @@ public record NoteTune(int stepTicks, int[] roots, List<Part> parts, int plays) 
     private static final int REST = -1, ROOT = -2, ROOT_UP = -3, FIFTH = -4;
     private static final Random RANDOM = Random.create();
 
-    // loops: -1 every loop, 0 / 1 only on even / odd loops (to vary repeats).
-    public record Part(Identifier sound, float volume, int loops, int[][] bars) {
+    // loops: -1 every loop, 0 / 1 only on even / odd loops (to vary repeats). level: only played once the tune's intensity is that high (0 = always).
+    public record Part(Identifier sound, float volume, int loops, int level, int[][] bars) {
     }
 
     public static NoteTune of(int stepTicks, int[] roots, Part... parts) {
@@ -61,7 +61,12 @@ public record NoteTune(int stepTicks, int[] roots, List<Part> parts, int plays) 
             }
             notes[bar] = Arrays.stream(tokens).mapToInt(NoteTune::token).toArray();
         }
-        return new Part(Identifier.ofVanilla(sound), volume, loops, notes);
+        return new Part(Identifier.ofVanilla(sound), volume, loops, 0, notes);
+    }
+
+    // The part as an extra layer, joining in at this intensity (Player.level) without the tune starting over.
+    public static Part from(int level, Part part) {
+        return new Part(part.sound(), part.volume(), part.loops(), level, part.bars());
     }
 
     // bar repeated n times, as a pattern.
@@ -95,13 +100,13 @@ public record NoteTune(int stepTicks, int[] roots, List<Part> parts, int plays) 
     }
 
     // at: where it plays (a jukebox, the caller fades the volume with distance; its sounds go into jukeboxSounds), null = at the player's head.
-    void playStep(MinecraftClient client, int index, int loop, float volume, @Nullable Vec3d at, List<SoundInstance> jukeboxSounds) {
+    void playStep(MinecraftClient client, int index, int loop, int level, float volume, @Nullable Vec3d at, List<SoundInstance> jukeboxSounds) {
         if (volume <= 0) {
             return;
         }
         int bar = index / STEPS, step = index % STEPS, root = roots[bar];
         for (Part part : parts) {
-            if (part.loops() >= 0 && loop % 2 != part.loops()) {
+            if (part.level() > level || part.loops() >= 0 && loop % 2 != part.loops()) {
                 continue;
             }
             int token = part.bars()[bar % part.bars().length][step];
@@ -141,6 +146,7 @@ public record NoteTune(int stepTicks, int[] roots, List<Part> parts, int plays) 
         private NoteTune finished; // a once-tune that ended: not restarted until something else is asked for
         private int tick, loops;
         private float volume;
+        int level; // the playing tune's intensity: parts from a higher level stay silent
 
         Player() {
             this(null);
@@ -168,7 +174,7 @@ public record NoteTune(int stepTicks, int[] roots, List<Part> parts, int plays) 
                 return;
             }
             if (tick % playing.stepTicks() == 0) {
-                playing.playStep(client, tick / playing.stepTicks(), loops, volume * maxVolume, at, sounds);
+                playing.playStep(client, tick / playing.stepTicks(), loops, level, volume * maxVolume, at, sounds);
             }
             if (++tick >= playing.loopTicks()) {
                 if (playing.plays() > 0 && loops + 1 >= playing.plays()) {

@@ -25,7 +25,7 @@ import java.util.UUID;
 
 // Phase 2, every 30s: a line of ice blocks (blue ice and packed ice by turns) grows out of the arena's middle to its edge one block at a
 // time (a pale ring marks its reach), then spins twice round the arena clockwise (seen from above), 6s a turn. One block high: jump it.
-// Anyone it catches takes exactly 3 hearts (through armour), once a turn; no freeze. The phase 2 pillar spins shorter ones round it at its levels until it slams.
+// Anyone it touches (feet to head) takes exactly 3 hearts (through armour), once a turn; no freeze. The phase 2 pillar spins shorter ones round it at its levels until it slams.
 final class IllusionerBlade {
 
     private static final int FORM = 30, TURN = 120, TURNS = 2, SWEEP = TURN * TURNS, GROW = 3;
@@ -140,7 +140,7 @@ final class IllusionerBlade {
             }
             for (ServerPlayerEntity player : world.getPlayers(player -> CoppercaDisplays.isFighter(player) && !blade.hit.contains(player.getUuid()))) {
                 double dx = player.getX() - blade.centre.x, dz = player.getZ() - blade.centre.z, feet = player.getY() - blade.centre.y;
-                if (Math.hypot(dx, dz) > blade.length + 0.5 || feet < -0.5 || feet >= HEIGHT) {
+                if (Math.hypot(dx, dz) > blade.length + 0.5 || feet + player.getHeight() <= 0 || feet >= HEIGHT) { // any part of them in its layer (a head from the platform below too)
                     continue;
                 }
                 double swept = MathHelper.wrapDegrees(Math.toDegrees(blade.angle - previous)), into = MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(dz, dx) - previous));

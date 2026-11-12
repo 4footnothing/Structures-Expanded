@@ -81,9 +81,11 @@ import java.util.UUID;
 //    patterns that show first and shoot snowballs (IllusionerFangRings), copies of it spinning round a player (IllusionerDecoys).
 // 4: cubes slam onto the rim one by one, giant arms burst out (IllusionerArms): slice slams warned by snow, hail called from the sky,
 //    snowfall; ice walls (IllusionerWalls), 4 strays on floating ice platforms (IllusionerPlatforms). A phase's platforms crumble when it ends.
+//    Every 15s the ice hand slams 5 vindicators onto the field, once the last five are dead (IllusionerVindicators).
 // 5: it splits into 10 under the arms (IllusionerClones); its own arm's hand cups it, ice bars inside: 3 hits shatter the hand,
 //    then one hit on it takes its health over the hands left (10 hits in all). It moves to another arm after each such hit or 15s. Each
-//    broken hand lets out a stray-summoning evoker and sends the ice line round; hail, snowballs, giant ice blocks hurled by the hands (IllusionerThrow).
+//    broken hand lets out a stray-summoning evoker, sends the ice line round and comes back as a hand floating round the arena that hurls
+//    giant ice blocks (IllusionerFloatingHands, IllusionerThrow); hail, snowballs. Its music gains a layer with every hand broken.
 // It always has a player of its fight as its target (phase 5: it turns to face them).
 // Everyone dead or gone: the arena goes, the tip comes back, it heals. Dead: arena drawn into the cube, loot, snow, the tip rebuilds.
 public class IllusionerBoss {
@@ -157,6 +159,9 @@ public class IllusionerBoss {
         int dashIn = IllusionerDash.firstDelay();
         IllusionerPillar.Pillar pillar;
         int pillarIn = IllusionerPillar.FIRST;
+        IllusionerVindicators.Slam vindicatorSlam;       // phase 4: the hand bringing five vindicators
+        final List<UUID> vindicators = new ArrayList<>(); // the last five, while they live
+        int vindicatorsIn = IllusionerVindicators.EVERY;
 
         Fight(ServerWorld world, UUID id, PupilArena arena, Home home) {
             this.world = world;
@@ -181,7 +186,9 @@ public class IllusionerBoss {
                 "spikes", BossTimers.when(p <= 2 && fight.pillar == null, fight.spikes), "ice line", BossTimers.when(p == 2, fight.blade),
                 "pillar", BossTimers.when(p == 2 && fight.pillar == null, fight.pillarIn), "fangs", BossTimers.when(p == 3 || p == 4, fight.fangs),
                 "decoys", BossTimers.when(p == 3, fight.decoys), "walls", BossTimers.when(p == 4, fight.walls),
-                "snowballs", BossTimers.when(p == 5, fight.snowballs), "next hand", p == 5 ? IllusionerArms.moveLeft(fight) : -1);
+                "vindicators", BossTimers.when(p == 4 && fight.vindicatorSlam == null && fight.vindicators.isEmpty(), fight.vindicatorsIn),
+                "snowballs", BossTimers.when(p == 5, fight.snowballs), "next hand", p == 5 ? IllusionerArms.moveLeft(fight) : -1,
+                "throw", p == 5 ? IllusionerFloatingHands.throwLeft(fight.arms.floating) : -1);
     }
 
     public static void register() {
@@ -262,11 +269,12 @@ public class IllusionerBoss {
         return false;
     }
 
-    // Its fight music for this player (CoppercaMusicPayload track), by phase (a change already plays the next phase's).
+    // Its fight music for this player (CoppercaMusicPayload track), by phase (a change already plays the next phase's); phase 5's track
+    // number goes up one with every hand broken (the client adds a layer each, StructureBossTunes).
     public static int musicFor(ServerPlayerEntity player) {
         for (Fight fight : FIGHTS.values()) {
             if (fight.world == player.getWorld() && player.getPos().distanceTo(fight.arena.centre) <= FIGHT_RANGE) {
-                return CoppercaMusicPayload.ILLUSIONER_1 + Math.max(0, fight.phase.number - 1);
+                return CoppercaMusicPayload.ILLUSIONER_1 + Math.max(0, fight.phase.number - 1) + (fight.phase == Phase.FIVE ? IllusionerArms.broken(fight.arms) : 0);
             }
         }
         return CoppercaMusicPayload.NONE;
@@ -607,6 +615,7 @@ public class IllusionerBoss {
                 fight.orbit = IllusionerOrbit.create();
                 fight.fangs = 60;
                 fight.walls = WALLS_FIRST;
+                fight.vindicatorsIn = IllusionerVindicators.EVERY;
                 fight.platforms.addAll(IllusionerPlatforms.spawn(world, fight, LINE_PLATFORMS, 0.6, 9));
             }
             default -> {
@@ -627,6 +636,7 @@ public class IllusionerBoss {
     private static void stopAttacks(ServerWorld world, Fight fight) {
         fight.dash = null;
         IllusionerPillar.clear(world, fight);
+        IllusionerVindicators.clear(world, fight);
         if (fight.cubes != null) {
             IllusionerGiantCubes.breakAll(world, fight.cubes);
             fight.cubes = null;
@@ -719,6 +729,7 @@ public class IllusionerBoss {
         }
         if (phase == Phase.FOUR) {
             IllusionerArms.tickFour(world, boss, fight);
+            IllusionerVindicators.tick(world, fight);
             if (--fight.walls <= 0) {
                 IllusionerWalls.raise(world, boss, fight);
                 fight.walls = WALLS;

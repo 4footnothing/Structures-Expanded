@@ -19,7 +19,7 @@ public class DebugCommand {
     public static void register() {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             on = false;
-            DebugOverlay.reset();
+            DebugOverlay.reset(true);
         });
         DebugOverlay.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
@@ -32,7 +32,7 @@ public class DebugCommand {
 
     private static int set(ServerCommandSource source, boolean value) {
         if (value != on) {
-            DebugOverlay.reset();
+            DebugOverlay.reset(false);
         }
         on = value;
         return show(source);

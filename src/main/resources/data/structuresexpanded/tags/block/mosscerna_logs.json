@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "structuresexpanded:mosscerna_log",
-    "structuresexpanded:stripped_mosscerna_log"
+    "structuresexpanded:mosscerna_wood",
+    "structuresexpanded:stripped_mosscerna_log",
+    "structuresexpanded:stripped_mosscerna_wood"
   ]
 }
