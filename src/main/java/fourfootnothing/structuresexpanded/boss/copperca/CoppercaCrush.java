@@ -139,6 +139,11 @@ public class CoppercaCrush {
         timers.remove(coppercaId);
     }
 
+    static void clearAll() {
+        timers.clear();
+        crushes.clear(); // displays are swept as orphans
+    }
+
     private static void impact(ServerWorld world, Crush crush) {
         CoppercaDisplays.particle(world, COPPER_BITS, crush.centre.x, crush.centre.y, crush.centre.z, 40, 0.5, 0.5, 0.5, 0.2);
         CoppercaDisplays.playSound(world, crush.centre, "minecraft:block.anvil.land", 1.0F, 1.2F);

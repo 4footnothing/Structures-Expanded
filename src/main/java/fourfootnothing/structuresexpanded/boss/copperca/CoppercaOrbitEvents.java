@@ -219,7 +219,33 @@ public class CoppercaOrbitEvents {
             CoppercaRodRing.clearAll();
             CoppercaShards.clearAll();
             CoppercaMusic.clearAll();
+            clearAll();
         });
+    }
+
+    // Server stopping: no fight kept for the next world. Rejoining without closing the game is like a restart: he resets as he
+    // loads and the orphan sweep takes his orbs and displays (the old world's orb entities would never move or count again).
+    private static void clearAll() {
+        activeOrbits.clear();
+        phaseThreeAttacks.clear();
+        transitions.clear();
+        shieldBroken.clear();
+        phaseFour.clear();
+        phaseFive.clear();
+        hitCounts.clear();
+        orbOwner.clear();
+        orbSlot.clear();
+        lastOrbHit.clear();
+        arrowLastPos.clear();
+        shockwaves.clear();
+        lastWatched.clear();
+        CoppercaLeash.clearAll();
+        CoppercaMinions.clearAll();
+        CoppercaTrials.clearAll();
+        CoppercaSkyDrops.clearAll();
+        CoppercaCrush.clearAll();
+        CoppercaTempleRestore.clearAll();
+        CoppercaDisplays.clearAll();
     }
 
     private static void serverTick(MinecraftServer server) {
@@ -635,7 +661,8 @@ public class CoppercaOrbitEvents {
     private static boolean hasFightProgress(SkeletonEntity copperca) {
         UUID uuid = copperca.getUuid();
         return copperca.getHealth() < copperca.getMaxHealth() || activeOrbits.containsKey(uuid) || shieldBroken.contains(uuid)
-                || transitions.containsKey(uuid) || CoppercaTrials.isActive(uuid);
+                || transitions.containsKey(uuid) || CoppercaTrials.isActive(uuid)
+                || (copperca.hasNoGravity() || copperca.isAiDisabled()) && !CoppercaLeash.isReturning(copperca); // frozen by a flight home a restart cut short
     }
 
     private static void resetFight(ServerWorld world, SkeletonEntity copperca) {

@@ -94,6 +94,10 @@ public class CoppercaMinions {
         summoners.remove(coppercaId);
     }
 
+    static void clearAll() {
+        summoners.clear();
+    }
+
     // Copper swirling up at each spot while a summon is cast (also used by the trials).
     public static void castParticles(ServerWorld world, Vec3d[] spots, int castAge) {
         for (Vec3d spot : spots) {
