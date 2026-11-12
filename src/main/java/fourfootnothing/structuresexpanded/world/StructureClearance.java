@@ -29,6 +29,7 @@ public class StructureClearance {
     private static final int TREE_RADIUS = 5;  // how far a crown can spread from its trunk
     private static final int TREE_HEIGHT = 16;
     private static final int MARGIN = 1;       // extra gap around the structure
+    private static final int HOME_INSET = 4;   // homes: trunks may stand 2 blocks off the yard, crowns reaching over its edge
     private static final int TEMPLE_ARENA_INSET = 8; // the open middle starts this far in from the temple's sides
     private static final int TEMPLE_SIZE = 48;       // the temple's templates are this wide and long
     private static final RegistryKey<Structure> COPPER_TEMPLE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("copper_temple"));
@@ -54,7 +55,7 @@ public class StructureClearance {
         Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (int cx = tree.getMinX() >> 4; cx <= tree.getMaxX() >> 4; cx++) {
             for (int cz = tree.getMinZ() >> 4; cz <= tree.getMaxZ() >> 4; cz++) {
-                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree)) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree, HOME_INSET)) {
                     return true;
                 }
             }
@@ -72,7 +73,7 @@ public class StructureClearance {
         Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (int cx = area.getMinX() >> 4; cx <= area.getMaxX() >> 4; cx++) {
             for (int cz = area.getMinZ() >> 4; cz <= area.getMaxZ() >> 4; cz++) {
-                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area)) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area, 0)) {
                     return true;
                 }
             }
@@ -125,15 +126,18 @@ public class StructureClearance {
     }
 
     // A chunk lists every structure whose bounds reach into it; check those bounds against the tree.
-    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree) {
+    // homeInset: how far the area shrinks (sides only) against homes, so trees grow round them like round anything else.
+    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, int homeInset) {
         for (Map.Entry<Structure, LongSet> entry : chunk.getStructureReferences().entrySet()) {
             Identifier id = structures.getId(entry.getKey());
             if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
                 continue; // fallen logs belong among trees, like vanilla's
             }
+            int inset = id.getPath().startsWith("homes/") ? homeInset : 0;
+            BlockBox area = new BlockBox(tree.getMinX() + inset, tree.getMinY(), tree.getMinZ() + inset, tree.getMaxX() - inset, tree.getMaxY(), tree.getMaxZ() - inset);
             for (long startChunk : entry.getValue()) {
                 StructureStart start = getStart(region, startChunk, entry.getKey());
-                if (start == null || (start.hasChildren() && touchesPiece(start, tree))) {
+                if (start == null || (start.hasChildren() && touchesPiece(start, area, inset > 0 ? 0 : MARGIN))) {
                     return true; // start not reachable from here: stay clear to be safe
                 }
             }
@@ -142,9 +146,9 @@ public class StructureClearance {
     }
 
     // Piece boxes, not the start's box: that one also spans the open air between the dock tower and its balloons.
-    private static boolean touchesPiece(StructureStart start, BlockBox tree) {
+    private static boolean touchesPiece(StructureStart start, BlockBox tree, int margin) {
         for (StructurePiece piece : start.getChildren()) {
-            if (piece.getBoundingBox().expand(MARGIN).intersects(tree)) {
+            if (piece.getBoundingBox().expand(margin).intersects(tree)) {
                 return true;
             }
         }
