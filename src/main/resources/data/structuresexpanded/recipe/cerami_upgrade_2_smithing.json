@@ -1,0 +1,6 @@
+{
+  "type": "structuresexpanded:cerami_upgrade_2",
+  "template": "structuresexpanded:cerami_upgrade_2_smithing_template",
+  "base": "#structuresexpanded:cerami_upgradable",
+  "addition": "structuresexpanded:cerami"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DUD",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond_block",
+    "U": "structuresexpanded:cerami_upgrade_smithing_template",
+    "B": "structuresexpanded:cerami"
+  },
+  "result": {
+    "id": "structuresexpanded:cerami_upgrade_2_smithing_template",
+    "count": 1
+  }
+}

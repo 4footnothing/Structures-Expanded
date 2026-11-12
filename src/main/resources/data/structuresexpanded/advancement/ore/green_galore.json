@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/glowing_green",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:iridium_upgrade_smithing_template"
+    },
+    "title": {
+      "text": "Green Galore"
+    },
+    "description": {
+      "text": "Obtain an Iridium Upgrade smithing template"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "structuresexpanded:iridium_upgrade_smithing_template"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -25,6 +25,13 @@
         { "type": "minecraft:item", "name": "minecraft:brush", "weight": 3, "functions": [{ "function": "minecraft:set_damage", "damage": { "type": "minecraft:uniform", "min": 0.3, "max": 0.9 } }] },
         { "type": "minecraft:item", "name": "minecraft:emerald", "weight": 2 }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.02 }],
+      "entries": [
+        { "type": "minecraft:item", "name": "structuresexpanded:iridium_upgrade_smithing_template" }
+      ]
     }
   ]
 }

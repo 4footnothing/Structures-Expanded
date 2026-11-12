@@ -23,6 +23,13 @@
         { "type": "minecraft:item", "name": "minecraft:bamboo_fence", "weight": 3, "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } }] },
         { "type": "minecraft:item", "name": "minecraft:emerald", "weight": 2 }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.02 }],
+      "entries": [
+        { "type": "minecraft:item", "name": "structuresexpanded:iridium_upgrade_smithing_template" }
+      ]
     }
   ]
 }

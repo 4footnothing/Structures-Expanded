@@ -19,6 +19,13 @@
         { "type": "minecraft:item", "name": "minecraft:azalea", "weight": 3 },
         { "type": "minecraft:item", "name": "minecraft:spore_blossom", "weight": 2 }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.05 }],
+      "entries": [
+        { "type": "minecraft:item", "name": "structuresexpanded:iridium_upgrade_smithing_template" }
+      ]
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "parent": "structuresexpanded:ore/green_galore",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "text": "Green Medicine"
+    },
+    "description": {
+      "text": "Upgrade a tool with an Iridium Upgrade"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:custom_data": "{\"structuresexpanded:iridium_upgrade\":1b}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

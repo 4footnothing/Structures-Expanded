@@ -855,6 +855,16 @@
           }
         ]
       }
+    },
+    "moss_vines": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:moss_vines"
+          }
+        ]
+      }
     }
   }
 }
