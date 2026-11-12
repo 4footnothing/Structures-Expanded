@@ -47,7 +47,8 @@ class StructureBookEntries {
             new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
 
     static final List<Entry> HOMES = List.of(
-            new Entry("Alchemist's Home", Items.BREWING_STAND, "homes/alchemists_home", "Chests, Barrels, Trading", "Swamp Clerics"));
+            new Entry("Alchemist's Home", Items.BREWING_STAND, "homes/alchemists_home", "Chests, Barrels, Trading", "Swamp Clerics"),
+            new Entry("Weaponsmith's Home", Items.GRINDSTONE, "homes/weaponsmiths_home", "Barrels, Trading", "Weaponsmiths, Iron Golems"));
 
     static final List<Entry> TOWERS = List.of(
             new Entry("Plains Tower", Items.STONE_BRICKS, "tower/tower_plains", BOTH, NONE),
