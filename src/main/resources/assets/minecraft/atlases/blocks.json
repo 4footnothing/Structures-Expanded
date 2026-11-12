@@ -5,7 +5,8 @@
       "palette_key": "minecraft:trims/color_palettes/trim_palette",
       "permutations": {
         "iceolite": "structuresexpanded:trims/color_palettes/iceolite",
-        "cerami": "structuresexpanded:trims/color_palettes/cerami"
+        "cerami": "structuresexpanded:trims/color_palettes/cerami",
+        "iridium": "structuresexpanded:trims/color_palettes/iridium"
       },
       "textures": [
         "minecraft:trims/items/helmet_trim",

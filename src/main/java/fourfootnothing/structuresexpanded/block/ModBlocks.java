@@ -96,7 +96,8 @@ public class ModBlocks {
     public static final Block DEEPSLATE_IRIDIUM_ORE = registerPlant("deepslate_iridium_ore", settings -> new ExperienceDroppingBlock(UniformIntProvider.create(3, 7), settings),
             AbstractBlock.Settings.copy(Blocks.DEEPSLATE_DIAMOND_ORE));
     private static final RegistryKey<Item> IRIDIUM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("structuresexpanded", "iridium"));
-    public static final Item IRIDIUM = Registry.register(Registries.ITEM, IRIDIUM_KEY, new Item(new Item.Settings().registryKey(IRIDIUM_KEY)));
+    public static final Item IRIDIUM = Registry.register(Registries.ITEM, IRIDIUM_KEY, new Item(new Item.Settings().registryKey(IRIDIUM_KEY)
+            .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "iridium"))))); // data/structuresexpanded/trim_material/iridium
     private static final RegistryKey<Item> CERAMI_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("structuresexpanded", "cerami"));
     public static final Item CERAMI = Registry.register(Registries.ITEM, CERAMI_KEY, new Item(new Item.Settings().registryKey(CERAMI_KEY)
             .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "cerami")))));
