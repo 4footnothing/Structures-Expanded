@@ -1,0 +1,17 @@
+{
+  "type": "structuresexpanded:ore_clump",
+  "config": {
+    "state": {
+      "Name": "structuresexpanded:deepslate_iridium_ore"
+    },
+    "target": {
+      "predicate_type": "minecraft:tag_match",
+      "tag": "minecraft:deepslate_ore_replaceables"
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 3
+    }
+  }
+}

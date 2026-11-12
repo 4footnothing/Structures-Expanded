@@ -1,0 +1,6 @@
+{
+  "type": "structuresexpanded:iridium_upgrade",
+  "template": "structuresexpanded:iridium_upgrade_smithing_template",
+  "base": "#structuresexpanded:iridium_upgradable",
+  "addition": "structuresexpanded:iridium"
+}

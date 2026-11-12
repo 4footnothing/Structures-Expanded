@@ -361,6 +361,12 @@ public class UtilityBookScreen extends GuideBookScreen {
                                         new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.MACE)), Text.literal("Any tool, sword or mace")),
                                 new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami"))),
                                 "In a smithing table: the item gets +0.4 Attack Speed, once. A diamond one keeps it when upgraded to netherite.", List.of()),
+                        recipe(registries, "iridium_upgrade_smithing_template", null),
+                        new Page(Text.literal("Iridium Upgrade"), List.of(), ItemStack.EMPTY, List.of(), List.of(
+                                new Row(List.of(new ItemStack(SmithingUpgrade.IRIDIUM.item)), Text.literal("Iridium Upgrade")),
+                                new Row(List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.DIAMOND_AXE), new ItemStack(Items.MACE), new ItemStack(Items.TRIDENT)), Text.literal("A sword, axe, mace or trident")),
+                                new Row(List.of(new ItemStack(ModBlocks.IRIDIUM)), Text.literal("Iridium"))),
+                                "In a smithing table: the item gets +1 Life Steal, once (your hits with it heal you 10% of their damage). A diamond one keeps it when upgraded to netherite.", List.of()),
                         recipe(registries, "cerami_bricks", null), recipe(registries, "cerami_brick_stairs", null),
                         recipe(registries, "cerami_brick_slab", null), recipe(registries, "cerami_brick_wall", null),
                         recipe(registries, "mosscerna_planks", null), recipe(registries, "mosscerna_stairs", null), recipe(registries, "mosscerna_slab", null),

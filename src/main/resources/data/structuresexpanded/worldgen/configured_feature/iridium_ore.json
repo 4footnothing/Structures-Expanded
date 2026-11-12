@@ -1,0 +1,17 @@
+{
+  "type": "structuresexpanded:ore_clump",
+  "config": {
+    "state": {
+      "Name": "structuresexpanded:iridium_ore"
+    },
+    "target": {
+      "predicate_type": "minecraft:tag_match",
+      "tag": "minecraft:stone_ore_replaceables"
+    },
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 3
+    }
+  }
+}

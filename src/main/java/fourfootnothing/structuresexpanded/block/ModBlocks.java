@@ -90,6 +90,13 @@ public class ModBlocks {
 
     // Cerami: desert sandstone ore (any pickaxe, mines like sandstone), its shard is an armour trim material (data/structuresexpanded/trim_material/cerami).
     public static final Block CERAMI_ORE = registerPlant("cerami_ore", Block::new, AbstractBlock.Settings.copy(Blocks.SANDSTONE));
+    // Iridium: warm humid biomes, y -30..30, clumps of 1-3 (stone / deepslate kind by the rock); mines like diamond ore. The Iridium Upgrade takes one.
+    public static final Block IRIDIUM_ORE = registerPlant("iridium_ore", settings -> new ExperienceDroppingBlock(UniformIntProvider.create(3, 7), settings),
+            AbstractBlock.Settings.copy(Blocks.DIAMOND_ORE));
+    public static final Block DEEPSLATE_IRIDIUM_ORE = registerPlant("deepslate_iridium_ore", settings -> new ExperienceDroppingBlock(UniformIntProvider.create(3, 7), settings),
+            AbstractBlock.Settings.copy(Blocks.DEEPSLATE_DIAMOND_ORE));
+    private static final RegistryKey<Item> IRIDIUM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("structuresexpanded", "iridium"));
+    public static final Item IRIDIUM = Registry.register(Registries.ITEM, IRIDIUM_KEY, new Item(new Item.Settings().registryKey(IRIDIUM_KEY)));
     private static final RegistryKey<Item> CERAMI_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("structuresexpanded", "cerami"));
     public static final Item CERAMI = Registry.register(Registries.ITEM, CERAMI_KEY, new Item(new Item.Settings().registryKey(CERAMI_KEY)
             .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "cerami")))));
@@ -192,7 +199,7 @@ public class ModBlocks {
         Registry.register(Registries.ITEM, HARDENED_ICEOLITE_KEY, HARDENED_ICEOLITE);
         Registry.register(Registries.ITEM, ICEOLITE_KEY, ICEOLITE);
         // Iceolite in the creative tabs, next to diamond's.
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE, CERAMI_ORE));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE, CERAMI_ORE, IRIDIUM_ORE, DEEPSLATE_IRIDIUM_ORE));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
             entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK);
             entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL);
@@ -204,7 +211,7 @@ public class ModBlocks {
         FlammableBlockRegistry.getDefaultInstance().add(MOSSCERNA_LOG, 5, 5); // like oak
         FlammableBlockRegistry.getDefaultInstance().add(STRIPPED_MOSSCERNA_LOG, 5, 5);
         for (Block wood : new Block[] {MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE}) FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 20);
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI, IRIDIUM));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
         for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,

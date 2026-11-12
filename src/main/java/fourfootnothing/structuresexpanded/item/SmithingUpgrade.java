@@ -39,7 +39,7 @@ import java.util.function.Function;
 // Smithing template upgrades (SmithingUpgradeRecipe: template + item + material -> the same item, once). Kept as a mark in its custom data; where the game
 // reads an item's modifiers (ItemStackMixin) its own modifier for the attribute comes through higher, so it carries over a diamond -> netherite upgrade.
 // Iceolite Upgrade: armour / elytra, +1 armour toughness (the Illusioner and its Pupil drop one). Cerami Upgrade: tools, swords and maces, +0.4 attack speed
-// (desert ruin chests, 4%). Each is copied with 7 diamonds and its material (recipe/<name>_smithing_template).
+// (desert ruin chests, 4%). Iridium Upgrade: swords, axes, maces, tridents, +1 Life Steal (Iridium; jungle temple chests). Each is copied with 7 diamonds and its material (recipe/<name>_smithing_template).
 public final class SmithingUpgrade {
 
     public static final SmithingUpgrade ICEOLITE = new SmithingUpgrade("iceolite_upgrade", EntityAttributes.ARMOR_TOUGHNESS, 1, stack -> {
@@ -48,7 +48,9 @@ public final class SmithingUpgrade {
     }, "hardened_iceolite", List.of("helmet", "chestplate", "leggings", "boots"), "ingot");
     public static final SmithingUpgrade CERAMI = new SmithingUpgrade("cerami_upgrade", EntityAttributes.ATTACK_SPEED, 0.4, stack -> EquipmentSlot.MAINHAND,
             "cerami", List.of("sword", "pickaxe", "axe", "shovel", "hoe"), "amethyst_shard");
-    private static final List<SmithingUpgrade> ALL = List.of(ICEOLITE, CERAMI);
+    public static final SmithingUpgrade IRIDIUM = new SmithingUpgrade("iridium_upgrade", Iridium.LIFE_STEAL, 1, stack -> EquipmentSlot.MAINHAND,
+            "iridium", List.of("sword", "axe"), "emerald");
+    private static final List<SmithingUpgrade> ALL = List.of(ICEOLITE, CERAMI, IRIDIUM);
 
     public final Item item;
     final RecipeSerializer<SmithingUpgradeRecipe> serializer;
@@ -70,7 +72,7 @@ public final class SmithingUpgrade {
     }
 
     public static void register() {
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, ICEOLITE.item, CERAMI.item));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, ICEOLITE.item, CERAMI.item, IRIDIUM.item));
     }
 
     public boolean isUpgraded(ItemStack stack) {
