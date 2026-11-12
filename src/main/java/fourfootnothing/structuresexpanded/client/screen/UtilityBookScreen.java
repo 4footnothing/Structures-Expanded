@@ -364,7 +364,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         recipe(registries, "cerami_bricks", null), recipe(registries, "cerami_brick_stairs", null),
                         recipe(registries, "cerami_brick_slab", null), recipe(registries, "cerami_brick_wall", null),
                         recipe(registries, "mosscerna_planks", null), recipe(registries, "mosscerna_stairs", null), recipe(registries, "mosscerna_slab", null),
-                        recipe(registries, "mosscerna_fence", null), recipe(registries, "mosscerna_trapdoor", null))),
+                        recipe(registries, "mosscerna_fence", null), recipe(registries, "mosscerna_fence_gate", null),
+                        recipe(registries, "mosscerna_door", null), recipe(registries, "mosscerna_trapdoor", null), recipe(registries, "mosscerna_button", null))),
                 new Kind("Flora", Stream.concat(Stream.of(
                         recipe(registries, "gray_dye_from_spanish_moss", null),
                         recipe(registries, "red_dye_from_waratah", null), recipe(registries, "red_dye_from_lycoris", null),

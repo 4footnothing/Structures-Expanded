@@ -8,9 +8,13 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ButtonBlock;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
+import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.WoodType;
 import net.minecraft.block.BushBlock;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
@@ -28,6 +32,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.Items;
+import net.minecraft.item.TallBlockItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -159,6 +164,11 @@ public class ModBlocks {
     public static final Block MOSSCERNA_FENCE = registerPlant("mosscerna_fence", FenceBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_FENCE).mapColor(MapColor.GREEN));
     public static final Block MOSSCERNA_TRAPDOOR = registerPlant("mosscerna_trapdoor", settings -> new TrapdoorBlock(BlockSetType.OAK, settings),
             AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_FENCE_GATE = registerPlant("mosscerna_fence_gate", settings -> new FenceGateBlock(WoodType.OAK, settings),
+            AbstractBlock.Settings.copy(Blocks.OAK_FENCE_GATE).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_DOOR = registerPlant("mosscerna_door", settings -> new DoorBlock(BlockSetType.OAK, settings),
+            AbstractBlock.Settings.copy(Blocks.OAK_DOOR).mapColor(MapColor.GREEN), TallBlockItem::new);
+    public static final Block MOSSCERNA_BUTTON = registerPlant("mosscerna_button", settings -> new ButtonBlock(BlockSetType.OAK, 30, settings), AbstractBlock.Settings.copy(Blocks.OAK_BUTTON));
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
@@ -186,13 +196,14 @@ public class ModBlocks {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
             entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK);
             entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL);
-            entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_TRAPDOOR);
+            entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE,
+                    MOSSCERNA_DOOR, MOSSCERNA_TRAPDOOR, MOSSCERNA_BUTTON);
         });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.PALE_OAK_LOG, MOSSCERNA_LOG));
         StrippableBlockRegistry.register(MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG);
         FlammableBlockRegistry.getDefaultInstance().add(MOSSCERNA_LOG, 5, 5); // like oak
         FlammableBlockRegistry.getDefaultInstance().add(STRIPPED_MOSSCERNA_LOG, 5, 5);
-        for (Block wood : new Block[] {MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE}) FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 20);
+        for (Block wood : new Block[] {MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE}) FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 20);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.

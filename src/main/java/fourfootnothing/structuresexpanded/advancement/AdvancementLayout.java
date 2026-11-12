@@ -37,6 +37,7 @@ public class AdvancementLayout {
             "outpost/enter_all_outposts",
             "tower/enter_tower",
             "tower/enter_tower_plains", "tower/enter_tower_snow", "tower/enter_tower_dock", "tower/enter_all_towers",
+            "home/home_sweet_home", "home/home_intruder",
             "monument/enter_monument",
             "faction/factions",
             "scout/scout_party",
