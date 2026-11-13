@@ -121,6 +121,8 @@ public class ModBlocks {
     public static final Block GREEN_LEPTOSPERMUM = registerPlant("green_leptospermum", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     public static final Block WHITE_LEPTOSPERMUM = registerPlant("white_leptospermum", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
     public static final Block PINK_LEPTOSPERMUM = registerPlant("pink_leptospermum", SwampGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XYZ));
+    // Three-block grass at the heart of the biggest plains grass patches (bone meal on tall grass grows it).
+    public static final Block THICK_GRASS = registerPlant("thick_grass", ThickGrassBlock::new, plantSettings().replaceable().offset(AbstractBlock.OffsetType.XZ));
     // Two-block dry grass at the heart of desert dry grass patches.
     public static final Block THICK_DRY_GRASS = registerPlant("thick_dry_grass", ThickDryGrassBlock::new, plantSettings().mapColor(MapColor.PALE_YELLOW).replaceable().offset(AbstractBlock.OffsetType.XZ));
     // Flower like a poppy; suspicious stew gives Fire Resistance (waratahs regrow after bushfires).
@@ -219,9 +221,9 @@ public class ModBlocks {
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
         for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,
-                GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM, THICK_DRY_GRASS, SWORD_GRASS}) {
+                GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM, THICK_DRY_GRASS, SWORD_GRASS, THICK_GRASS}) {
             FlammableBlockRegistry.getDefaultInstance().add(plant, 60, 100);
-            CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock ? 0.5F : 0.3F);
+            CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock || plant == THICK_GRASS ? 0.5F : 0.3F);
         }
         for (Block flower : new Block[] {EICHHORNIA, WATER_LILY, LYCORIS, LILY_PAD_BUNCH}) {
             CompostingChanceRegistry.INSTANCE.add(flower, 0.65F);
@@ -256,7 +258,7 @@ public class ModBlocks {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
             entries.addAfter(Items.SHORT_GRASS, SWORD_GRASS, YELLOW_GRASS, PINK_GRASS, FICINIA, YELLOW_BULB_GRASS, BLUE_WEEDS, ORANGE_WEEDS);
             entries.addAfter(Items.POPPY, WARATAH);
-            entries.addAfter(Items.TALL_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
+            entries.addAfter(Items.TALL_GRASS, THICK_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
             entries.addAfter(Items.LARGE_FERN, DICKSONIA);
             entries.addAfter(Items.BUSH, BALL_BUSH, GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM);
             entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);

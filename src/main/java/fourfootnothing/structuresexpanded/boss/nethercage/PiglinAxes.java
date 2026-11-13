@@ -1,7 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
-import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -28,8 +27,7 @@ public class PiglinAxes {
     private static final ItemStackParticleEffect AXE_BITS = new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.GOLDEN_AXE));
 
     static void throwAxe(MobEntity piglin, ServerWorld world, boolean weakness) {
-        ServerPlayerEntity target = piglin.getTarget() instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player) && player.squaredDistanceTo(piglin) <= RANGE * RANGE
-                ? player : StructureBosses.nearestFighter(world, piglin.getPos(), RANGE);
+        ServerPlayerEntity target = NetherCageBosses.target(piglin, world, RANGE);
         if (target == null) {
             return;
         }
@@ -39,7 +37,7 @@ public class PiglinAxes {
         piglin.swingHand(Hand.MAIN_HAND);
         CoppercaDisplays.playSound(world, from, "minecraft:item.trident.throw", 1.0F, 0.8F);
         CoppercaDisplays.playSound(world, from, "minecraft:entity.piglin_brute.angry", 1.0F, 1.1F);
-        BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, axe(piglin), SIZE), false, SIZE, SPIN,
+        BossProjectiles.launchAxe(world, BossProjectiles.summonAxe(world, from, axe(piglin), SIZE), SIZE, SPIN,
                 from, BossProjectiles.aim(from, to, ticks, GRAVITY), GRAVITY,
                 (w, player, impact) -> {
                     player.damage(w, w.getDamageSources().mobAttack(piglin), DAMAGE);

@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.ActionResult;
@@ -12,8 +13,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 
-// Bone meal by hand: tall dry grass grows into thick dry grass (needs the block above free), a lily pad gets a random lily pad
-// flower (eichhornia, water lily, lycoris). Dispensers and Fertiliser boots don't do this.
+// Bone meal by hand: tall grass grows into thick grass and tall dry grass into thick dry grass (both need the block above free),
+// a lily pad gets a random lily pad flower (eichhornia, water lily, lycoris). Dispensers and Fertiliser boots don't do this.
 public class FloraBoneMeal {
 
     private static final Block[] LILY_FLOWERS = {ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS};
@@ -33,7 +34,16 @@ public class FloraBoneMeal {
 
     private static boolean grow(World world, BlockPos pos, BlockState state) {
         BlockState grown;
-        if (state.isOf(Blocks.TALL_DRY_GRASS) && world.isAir(pos.up())) {
+        if (state.isOf(Blocks.TALL_GRASS)) {
+            BlockPos bottom = state.get(TallPlantBlock.HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
+            if (!ThickGrassBlock.growOver(world, bottom)) {
+                return false;
+            }
+            if (!world.isClient()) {
+                world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, bottom, 15);
+            }
+            return true;
+        } else if (state.isOf(Blocks.TALL_DRY_GRASS) && world.isAir(pos.up())) {
             grown = ModBlocks.THICK_DRY_GRASS.getDefaultState();
         } else if (state.isOf(Blocks.LILY_PAD)) {
             grown = LILY_FLOWERS[world.getRandom().nextInt(LILY_FLOWERS.length)].getDefaultState();

@@ -91,6 +91,7 @@ public class ModFeatures {
         for (String iridium : List.of("iridium_ore", "deepslate_iridium_ore")) { // clumps of 1-3, y -30..30, in the warm biomes lush caves form under
             add(iridium, Stream.concat(JUNGLES.stream(), MANGROVES.stream()).toList(), GenerationStep.Feature.UNDERGROUND_ORES);
         }
+        add("thick_grass_patch", PLAINS); // big patches with thick grass in the middle, only in some areas (foliage noise); off with Natural Grass
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature

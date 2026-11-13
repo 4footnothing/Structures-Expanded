@@ -44,6 +44,7 @@ public class BossProjectiles {
         final boolean block;
         final float size;
         final float spin; // radians per tick (0 = no tumbling)
+        boolean axe;      // flies edge first (axeTransform)
         final double gravity;
         final OnHit onHit;
         final OnBreak onBreak;
@@ -83,12 +84,28 @@ public class BossProjectiles {
         return CoppercaDisplays.summonItem(world, centre, stack, TAG, spinTransform(size, 0, false), 1);
     }
 
+    // An item display held like a thrown axe: its flat side to the left and right, its edge towards the target.
+    public static UUID summonAxe(ServerWorld world, Vec3d centre, ItemStack stack, float size) {
+        return CoppercaDisplays.summonItem(world, centre, stack, TAG, axeTransform(size, 0), 1);
+    }
+
+    // Launches a display from summonAxe: it spins forwards in the plane of its flight, blade leading.
+    public static void launchAxe(ServerWorld world, UUID display, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak) {
+        launch(world, display, false, size, spin, pos, velocity, gravity, onHit, onBreak, true);
+    }
+
     // Launches a display from summonBlock/summonItem.
     public static void launch(ServerWorld world, UUID display, boolean block, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak) {
+        launch(world, display, block, size, spin, pos, velocity, gravity, onHit, onBreak, false);
+    }
+
+    private static void launch(ServerWorld world, UUID display, boolean block, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak, boolean axe) {
         if (world.getEntity(display) instanceof DisplayEntity entity) {
             entity.setYaw((float) (MathHelper.atan2(-velocity.x, velocity.z) * MathHelper.DEGREES_PER_RADIAN)); // tumble along the flight path
         }
-        (ticking ? LAUNCHED : PROJECTILES).add(new Projectile(world, display, block, size, spin, gravity, onHit, onBreak, pos, velocity));
+        Projectile projectile = new Projectile(world, display, block, size, spin, gravity, onHit, onBreak, pos, velocity);
+        projectile.axe = axe;
+        (ticking ? LAUNCHED : PROJECTILES).add(projectile);
     }
 
     // Velocity that reaches 'to' in 'ticks' ticks with this gravity (velocity is updated before each move).
@@ -152,7 +169,7 @@ public class BossProjectiles {
             display.setPosition(next.x, next.y, next.z);
             if (p.spin != 0 && p.age % 2 == 0) {
                 p.angle += p.spin * 2;
-                CoppercaDisplays.animate(world, p.display, spinTransform(p.size, p.angle, p.block), 2);
+                CoppercaDisplays.animate(world, p.display, p.axe ? axeTransform(p.size, p.angle) : spinTransform(p.size, p.angle, p.block), 2);
             }
         }
     }
@@ -166,6 +183,11 @@ public class BossProjectiles {
         Quaternionf rotation = new Quaternionf().rotateX(angle);
         Vector3f offset = block ? rotation.transform(new Vector3f(size / 2)).negate() : new Vector3f();
         return new AffineTransformation(offset, rotation, new Vector3f(size), new Quaternionf());
+    }
+
+    // An axe item turned edge-on to its flight (item displays are drawn turned half round: -90 degrees puts the blade in front), spun end over end.
+    private static AffineTransformation axeTransform(float size, float angle) {
+        return new AffineTransformation(new Vector3f(), new Quaternionf().rotateX(angle).rotateY(-MathHelper.HALF_PI), new Vector3f(size), new Quaternionf());
     }
 
     // Server stopping: nothing kept for the next world (entries hold the old world, which would stay in memory).

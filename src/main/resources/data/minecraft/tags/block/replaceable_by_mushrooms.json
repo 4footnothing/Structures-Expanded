@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:sword_grass"
+    "structuresexpanded:sword_grass",
+    "structuresexpanded:thick_grass"
   ]
 }

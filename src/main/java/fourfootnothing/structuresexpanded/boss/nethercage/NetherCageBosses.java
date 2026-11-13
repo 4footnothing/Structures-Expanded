@@ -16,7 +16,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
@@ -47,7 +46,7 @@ import java.util.Set;
 import java.util.UUID;
 
 // Nether cage piglin brutes (tags porky, piggy, pigspeare, pigticus). Stats + bars: StructureBosses; lock: NetherCageLock;
-// attacks: PiglinFireBlast, PiglinAxes, PigspeareDash. They wait (no AI, can't be hurt) on their perches; once a survival player
+// attacks: PiglinFireBlast, PiglinAxes, PorkyLasers, PorkySweep, PiggyGrab, PigspeareDash, PigspeareTrail, PigticusRipple; blazes: NetherCageBlazes. They wait (no AI, can't be hurt) on their perches; once a survival player
 // is inside the cage they drop one by one (Porky, Piggy, Pigspeare, Pigticus) by breaking the block under them, landing with a fire blast.
 // Only the one fighting can be hurt and it can't leave the cage. Nobody inside for 1s: reset (survivors back on their perches, full HP).
 public class NetherCageBosses {
@@ -65,6 +64,10 @@ public class NetherCageBosses {
 
     private static final int FIRST_ATTACK = 60, ATTACK_INTERVAL = 100, PIGGY_INTERVAL = 140; // 5s (Piggy 7s)
     private static final int FIRST_SLAM = 140, SLAM_INTERVAL = 200, VOLLEY = 3, AXE_GAP = 8;  // Pigticus
+    private static final int SLAM_WARNING = 50; // the fire ring closes round Pigticus this long before his flame explosion
+    private static final int FIRST_LASERS = 100, LASER_INTERVAL = 160, FIRST_SWEEP = 80, SWEEP_INTERVAL = 120; // Porky: 8s / 6s
+    private static final int FIRST_GRAB = 160, GRAB_INTERVAL = 240;     // Piggy: 12s
+    private static final int FIRST_RIPPLE = 100, RIPPLE_INTERVAL = 160; // Pigticus: 8s
 
     // Where it waits and the block it stands on (put back when it returns). Saved on the piglin.
     private record Perch(BlockPos pos, BlockState floor) {
@@ -86,6 +89,7 @@ public class NetherCageBosses {
         final Map<UUID, Perch> members = new HashMap<>(); // living piglins
         boolean active;
         @Nullable UUID current; // the one out fighting
+        boolean shooting;       // a piglin fell: the blazes shoot until the next one drops
         int startAt;            // index in ORDER the next fight starts from (bossphase command), the ones before come last
         int delay;
         int empty;
@@ -104,6 +108,7 @@ public class NetherCageBosses {
         int air;
         int attack = FIRST_ATTACK;
         int slam = FIRST_SLAM;
+        int lasers = FIRST_LASERS, sweep = FIRST_SWEEP, grab = FIRST_GRAB, ripple = FIRST_RIPPLE;
         int axes;
         int axeDelay;
 
@@ -117,10 +122,33 @@ public class NetherCageBosses {
     private static final Set<UUID> NO_CAGE = new HashSet<>(); // summoned elsewhere: a normal structure boss (attacks while engaged)
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
 
-    // Debug overlay: the fighting piglin's attacks (Pigticus also slams).
+    // Debug overlay: the fighting piglin's attacks.
     public static String timers(MobEntity piglin) {
         Fight fight = FIGHTS.get(piglin.getUuid());
-        return fight == null || fight.falling ? "" : BossTimers.of("attack", fight.attack, "slam", BossTimers.when(piglin.getCommandTags().contains(PIGTICUS_TAG), fight.slam));
+        if (fight == null || fight.falling) {
+            return "";
+        }
+        boolean porky = piglin.getCommandTags().contains(PORKY_TAG), pigticus = piglin.getCommandTags().contains(PIGTICUS_TAG);
+        return BossTimers.of("attack", fight.attack, "lasers", BossTimers.when(porky, fight.lasers), "sweep", BossTimers.when(porky, fight.sweep),
+                "grab", BossTimers.when(piglin.getCommandTags().contains(PIGGY_TAG), fight.grab),
+                "slam", BossTimers.when(pigticus, fight.slam), "ripple", BossTimers.when(pigticus, fight.ripple));
+    }
+
+    // Its target if that is a player in the fight within range, else the nearest such player.
+    @Nullable
+    static ServerPlayerEntity target(MobEntity piglin, ServerWorld world, double range) {
+        return piglin.getTarget() instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player) && player.squaredDistanceTo(piglin) <= range * range
+                ? player : StructureBosses.nearestFighter(world, piglin.getPos(), range);
+    }
+
+    // Attacks under way end (its fight is over or it fell).
+    private static void stopAttacks(UUID id) {
+        PigspeareDash.stop(id);
+        PigspeareTrail.stop(id);
+        PorkyLasers.stop(id);
+        PorkySweep.stop(id);
+        PiggyGrab.stop(id);
+        PigticusRipple.stop(id);
     }
 
     public static void register() {
@@ -133,6 +161,11 @@ public class NetherCageBosses {
         NO_CAGE.clear();
         FIGHTS.clear();
         PigspeareDash.clear();
+        PigspeareTrail.clear();
+        PorkyLasers.clear();
+        PorkySweep.clear();
+        PiggyGrab.clear();
+        PigticusRipple.clear();
     }
 
     public static boolean isPiglin(StructureBosses.Spec spec) {
@@ -199,7 +232,7 @@ public class NetherCageBosses {
         Cage cage = cageOf(piglin, world);
         if (!isFighting(piglin, engaged)) {
             FIGHTS.remove(piglin.getUuid());
-            PigspeareDash.stop(piglin.getUuid());
+            stopAttacks(piglin.getUuid());
             return;
         }
         Fight fight = FIGHTS.computeIfAbsent(piglin.getUuid(), id -> new Fight(cage != null));
@@ -219,12 +252,44 @@ public class NetherCageBosses {
             }
             return;
         }
-        attack(piglin, world, fight, who);
+        attack(piglin, world, fight, who, cage == null ? null : cage.inside);
     }
 
-    private static void attack(MobEntity piglin, ServerWorld world, Fight fight, String who) {
-        if (who.equals(PIGSPEARE_TAG)) {
-            PigspeareDash.tick(piglin, world);
+    private static void attack(MobEntity piglin, ServerWorld world, Fight fight, String who, @Nullable Box inside) {
+        switch (who) {
+            case PORKY_TAG -> {
+                PorkyLasers.tick(piglin, world);
+                PorkySweep.tick(piglin, world);
+                if (--fight.lasers <= 0) {
+                    PorkyLasers.start(piglin, world);
+                    fight.lasers = LASER_INTERVAL;
+                }
+                if (--fight.sweep <= 0) {
+                    PorkySweep.start(piglin, world);
+                    fight.sweep = SWEEP_INTERVAL;
+                }
+            }
+            case PIGGY_TAG -> {
+                PiggyGrab.tick(piglin, world, inside);
+                if (--fight.grab <= 0) {
+                    PiggyGrab.start(piglin, world);
+                    fight.grab = GRAB_INTERVAL;
+                }
+            }
+            case PIGSPEARE_TAG -> {
+                PigspeareDash.tick(piglin, world);
+                PigspeareTrail.tick(piglin, world);
+            }
+            default -> {
+                PigticusRipple.tick(piglin, world);
+                if (--fight.ripple <= 0) {
+                    PigticusRipple.start(piglin, world);
+                    fight.ripple = RIPPLE_INTERVAL;
+                }
+                if (fight.slam <= SLAM_WARNING) {
+                    PiglinFireBlast.warning(piglin, world, 1 - fight.slam / (double) SLAM_WARNING);
+                }
+            }
         }
         if (fight.axes > 0 && --fight.axeDelay <= 0) {
             PiglinAxes.throwAxe(piglin, world, false);
@@ -291,7 +356,9 @@ public class NetherCageBosses {
             });
             if (cage.current != null && !cage.members.containsKey(cage.current)) {
                 FIGHTS.remove(cage.current);
+                stopAttacks(cage.current);
                 cage.current = null; // fell: the next one drops after a pause
+                cage.shooting = true;
                 cage.delay = NEXT_DELAY;
             }
             if (cage.members.isEmpty()) {
@@ -305,6 +372,9 @@ public class NetherCageBosses {
             boolean someoneInside = !world.getPlayers(player -> CoppercaDisplays.isFighter(player) && cage.inside.contains(player.getPos())).isEmpty();
             if (!cage.active) {
                 perchAll(world, cage);
+                if (world.getTime() % 40 == 0) {
+                    NetherCageBlazes.wake(world, cage.inside); // also after a restart mid-fight
+                }
                 if (someoneInside) {
                     cage.active = true;
                     cage.delay = START_DELAY;
@@ -326,12 +396,10 @@ public class NetherCageBosses {
         }
     }
 
-    // During a fight: magma cubes (spawner, splits) vanish, and blazes inside the cage only attack between two piglins.
+    // During a fight: magma cubes (spawner, splits) vanish, and the blazes inside the cage are silent and only shoot between two piglins.
     private static void calmArena(ServerWorld world, Cage cage) {
         world.getEntitiesByClass(MagmaCubeEntity.class, Box.from(cage.box), LivingEntity::isAlive).forEach(MagmaCubeEntity::discard);
-        if (cage.current != null) {
-            world.getEntitiesByClass(BlazeEntity.class, cage.inside, blaze -> blaze.getTarget() != null).forEach(blaze -> blaze.setTarget(null));
-        }
+        NetherCageBlazes.tick(world, cage.inside, cage.shooting && cage.current == null);
     }
 
     // /structuresexpanded bossphase: the fight stops and the next one starts from this piglin. False if it isn't in a cage.
@@ -357,9 +425,10 @@ public class NetherCageBosses {
     // Everyone left: the fight is off and every survivor heals (the one out goes back to its perch next tick).
     private static void reset(Cage cage) {
         cage.active = false;
+        cage.shooting = false;
         if (cage.current != null) {
             FIGHTS.remove(cage.current);
-            PigspeareDash.stop(cage.current);
+            stopAttacks(cage.current);
             cage.current = null;
         }
         for (UUID id : cage.members.keySet()) {
@@ -401,6 +470,7 @@ public class NetherCageBosses {
             for (Map.Entry<UUID, Perch> member : cage.members.entrySet()) {
                 if (world.getEntity(member.getKey()) instanceof MobEntity piglin && piglin.getCommandTags().contains(tag)) {
                     cage.current = piglin.getUuid();
+                    cage.shooting = false;
                     FIGHTS.put(piglin.getUuid(), new Fight(true));
                     BossScaling.onFightStart(piglin, world.getServer());
                     piglin.setAiDisabled(false);

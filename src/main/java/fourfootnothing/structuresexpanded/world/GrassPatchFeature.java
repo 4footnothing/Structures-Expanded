@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.block.ThickGrassBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TallPlantBlock;
@@ -110,19 +111,22 @@ public class GrassPatchFeature extends Feature<GrassPatchFeature.Config> {
         return placed > 0;
     }
 
-    // Tall plants may grow over short grass (where patches overlap the middle gets thicker). Two-high plants get both halves
+    // Tall plants may grow over short grass (where patches overlap the middle gets thicker). Two-high plants get both halves, thick grass its three parts
     // (also short_plant ones, e.g. tall grass among meadow flowers); single-block "tall" plants (tall dry grass) are placed as they are.
     // Underwater the same goes for still water and seagrass.
     private static boolean place(StructureWorldAccess world, BlockState state, BlockPos pos, boolean tall, boolean underwater) {
         BlockState here = world.getBlockState(pos);
         boolean free = underwater ? isWater(here) || tall && here.isOf(Blocks.SEAGRASS)
                 : here.isAir() || tall && (here.isOf(Blocks.SHORT_GRASS) || here.isOf(Blocks.FERN) || here.isOf(Blocks.SHORT_DRY_GRASS));
+        boolean thick = state.getBlock() instanceof ThickGrassBlock;
         boolean twoHigh = state.getBlock() instanceof TallPlantBlock;
-        boolean roomAbove = underwater ? isWater(world.getBlockState(pos.up())) : world.isAir(pos.up());
-        if (!free || (twoHigh && !roomAbove) || !state.canPlaceAt(world, pos)) {
+        boolean roomAbove = underwater ? isWater(world.getBlockState(pos.up())) : world.isAir(pos.up()) && (!thick || world.isAir(pos.up(2)));
+        if (!free || ((twoHigh || thick) && !roomAbove) || !state.canPlaceAt(world, pos)) {
             return false;
         }
-        if (twoHigh) {
+        if (thick) {
+            ThickGrassBlock.placeAt(world, pos, 2);
+        } else if (twoHigh) {
             TallPlantBlock.placeAt(world, state, pos, 2);
         } else {
             world.setBlockState(pos, state, 2);

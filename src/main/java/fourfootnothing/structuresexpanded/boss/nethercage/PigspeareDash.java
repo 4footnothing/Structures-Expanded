@@ -1,6 +1,5 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
-import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -42,8 +41,7 @@ public class PigspeareDash {
     }
 
     static void start(MobEntity pigspeare, ServerWorld world) {
-        ServerPlayerEntity target = pigspeare.getTarget() instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player) && player.squaredDistanceTo(pigspeare) <= RANGE * RANGE
-                ? player : StructureBosses.nearestFighter(world, pigspeare.getPos(), RANGE);
+        ServerPlayerEntity target = NetherCageBosses.target(pigspeare, world, RANGE);
         if (target == null) {
             return;
         }

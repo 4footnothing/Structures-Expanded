@@ -11,7 +11,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
 
-// Nether cage fire blasts: a piglin landing after its drop, Porky's flame blast (5s) and Pigticus's flame explosion (10s).
+// Nether cage fire blasts: a piglin landing after its drop, Porky's flame blast (5s) and Pigticus's flame explosion (10s, a ring of fire closing round him first).
 public class PiglinFireBlast {
 
     private static final int RING_PARTICLES = 32;
@@ -20,6 +20,7 @@ public class PiglinFireBlast {
     private static final double SLAM_RADIUS = 6;
     private static final int BURST_PARTICLES = 160;
     private static final double BURST_SPEED = 0.45;
+    private static final int WARNING_PARTICLES = 48;
     private static final double GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
     // Lands from its perch: players nearby are thrown back.
@@ -33,6 +34,18 @@ public class PiglinFireBlast {
         porky.swingHand(Hand.MAIN_HAND);
         CoppercaDisplays.playSound(world, porky.getPos(), "minecraft:entity.blaze.shoot", 1.5F, 0.8F);
         blast(world, porky.getPos(), 6, 0.9, 0.35);
+    }
+
+    // Pigticus, before his flame explosion: a ring of fire at its reach closes round him (progress 0 to 1).
+    static void warning(MobEntity pigticus, ServerWorld world, double progress) {
+        if (world.getTime() % 2 != 0) {
+            return;
+        }
+        Vec3d at = pigticus.getPos();
+        for (int i = 0, lit = (int) Math.ceil(WARNING_PARTICLES * progress); i < lit; i++) {
+            double angle = i * 2 * Math.PI / WARNING_PARTICLES;
+            CoppercaDisplays.particle(world, ParticleTypes.FLAME, at.x + Math.cos(angle) * SLAM_RADIUS, at.y + 0.2, at.z + Math.sin(angle) * SLAM_RADIUS, 1, 0.05, 0.05, 0.05, 0);
+        }
     }
 
     // Pigticus: slams the ground and flames shoot out all around him like an explosion (damage, burning, knockback).
