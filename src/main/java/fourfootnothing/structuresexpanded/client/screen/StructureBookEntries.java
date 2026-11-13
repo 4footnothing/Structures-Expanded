@@ -38,6 +38,7 @@ class StructureBookEntries {
             new Entry("Villager Compound", Items.IRON_BLOCK, "outpost/villager_compound", "Chests, Barrels, Mob Drops, Trading, Harold's Hoe, Protection V Book", "Golem (Boss), Harold, Villagers, Pigs, Horses"),
             new Entry("Husks Hold", Items.SANDSTONE, "outpost/husks_hold", "Chests, Indiana's Iron", "Husks"),
             new Entry("Mushroom House", Items.RED_MUSHROOM_BLOCK, "outpost/mushroom_house", "Chests, Barrels, Mushroom Mover", "Mushroom Movers"),
+            new Entry("Graveyard", Items.SKELETON_SKULL, "outpost/graveyard", "Chests (one per grave, opened by killing its dead)", "Zombies, Skeletons"),
             new Entry("Witches Tree", Items.CAULDRON, "outpost/witches_tree", "Chests, Barrels, Mob Drops, Speed, God, Giants Strength, Obsidian, Fertilizer Book", "Witches"),
             new Entry("Nether Cage", Items.NETHER_BRICKS, "outpost/nether_cage", "Chests, Mob Drops, Pigticus's Axe, Fire Protection V Book", "Porky (Boss), Piggy (Boss), Pigspeare (Boss), Pigticus (Boss), Blazes, Magma Cubes"),
             new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"));

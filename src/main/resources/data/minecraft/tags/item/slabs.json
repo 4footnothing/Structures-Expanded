@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:cerami_brick_slab"
+    "structuresexpanded:cerami_brick_slab",
+    "structuresexpanded:cracked_stone_brick_slab"
   ]
 }

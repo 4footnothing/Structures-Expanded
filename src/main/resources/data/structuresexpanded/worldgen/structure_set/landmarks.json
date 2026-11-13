@@ -87,6 +87,10 @@
     {
       "structure": "structuresexpanded:tower/tower_dock",
       "weight": 4
+    },
+    {
+      "structure": "structuresexpanded:outpost/graveyard",
+      "weight": 2
     }
   ],
   "placement": {

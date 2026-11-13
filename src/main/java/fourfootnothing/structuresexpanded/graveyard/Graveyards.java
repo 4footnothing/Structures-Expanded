@@ -1,0 +1,340 @@
+package fourfootnothing.structuresexpanded.graveyard;
+
+import com.mojang.serialization.Codec;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.advancement.AdvancementEntry;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.datafixer.DataFixTypes;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.screen.GenericContainerScreenHandler;
+import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.StructureTemplate;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.BlockMirror;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.PersistentState;
+import net.minecraft.world.PersistentStateType;
+import net.minecraft.world.gen.structure.Structure;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+
+// The graveyard outpost (birch forests): 18 graves, each a double chest and a 3x2 patch of dirt. While a survival player is inside,
+// one undead at a time rises from a grave (GraveyardUndead), in a shuffled order fixed per graveyard, each better armed than the last.
+// Killing it fills that grave's chest with its tier's loot (4 tiers: graves 1-5, 6-10, 11-14, 15-18) and marks it (GraveyardChests);
+// until then the chest is empty and won't open. Graves cleared are saved per graveyard; clearing all 18 = "No Room for the Dead".
+public class Graveyards {
+
+    public static final RegistryKey<Structure> GRAVEYARD = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("outpost/graveyard"));
+    static final int GRAVES = 18, COLUMNS = 6;
+    private static final int[] CHEST_Z = {2, 12, 14}, DIRT_Z = {3, 9, 15}; // per row of the template: its chests, and where its 3 rows of dirt start
+    private static final int[] TIER_END = {5, 10, 14, GRAVES};             // graves (in rising order) up to each tier's last
+    private static final int CHECK = 10;           // ticks between looks for players / marker updates
+    private static final int FORGET = 200;         // a graveyard nobody has been near this long is dropped from memory
+    private static final int FIRST_DELAY = 40, NEXT_DELAY = 60;
+    private static final double NEAR = 48;         // players this close see markers and get the advancement
+    private static final String ADVANCEMENT = "outpost/no_room_for_the_dead";
+
+    // Graveyard start chunk (ChunkPos.toLong as text) -> graves cleared.
+    private static final class Cleared extends PersistentState {
+        static final Codec<Cleared> CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT).xmap(Cleared::new, cleared -> cleared.counts);
+        final Map<String, Integer> counts;
+
+        Cleared() {
+            this(Map.of());
+        }
+
+        Cleared(Map<String, Integer> counts) {
+            this.counts = new HashMap<>(counts);
+        }
+    }
+
+    private static final PersistentStateType<Cleared> TYPE = new PersistentStateType<>("structuresexpanded_graveyards", Cleared::new, Cleared.CODEC,
+            DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
+    // One graveyard in use: where its template lies, and the order its graves give up their dead.
+    static final class Yard {
+        final ServerWorld world;
+        final String key;
+        final BlockPos origin;
+        final BlockRotation rotation;
+        final BlockBox box;
+        final int[] order = new int[GRAVES];
+        final boolean[] skeleton = new boolean[GRAVES]; // per grave in rising order: skeleton or zombie (the first is always a zombie)
+        final Map<Integer, List<UUID>> markers = new HashMap<>(); // grave -> its displays (GraveyardChests)
+        @Nullable MobEntity undead;
+        boolean searched; // looked for an undead left from before a restart
+        int delay = FIRST_DELAY;
+        long seen, inside;
+
+        Yard(ServerWorld world, StructureStart start, PoolStructurePiece piece) {
+            this.world = world;
+            this.key = Long.toString(start.getPos().toLong());
+            this.origin = piece.getPos();
+            this.rotation = piece.getRotation();
+            this.box = piece.getBoundingBox();
+            List<Integer> graves = new ArrayList<>();
+            for (int i = 0; i < GRAVES; i++) {
+                graves.add(i);
+            }
+            Random random = new Random(start.getPos().toLong());
+            Collections.shuffle(graves, random); // all over the place, the same every time
+            for (int i = 0; i < GRAVES; i++) {
+                order[i] = graves.get(i);
+                skeleton[i] = i > 0 && random.nextBoolean();
+            }
+        }
+
+        BlockPos block(int x, int y, int z) {
+            return StructureTemplate.transformAround(new BlockPos(x, y, z), BlockMirror.NONE, rotation, BlockPos.ORIGIN).add(origin);
+        }
+
+        // The two halves of this grave's chest.
+        List<BlockPos> chest(int grave) {
+            int x = 2 + 3 * (grave % COLUMNS), z = CHEST_Z[grave / COLUMNS];
+            return List.of(block(x, 0, z), block(x + 1, 0, z));
+        }
+
+        // Its six dirt blocks.
+        List<BlockPos> dirt(int grave) {
+            int x = 2 + 3 * (grave % COLUMNS), z = DIRT_Z[grave / COLUMNS];
+            List<BlockPos> cells = new ArrayList<>();
+            for (int i = 0; i < 6; i++) {
+                cells.add(block(x + i % 2, 0, z + i / 2));
+            }
+            return cells;
+        }
+
+        // On top of the middle of its dirt.
+        Vec3d spot(int grave) {
+            Vec3d local = new Vec3d(3 + 3 * (grave % COLUMNS), 1, DIRT_Z[grave / COLUMNS] + 1.5);
+            return StructureTemplate.transformAround(local, BlockMirror.NONE, rotation, BlockPos.ORIGIN).add(Vec3d.of(origin));
+        }
+
+        String tag() {
+            return GraveyardUndead.YARD_TAG + key;
+        }
+    }
+
+    private static final Map<String, Yard> YARDS = new HashMap<>(); // dimension + start chunk -> yard
+
+    public static void register() {
+        CoppercaDisplays.registerTag(GraveyardChests.TAG); // markers left by a crash are swept
+        ServerTickEvents.END_WORLD_TICK.register(Graveyards::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            YARDS.clear();
+            GraveyardUndead.clear();
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof MobEntity mob && entity.getWorld() instanceof ServerWorld world && entity.getCommandTags().contains(GraveyardUndead.TAG)) {
+                killed(world, mob);
+            }
+        });
+        // A grave's chest stays shut until its dead has been put back to rest.
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (!(world instanceof ServerWorld server) || player.isCreative() || player.isSpectator() || !(world.getBlockState(hit.getBlockPos()).getBlock() instanceof ChestBlock)) {
+                return ActionResult.PASS;
+            }
+            BlockPos pos = hit.getBlockPos();
+            Yard yard = yardAt(server, pos);
+            int wave = yard == null ? -1 : wave(yard, pos);
+            if (wave < 0) {
+                return ActionResult.PASS;
+            }
+            if (wave >= cleared(yard)) {
+                player.sendMessage(Text.literal("The dead of this grave has not risen yet").formatted(Formatting.RED), true);
+                world.playSound(null, pos, SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1F, 0.8F);
+                return ActionResult.FAIL;
+            }
+            // a headstone standing on the chest would keep it shut: a grave's chest opens all the same
+            Inventory inventory = ChestBlock.isChestBlocked(world, pos) ? ChestBlock.getInventory((ChestBlock) world.getBlockState(pos).getBlock(), world.getBlockState(pos), world, pos, true) : null;
+            if (inventory == null) {
+                return ActionResult.PASS;
+            }
+            for (BlockPos half : yard.chest(yard.order[wave])) {
+                if (world.getBlockEntity(half) instanceof LootableContainerBlockEntity chest) {
+                    chest.generateLoot(player);
+                }
+            }
+            player.openHandledScreen(new SimpleNamedScreenHandlerFactory((syncId, playerInventory, opener) -> inventory.size() > 27
+                    ? GenericContainerScreenHandler.createGeneric9x6(syncId, playerInventory, inventory) : GenericContainerScreenHandler.createGeneric9x3(syncId, playerInventory, inventory),
+                    Text.translatable(inventory.size() > 27 ? "container.chestDouble" : "container.chest")));
+            return ActionResult.SUCCESS;
+        });
+    }
+
+    private static int cleared(Yard yard) {
+        return yard.world.getPersistentStateManager().getOrCreate(TYPE).counts.getOrDefault(yard.key, 0);
+    }
+
+    // 1-4 for the nth grave to rise (0-based).
+    static int tier(int wave) {
+        int tier = 0;
+        while (wave >= TIER_END[tier]) {
+            tier++;
+        }
+        return tier + 1;
+    }
+
+    // Which grave (in rising order) this chest block belongs to, or -1.
+    private static int wave(Yard yard, BlockPos chest) {
+        for (int wave = 0; wave < GRAVES; wave++) {
+            if (yard.chest(yard.order[wave]).contains(chest)) {
+                return wave;
+            }
+        }
+        return -1;
+    }
+
+    // The graveyard whose template box holds this spot.
+    @Nullable
+    private static Yard yardAt(ServerWorld world, BlockPos pos) {
+        StructureStart start = world.getStructureAccessor().getStructureContaining(pos, entry -> entry.matchesKey(GRAVEYARD));
+        return start.hasChildren() ? yard(world, start) : null;
+    }
+
+    @Nullable
+    private static Yard yard(ServerWorld world, StructureStart start) {
+        if (!(start.getChildren().getFirst() instanceof PoolStructurePiece piece)) {
+            return null;
+        }
+        Yard yard = YARDS.computeIfAbsent(world.getRegistryKey().getValue() + "/" + start.getPos().toLong(), key -> new Yard(world, start, piece));
+        yard.seen = world.getTime();
+        return yard;
+    }
+
+    private static void tick(ServerWorld world) {
+        GraveyardUndead.tick(world);
+        long time = world.getTime();
+        boolean check = time % CHECK == 0;
+        if (check) {
+            for (ServerPlayerEntity player : world.getPlayers(CoppercaDisplays::isFighter)) {
+                Yard yard = yardAt(world, player.getBlockPos());
+                if (yard != null) {
+                    yard.inside = time;
+                }
+            }
+        }
+        Iterator<Yard> it = YARDS.values().iterator();
+        while (it.hasNext()) {
+            Yard yard = it.next();
+            if (yard.world != world) {
+                continue;
+            }
+            Vec3d middle = Vec3d.ofCenter(yard.box.getCenter());
+            if (check && world.getClosestPlayer(middle.x, middle.y, middle.z, NEAR, false) != null) {
+                yard.seen = time;
+            }
+            if (time - yard.seen > FORGET) {
+                GraveyardChests.clear(yard);
+                it.remove();
+                continue;
+            }
+            int cleared = cleared(yard);
+            if (check) {
+                GraveyardChests.update(yard, cleared);
+            }
+            if (cleared >= GRAVES) {
+                continue;
+            }
+            if (yard.undead != null) {
+                if (yard.undead.isRemoved() && yard.undead.getRemovalReason().shouldDestroy()) { // gone without dying (peaceful): another rises later
+                    yard.undead = null;
+                    yard.delay = NEXT_DELAY;
+                }
+                continue;
+            }
+            if (time - yard.inside > CHECK || world.getDifficulty() == Difficulty.PEACEFUL) {
+                continue; // nobody among the graves
+            }
+            int grave = yard.order[cleared];
+            if (!yard.searched) { // one that rose before a restart is still about
+                yard.searched = true;
+                List<MobEntity> left = world.getEntitiesByClass(MobEntity.class, Box.from(yard.box).expand(NEAR), mob -> mob.isAlive() && mob.getCommandTags().contains(yard.tag()));
+                if (!left.isEmpty()) {
+                    yard.undead = left.getFirst();
+                    GraveyardUndead.release(world, yard.undead, yard.spot(grave)); // in case it was still in the ground
+                    continue;
+                }
+            }
+            if (--yard.delay <= 0) {
+                yard.undead = GraveyardUndead.raise(world, yard, grave, cleared);
+            }
+        }
+    }
+
+    // One of the risen died (however): its grave is cleared and its chest filled.
+    private static void killed(ServerWorld world, MobEntity mob) {
+        Structure structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(GRAVEYARD);
+        String tag = mob.getCommandTags().stream().filter(t -> t.startsWith(GraveyardUndead.YARD_TAG)).findFirst().orElse(null);
+        if (structure == null || tag == null) {
+            return;
+        }
+        ChunkPos chunk = new ChunkPos(Long.parseLong(tag.substring(GraveyardUndead.YARD_TAG.length())));
+        StructureStart start = world.getChunk(chunk.x, chunk.z).getStructureStart(structure);
+        Yard yard = start != null && start.hasChildren() ? yard(world, start) : null;
+        if (yard == null) {
+            return;
+        }
+        Cleared state = world.getPersistentStateManager().getOrCreate(TYPE);
+        int wave = state.counts.getOrDefault(yard.key, 0);
+        if (wave >= GRAVES) {
+            return;
+        }
+        state.counts.put(yard.key, wave + 1);
+        state.markDirty();
+        yard.undead = null;
+        yard.delay = NEXT_DELAY;
+        boolean filled = GraveyardChests.fill(yard, yard.order[wave], tier(wave));
+        Vec3d middle = Vec3d.ofCenter(yard.box.getCenter());
+        for (ServerPlayerEntity player : world.getPlayers(player -> player.squaredDistanceTo(middle) <= NEAR * NEAR)) {
+            if (filled) {
+                player.sendMessage(Text.literal("A grave's chest opens up (" + (wave + 1) + "/" + GRAVES + ")").formatted(Formatting.GOLD), true);
+            }
+            if (wave + 1 == GRAVES) {
+                AdvancementEntry advancement = world.getServer().getAdvancementLoader().get(Structuresexpanded.id(ADVANCEMENT));
+                if (advancement != null) {
+                    player.getAdvancementTracker().grantCriterion(advancement, "cleared");
+                }
+            }
+        }
+        if (wave + 1 == GRAVES) {
+            CoppercaDisplays.playSound(world, middle, "minecraft:block.bell.resonate", 2F, 0.6F);
+        }
+    }
+
+    static Entity nearestFighter(ServerWorld world, Vec3d pos, double range) {
+        return world.getClosestPlayer(pos.x, pos.y, pos.z, range, entity -> entity instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player));
+    }
+}
