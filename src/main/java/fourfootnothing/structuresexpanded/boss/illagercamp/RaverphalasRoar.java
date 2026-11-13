@@ -125,6 +125,16 @@ public class RaverphalasRoar {
         }
     }
 
+    // One column's ground block jumps after delay ticks (1 or more); where that block is, or null without ground (Pigticus's ripple).
+    @Nullable
+    public static BlockPos pop(ServerWorld world, BlockPos column, int delay) {
+        BlockPos ground = surface(world, column);
+        if (ground != null) {
+            POPS.add(new Pop(world, ground, world.getBlockState(ground), delay));
+        }
+        return ground;
+    }
+
     // Top full block of this column near his feet (with open space above), or null.
     @Nullable
     private static BlockPos surface(ServerWorld world, BlockPos column) {

@@ -806,6 +806,16 @@
         ]
       }
     },
+    "thick_grass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:thick_grass"
+          }
+        ]
+      }
+    },
     "sword_grass": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {

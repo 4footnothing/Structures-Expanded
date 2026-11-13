@@ -1,0 +1,45 @@
+{
+  "type": "structuresexpanded:grass_patch",
+  "config": {
+    "short_plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:short_grass"
+      }
+    },
+    "tall_plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:tall_grass",
+        "Properties": {
+          "half": "lower"
+        }
+      }
+    },
+    "radius": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 11,
+      "max_inclusive": 15
+    },
+    "centre_density": 0.95,
+    "edge_density": 0.35,
+    "tall_core": 0.7,
+    "tall_chance": 0.9,
+    "scatter": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 5,
+      "max_inclusive": 10
+    },
+    "scatter_tall_chance": 0.15,
+    "core_size": 0.4,
+    "core_plant": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "structuresexpanded:thick_grass",
+        "Properties": {
+          "part": "bottom"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=bottom": {
+      "model": "structuresexpanded:block/thick_grass_bottom"
+    },
+    "part=middle": {
+      "model": "structuresexpanded:block/thick_grass_middle"
+    },
+    "part=top": {
+      "model": "structuresexpanded:block/thick_grass_top"
+    }
+  }
+}

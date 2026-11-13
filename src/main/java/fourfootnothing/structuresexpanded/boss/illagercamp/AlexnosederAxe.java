@@ -39,7 +39,7 @@ public class AlexnosederAxe {
         alex.swingHand(Hand.MAIN_HAND);
         CoppercaDisplays.playSound(world, from, "minecraft:item.trident.throw", 1.0F, 0.7F);
         CoppercaDisplays.playSound(world, from, "minecraft:entity.vindicator.ambient", 1.0F, 0.9F);
-        BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, new ItemStack(Items.IRON_AXE), SIZE), false, SIZE, SPIN,
+        BossProjectiles.launchAxe(world, BossProjectiles.summonAxe(world, from, new ItemStack(Items.IRON_AXE), SIZE), SIZE, SPIN,
                 from, BossProjectiles.aim(from, to, ticks, GRAVITY), GRAVITY,
                 (w, player, impact) -> {
                     player.damage(w, w.getDamageSources().mobAttack(alex), DAMAGE);

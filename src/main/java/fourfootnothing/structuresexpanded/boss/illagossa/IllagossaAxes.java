@@ -37,7 +37,7 @@ public class IllagossaAxes {
         for (int i = 0; i < count; i++) {
             Vec3d aim = to.add(side.multiply(i - (count - 1) / 2.0)); // the middle one straight at them
             int ticks = BossProjectiles.flightTicks(from, aim, SPEED, 4, 30);
-            BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, new ItemStack(Items.IRON_AXE), SIZE), false, SIZE, SPIN,
+            BossProjectiles.launchAxe(world, BossProjectiles.summonAxe(world, from, new ItemStack(Items.IRON_AXE), SIZE), SIZE, SPIN,
                     from, BossProjectiles.aim(from, aim, ticks, GRAVITY), GRAVITY,
                     (w, player, impact) -> {
                         player.damage(w, w.getDamageSources().mobAttack(boss), DAMAGE);
