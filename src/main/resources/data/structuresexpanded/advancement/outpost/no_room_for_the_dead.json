@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:outpost/dead_reborn",
+  "display": {
+    "icon": {
+      "id": "minecraft:zombie_head"
+    },
+    "title": {
+      "text": "No Room for the Dead"
+    },
+    "description": {
+      "text": "Clear out every grave of a Graveyard"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cleared": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

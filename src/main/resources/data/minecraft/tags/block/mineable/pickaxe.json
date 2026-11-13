@@ -9,6 +9,11 @@
     "structuresexpanded:cerami_brick_slab",
     "structuresexpanded:cerami_brick_wall",
     "structuresexpanded:iridium_ore",
-    "structuresexpanded:deepslate_iridium_ore"
+    "structuresexpanded:deepslate_iridium_ore",
+    "structuresexpanded:cracked_stone_brick_stairs",
+    "structuresexpanded:cracked_stone_brick_slab",
+    "structuresexpanded:cracked_stone_brick_wall",
+    "structuresexpanded:smooth_stone_stairs",
+    "structuresexpanded:smooth_stone_wall"
   ]
 }

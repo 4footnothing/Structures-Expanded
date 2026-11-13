@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.block.FloraBoneMeal;
 import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.boss.BossKillCredit;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import fourfootnothing.structuresexpanded.graveyard.Graveyards;
 import fourfootnothing.structuresexpanded.boss.copperca.ArrowTrailEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTemple;
@@ -106,6 +107,7 @@ public class Structuresexpanded implements ModInitializer {
 		MiningMobs.register();
 		GoldenTouch.register();
 		StructureBosses.register();
+		Graveyards.register();
 		BossKillCredit.register();
 		ProgressAdvancements.register();
 		VariantAdvancements.register();
