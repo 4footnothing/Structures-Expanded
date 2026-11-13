@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.boss.illusioner;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
+import fourfootnothing.structuresexpanded.boss.pupil.PupilFangSnowballs;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -22,7 +23,7 @@ import java.util.UUID;
 final class IllusionerFangRings {
 
     private static final int PATTERNS = 5, PREVIEW = 30;
-    private static final DustParticleEffect MARK = CoppercaDisplays.dust(0xB48CFF, 1.1F);
+    private static final DustParticleEffect MARK = PupilFangSnowballs.MARK;
     private static final Map<UUID, Integer> NEXT = new HashMap<>(); // per Illusioner: its next pattern
 
     // A fang's spot (offset from the Illusioner) and how many ticks it waits.

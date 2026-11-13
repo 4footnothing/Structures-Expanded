@@ -64,7 +64,7 @@ public class StructureClearance {
     }
 
     // True if a feature this wide and tall at this spot (during world generation) would touch one of our structures (ice spikes and
-    // ice patches on the ice spire). Not for the Copper Temple's grass exception.
+    // ice patches on the ice spire, ore veins and stone blobs in any structure's stone, geodes). Not for the Copper Temple's grass exception.
     public static boolean blocksFeature(StructureWorldAccess world, BlockPos origin, int radius, int height) {
         if (!(world instanceof ChunkRegion region)) {
             return false;

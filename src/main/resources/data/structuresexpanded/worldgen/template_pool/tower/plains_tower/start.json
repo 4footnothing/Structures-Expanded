@@ -1,5 +1,5 @@
 {
-  "name": "structuresexpanded:tower/tower_dock/top",
+  "name": "structuresexpanded:tower/plains_tower/start",
   "fallback": "minecraft:empty",
   "elements": [
     {
@@ -7,8 +7,8 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "structuresexpanded:tower/tower_dock_top",
-        "processors": "structuresexpanded:keep_terrain"
+        "location": "structuresexpanded:tower/plains_tower_bottom",
+        "processors": "minecraft:empty"
       }
     }
   ]

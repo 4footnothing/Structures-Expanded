@@ -1,5 +1,5 @@
 {
-  "name": "structuresexpanded:tower/tower_snow/start",
+  "name": "structuresexpanded:tower/nether_spire/start",
   "fallback": "minecraft:empty",
   "elements": [
     {
@@ -7,7 +7,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "structuresexpanded:tower/tower_snow_bottom",
+        "location": "structuresexpanded:tower/nether_spire",
         "processors": "minecraft:empty"
       }
     }

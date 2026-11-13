@@ -2,95 +2,95 @@
   "structures": [
     {
       "structure": "structuresexpanded:tent/tent_cherry",
-      "weight": 11
+      "weight": 220
     },
     {
       "structure": "structuresexpanded:tent/tent_desert",
-      "weight": 11
+      "weight": 220
     },
     {
       "structure": "structuresexpanded:tent/tent_ice",
-      "weight": 11
+      "weight": 220
     },
     {
       "structure": "structuresexpanded:tent/tent_jungle",
-      "weight": 11
+      "weight": 220
     },
     {
       "structure": "structuresexpanded:tent/tent_mesa",
-      "weight": 11
+      "weight": 220
     },
     {
       "structure": "structuresexpanded:tent/tent_plains",
-      "weight": 11
+      "weight": 220
     },
     {
       "structure": "structuresexpanded:ruin/ruin_beach",
-      "weight": 10
+      "weight": 200
     },
     {
       "structure": "structuresexpanded:ruin/ruin_desert",
-      "weight": 10
+      "weight": 200
     },
     {
       "structure": "structuresexpanded:ruin/ruin_taiga",
-      "weight": 10
+      "weight": 200
     },
     {
       "structure": "structuresexpanded:ruin/ruin_jungle",
-      "weight": 10
+      "weight": 200
     },
     {
       "structure": "structuresexpanded:ruin/ruin_plains",
-      "weight": 10
+      "weight": 200
     },
     {
       "structure": "structuresexpanded:ruin/ruin_mesa",
-      "weight": 10
+      "weight": 200
     },
     {
       "structure": "structuresexpanded:watchtower/watchtower_oak",
-      "weight": 6
+      "weight": 120
     },
     {
       "structure": "structuresexpanded:watchtower/watchtower_spruce",
-      "weight": 6
+      "weight": 120
     },
     {
-      "structure": "structuresexpanded:tower/tower_snow",
-      "weight": 4
+      "structure": "structuresexpanded:tower/snow_tower",
+      "weight": 80
     },
     {
-      "structure": "structuresexpanded:tower/tower_plains",
-      "weight": 1
+      "structure": "structuresexpanded:tower/plains_tower",
+      "weight": 20
     },
     {
       "structure": "structuresexpanded:outpost/husks_hold",
-      "weight": 2
+      "weight": 40
     },
     {
       "structure": "structuresexpanded:outpost/mushroom_house",
-      "weight": 2
+      "weight": 34
     },
     {
       "structure": "structuresexpanded:outpost/illager_camp",
-      "weight": 2
+      "weight": 40
     },
     {
       "structure": "structuresexpanded:outpost/villager_compound",
-      "weight": 2
+      "weight": 40
     },
     {
       "structure": "structuresexpanded:outpost/witches_tree",
-      "weight": 2
+      "weight": 40
     },
     {
-      "structure": "structuresexpanded:tower/tower_dock",
-      "weight": 4
+      "structure": "structuresexpanded:tower/docking_tower",
+      "weight": 80
     },
     {
       "structure": "structuresexpanded:outpost/graveyard",
-      "weight": 2
+      "weight": 40
     }
   ],
   "placement": {
