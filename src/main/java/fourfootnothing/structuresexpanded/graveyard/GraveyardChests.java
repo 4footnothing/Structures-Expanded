@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.graveyard;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.decoration.Brightness;
 import net.minecraft.entity.decoration.DisplayEntity;
@@ -10,6 +11,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -24,6 +26,7 @@ class GraveyardChests {
     static final String TAG = "graveyard_marker";
     private static final int GLOW = 0xFFD24A;
     private static final float INGOT_SIZE = 0.45F;
+    private static final float INSET = 1 / 16F + 0.005F; // a chest's sides are a pixel in from its block's
     private static final int SPIN_TICKS = 10; // per quarter turn, = Graveyards.CHECK
 
     // False if the chest is gone (broken before its dead was killed).
@@ -70,10 +73,13 @@ class GraveyardChests {
         List<UUID> ids = new ArrayList<>();
         Vec3d top = halves.stream().map(Vec3d::ofCenter).reduce(Vec3d.ZERO, Vec3d::add).multiply(1.0 / halves.size()).add(0, 0.95, 0);
         ids.add(CoppercaDisplays.summonItem(world, top, new ItemStack(Items.GOLD_INGOT), TAG, CoppercaDisplays.transform(new float[] {INGOT_SIZE, INGOT_SIZE, INGOT_SIZE}, new float[] {0, 0, 0}, 0), 1));
-        for (BlockPos half : halves) {
-            if (world.getBlockEntity(half) instanceof LootableContainerBlockEntity) {
-                ids.add(CoppercaDisplays.summonBlock(world, Vec3d.of(half), world.getBlockState(half), TAG, new float[] {1.002F, 1.002F, 1.002F}, new float[] {-0.001F, -0.001F, -0.001F}));
-            }
+        // a chest block display is always drawn as a single chest, so two halves gave two outlines: one plain box filling the
+        // chest's shape (hidden inside it) gives the double chest's outline instead
+        List<BlockPos> chests = halves.stream().filter(half -> world.getBlockEntity(half) instanceof LootableContainerBlockEntity).toList();
+        if (!chests.isEmpty()) {
+            BlockBox box = BlockBox.encompassPositions(chests).orElseThrow();
+            ids.add(CoppercaDisplays.summonBlock(world, new Vec3d(box.getMinX(), box.getMinY(), box.getMinZ()), Blocks.OAK_PLANKS.getDefaultState(), TAG,
+                    new float[] {box.getBlockCountX() - 2 * INSET, 14 / 16F - INSET, box.getBlockCountZ() - 2 * INSET}, new float[] {INSET, 0.005F, INSET}));
         }
         for (UUID id : ids) {
             if (world.getEntity(id) instanceof DisplayEntity display) {

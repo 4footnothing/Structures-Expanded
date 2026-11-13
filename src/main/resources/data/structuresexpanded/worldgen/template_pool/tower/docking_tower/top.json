@@ -1,5 +1,5 @@
 {
-  "name": "structuresexpanded:tower/tower_snow/top",
+  "name": "structuresexpanded:tower/docking_tower/top",
   "fallback": "minecraft:empty",
   "elements": [
     {
@@ -7,8 +7,8 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "structuresexpanded:tower/tower_snow_top",
-        "processors": "minecraft:empty"
+        "location": "structuresexpanded:tower/docking_tower_top",
+        "processors": "structuresexpanded:keep_terrain"
       }
     }
   ]

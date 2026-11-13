@@ -4,8 +4,10 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.mixin.world.PoolStructurePieceAccessor;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.pool.StructurePool;
@@ -73,6 +75,11 @@ public final class NetherFloorStructure extends Structure {
                 continue;
             }
             pieces.shift(y);
+            pieces.toList().pieces().forEach(piece -> { // vanilla's delta 1 pulls the rock up level with the bottom layer, sinking it a block
+                if (piece instanceof PoolStructurePiece pool) {
+                    ((PoolStructurePieceAccessor) pool).structuresexpanded$setGroundLevelDelta(0);
+                }
+            });
             return Optional.of(new StructurePosition(layoutPos.up(y), Either.right(pieces)));
         }
         return Optional.empty();

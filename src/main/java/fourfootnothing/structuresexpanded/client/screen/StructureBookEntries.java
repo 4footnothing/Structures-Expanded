@@ -52,10 +52,10 @@ class StructureBookEntries {
             new Entry("Weaponsmith's Home", Items.GRINDSTONE, "homes/weaponsmiths_home", "Barrels, Trading", "Weaponsmiths, Iron Golems"));
 
     static final List<Entry> TOWERS = List.of(
-            new Entry("Plains Tower", Items.STONE_BRICKS, "tower/tower_plains", BOTH, NONE),
-            new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/tower_snow", "Barrels, Mob Drops, Iceolite, Iceolite Upgrade, Ice Spire Locator, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),
-            new Entry("Dock Tower", Items.ANVIL, "tower/tower_dock", BARRELS, NONE),
-            new Entry("Nether Tower", Items.NETHER_BRICKS, "tower/tower_nether", CHESTS, "Piglins, Piglin Brutes"));
+            new Entry("Plains Tower", Items.STONE_BRICKS, "tower/plains_tower", BOTH, NONE),
+            new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/snow_tower", "Barrels, Mob Drops, Iceolite, Iceolite Upgrade, Ice Spire Locator, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),
+            new Entry("Docking Tower", Items.ANVIL, "tower/docking_tower", BARRELS, NONE),
+            new Entry("Nether Spire", Items.NETHER_BRICKS, "tower/nether_spire", CHESTS, "Piglins, Piglin Brutes"));
 
     static final List<Entry> WATCHTOWERS = List.of(
             new Entry("Oak Watchtower", Items.OAK_LOG, "watchtower/watchtower_oak", CHESTS, NONE),

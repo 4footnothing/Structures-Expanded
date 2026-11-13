@@ -30,12 +30,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// The Illusioner's Pupil's arena: an ice circle (radius 20) around the snow tower at the floor of its room, and the tower's roof
-// above that floor, taken down layer by layer at the start and built back at the end. Summoned outside a tower: just the circle.
+// The Illusioner's Pupil's arena: an ice circle (radius 23) around the snow tower at the floor of its room (the tower's own floor layer
+// turns to ice with it and comes back when the circle goes), and the tower's roof above that floor, taken down layer by layer at the
+// start and built back at the end. Summoned outside a tower: just the circle.
 // The Illusioner's ice spire uses it too (its own Kind: radius 40, its own floor pattern, the spire's ice in the floor layer kept).
 public final class PupilArena {
 
-    static final int RADIUS = 20;
+    static final int RADIUS = 23;
     static final int CLEAR_HEIGHT = 10;    // ice above the circle (frozen water pillars) is cleared up to here
     static final int REACH = 10;           // players this close to the middle are lifted into the fight (PupilTriggerRing shows it)
     private static final int ABOVE = 24;   // circle space above the circle
@@ -43,7 +44,7 @@ public final class PupilArena {
     private static final int NO_TOWER_TRIGGER = 12;
     private static final double SPOT_STEP = 1.5, SPOT_ROOM = 0.8; // free spots: tried this far apart, with this much room each way
     private static final int SPOT_TURNS = 12;
-    public static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/tower_snow"));
+    public static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/snow_tower"));
     private static final BlockState CIRCLE = Blocks.PACKED_ICE.getDefaultState(), RIM = Blocks.BLUE_ICE.getDefaultState();
 
     // What an arena is like. saveFloor: the structure's own floor layer inside the circle is saved with the roof and the circle is laid
@@ -55,7 +56,7 @@ public final class PupilArena {
         BlockState at(int dx, int dz, int ring, int radius);
     }
 
-    public static final Kind PUPIL = new Kind(TOWER, RADIUS, REACH, 64, false, (dx, dz, ring, radius) -> ring == radius ? RIM : CIRCLE);
+    public static final Kind PUPIL = new Kind(TOWER, RADIUS, REACH, 64, true, (dx, dz, ring, radius) -> ring == radius ? RIM : CIRCLE);
     private static final int REMOVE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS; // no drops, no popping buttons
     private static final int BUILD_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
@@ -197,7 +198,7 @@ public final class PupilArena {
     public void placeRing(int ring) {
         int cx = (int) Math.floor(centre.x), cz = (int) Math.floor(centre.z);
         forRing(ring, pos -> {
-            if (world.getBlockState(pos).isAir() || (kind.saveFloor() && !(world.getBlockEntity(pos) instanceof Inventory))) {
+            if (world.getBlockState(pos).isAir() || (kind.saveFloor() && tower != null && !(world.getBlockEntity(pos) instanceof Inventory))) { // no tower = nothing saved: only into air
                 world.setBlockState(pos, ArenaIceBlock.of(kind.floor().at(pos.getX() - cx, pos.getZ() - cz, ring, radius)), BUILD_FLAGS); // no neighbour updates
                 if (world.getBlockState(pos.up()).isOf(Blocks.SNOW)) {
                     world.setBlockState(pos.up(), Blocks.AIR.getDefaultState(), REMOVE_FLAGS); // snow lying there (none settles on the arena: snow_layer_cannot_survive_on)
@@ -274,6 +275,9 @@ public final class PupilArena {
 
     // Takes down the next roof layer (bottom up). False once the roof is gone.
     boolean removeRoofLayer() {
+        while (removed < roof.size() && roof.get(removed).pos().getY() <= floorY) {
+            removed++; // the saved floor layer isn't roof: the circle covers it
+        }
         if (removed >= roof.size()) {
             return false;
         }

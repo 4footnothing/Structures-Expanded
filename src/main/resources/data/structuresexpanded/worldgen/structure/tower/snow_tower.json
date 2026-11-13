@@ -6,7 +6,7 @@
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
   "spawn_overrides": {},
-  "start_pool": "structuresexpanded:tower/tower_snow/start",
+  "start_pool": "structuresexpanded:tower/snow_tower/start",
   "size": 2,
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "ground_level_delta": 0,

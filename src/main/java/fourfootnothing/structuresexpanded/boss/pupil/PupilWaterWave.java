@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -20,11 +21,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-// Phases 2-3 of the Illusioner's Pupil, every 12s: it sends a curved wave of water rolling across the circle at a player.
+// Phases 2-3 of the Illusioner's Pupil, every 12s: it sends a curved wave of water rolling across the circle at a player; the strip of
+// floor it will cross lights up for a second first.
 // Anyone it catches takes a little damage and is frozen for 3s (Freeze). It's knee high, so it can be jumped.
 final class PupilWaterWave {
 
-    private static final int HALF_WIDTH = 3, WARN = 10;  // 7 blocks wide
+    private static final int HALF_WIDTH = 3, WARN = 20;  // 7 blocks wide
+    private static final double MARK_STEP = 1.5;         // between the lit rows of its path
+    private static final DustParticleEffect PATH = CoppercaDisplays.dust(0x8FE3FF, 1.1F);
     private static final double SPEED = 0.6, CURVE = 0.05, THICKNESS = 0.8;
     private static final float HEIGHT = 1.2F, DAMAGE = 2;
     private static final int FREEZE_TICKS = 60;
@@ -82,6 +86,9 @@ final class PupilWaterWave {
         int age = ++wave.age;
         if (age < WARN) { // the water gathers at its feet
             CoppercaDisplays.particle(world, ParticleTypes.SPLASH, wave.origin.x, wave.origin.y + 0.2, wave.origin.z, 10, 0.8, 0.1, 0.8, 0.1);
+            if (age % 4 == 1) {
+                mark(world, wave);
+            }
             return true;
         }
         if (age == WARN) {
@@ -116,6 +123,18 @@ final class PupilWaterWave {
             CoppercaDisplays.particle(world, ParticleTypes.SPLASH, player.getX(), player.getBodyY(0.5), player.getZ(), 30, 0.4, 0.6, 0.4, 0.2);
         }
         return true;
+    }
+
+    // Its whole path over the circle, curved like the wave.
+    private static void mark(ServerWorld world, Wave wave) {
+        for (double along = 1; along <= wave.arena.radius * 2 + 4; along += MARK_STEP) {
+            for (int offset = -HALF_WIDTH; offset <= HALF_WIDTH; offset++) {
+                Vec3d pos = wave.origin.add(wave.dir.multiply(along - CURVE * offset * offset)).add(wave.side.multiply(offset));
+                if (wave.arena.horizontalDistance(pos) <= wave.arena.radius) {
+                    CoppercaDisplays.particle(world, PATH, pos.x, pos.y + 0.15, pos.z, 1, 0.2, 0, 0.2, 0);
+                }
+            }
+        }
     }
 
     static void clear(ServerWorld world, UUID pupil) {

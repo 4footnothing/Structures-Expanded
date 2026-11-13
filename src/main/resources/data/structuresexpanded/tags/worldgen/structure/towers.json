@@ -1,8 +1,8 @@
 {
   "values": [
-    "structuresexpanded:tower/tower_snow",
-    "structuresexpanded:tower/tower_plains",
-    "structuresexpanded:tower/tower_dock",
-    "structuresexpanded:tower/tower_nether"
+    "structuresexpanded:tower/snow_tower",
+    "structuresexpanded:tower/plains_tower",
+    "structuresexpanded:tower/docking_tower",
+    "structuresexpanded:tower/nether_spire"
   ]
 }
