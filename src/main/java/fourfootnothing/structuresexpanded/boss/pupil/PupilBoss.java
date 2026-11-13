@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
 import fourfootnothing.structuresexpanded.boss.BossTimers;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerShift;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -99,6 +100,8 @@ public class PupilBoss {
         final PupilArena arena;
         final Home home;
         Phase phase = Phase.INTRO;
+        int shiftAge;   // > 0: in its change between phases (IllusionerShift), the fight waits
+        Vec3d shiftFrom;
         int age, empty;
         boolean roofDown;
         int blastAt = -1;
@@ -358,8 +361,20 @@ public class PupilBoss {
             return;
         }
         Phase phase = phaseFor(pupil);
+        if (fight.shiftAge > 0) { // spinning up in the spiral; the new phase starts at the burst
+            IllusionerShift.tick(world, pupil, arena, fight.shiftAge, fight.shiftFrom);
+            if (fight.shiftAge == IllusionerShift.BURST && phase.ordinal() > fight.phase.ordinal()) {
+                changePhase(world, pupil, fight, phase);
+            }
+            if (++fight.shiftAge > IllusionerShift.TICKS) {
+                fight.shiftAge = 0;
+            }
+            return;
+        }
         if (phase.ordinal() > fight.phase.ordinal()) {
-            changePhase(world, pupil, fight, phase);
+            fight.shiftAge = 1;
+            fight.shiftFrom = pupil.getPos();
+            return;
         }
         if (fight.age % 10 == 0) {
             ServerPlayerEntity target = target(world, pupil, arena);

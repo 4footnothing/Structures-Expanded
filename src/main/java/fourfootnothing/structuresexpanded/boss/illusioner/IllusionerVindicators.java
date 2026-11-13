@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import java.util.UUID;
+import net.minecraft.entity.attribute.EntityAttributes;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
@@ -32,6 +34,7 @@ final class IllusionerVindicators {
     private static final double APEX = 16, LAND = 0.45, RING = 4; // apex over the floor; the landing spot's share of the radius from the middle
     private static final double REACH = 5, SHUT = 1, CLENCHED = 1.12; // blocks out past the rim it scoops them from; finger curl
     private static final float SCALE = 2;
+    private static final double FOLLOW = 128; // their follow range: the whole arena (radius 40) and beyond its rim
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState());
     private static final DustParticleEffect WARN = CoppercaDisplays.dust(0x7FD4FF, 1.5F);
 
@@ -66,6 +69,13 @@ final class IllusionerVindicators {
     // Counts down; true once the 15s are over and the last five are dead (the caller starts a hand and sets vindicatorsIn again).
     static boolean due(ServerWorld world, IllusionerBoss.Fight fight) {
         fight.vindicators.removeIf(id -> !(world.getEntity(id) instanceof VindicatorEntity vindicator && vindicator.isAlive()));
+        if (world.getTime() % 20 == 0) { // one without a living target takes a player of the fight, wherever on the arena
+            for (UUID id : fight.vindicators) {
+                if (world.getEntity(id) instanceof VindicatorEntity vindicator && (vindicator.getTarget() == null || !vindicator.getTarget().isAlive())) {
+                    vindicator.setTarget(IllusionerBoss.target(world, vindicator, fight));
+                }
+            }
+        }
         if (fight.vindicatorsIn > 0) {
             fight.vindicatorsIn--;
         }
@@ -160,6 +170,7 @@ final class IllusionerVindicators {
             vindicator.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
             vindicator.addCommandTag(IllusionerMinions.TAG);
             vindicator.addCommandTag(fight.group);
+            vindicator.getAttributeInstance(EntityAttributes.FOLLOW_RANGE).setBaseValue(FOLLOW); // or it gives up on anyone more than 16 away
             vindicator.setTarget(IllusionerBoss.target(world, vindicator, fight));
             world.spawnEntity(vindicator);
             fight.vindicators.add(vindicator.getUuid());
