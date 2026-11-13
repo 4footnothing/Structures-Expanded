@@ -12,6 +12,7 @@ public class ModStructureTypes {
 
     public static StructureType<EnclosedDungeonStructure> ENCLOSED_DUNGEON;
     public static StructureType<FlatLandStructure> FLAT_LAND;
+    public static StructureType<NetherFloorStructure> NETHER_FLOOR;
     public static StructureType<BalloonParadeStructure> BALLOON_PARADE;
     public static StructurePieceType LUSH_SURROUNDINGS_PIECE;
     public static StructureProcessorType<KeepFloraProcessor> KEEP_FLORA;
@@ -33,6 +34,8 @@ public class ModStructureTypes {
                 Identifier.of(Structuresexpanded.MOD_ID, "flat_land"),
                 () -> FlatLandStructure.CODEC
         );
+
+        NETHER_FLOOR = Registry.register(Registries.STRUCTURE_TYPE, Identifier.of(Structuresexpanded.MOD_ID, "nether_floor"), () -> NetherFloorStructure.CODEC);
 
         BALLOON_PARADE = Registry.register(
                 Registries.STRUCTURE_TYPE,

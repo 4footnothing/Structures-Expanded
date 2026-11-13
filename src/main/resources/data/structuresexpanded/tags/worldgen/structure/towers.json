@@ -2,6 +2,7 @@
   "values": [
     "structuresexpanded:tower/tower_snow",
     "structuresexpanded:tower/tower_plains",
-    "structuresexpanded:tower/tower_dock"
+    "structuresexpanded:tower/tower_dock",
+    "structuresexpanded:tower/tower_nether"
   ]
 }

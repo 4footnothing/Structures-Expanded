@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:tower/tower_nether",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 70,
+    "separation": 30,
+    "salt": 58213377
+  }
+}

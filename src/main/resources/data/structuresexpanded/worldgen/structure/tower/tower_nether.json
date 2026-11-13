@@ -1,0 +1,15 @@
+{
+  "type": "structuresexpanded:nether_floor",
+  "biomes": [
+    "minecraft:nether_wastes"
+  ],
+  "step": "underground_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "start_pool": "structuresexpanded:tower/tower_nether/start",
+  "size": 1,
+  "max_distance_from_center": 16,
+  "min_y": 33,
+  "max_y": 70,
+  "min_clearance": 24
+}
