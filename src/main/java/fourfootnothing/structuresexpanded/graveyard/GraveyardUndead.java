@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.graveyard;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
@@ -10,8 +11,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,6 +21,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -32,12 +32,12 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-// The graveyard's dead: a zombie or skeleton per grave, better armed with each one (nothing, then leather, gold, chainmail, iron and
-// diamond armour, a piece more each time; swords and axes up to diamond, bows up to Power III; 2 more health each). None of it drops.
+// The graveyard's dead: a zombie or skeleton per grave, better armed with each one (a leather cap, then leather, gold, chainmail, iron and
+// diamond armour, a piece more each time, always a helmet so daylight never burns them; the armour doesn't wear out; swords and axes up to diamond, bows up to Power III; 2 more health each). None of it drops.
 // It rises out of its grave's dirt: the dirt shakes and spits for a second, its blocks jump, then it climbs out over two seconds.
 class GraveyardUndead {
 
-    static final String TAG = "graveyard_undead", YARD_TAG = "graveyard_";
+    static final String TAG = "graveyard_undead", YARD_TAG = "graveyard_yard_"; // + the graveyard's start chunk
     private static final int RUMBLE = 25, CLIMB = 40;
     private static final double DEPTH = 2.1; // how far under its grave it starts
     private static final double TARGET_RANGE = 32;
@@ -50,9 +50,9 @@ class GraveyardUndead {
             {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_BOOTS, Items.IRON_LEGGINGS},
             {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_BOOTS, Items.DIAMOND_LEGGINGS}};
     // Per grave in rising order (18): armour kind (-1 none), pieces of it, the zombie's weapon, the skeleton's Power level.
-    private static final int[] MATERIAL = {-1, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4};
-    private static final int[] PIECES = {0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 1, 2, 3, 4};
-    private static final Item[] WEAPON = {null, null, Items.WOODEN_SWORD, Items.WOODEN_SWORD, Items.STONE_SWORD, Items.STONE_SWORD, Items.GOLDEN_SWORD, Items.STONE_AXE, Items.GOLDEN_AXE,
+    private static final int[] MATERIAL = {0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4};
+    private static final int[] PIECES = {1, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 1, 2, 3, 4};
+    private static final Item[] WEAPON = {null, Items.WOODEN_SWORD, Items.WOODEN_SWORD, Items.WOODEN_SWORD, Items.STONE_SWORD, Items.STONE_SWORD, Items.GOLDEN_SWORD, Items.STONE_AXE, Items.GOLDEN_AXE,
             Items.IRON_SHOVEL, Items.IRON_SWORD, Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_AXE, Items.DIAMOND_SWORD, Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_AXE};
     private static final int[] POWER = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3};
 
@@ -94,7 +94,6 @@ class GraveyardUndead {
         mob.setAiDisabled(true);
         mob.setInvulnerable(true);
         mob.setSilent(true);
-        mob.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, StatusEffectInstance.INFINITE, 0, false, false)); // daylight doesn't do the player's work
         equip(world, mob, wave, skeleton);
         mob.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(20 + 2 * wave);
         mob.setHealth(mob.getMaxHealth());
@@ -105,7 +104,9 @@ class GraveyardUndead {
 
     private static void equip(ServerWorld world, MobEntity mob, int wave, boolean skeleton) {
         for (int i = 0; i < PIECES[wave]; i++) {
-            mob.equipStack(ARMOUR_SLOTS[i], new ItemStack(ARMOUR[MATERIAL[wave]][i]));
+            ItemStack piece = new ItemStack(ARMOUR[MATERIAL[wave]][i]);
+            piece.set(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE); // a helmet in the sun wears out otherwise
+            mob.equipStack(ARMOUR_SLOTS[i], piece);
         }
         ItemStack held = skeleton ? new ItemStack(Items.BOW) : WEAPON[wave] == null ? ItemStack.EMPTY : new ItemStack(WEAPON[wave]);
         if (skeleton && POWER[wave] > 0) {

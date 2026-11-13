@@ -34,6 +34,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.PersistentState;
@@ -64,6 +65,7 @@ public class Graveyards {
     private static final int FORGET = 200;         // a graveyard nobody has been near this long is dropped from memory
     private static final int FIRST_DELAY = 40, NEXT_DELAY = 60;
     private static final double NEAR = 48;         // players this close see markers and get the advancement
+    private static final double EDGE = 1.5;        // the risen stay this far inside the template's sides
     private static final String ADVANCEMENT = "outpost/no_room_for_the_dead";
 
     // Graveyard start chunk (ChunkPos.toLong as text) -> graves cleared.
@@ -269,6 +271,7 @@ public class Graveyards {
                 continue;
             }
             if (yard.undead != null) {
+                keepInside(yard, yard.undead);
                 if (yard.undead.isRemoved() && yard.undead.getRemovalReason().shouldDestroy()) { // gone without dying (peaceful): another rises later
                     yard.undead = null;
                     yard.delay = NEXT_DELAY;
@@ -292,6 +295,25 @@ public class Graveyards {
                 yard.undead = GraveyardUndead.raise(world, yard, grave, cleared);
             }
         }
+    }
+
+    // The risen never leave their graveyard: one past the fence is set back at the edge and turned round.
+    private static void keepInside(Yard yard, MobEntity undead) {
+        if (undead.isAiDisabled() || !undead.isAlive()) {
+            return; // still in the ground
+        }
+        double x = MathHelper.clamp(undead.getX(), yard.box.getMinX() + EDGE, yard.box.getMaxX() + 1 - EDGE);
+        double z = MathHelper.clamp(undead.getZ(), yard.box.getMinZ() + EDGE, yard.box.getMaxZ() + 1 - EDGE);
+        if (x == undead.getX() && z == undead.getZ()) {
+            return;
+        }
+        Vec3d in = Vec3d.ofCenter(yard.box.getCenter()).subtract(x, undead.getY(), z).multiply(1, 0, 1).normalize();
+        undead.getNavigation().stop();
+        if (yard.world.isSpaceEmpty(undead, undead.getBoundingBox().offset(x - undead.getX(), 0, z - undead.getZ()))) {
+            undead.setPosition(x, undead.getY(), z);
+        }
+        undead.setVelocity(in.x * 0.4, undead.getVelocity().y, in.z * 0.4); // never set into the graveyard's wall: pushed in instead
+        undead.velocityModified = true;
     }
 
     // One of the risen died (however): its grave is cleared and its chest filled.
