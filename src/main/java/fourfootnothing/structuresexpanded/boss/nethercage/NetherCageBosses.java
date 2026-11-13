@@ -46,7 +46,7 @@ import java.util.Set;
 import java.util.UUID;
 
 // Nether cage piglin brutes (tags porky, piggy, pigspeare, pigticus). Stats + bars: StructureBosses; lock: NetherCageLock;
-// attacks: PiglinFireBlast, PiglinAxes, PorkyLasers, PorkySweep, PiggyGrab, PigspeareDash, PigspeareTrail, PigticusRipple; blazes: NetherCageBlazes. They wait (no AI, can't be hurt) on their perches; once a survival player
+// attacks: PiglinFireBlast, PiglinAxes, PorkyLasers, PorkySweep, PiggyGrab, PigspeareDash, PigspeareTrail, PigticusRipple, PigticusPiglins; blazes: NetherCageBlazes. They wait (no AI, can't be hurt) on their perches; once a survival player
 // is inside the cage they drop one by one (Porky, Piggy, Pigspeare, Pigticus) by breaking the block under them, landing with a fire blast.
 // Only the one fighting can be hurt and it can't leave the cage. Nobody inside for 1s: reset (survivors back on their perches, full HP).
 public class NetherCageBosses {
@@ -68,6 +68,7 @@ public class NetherCageBosses {
     private static final int FIRST_LASERS = 100, LASER_INTERVAL = 160, FIRST_SWEEP = 80, SWEEP_INTERVAL = 120; // Porky: 8s / 6s
     private static final int FIRST_GRAB = 160, GRAB_INTERVAL = 240;     // Piggy: 12s
     private static final int FIRST_RIPPLE = 100, RIPPLE_INTERVAL = 160; // Pigticus: 8s
+    private static final int PIGLIN_INTERVAL = 200;                     // Pigticus: two piglins every 10s
 
     // Where it waits and the block it stands on (put back when it returns). Saved on the piglin.
     private record Perch(BlockPos pos, BlockState floor) {
@@ -108,7 +109,7 @@ public class NetherCageBosses {
         int air;
         int attack = FIRST_ATTACK;
         int slam = FIRST_SLAM;
-        int lasers = FIRST_LASERS, sweep = FIRST_SWEEP, grab = FIRST_GRAB, ripple = FIRST_RIPPLE;
+        int lasers = FIRST_LASERS, sweep = FIRST_SWEEP, grab = FIRST_GRAB, ripple = FIRST_RIPPLE, piglins = PIGLIN_INTERVAL;
         int axes;
         int axeDelay;
 
@@ -131,7 +132,7 @@ public class NetherCageBosses {
         boolean porky = piglin.getCommandTags().contains(PORKY_TAG), pigticus = piglin.getCommandTags().contains(PIGTICUS_TAG);
         return BossTimers.of("attack", fight.attack, "lasers", BossTimers.when(porky, fight.lasers), "sweep", BossTimers.when(porky, fight.sweep),
                 "grab", BossTimers.when(piglin.getCommandTags().contains(PIGGY_TAG), fight.grab),
-                "slam", BossTimers.when(pigticus, fight.slam), "ripple", BossTimers.when(pigticus, fight.ripple));
+                "slam", BossTimers.when(pigticus, fight.slam), "ripple", BossTimers.when(pigticus, fight.ripple), "piglins", BossTimers.when(pigticus, fight.piglins));
     }
 
     // Its target if that is a player in the fight within range, else the nearest such player.
@@ -149,6 +150,7 @@ public class NetherCageBosses {
         PorkySweep.stop(id);
         PiggyGrab.stop(id);
         PigticusRipple.stop(id);
+        PigticusPiglins.stop(id);
     }
 
     public static void register() {
@@ -166,6 +168,7 @@ public class NetherCageBosses {
         PorkySweep.clear();
         PiggyGrab.clear();
         PigticusRipple.clear();
+        PigticusPiglins.clear();
     }
 
     public static boolean isPiglin(StructureBosses.Spec spec) {
@@ -285,6 +288,10 @@ public class NetherCageBosses {
                 if (--fight.ripple <= 0) {
                     PigticusRipple.start(piglin, world);
                     fight.ripple = RIPPLE_INTERVAL;
+                }
+                if (--fight.piglins <= 0) {
+                    PigticusPiglins.spawn(piglin, world);
+                    fight.piglins = PIGLIN_INTERVAL;
                 }
                 if (fight.slam <= SLAM_WARNING) {
                     PiglinFireBlast.warning(piglin, world, 1 - fight.slam / (double) SLAM_WARNING);
