@@ -194,7 +194,7 @@ public final class PupilArena {
                 && !world.getBlockState(BlockPos.ofFloored(spot).down()).isAir();
     }
 
-    // Ring r of the circle (blocks with r - 1 < distance <= r), only where there's air, in the kind's floor pattern.
+    // Ring r of the circle (blocks with r - 1 < distance <= r, ring 1 with the middle block), only where there's air, in the kind's floor pattern.
     public void placeRing(int ring) {
         int cx = (int) Math.floor(centre.x), cz = (int) Math.floor(centre.z);
         forRing(ring, pos -> {
@@ -245,7 +245,6 @@ public final class PupilArena {
     }
 
     private void forDisc(java.util.function.Consumer<BlockPos> action) {
-        action.accept(new BlockPos((int) Math.floor(centre.x), floorY, (int) Math.floor(centre.z)));
         for (int ring = 1; ring <= radius; ring++) {
             forRing(ring, action);
         }
@@ -256,7 +255,7 @@ public final class PupilArena {
         for (int dx = -ring; dx <= ring; dx++) {
             for (int dz = -ring; dz <= ring; dz++) {
                 double distance = Math.hypot(dx, dz);
-                if (distance > ring - 1 && distance <= ring) {
+                if (distance <= ring && (distance > ring - 1 || ring == 1)) { // ring 1 takes the middle block too
                     action.accept(new BlockPos(cx + dx, floorY, cz + dz));
                 }
             }

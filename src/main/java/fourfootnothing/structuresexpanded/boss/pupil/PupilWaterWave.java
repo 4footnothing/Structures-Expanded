@@ -22,13 +22,13 @@ import java.util.Set;
 import java.util.UUID;
 
 // Phases 2-3 of the Illusioner's Pupil, every 12s: it sends a curved wave of water rolling across the circle at a player; the strip of
-// floor it will cross lights up for a second first.
+// floor it will cross lights up for two seconds first.
 // Anyone it catches takes a little damage and is frozen for 3s (Freeze). It's knee high, so it can be jumped.
 final class PupilWaterWave {
 
-    private static final int HALF_WIDTH = 3, WARN = 20;  // 7 blocks wide
+    private static final int HALF_WIDTH = 3, WARN = 40;  // 7 blocks wide
     private static final double MARK_STEP = 1.5;         // between the lit rows of its path
-    private static final DustParticleEffect PATH = CoppercaDisplays.dust(0x8FE3FF, 1.1F);
+    private static final DustParticleEffect PATH = CoppercaDisplays.dust(0x1437E6, 1.4F); // deep blue: stands out on the pale ice
     private static final double SPEED = 0.6, CURVE = 0.05, THICKNESS = 0.8;
     private static final float HEIGHT = 1.2F, DAMAGE = 2;
     private static final int FREEZE_TICKS = 60;

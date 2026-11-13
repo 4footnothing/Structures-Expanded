@@ -40,8 +40,8 @@ import java.util.List;
 import java.util.Optional;
 
 // A jigsaw structure that only generates on dry, flat land. The pieces are laid out first so the check covers the
-// structure's real (rotated) outline: every sampled column must be land (no water on top) and the ground may not
-// rise or fall more than max_height_variance blocks. The structure then sits at the outline's average ground height.
+// structure's real (rotated) outline: every sampled column must be land (no water on top, nor within 3 blocks round the outline:
+// it would stand in the structure or run into it) and the ground may not rise or fall more than max_height_variance blocks. The structure then sits at the outline's average ground height.
 // project_start_to_heightmap unset: the bottom layer replaces the top ground block; set: it sits one higher, on the ground.
 // crowded_biome_chance: in #structuresexpanded:crowded biomes (big, common ones like plains) only this share of spots is used.
 // The roll is shared by every structure at a spot, so structures of one set that can appear there need the same value.
@@ -58,7 +58,9 @@ import java.util.Optional;
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
+    private static final int MEDIUM = 32; // up to this wide at every second block (a 1-block puddle between samples flooded a graveyard)
     private static final int GRID = 8;    // bigger ones in about 9x9 columns
+    private static final int WATER_MARGIN = 3; // columns this far round the outline are checked for water too
     private static final TagKey<Biome> CROWDED = TagKey.of(RegistryKeys.BIOME, Identifier.of("structuresexpanded", "crowded"));
     private static final long CROWDED_SALT = 7_342_819L;
 
@@ -229,7 +231,7 @@ public final class FlatLandStructure extends Structure {
     // Corners and centre first (most bad spots fail there), then a grid: every block for small outlines, about 9x9 for big ones.
     private Integer flatGround(Structure.Context context, BlockBox box) {
         int width = Math.max(box.getBlockCountX(), box.getBlockCountZ());
-        int step = width <= SMALL ? 1 : MathHelper.ceilDiv(width, GRID);
+        int step = width <= SMALL ? 1 : width <= MEDIUM ? 2 : MathHelper.ceilDiv(width, GRID);
         int[] range = {Integer.MAX_VALUE, Integer.MIN_VALUE};
         long[] total = {0, 0}; // sum, samples
         int[][] quick = {{box.getMinX(), box.getMinZ()}, {box.getMaxX(), box.getMinZ()}, {box.getMinX(), box.getMaxZ()},
@@ -239,16 +241,18 @@ public final class FlatLandStructure extends Structure {
                 return null;
             }
         }
-        for (int x = box.getMinX(); ; x = Math.min(x + step, box.getMaxX())) {
-            for (int z = box.getMinZ(); ; z = Math.min(z + step, box.getMaxZ())) {
-                if (!sample(context, x, z, range, total)) {
+        int endX = box.getMaxX() + WATER_MARGIN, endZ = box.getMaxZ() + WATER_MARGIN;
+        for (int x = box.getMinX() - WATER_MARGIN; ; x = Math.min(x + step, endX)) {
+            for (int z = box.getMinZ() - WATER_MARGIN; ; z = Math.min(z + step, endZ)) {
+                boolean inside = x >= box.getMinX() && x <= box.getMaxX() && z >= box.getMinZ() && z <= box.getMaxZ();
+                if (inside ? !sample(context, x, z, range, total) : wet(context, x, z)) {
                     return null;
                 }
-                if (z == box.getMaxZ()) {
+                if (z == endZ) {
                     break;
                 }
             }
-            if (x == box.getMaxX()) {
+            if (x == endX) {
                 break;
             }
         }
@@ -265,6 +269,13 @@ public final class FlatLandStructure extends Structure {
         total[0] += surface;
         total[1]++;
         return surface == floor && range[1] - range[0] <= this.maxHeightVariance;
+    }
+
+    // Water (or lava) on top of this column.
+    private static boolean wet(Structure.Context context, int x, int z) {
+        ChunkGenerator generator = context.chunkGenerator();
+        return generator.getHeightInGround(x, z, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig())
+                != generator.getHeightInGround(x, z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig());
     }
 
     @Override

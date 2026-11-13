@@ -9,19 +9,19 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
-// Between phases the fight stops (IllusionerBoss: nothing attacks, its evokers freeze) and the Illusioner goes through its change:
+// (The Illusioner's Pupil changes phase the same way, PupilBoss.) Between phases the fight stops (IllusionerBoss: nothing attacks, its evokers freeze) and the Illusioner goes through its change:
 // it spins up into the air inside a rising spiral of frost and light, gathers a ring of ice round it, bursts (flash, boom, screen
 // shake, a shockwave of snow rolling out across the whole arena) and floats back down.
-final class IllusionerShift {
+public final class IllusionerShift {
 
-    static final int TICKS = 80, BURST = 42;
+    public static final int TICKS = 80, BURST = 42;
     private static final int RISE = 30, FALL = 62, LANDING = 14;
     private static final double LIFT = 5;
     private static final DustParticleEffect BLUE = CoppercaDisplays.dust(0x3A7BFF, 1.5F), WHITE = CoppercaDisplays.dust(0xF2FBFF, 1.3F),
             DARK = CoppercaDisplays.dust(0x101A3A, 1.4F);
 
     // Every tick of a change, from age 1; from = where it stood when the change began.
-    static void tick(ServerWorld world, MobEntity boss, PupilArena arena, int age, Vec3d from) {
+    public static void tick(ServerWorld world, MobEntity boss, PupilArena arena, int age, Vec3d from) {
         tick(world, boss, arena, age, from, FALL);
     }
 
