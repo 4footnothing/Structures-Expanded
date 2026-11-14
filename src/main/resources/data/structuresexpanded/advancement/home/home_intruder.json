@@ -13,13 +13,13 @@
     "clerics_home": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:homes/clerics_home" } }]
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:home/clerics_home" } }]
       }
     },
     "weaponsmiths_home": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:homes/weaponsmiths_home" } }]
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "structuresexpanded:home/weaponsmiths_home" } }]
       }
     }
   },

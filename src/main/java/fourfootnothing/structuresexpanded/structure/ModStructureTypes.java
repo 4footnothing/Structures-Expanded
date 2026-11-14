@@ -16,12 +16,14 @@ public class ModStructureTypes {
     public static StructureType<BalloonParadeStructure> BALLOON_PARADE;
     public static StructurePieceType LUSH_SURROUNDINGS_PIECE;
     public static StructureProcessorType<KeepFloraProcessor> KEEP_FLORA;
+    public static StructureProcessorType<BirchLeavesProcessor> BIRCH_LEAVES;
 
     public static void register() {
         LUSH_SURROUNDINGS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Identifier.of(Structuresexpanded.MOD_ID, "lush_surroundings"),
                 (StructurePieceType.Simple) LushSurroundingsPiece::new);
 
         KEEP_FLORA = Registry.register(Registries.STRUCTURE_PROCESSOR, Identifier.of(Structuresexpanded.MOD_ID, "keep_flora"), () -> KeepFloraProcessor.CODEC);
+        BIRCH_LEAVES = Registry.register(Registries.STRUCTURE_PROCESSOR, Identifier.of(Structuresexpanded.MOD_ID, "birch_leaves"), () -> BirchLeavesProcessor.CODEC);
 
         ENCLOSED_DUNGEON = Registry.register(
                 Registries.STRUCTURE_TYPE,

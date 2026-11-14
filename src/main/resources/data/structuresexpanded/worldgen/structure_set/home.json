@@ -1,7 +1,7 @@
 {
   "structures": [
     {
-      "structure": "structuresexpanded:homes/clerics_home",
+      "structure": "structuresexpanded:home/clerics_home",
       "weight": 1
     }
   ],

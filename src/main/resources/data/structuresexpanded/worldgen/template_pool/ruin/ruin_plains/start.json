@@ -8,7 +8,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "structuresexpanded:ruin/ruins_plains_1",
-        "processors": "minecraft:empty"
+        "processors": "structuresexpanded:birch_leaves"
       }
     },
     {
@@ -17,7 +17,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "structuresexpanded:ruin/ruins_plains_2",
-        "processors": "minecraft:empty"
+        "processors": "structuresexpanded:birch_leaves"
       }
     },
     {
@@ -26,7 +26,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "structuresexpanded:ruin/ruins_plains_3",
-        "processors": "minecraft:empty"
+        "processors": "structuresexpanded:birch_leaves"
       }
     }
   ]

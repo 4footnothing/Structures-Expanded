@@ -13,7 +13,7 @@
     "entered": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "#structuresexpanded:homes" } }]
+        "player": [{ "condition": "minecraft:location_check", "predicate": { "structures": "#structuresexpanded:home" } }]
       }
     }
   }
