@@ -49,6 +49,8 @@ class StructureBookEntries {
 
     static final List<Entry> HOMES = List.of(
             new Entry("Cleric's Home", Items.BREWING_STAND, "home/clerics_home", "Chests, Barrels, Trading", "Swamp Clerics"),
+            new Entry("Farmer's Home", Items.HAY_BLOCK, "home/farmers_home", "Barrels, Trading", "Farmer"),
+            new Entry("Fisherman's Home", Items.FISHING_ROD, "home/fishermans_home", "Chests, Barrels, Trading", "Fisherman"),
             new Entry("Weaponsmith's Home", Items.GRINDSTONE, "home/weaponsmiths_home", "Barrels, Trading", "Weaponsmiths, Iron Golems"));
 
     static final List<Entry> TOWERS = List.of(

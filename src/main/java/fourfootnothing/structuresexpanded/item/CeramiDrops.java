@@ -6,7 +6,7 @@ import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.context.LootContextParameters;
 
-// Every husk drops 0-2 cerami (desert / mesa ruin chests have theirs in loot_table/chests/ruin_*).
+// Every husk drops 0-2 cerami (desert / mesa ruin chests have theirs in loot_table/chests/ruin/ruin_*).
 public class CeramiDrops {
 
     public static void register() {

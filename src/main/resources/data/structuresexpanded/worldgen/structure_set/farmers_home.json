@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:home/farmers_home",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 25,
+    "separation": 7,
+    "salt": 418205563,
+    "exclusion_zone": {
+      "other_set": "structuresexpanded:landmarks",
+      "chunk_count": 4
+    },
+    "frequency": 0.75
+  }
+}
