@@ -133,7 +133,7 @@ public class StructureClearance {
             if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
                 continue; // fallen logs belong among trees, like vanilla's
             }
-            int inset = id.getPath().startsWith("homes/") ? homeInset : 0;
+            int inset = id.getPath().startsWith("home/") ? homeInset : 0;
             BlockBox area = new BlockBox(tree.getMinX() + inset, tree.getMinY(), tree.getMinZ() + inset, tree.getMaxX() - inset, tree.getMaxY(), tree.getMaxZ() - inset);
             for (long startChunk : entry.getValue()) {
                 StructureStart start = getStart(region, startChunk, entry.getKey());

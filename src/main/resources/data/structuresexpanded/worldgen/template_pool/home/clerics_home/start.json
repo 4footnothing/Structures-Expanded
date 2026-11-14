@@ -1,5 +1,5 @@
 {
-  "name": "structuresexpanded:homes/weaponsmiths_home",
+  "name": "structuresexpanded:home/clerics_home",
   "fallback": "minecraft:empty",
   "elements": [
     {
@@ -7,8 +7,8 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
-        "location": "structuresexpanded:homes/weaponsmiths_home",
-        "processors": "structuresexpanded:keep_flora_homes",
+        "location": "structuresexpanded:home/clerics_home",
+        "processors": "structuresexpanded:keep_flora_home",
         "override_liquid_settings": "ignore_waterlogging"
       }
     }

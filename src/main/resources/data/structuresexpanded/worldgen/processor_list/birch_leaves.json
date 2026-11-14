@@ -1,0 +1,7 @@
+{
+  "processors": [
+    {
+      "processor_type": "structuresexpanded:birch_leaves"
+    }
+  ]
+}
