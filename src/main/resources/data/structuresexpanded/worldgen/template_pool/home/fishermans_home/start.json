@@ -1,0 +1,16 @@
+{
+  "name": "structuresexpanded:home/fishermans_home",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:home/fishermans_home",
+        "processors": "structuresexpanded:keep_flora_home",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

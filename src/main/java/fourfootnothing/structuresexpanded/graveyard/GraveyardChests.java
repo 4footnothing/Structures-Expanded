@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// A cleared grave's chest: its two halves get the tier's two loot tables (chests/graveyard_<tier>_a / _b), and until someone looks
+// A cleared grave's chest: its two halves get the tier's two loot tables (chests/outpost/graveyard_<tier>_a / _b), and until someone looks
 // inside it shows a spinning gold ingot and a glowing outline seen through blocks (like the chests on Lancaster's ship).
 class GraveyardChests {
 
@@ -35,7 +35,7 @@ class GraveyardChests {
         List<BlockPos> halves = yard.chest(grave);
         for (int i = 0; i < halves.size(); i++) {
             if (yard.world.getBlockEntity(halves.get(i)) instanceof LootableContainerBlockEntity chest) {
-                chest.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("chests/graveyard_" + tier + (i == 0 ? "_a" : "_b"))));
+                chest.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("chests/outpost/graveyard_" + tier + (i == 0 ? "_a" : "_b"))));
                 chest.setLootTableSeed(yard.world.getRandom().nextLong());
                 chest.markDirty();
                 filled = true;
