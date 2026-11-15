@@ -1,25 +1,36 @@
 package fourfootnothing.structuresexpanded.world;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.mixin.world.SinglePoolElementAccessor;
+import fourfootnothing.structuresexpanded.mixin.world.StructureTemplateAccessor;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.StructureTemplate;
+import net.minecraft.structure.pool.SinglePoolElement;
+import net.minecraft.util.BlockMirror;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkRegion;
+import net.minecraft.world.EmptyBlockView;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.structure.Structure;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.Function;
 
 // Keeps worldgen trees from growing into (or being cut off by) Structures Expanded structures.
 // The Copper Temple is the exception: its grass is meant to grow over like the jungle around it (ChunkRegionMixin), except the open
@@ -29,7 +40,10 @@ public class StructureClearance {
     private static final int TREE_RADIUS = 5;  // how far a crown can spread from its trunk
     private static final int TREE_HEIGHT = 16;
     private static final int MARGIN = 1;       // extra gap around the structure
-    private static final int HOME_INSET = 4;   // homes: trunks may stand 2 blocks off the yard, crowns reaching over its edge
+    private static final int BUILT_GAP = 1;    // blended structures: a clear column between a trunk and anything built, crowns reaching over it
+    // Small structures that stand among the trees: only their built columns keep trees off, not their whole box (yards, the air round a ruin).
+    private static final List<String> BLENDED = List.of("home/", "ruin/", "tent/", "well/", "watchtower/", "grave/");
+    private static final Map<PoolStructurePiece, LongSet> BUILT = Collections.synchronizedMap(new WeakHashMap<>()); // piece -> its built columns
     private static final int TEMPLE_ARENA_INSET = 8; // the open middle starts this far in from the temple's sides
     private static final int TEMPLE_SIZE = 48;       // the temple's templates are this wide and long
     private static final RegistryKey<Structure> COPPER_TEMPLE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("copper_temple"));
@@ -55,7 +69,7 @@ public class StructureClearance {
         Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (int cx = tree.getMinX() >> 4; cx <= tree.getMaxX() >> 4; cx++) {
             for (int cz = tree.getMinZ() >> 4; cz <= tree.getMaxZ() >> 4; cz++) {
-                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree, HOME_INSET)) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree, origin)) {
                     return true;
                 }
             }
@@ -73,7 +87,7 @@ public class StructureClearance {
         Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (int cx = area.getMinX() >> 4; cx <= area.getMaxX() >> 4; cx++) {
             for (int cz = area.getMinZ() >> 4; cz <= area.getMaxZ() >> 4; cz++) {
-                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area, 0)) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area, null)) {
                     return true;
                 }
             }
@@ -126,18 +140,17 @@ public class StructureClearance {
     }
 
     // A chunk lists every structure whose bounds reach into it; check those bounds against the tree.
-    // homeInset: how far the area shrinks (sides only) against homes, so trees grow round them like round anything else.
-    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, int homeInset) {
+    // trunk: set for a tree, which may then grow in a blended structure's box, away from what is built there.
+    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, BlockPos trunk) {
         for (Map.Entry<Structure, LongSet> entry : chunk.getStructureReferences().entrySet()) {
             Identifier id = structures.getId(entry.getKey());
             if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
                 continue; // fallen logs belong among trees, like vanilla's
             }
-            int inset = id.getPath().startsWith("home/") ? homeInset : 0;
-            BlockBox area = new BlockBox(tree.getMinX() + inset, tree.getMinY(), tree.getMinZ() + inset, tree.getMaxX() - inset, tree.getMaxY(), tree.getMaxZ() - inset);
+            boolean blended = trunk != null && BLENDED.stream().anyMatch(id.getPath()::startsWith);
             for (long startChunk : entry.getValue()) {
                 StructureStart start = getStart(region, startChunk, entry.getKey());
-                if (start == null || (start.hasChildren() && touchesPiece(start, area, inset > 0 ? 0 : MARGIN))) {
+                if (start == null || (start.hasChildren() && touchesPiece(region, start, tree, blended ? trunk : null))) {
                     return true; // start not reachable from here: stay clear to be safe
                 }
             }
@@ -146,13 +159,47 @@ public class StructureClearance {
     }
 
     // Piece boxes, not the start's box: that one also spans the open air between the dock tower and its balloons.
-    private static boolean touchesPiece(StructureStart start, BlockBox tree, int margin) {
+    private static boolean touchesPiece(ChunkRegion region, StructureStart start, BlockBox tree, BlockPos trunk) {
         for (StructurePiece piece : start.getChildren()) {
-            if (piece.getBoundingBox().expand(margin).intersects(tree)) {
+            if (trunk != null && piece instanceof PoolStructurePiece pool && pool.getPoolElement() instanceof SinglePoolElement ? builtNear(region, pool, trunk)
+                    : piece.getBoundingBox().expand(MARGIN).intersects(tree)) {
                 return true;
             }
         }
         return false;
+    }
+
+    // Something built (a block with a shape, above the piece's ground layer) stands within BUILT_GAP columns of this trunk.
+    private static boolean builtNear(ChunkRegion region, PoolStructurePiece piece, BlockPos trunk) {
+        BlockBox box = piece.getBoundingBox();
+        if (trunk.getX() < box.getMinX() - BUILT_GAP || trunk.getX() > box.getMaxX() + BUILT_GAP || trunk.getZ() < box.getMinZ() - BUILT_GAP || trunk.getZ() > box.getMaxZ() + BUILT_GAP) {
+            return false;
+        }
+        LongSet built = BUILT.computeIfAbsent(piece, p -> builtColumns(region, p));
+        for (int x = -BUILT_GAP; x <= BUILT_GAP; x++) {
+            for (int z = -BUILT_GAP; z <= BUILT_GAP; z++) {
+                if (built.contains(ChunkPos.toLong(trunk.getX() + x, trunk.getZ() + z))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static LongSet builtColumns(ChunkRegion region, PoolStructurePiece piece) {
+        StructureTemplate template = ((SinglePoolElementAccessor) piece.getPoolElement()).structuresexpanded$getLocation()
+                .map(region.toServerWorld().getStructureTemplateManager()::getTemplateOrBlank, Function.identity());
+        LongSet built = new LongOpenHashSet();
+        List<StructureTemplate.PalettedBlockInfoList> lists = ((StructureTemplateAccessor) template).structuresexpanded$getBlockInfoLists();
+        if (!lists.isEmpty()) {
+            for (StructureTemplate.StructureBlockInfo info : lists.getFirst().getAll()) {
+                if (info.pos().getY() >= piece.getGroundLevelDelta() && !info.state().getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN).isEmpty()) {
+                    BlockPos at = StructureTemplate.transformAround(info.pos(), BlockMirror.NONE, piece.getRotation(), BlockPos.ORIGIN).add(piece.getPos());
+                    built.add(ChunkPos.toLong(at.getX(), at.getZ()));
+                }
+            }
+        }
+        return built;
     }
 
     private static StructureStart getStart(ChunkRegion region, long packed, Structure structure) {

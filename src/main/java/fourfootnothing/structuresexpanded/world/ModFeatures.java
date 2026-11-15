@@ -32,6 +32,7 @@ public class ModFeatures {
     public static final MossVinesFeature MOSS_VINES_PATCH = new MossVinesFeature();
     public static final CavePatchFeature CAVE_PATCH = new CavePatchFeature();
     public static final OreClumpFeature ORE_CLUMP = new OreClumpFeature();
+    public static final WheatFieldFeature WHEAT_FIELD = new WheatFieldFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -40,7 +41,7 @@ public class ModFeatures {
     static final List<RegistryKey<Biome>> LUSH_BUSH_BIOMES = Stream.concat(SWAMPS.stream(), JUNGLES.stream()).toList(); // also LushCaveTops
     private static final List<RegistryKey<Biome>> PLAINS = List.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS);
     private static final List<RegistryKey<Biome>> BIRCH_FORESTS = List.of(BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST);
-    private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, BiomeKeys.DARK_FOREST);
+    private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, ModBiomes.DENSE_FOREST, BiomeKeys.DARK_FOREST);
     private static final List<RegistryKey<Biome>> MANGROVES = List.of(BiomeKeys.MANGROVE_SWAMP);
     private static final List<RegistryKey<Biome>> SPRUCE_AND_SNOWY = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA,
             BiomeKeys.SNOWY_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
@@ -63,6 +64,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "moss_vines_patch"), MOSS_VINES_PATCH);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "cave_patch"), CAVE_PATCH); // mycena groups
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "wheat_field"), WHEAT_FIELD);
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
@@ -111,6 +113,7 @@ public class ModFeatures {
         add("beetroot_patch", TAIGAS);
         add("sweet_berry_patch", TAIGAS);
         add("wheat_patch", SAVANNAS);
+        add("wheat_field", PLAINS); // big fields of ripe wheat round the spots the Farmer's Home set picks
         add("ball_bush_clump", List.of(BiomeKeys.SAVANNA)); // groups of 2-7, savanna only
     }
 

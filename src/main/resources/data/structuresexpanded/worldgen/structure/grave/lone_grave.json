@@ -1,0 +1,16 @@
+{
+  "type": "structuresexpanded:flat_land",
+  "biomes": [
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
+  ],
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "structuresexpanded:grave/lone_grave/start",
+  "size": 1,
+  "max_distance_from_center": 16,
+  "use_expansion_hack": false,
+  "max_height_variance": 1,
+  "ground_layer": 0
+}

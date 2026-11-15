@@ -7,13 +7,13 @@
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 25,
-    "separation": 7,
+    "spacing": 36,
+    "separation": 12,
     "salt": 418205563,
     "exclusion_zone": {
       "other_set": "structuresexpanded:landmarks",
       "chunk_count": 4
     },
-    "frequency": 0.75
+    "frequency": 0.7
   }
 }

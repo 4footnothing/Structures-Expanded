@@ -55,10 +55,15 @@ import java.util.UUID;
 // one undead at a time rises from a grave (GraveyardUndead), in a shuffled order fixed per graveyard, each better armed than the last.
 // Killing it fills that grave's chest with its tier's loot (4 tiers: graves 1-5, 6-10, 11-14, 15-18) and marks it (GraveyardChests);
 // until then the chest is empty and won't open. Graves cleared are saved per graveyard; clearing all 18 = "No Room for the Dead".
+// Lone graves (grave/lone_grave, scattered through the same forests) are a yard of one: its dead rises when a player comes within
+// LONE_REACH, as any of the graveyard's 18 (seeded by its spot), and its chest gets that one's tier of loot.
 public class Graveyards {
 
     public static final RegistryKey<Structure> GRAVEYARD = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("outpost/graveyard"));
+    public static final RegistryKey<Structure> LONE_GRAVE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("grave/lone_grave"));
     static final int GRAVES = 18, COLUMNS = 6;
+    private static final int LONE_REACH = 6;       // a lone grave's dead rises for players this close to it
+    private static final double LONE_ROAM = 12;    // and may stray this far from it
     private static final int[] CHEST_Z = {2, 12, 14}, DIRT_Z = {3, 9, 15}; // per row of the template: its chests, and where its 3 rows of dirt start
     private static final int[] TIER_END = {5, 10, 14, GRAVES};             // graves (in rising order) up to each tier's last
     private static final int CHECK = 10;           // ticks between looks for players / marker updates
@@ -94,14 +99,18 @@ public class Graveyards {
         final BlockBox box;
         final int[] order = new int[GRAVES];
         final boolean[] skeleton = new boolean[GRAVES]; // per grave in rising order: skeleton or zombie (the first is always a zombie)
+        final boolean lone;
+        final int graves, gear; // gear: which of the 18 a lone grave's dead is
         final Map<Integer, List<UUID>> markers = new HashMap<>(); // grave -> its displays (GraveyardChests)
         @Nullable MobEntity undead;
         boolean searched; // looked for an undead left from before a restart
         int delay = FIRST_DELAY;
         long seen, inside;
 
-        Yard(ServerWorld world, StructureStart start, PoolStructurePiece piece) {
+        Yard(ServerWorld world, StructureStart start, PoolStructurePiece piece, boolean lone) {
             this.world = world;
+            this.lone = lone;
+            this.graves = lone ? 1 : GRAVES;
             this.key = Long.toString(start.getPos().toLong());
             this.origin = piece.getPos();
             this.rotation = piece.getRotation();
@@ -116,6 +125,23 @@ public class Graveyards {
                 order[i] = graves.get(i);
                 skeleton[i] = i > 0 && random.nextBoolean();
             }
+            this.gear = random.nextInt(GRAVES);
+            if (lone) {
+                order[0] = 0;
+            }
+        }
+
+        // Template x of a grave's left half, z of its chest and of the first row of its dirt (a lone grave's template is just the grave).
+        private int x(int grave) {
+            return lone ? 0 : 2 + 3 * (grave % COLUMNS);
+        }
+
+        private int chestZ(int grave) {
+            return lone ? 0 : CHEST_Z[grave / COLUMNS];
+        }
+
+        private int dirtZ(int grave) {
+            return lone ? 1 : DIRT_Z[grave / COLUMNS];
         }
 
         BlockPos block(int x, int y, int z) {
@@ -124,13 +150,13 @@ public class Graveyards {
 
         // The two halves of this grave's chest.
         List<BlockPos> chest(int grave) {
-            int x = 2 + 3 * (grave % COLUMNS), z = CHEST_Z[grave / COLUMNS];
+            int x = x(grave), z = chestZ(grave);
             return List.of(block(x, 0, z), block(x + 1, 0, z));
         }
 
         // Its six dirt blocks.
         List<BlockPos> dirt(int grave) {
-            int x = 2 + 3 * (grave % COLUMNS), z = DIRT_Z[grave / COLUMNS];
+            int x = x(grave), z = dirtZ(grave);
             List<BlockPos> cells = new ArrayList<>();
             for (int i = 0; i < 6; i++) {
                 cells.add(block(x + i % 2, 0, z + i / 2));
@@ -140,7 +166,7 @@ public class Graveyards {
 
         // On top of the middle of its dirt.
         Vec3d spot(int grave) {
-            Vec3d local = new Vec3d(3 + 3 * (grave % COLUMNS), 1, DIRT_Z[grave / COLUMNS] + 1.5);
+            Vec3d local = new Vec3d(x(grave) + 1, 1, dirtZ(grave) + 1.5);
             return StructureTemplate.transformAround(local, BlockMirror.NONE, rotation, BlockPos.ORIGIN).add(Vec3d.of(origin));
         }
 
@@ -211,7 +237,7 @@ public class Graveyards {
 
     // Which grave (in rising order) this chest block belongs to, or -1.
     private static int wave(Yard yard, BlockPos chest) {
-        for (int wave = 0; wave < GRAVES; wave++) {
+        for (int wave = 0; wave < yard.graves; wave++) {
             if (yard.chest(yard.order[wave]).contains(chest)) {
                 return wave;
             }
@@ -219,11 +245,24 @@ public class Graveyards {
         return -1;
     }
 
-    // The graveyard whose template box holds this spot.
+    // The graveyard (or lone grave) whose template box holds this spot.
     @Nullable
     private static Yard yardAt(ServerWorld world, BlockPos pos) {
-        StructureStart start = world.getStructureAccessor().getStructureContaining(pos, entry -> entry.matchesKey(GRAVEYARD));
+        StructureStart start = world.getStructureAccessor().getStructureContaining(pos, entry -> entry.matchesKey(GRAVEYARD) || entry.matchesKey(LONE_GRAVE));
         return start.hasChildren() ? yard(world, start) : null;
+    }
+
+    // The lone grave this player has come up to.
+    @Nullable
+    private static Yard loneGraveNear(ServerWorld world, ServerPlayerEntity player) {
+        Structure grave = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(LONE_GRAVE);
+        for (StructureStart start : world.getStructureAccessor().getStructureStarts(player.getChunkPos(), structure -> structure == grave)) {
+            Yard yard = start.hasChildren() ? yard(world, start) : null;
+            if (yard != null && yard.box.expand(LONE_REACH).contains(player.getBlockPos())) {
+                return yard;
+            }
+        }
+        return null;
     }
 
     @Nullable
@@ -231,7 +270,8 @@ public class Graveyards {
         if (!(start.getChildren().getFirst() instanceof PoolStructurePiece piece)) {
             return null;
         }
-        Yard yard = YARDS.computeIfAbsent(world.getRegistryKey().getValue() + "/" + start.getPos().toLong(), key -> new Yard(world, start, piece));
+        Yard yard = YARDS.computeIfAbsent(world.getRegistryKey().getValue() + "/" + start.getPos().toLong(), key -> new Yard(world, start, piece,
+                world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getKey(start.getStructure()).filter(LONE_GRAVE::equals).isPresent()));
         yard.seen = world.getTime();
         return yard;
     }
@@ -243,6 +283,9 @@ public class Graveyards {
         if (check) {
             for (ServerPlayerEntity player : world.getPlayers(CoppercaDisplays::isFighter)) {
                 Yard yard = yardAt(world, player.getBlockPos());
+                if (yard == null) {
+                    yard = loneGraveNear(world, player);
+                }
                 if (yard != null) {
                     yard.inside = time;
                 }
@@ -267,7 +310,7 @@ public class Graveyards {
             if (check) {
                 GraveyardChests.update(yard, cleared);
             }
-            if (cleared >= GRAVES) {
+            if (cleared >= yard.graves) {
                 continue;
             }
             if (yard.undead != null) {
@@ -292,7 +335,7 @@ public class Graveyards {
                 }
             }
             if (--yard.delay <= 0) {
-                yard.undead = GraveyardUndead.raise(world, yard, grave, cleared);
+                yard.undead = GraveyardUndead.raise(world, yard, grave, yard.lone ? yard.gear : cleared);
             }
         }
     }
@@ -302,8 +345,9 @@ public class Graveyards {
         if (undead.isAiDisabled() || !undead.isAlive()) {
             return; // still in the ground
         }
-        double x = MathHelper.clamp(undead.getX(), yard.box.getMinX() + EDGE, yard.box.getMaxX() + 1 - EDGE);
-        double z = MathHelper.clamp(undead.getZ(), yard.box.getMinZ() + EDGE, yard.box.getMaxZ() + 1 - EDGE);
+        double edge = yard.lone ? -LONE_ROAM : EDGE;
+        double x = MathHelper.clamp(undead.getX(), yard.box.getMinX() + edge, yard.box.getMaxX() + 1 - edge);
+        double z = MathHelper.clamp(undead.getZ(), yard.box.getMinZ() + edge, yard.box.getMaxZ() + 1 - edge);
         if (x == undead.getX() && z == undead.getZ()) {
             return;
         }
@@ -318,40 +362,46 @@ public class Graveyards {
 
     // One of the risen died (however): its grave is cleared and its chest filled.
     private static void killed(ServerWorld world, MobEntity mob) {
-        Structure structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(GRAVEYARD);
         String tag = mob.getCommandTags().stream().filter(t -> t.startsWith(GraveyardUndead.YARD_TAG)).findFirst().orElse(null);
-        if (structure == null || tag == null) {
+        if (tag == null) {
             return;
         }
         ChunkPos chunk = new ChunkPos(Long.parseLong(tag.substring(GraveyardUndead.YARD_TAG.length())));
-        StructureStart start = world.getChunk(chunk.x, chunk.z).getStructureStart(structure);
-        Yard yard = start != null && start.hasChildren() ? yard(world, start) : null;
+        Yard yard = null;
+        for (RegistryKey<Structure> key : List.of(GRAVEYARD, LONE_GRAVE)) { // the two never start in one chunk (the graves' set keeps off landmarks)
+            Structure structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).get(key);
+            StructureStart start = structure == null ? null : world.getChunk(chunk.x, chunk.z).getStructureStart(structure);
+            if (yard == null && start != null && start.hasChildren()) {
+                yard = yard(world, start);
+            }
+        }
         if (yard == null) {
             return;
         }
         Cleared state = world.getPersistentStateManager().getOrCreate(TYPE);
         int wave = state.counts.getOrDefault(yard.key, 0);
-        if (wave >= GRAVES) {
+        if (wave >= yard.graves) {
             return;
         }
         state.counts.put(yard.key, wave + 1);
         state.markDirty();
         yard.undead = null;
         yard.delay = NEXT_DELAY;
-        boolean filled = GraveyardChests.fill(yard, yard.order[wave], tier(wave));
+        boolean filled = GraveyardChests.fill(yard, yard.order[wave], tier(yard.lone ? yard.gear : wave));
+        boolean all = !yard.lone && wave + 1 == GRAVES;
         Vec3d middle = Vec3d.ofCenter(yard.box.getCenter());
         for (ServerPlayerEntity player : world.getPlayers(player -> player.squaredDistanceTo(middle) <= NEAR * NEAR)) {
             if (filled) {
-                player.sendMessage(Text.literal("A grave's chest opens up (" + (wave + 1) + "/" + GRAVES + ")").formatted(Formatting.GOLD), true);
+                player.sendMessage(Text.literal(yard.lone ? "The grave's chest opens up" : "A grave's chest opens up (" + (wave + 1) + "/" + GRAVES + ")").formatted(Formatting.GOLD), true);
             }
-            if (wave + 1 == GRAVES) {
+            if (all) {
                 AdvancementEntry advancement = world.getServer().getAdvancementLoader().get(Structuresexpanded.id(ADVANCEMENT));
                 if (advancement != null) {
                     player.getAdvancementTracker().grantCriterion(advancement, "cleared");
                 }
             }
         }
-        if (wave + 1 == GRAVES) {
+        if (all) {
             CoppercaDisplays.playSound(world, middle, "minecraft:block.bell.resonate", 2F, 0.6F);
         }
     }

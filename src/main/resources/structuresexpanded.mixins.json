@@ -27,6 +27,8 @@
 		"entity.EnderPearlEntityMixin",
 		"entity.EndermanPickUpBlockGoalMixin",
 		"entity.EntityMixin",
+		"world.MultiNoiseBiomeSourceMixin",
+		"world.RegistryEntryReferenceAccessor",
 		"entity.EvokerFangsEntityMixin",
 		"entity.IllusionerEntityMixin",
 		"entity.SpellcastingIllagerAccessor",

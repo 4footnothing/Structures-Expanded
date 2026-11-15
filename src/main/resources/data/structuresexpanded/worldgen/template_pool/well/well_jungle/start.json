@@ -8,7 +8,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "structuresexpanded:well/jungle_1",
-        "processors": "minecraft:empty"
+        "processors": "structuresexpanded:keep_flora_home"
       }
     },
     {
@@ -17,7 +17,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "structuresexpanded:well/jungle_2",
-        "processors": "minecraft:empty"
+        "processors": "structuresexpanded:keep_flora_home"
       }
     }
   ]
