@@ -183,7 +183,9 @@ public final class FlatLandStructure extends Structure {
         }));
         pieces.shift(y);
         if (this.lushSurroundings) {
-            pieces.addPiece(new LushSurroundingsPiece(pieces.getBoundingBox(), ground, context.seed() ^ chunkPos.toLong()));
+            // the floor the house really stands on (the layout puts the bottom layer one under y): built up to the natural ground it left a 1 high rim
+            int floor = pieces.getBoundingBox().getMinY() + this.groundLayer.orElse(this.projectStartToHeightmap.isPresent() ? -1 : 0);
+            pieces.addPiece(new LushSurroundingsPiece(pieces.getBoundingBox(), floor, context.seed() ^ chunkPos.toLong()));
         }
         this.floating.ifPresent(floating -> floating.addTo(context, pieces)); // not part of the flatness check
         List<BlockBox> taken = new ArrayList<>(List.of(box)); // only compared on x/z, so the unshifted outline does

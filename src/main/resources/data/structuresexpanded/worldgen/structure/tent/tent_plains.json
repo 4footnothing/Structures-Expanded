@@ -6,7 +6,8 @@
     "minecraft:sunflower_plains",
     "minecraft:birch_forest",
     "minecraft:old_growth_birch_forest",
-    "minecraft:plains"
+    "minecraft:plains",
+    "structuresexpanded:dense_forest"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

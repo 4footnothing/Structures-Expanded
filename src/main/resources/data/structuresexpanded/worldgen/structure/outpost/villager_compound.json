@@ -2,7 +2,8 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:forest",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "structuresexpanded:dense_forest"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

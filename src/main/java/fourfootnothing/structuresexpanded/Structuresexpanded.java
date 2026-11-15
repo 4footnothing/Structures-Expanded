@@ -62,6 +62,7 @@ import fourfootnothing.structuresexpanded.scout.RevengeRaids;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import fourfootnothing.structuresexpanded.structure.ModStructureTypes;
+import fourfootnothing.structuresexpanded.world.ModBiomes;
 import fourfootnothing.structuresexpanded.world.ModFeatures;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
@@ -86,6 +87,7 @@ public class Structuresexpanded implements ModInitializer {
 		SmithingUpgrade.register(); // before StructureBossDrops loads (its loot names the upgrade)
 		FloraBoneMeal.register();
 		ModFeatures.register();
+		ModBiomes.register();
 		LevelFiveBooks.register();
 		Fertiliser.register();
 		Replant.register();
