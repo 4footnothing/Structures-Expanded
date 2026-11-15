@@ -69,7 +69,7 @@ public class StructureClearance {
         Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (int cx = tree.getMinX() >> 4; cx <= tree.getMaxX() >> 4; cx++) {
             for (int cz = tree.getMinZ() >> 4; cz <= tree.getMaxZ() >> 4; cz++) {
-                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree, origin)) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, tree, origin, MARGIN)) {
                     return true;
                 }
             }
@@ -80,6 +80,11 @@ public class StructureClearance {
     // True if a feature this wide and tall at this spot (during world generation) would touch one of our structures (ice spikes and
     // ice patches on the ice spire, ore veins and stone blobs in any structure's stone, geodes). Not for the Copper Temple's grass exception.
     public static boolean blocksFeature(StructureWorldAccess world, BlockPos origin, int radius, int height) {
+        return blocksFeature(world, origin, radius, height, MARGIN);
+    }
+
+    // margin: how far off the structure's pieces the feature stays (wheat fields: 0, right up to them).
+    public static boolean blocksFeature(StructureWorldAccess world, BlockPos origin, int radius, int height, int margin) {
         if (!(world instanceof ChunkRegion region)) {
             return false;
         }
@@ -87,7 +92,7 @@ public class StructureClearance {
         Registry<Structure> structures = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (int cx = area.getMinX() >> 4; cx <= area.getMaxX() >> 4; cx++) {
             for (int cz = area.getMinZ() >> 4; cz <= area.getMaxZ() >> 4; cz++) {
-                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area, null)) {
+                if (region.isChunkLoaded(cx, cz) && touchesOurStructure(region, region.getChunk(cx, cz), structures, area, null, margin)) {
                     return true;
                 }
             }
@@ -141,7 +146,7 @@ public class StructureClearance {
 
     // A chunk lists every structure whose bounds reach into it; check those bounds against the tree.
     // trunk: set for a tree, which may then grow in a blended structure's box, away from what is built there.
-    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, BlockPos trunk) {
+    private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, BlockPos trunk, int margin) {
         for (Map.Entry<Structure, LongSet> entry : chunk.getStructureReferences().entrySet()) {
             Identifier id = structures.getId(entry.getKey());
             if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
@@ -150,7 +155,7 @@ public class StructureClearance {
             boolean blended = trunk != null && BLENDED.stream().anyMatch(id.getPath()::startsWith);
             for (long startChunk : entry.getValue()) {
                 StructureStart start = getStart(region, startChunk, entry.getKey());
-                if (start == null || (start.hasChildren() && touchesPiece(region, start, tree, blended ? trunk : null))) {
+                if (start == null || (start.hasChildren() && touchesPiece(region, start, tree, blended ? trunk : null, margin))) {
                     return true; // start not reachable from here: stay clear to be safe
                 }
             }
@@ -159,10 +164,10 @@ public class StructureClearance {
     }
 
     // Piece boxes, not the start's box: that one also spans the open air between the dock tower and its balloons.
-    private static boolean touchesPiece(ChunkRegion region, StructureStart start, BlockBox tree, BlockPos trunk) {
+    private static boolean touchesPiece(ChunkRegion region, StructureStart start, BlockBox tree, BlockPos trunk, int margin) {
         for (StructurePiece piece : start.getChildren()) {
             if (trunk != null && piece instanceof PoolStructurePiece pool && pool.getPoolElement() instanceof SinglePoolElement ? builtNear(region, pool, trunk)
-                    : piece.getBoundingBox().expand(MARGIN).intersects(tree)) {
+                    : piece.getBoundingBox().expand(margin).intersects(tree)) {
                 return true;
             }
         }
