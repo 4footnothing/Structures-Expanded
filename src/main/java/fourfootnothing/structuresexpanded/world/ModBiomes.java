@@ -13,7 +13,7 @@ import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 // Our two biomes (data/.../worldgen/biome; dense forest = forest with 48 tree tries a chunk, which is as many as find room: about 19 trunks against 11). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so
 // they are laid over its pick instead (MultiNoiseBiomeSourceMixin): round blobs with a wavy rim on a grid seeded by the world, at most
 // one per grid cell. Dense forest: blobs of radius 60-130 in about a third of the 448-block cells, only where vanilla has forest
-// (about 5% of it). Webbed caves: blobs of radius 20-38 in a quarter of the 320-block cells, at the depths vanilla's cave biomes use,
+// (about 5% of it). Webbed caves: blobs of radius 12-24 in a quarter of the 320-block cells, at the depths vanilla's cave biomes use,
 // wherever there isn't one of those already.
 public final class ModBiomes {
 
@@ -33,7 +33,7 @@ public final class ModBiomes {
         if (biome.matchesKey(BiomeKeys.FOREST)) {
             return dense != null && inBlob(seed ^ FOREST_SALT, x << 2, z << 2, 448, 0.35F, 60, 130) ? dense : biome;
         }
-        if (webbed == null || !inBlob(seed ^ CAVES_SALT, x << 2, z << 2, 320, 0.25F, 20, 38) || !biome.isIn(BiomeTags.IS_OVERWORLD)
+        if (webbed == null || !inBlob(seed ^ CAVES_SALT, x << 2, z << 2, 320, 0.25F, 12, 24) || !biome.isIn(BiomeTags.IS_OVERWORLD)
                 || biome.matchesKey(BiomeKeys.LUSH_CAVES) || biome.matchesKey(BiomeKeys.DRIPSTONE_CAVES) || biome.matchesKey(BiomeKeys.DEEP_DARK)) {
             return biome;
         }

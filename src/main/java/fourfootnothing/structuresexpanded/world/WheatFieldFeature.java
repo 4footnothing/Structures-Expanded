@@ -36,9 +36,9 @@ import java.util.Set;
 public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
 
     private static final RegistryKey<StructureSet> FARMERS_HOMES = RegistryKey.of(RegistryKeys.STRUCTURE_SET, Structuresexpanded.id("farmers_home"));
-    private static final int MIN_RADIUS = 26, MAX_RADIUS = 38;
-    private static final double EDGE = 7, EDGE_SCALE = 0.06; // how far the rim wanders in and out
-    private static final int REACH = 3;                      // chunks a field can reach from its middle (MAX_RADIUS + EDGE)
+    private static final int MIN_RADIUS = 41, MAX_RADIUS = 60;
+    private static final double EDGE = 9, EDGE_SCALE = 0.05; // how far the rim wanders in and out
+    private static final int REACH = 5;                      // chunks a field can reach from its middle (MAX_RADIUS + EDGE)
     private static final int WATER_GRID = 9;                 // water wets farmland 4 blocks round it
     private static final int SURFACE_Y = 80;                 // where the middle's biome is read: over the ground, under the peaks
 
@@ -91,7 +91,7 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
         BlockPos ground = pos.down();
         BlockState on = world.getBlockState(pos);
         if (!world.getBlockState(ground).isOf(Blocks.GRASS_BLOCK) || !(on.isAir() || on.isReplaceable() && on.getFluidState().isEmpty())
-                || !isPlains(world.getBiome(pos)) || StructureClearance.blocksFeature(world, pos, 0, 0)) {
+                || !isPlains(world.getBiome(pos)) || StructureClearance.blocksFeature(world, pos, 0, 0, 0)) {
             return false;
         }
         if (world.getBlockState(pos.up()).isReplaceable()) {
