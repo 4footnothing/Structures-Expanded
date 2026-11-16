@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.world;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -13,11 +14,12 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-// Bare rock on the steep parts of our mountains: vanilla's surface gives a biome it doesn't know grass everywhere, cliffs included.
-// Runs once a chunk before anything grows: a column standing 3 or more (alpine taiga: 4) over or under a neighbour gets stone for its grass and dirt.
+// The surface of our mountains: vanilla's surface gives a biome it doesn't know grass everywhere, cliffs included. Runs once a chunk
+// before anything grows: a column standing 3 or more over or under a neighbour gets stone for its grass and dirt, and the alpine
+// taiga's other columns over the snow line (about y 185, wandering) get snow blocks, as on vanilla's jagged peaks (no trees up there).
 public class MountainRockFeature extends Feature<DefaultFeatureConfig> {
 
-    private static final int STEEP = 3, ALPINE_STEEP = 4, DEPTH = 6; // the alpine slopes keep more soil for their trees
+    private static final int STEEP = 3, DEPTH = 6, SNOW_LINE = 185, SNOW_DEPTH = 3;
 
     public MountainRockFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -36,13 +38,15 @@ public class MountainRockFeature extends Feature<DefaultFeatureConfig> {
                     continue;
                 }
                 RegistryEntry<Biome> biome = world.getBiome(pos.set(x, top, z));
-                boolean alpine = biome.matchesKey(ModBiomes.ALPINE_TAIGA);
-                if (!alpine && !biome.matchesKey(ModBiomes.MONTANE_JUNGLE) || !steep(world, x, z, top, alpine ? ALPINE_STEEP : STEEP)) {
+                boolean alpine = biome.matchesKey(ModBiomes.ALPINE_TAIGA), steep = steep(world, x, z, top);
+                boolean snow = alpine && !steep && top >= SNOW_LINE + Biome.FOLIAGE_NOISE.sample(x / 60.0, z / 60.0, false) * 12;
+                if (!alpine && !biome.matchesKey(ModBiomes.MONTANE_JUNGLE) || !steep && !snow) {
                     continue;
                 }
-                for (int y = top - 1; y >= top - DEPTH; y--) {
+                BlockState cover = (snow ? Blocks.SNOW_BLOCK : Blocks.STONE).getDefaultState();
+                for (int y = top - 1; y >= top - (snow ? SNOW_DEPTH : DEPTH); y--) {
                     if (world.getBlockState(pos.setY(y)).isIn(BlockTags.DIRT)) {
-                        world.setBlockState(pos, Blocks.STONE.getDefaultState(), 2);
+                        world.setBlockState(pos, cover, 2);
                         changed = true;
                     }
                 }
@@ -51,9 +55,9 @@ public class MountainRockFeature extends Feature<DefaultFeatureConfig> {
         return changed;
     }
 
-    private static boolean steep(StructureWorldAccess world, int x, int z, int top, int steep) {
+    private static boolean steep(StructureWorldAccess world, int x, int z, int top) {
         for (Direction side : Direction.Type.HORIZONTAL) {
-            if (Math.abs(world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x + side.getOffsetX(), z + side.getOffsetZ()) - top) >= steep) {
+            if (Math.abs(world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x + side.getOffsetX(), z + side.getOffsetZ()) - top) >= STEEP) {
                 return true;
             }
         }
