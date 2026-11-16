@@ -59,7 +59,7 @@ public class AdvancementLayout {
             "other/robber", "other/plundered",
             "explorer/explorer", "explorer/olympic_swimmer", "explorer/ultra_marathon", "explorer/mile_high_club",
             "explorer/row_row_row_your_boat", "explorer/giddy_up", "explorer/teleporter", "explorer/i_could_walk_500_miles",
-            "explorer/going_in_for_a_quick_dip", "explorer/rocket_man", "explorer/portal_gun", "explorer/taking_the_long_road", "explorer/rowing_across_the_channel",
+            "explorer/going_in_for_a_quick_dip", "explorer/rocket_man", "explorer/portal_gun", "explorer/taking_the_long_road", "explorer/rowing_across_the_channel", "explorer/tourist", "explorer/cave_diver",
             "outpost/obtain_locator_book_outpost",
             "other/this_is_craftable", "other/e_gap", "other/unlock_totem_recipe",
             "other/bucket_of_fish",

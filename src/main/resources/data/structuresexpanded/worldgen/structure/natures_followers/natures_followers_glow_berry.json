@@ -1,7 +1,8 @@
 {
   "type": "structuresexpanded:flat_land",
   "biomes": [
-    "minecraft:jungle"
+    "minecraft:jungle",
+    "structuresexpanded:montane_jungle"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

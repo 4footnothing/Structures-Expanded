@@ -29,6 +29,7 @@
 		"entity.EntityMixin",
 		"world.MultiNoiseBiomeSourceMixin",
 		"world.NoiseConfigMixin",
+		"world.ChunkNoiseSamplerMixin",
 		"world.RegistryEntryReferenceAccessor",
 		"entity.EvokerFangsEntityMixin",
 		"entity.IllusionerEntityMixin",

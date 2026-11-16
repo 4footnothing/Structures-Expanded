@@ -19,29 +19,31 @@ import java.util.stream.Stream;
 // one per grid cell. Dense forest: blobs of radius 60-130 in about a third of the 448-block cells, only where vanilla has forest
 // (about 5% of it). Webbed caves: blobs of radius 12-24 in a quarter of the 320-block cells, at the depths vanilla's cave biomes use,
 // wherever there isn't one of those already. Montane jungle (jungle's JSON, mostly tall trees) and alpine taiga (taiga's): the footprints of our
-// mountains (Mountains), top to bottom except for cave biomes.
+// mountains (Mountains), top to bottom except for cave biomes. Red desert (desert's JSON, dead bushes and dead trees for plants): the part of a
+// basin (Mountains) under sea level.
 public final class ModBiomes {
 
     public static final RegistryKey<Biome> DENSE_FOREST = RegistryKey.of(RegistryKeys.BIOME, Structuresexpanded.id("dense_forest"));
     public static final RegistryKey<Biome> WEBBED_CAVES = RegistryKey.of(RegistryKeys.BIOME, Structuresexpanded.id("webbed_caves"));
     public static final RegistryKey<Biome> MONTANE_JUNGLE = RegistryKey.of(RegistryKeys.BIOME, Structuresexpanded.id("montane_jungle"));
     public static final RegistryKey<Biome> ALPINE_TAIGA = RegistryKey.of(RegistryKeys.BIOME, Structuresexpanded.id("alpine_taiga"));
+    public static final RegistryKey<Biome> RED_DESERT = RegistryKey.of(RegistryKeys.BIOME, Structuresexpanded.id("red_desert"));
     private static final long FOREST_SALT = 0x5DE7F0E5L, CAVES_SALT = 0x3EBBEDCAL;
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
     private static volatile long seed;
 
     // One biome source's entries of our biomes (null: not in its registry).
-    public record Entries(RegistryEntry<Biome> dense, RegistryEntry<Biome> webbed, RegistryEntry<Biome> montane, RegistryEntry<Biome> alpine) {
+    public record Entries(RegistryEntry<Biome> dense, RegistryEntry<Biome> webbed, RegistryEntry<Biome> montane, RegistryEntry<Biome> alpine, RegistryEntry<Biome> red) {
 
-        public static final Entries NONE = new Entries(null, null, null, null);
+        public static final Entries NONE = new Entries(null, null, null, null, null);
 
         public Entries(RegistryEntryLookup<Biome> biomes) {
             this(biomes.getOptional(DENSE_FOREST).orElse(null), biomes.getOptional(WEBBED_CAVES).orElse(null),
-                    biomes.getOptional(MONTANE_JUNGLE).orElse(null), biomes.getOptional(ALPINE_TAIGA).orElse(null));
+                    biomes.getOptional(MONTANE_JUNGLE).orElse(null), biomes.getOptional(ALPINE_TAIGA).orElse(null), biomes.getOptional(RED_DESERT).orElse(null));
         }
 
         public Stream<RegistryEntry<Biome>> stream() {
-            return Stream.of(dense, webbed, montane, alpine).filter(Objects::nonNull);
+            return Stream.of(dense, webbed, montane, alpine, red).filter(Objects::nonNull);
         }
     }
 
@@ -55,10 +57,14 @@ public final class ModBiomes {
             return biome;
         }
         boolean cave = biome.matchesKey(BiomeKeys.LUSH_CAVES) || biome.matchesKey(BiomeKeys.DRIPSTONE_CAVES) || biome.matchesKey(BiomeKeys.DEEP_DARK);
-        if (!cave && ours.montane != null && ours.alpine != null && biome.isIn(BiomeTags.IS_OVERWORLD)) {
+        if (!cave && ours.montane != null && ours.alpine != null && ours.red != null && biome.isIn(BiomeTags.IS_OVERWORLD)) {
             Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), (x << 2) + 2, (z << 2) + 2);
-            if (mountain != null && mountain.height((x << 2) + 2, (z << 2) + 2) >= Mountains.BIOME_HEIGHT) {
-                return mountain.jungle() ? ours.montane : ours.alpine;
+            if (mountain != null && mountain.covers((x << 2) + 2, (z << 2) + 2)) {
+                return switch (mountain.kind()) {
+                    case MONTANE_JUNGLE -> ours.montane;
+                    case ALPINE_TAIGA -> ours.alpine;
+                    case RED_DESERT -> ours.red;
+                };
             }
         }
         if (biome.matchesKey(BiomeKeys.FOREST)) {
