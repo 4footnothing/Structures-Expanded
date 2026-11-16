@@ -9,16 +9,17 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 import java.util.Arrays;
 
-// The giant mountains of the montane jungle and alpine taiga biomes: at most one per 1024-block grid cell (half the cells try), where the
-// climate at its middle is inland and jungle-warm (a steep-sided table mountain, top at y 240-265) or cold (jagged ridges up to y 305),
-// both humid enough for trees. MountainDensity raises the terrain to height(), ModBiomes lays the biome over the same footprint.
+// The giant mountains of the montane jungle and alpine taiga biomes: at most one per 1536-block grid cell (nine in ten cells try), where
+// the climate at its middle is inland and jungle-warm (a long uneven climb to a rolling top at y 240-265) or cold (a massif with
+// spikes and crests like vanilla's jagged peaks, up to y 305), both humid enough for trees. MountainDensity raises the terrain to
+// height(), ModBiomes lays the biome over the same footprint.
 public final class Mountains {
 
     public static final int FLOOR = 56;    // terrain under this is left alone (caves stay)
     public static final int MAX_TOP = 305; // room for trees under the build limit
     public static final int BIOME_HEIGHT = 90; // the biome covers the columns the mountain reaches this high in
-    private static final int CELL = 1024, MARGIN = 340, FOOT = 40, BENCH = 16;
-    private static final float CHANCE = 0.5F;
+    private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44;
+    private static final float CHANCE = 0.9F;
     private static final long SALT = 0x4D4F554E54L;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
@@ -54,21 +55,22 @@ public final class Mountains {
             if (distance > 1.25) {
                 return 0;
             }
-            double d = distance + 0.13 * noise(blockX, blockZ, 120, 0); // a wandering outline
+            double d = distance + 0.13 * noise(blockX, blockZ, 150, 0); // a wandering outline
             if (d >= 1) {
                 return 0;
             }
-            if (jungle) { // cliffs over the outer 30%, a rolling table top inside
-                double cliff = Math.min(1, (1 - d) / 0.3), rise = cliff * cliff * (3 - 2 * cliff);
-                return FOOT + (top - FOOT + 7 * noise(blockX, blockZ, 70, 1) + 3 * noise(blockX, blockZ, 23, 2)) * rise
-                        + 56 * noise(blockX, blockZ, 28, 3) * rise * (1 - rise);
+            if (jungle) {
+                // the climb takes the outer 75%, running ahead and falling behind (spurs and valleys); the inner 25% is the rolling top
+                double climb = MathHelper.clamp((1 - d) / 0.75 + (0.14 * noise(blockX, blockZ, 130, 1) + 0.04 * noise(blockX, blockZ, 45, 2)) * Math.min(1, (1 - d) * 5), 0, 1);
+                double height = FOOT + (top - FOOT) * MathHelper.lerp(0.5, climb, climb * climb * (3 - 2 * climb)) + (7 * noise(blockX, blockZ, 70, 3) + 3 * noise(blockX, blockZ, 23, 4)) * climb;
+                double step = height / SHOULDER, part = step - Math.floor(step); // shoulders: every 44 blocks of height a gentler stretch, then a steeper one
+                return MathHelper.lerp(0.35, height, SHOULDER * (Math.floor(step) + MathHelper.clamp(part * 2 - 0.5, 0, 1)));
             }
-            double ridge = 1 - Math.abs(noise(blockX, blockZ, 100, 1)), crag = 1 - Math.abs(noise(blockX, blockZ, 36, 2)); // sharp crests
-            double height = FOOT + (top - FOOT) * (1 - d) * (0.5 + 0.36 * ridge * ridge + 0.14 * crag) + 4 * noise(blockX, blockZ, 10, 3) * (1 - d);
-            // benches for trees: each 16 blocks of height go flatter, then steeper. Meadows (about a third of it): wide level benches, room for a tent
-            double meadow = MathHelper.clamp(noise(blockX, blockZ, 150, 4) * 3 - 0.3, 0, 1), level = 0.5 + 0.3 * meadow;
-            double step = height / BENCH, part = step - Math.floor(step);
-            return Math.min(MAX_TOP, MathHelper.lerp(0.75 + 0.25 * meadow, height, BENCH * (Math.floor(step) + MathHelper.clamp((part - level / 2) / (1 - level), 0, 1))));
+            // a massif that steepens towards the middle, long crests, and spikes that grow with the height
+            double slope = 1 - d, ridge = 1 - Math.abs(noise(blockX, blockZ, 130, 1)), crest = 1 - Math.abs(noise(blockX, blockZ, 48, 2));
+            double spike = Math.max(0, noise(blockX, blockZ, 22, 3)), high = slope * Math.sqrt(slope);
+            return Math.min(MAX_TOP, FOOT + (top - FOOT) * (Math.pow(slope, 1.3) * (0.64 + 0.16 * ridge * ridge) + high * (0.2 * spike * Math.sqrt(spike) + 0.1 * crest * crest))
+                    + 3 * noise(blockX, blockZ, 9, 4) * slope);
         }
 
         private double noise(int blockX, int blockZ, double scale, int layer) {
@@ -112,7 +114,7 @@ public final class Mountains {
         if (!jungle && warmth >= -0.15 || humidity.sample(middle) < -0.1 || continents.sample(middle) < -0.11) {
             return null;
         }
-        return jungle ? new Mountain(true, x, z, 150 + random.nextInt(61), 240 + random.nextInt(26), random.nextDouble() * 1000)
-                : new Mountain(false, x, z, 200 + random.nextInt(71), 300 + random.nextInt(41), random.nextDouble() * 1000);
+        return jungle ? new Mountain(true, x, z, 400 + random.nextInt(81), 240 + random.nextInt(26), random.nextDouble() * 1000)
+                : new Mountain(false, x, z, 340 + random.nextInt(111), 295 + random.nextInt(16), random.nextDouble() * 1000);
     }
 }

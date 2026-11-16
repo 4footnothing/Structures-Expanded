@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 // they are laid over its pick instead (MultiNoiseBiomeSourceMixin): round blobs with a wavy rim on a grid seeded by the world, at most
 // one per grid cell. Dense forest: blobs of radius 60-130 in about a third of the 448-block cells, only where vanilla has forest
 // (about 5% of it). Webbed caves: blobs of radius 12-24 in a quarter of the 320-block cells, at the depths vanilla's cave biomes use,
-// wherever there isn't one of those already. Montane jungle (jungle's JSON) and alpine taiga (taiga's): the footprints of our
+// wherever there isn't one of those already. Montane jungle (jungle's JSON, mostly tall trees) and alpine taiga (taiga's): the footprints of our
 // mountains (Mountains), top to bottom except for cave biomes.
 public final class ModBiomes {
 
