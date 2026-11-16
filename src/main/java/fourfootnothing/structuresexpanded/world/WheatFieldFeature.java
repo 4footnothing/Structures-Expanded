@@ -15,6 +15,7 @@ import net.minecraft.structure.StructureSet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
@@ -30,7 +31,7 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 import java.util.HashSet;
 import java.util.Set;
 
-// Wheat fields: a big round patch of fully grown wheat on wet farmland (a water hole every 9 blocks, like a farm) round every spot the
+// Wheat fields: a big round patch of fully grown wheat on wet farmland (a water hole every 9 blocks, like a farm, and bunches of hay bales) round every spot the
 // Farmer's Home set picks in the plains, whether or not the home fits there. So how rare the fields are is that set's spacing and
 // frequency, and a Farmer's Home always stands in one. Runs in every plains chunk and plants the columns of the fields that reach into it.
 public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
@@ -40,7 +41,8 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
     private static final double EDGE = 9, EDGE_SCALE = 0.05; // how far the rim wanders in and out
     private static final int REACH = 5;                      // chunks a field can reach from its middle (MAX_RADIUS + EDGE)
     private static final int WATER_GRID = 9;                 // water wets farmland 4 blocks round it
-    private static final int SURFACE_Y = 80;                 // where the middle's biome is read: over the ground, under the peaks
+    private static final int BALE_GRID = 14;                 // one bunch of hay bales at most per cell this wide
+    private static final int SURFACE_Y = 80;                // where the middle's biome is read: over the ground, under the peaks
 
     public WheatFieldFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -97,6 +99,14 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
         if (world.getBlockState(pos.up()).isReplaceable()) {
             world.setBlockState(pos.up(), Blocks.AIR.getDefaultState(), 2); // top half of tall grass
         }
+        int bales = bales(pos.getX(), pos.getZ());
+        if (bales > 0) {
+            world.setBlockState(pos, Blocks.HAY_BLOCK.getDefaultState(), 2);
+            if (bales > 1) {
+                world.setBlockState(pos.up(), Blocks.HAY_BLOCK.getDefaultState(), 2);
+            }
+            return true;
+        }
         if (Math.floorMod(pos.getX(), WATER_GRID) == 4 && Math.floorMod(pos.getZ(), WATER_GRID) == 4 && holdsWater(world, ground)) {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
             world.setBlockState(ground, Blocks.WATER.getDefaultState(), 2);
@@ -105,6 +115,22 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
         world.setBlockState(ground, Blocks.FARMLAND.getDefaultState().with(FarmlandBlock.MOISTURE, FarmlandBlock.MAX_MOISTURE), 2);
         world.setBlockState(pos, Blocks.WHEAT.getDefaultState().with(CropBlock.AGE, CropBlock.MAX_AGE), 2);
         return true;
+    }
+
+    // Hay bales to stack on this column (0: none). About a third of the 14-block grid cells hold a bunch: usually 2x2, a quarter of them
+    // 3x2, and a third have one bale more on top of a corner.
+    private static int bales(int x, int z) {
+        int cellX = Math.floorDiv(x, BALE_GRID), cellZ = Math.floorDiv(z, BALE_GRID);
+        Random random = Random.create(MathHelper.hashCode(cellX, 7, cellZ));
+        if (random.nextInt(3) != 0) {
+            return 0;
+        }
+        int dx = x - cellX * BALE_GRID - random.nextInt(BALE_GRID - 2), dz = z - cellZ * BALE_GRID - random.nextInt(BALE_GRID - 2);
+        boolean wide = random.nextInt(4) == 0, stacked = random.nextInt(3) == 0;
+        if (dx < 0 || dz < 0 || dx > (wide ? 2 : 1) || dz > 1) {
+            return 0;
+        }
+        return stacked && dx == random.nextInt(2) && dz == random.nextInt(2) ? 2 : 1;
     }
 
     // Soil on all four sides and something under it: water here stays put.

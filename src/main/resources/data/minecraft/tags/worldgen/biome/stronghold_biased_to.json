@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "structuresexpanded:dense_forest",
-    "structuresexpanded:webbed_caves"
+    "structuresexpanded:webbed_caves",
+    "structuresexpanded:montane_jungle",
+    "structuresexpanded:alpine_taiga"
   ]
 }
