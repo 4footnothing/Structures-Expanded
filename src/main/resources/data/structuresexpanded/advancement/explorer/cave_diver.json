@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:explorer/explorer",
+  "display": {
+    "icon": {
+      "id": "minecraft:torch"
+    },
+    "title": {
+      "text": "Cave Diver"
+    },
+    "description": {
+      "text": "Visit the Webbed Caves"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "webbed_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:webbed_caves"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

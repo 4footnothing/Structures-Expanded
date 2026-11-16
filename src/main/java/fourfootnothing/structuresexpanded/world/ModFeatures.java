@@ -34,6 +34,8 @@ public class ModFeatures {
     public static final OreClumpFeature ORE_CLUMP = new OreClumpFeature();
     public static final WheatFieldFeature WHEAT_FIELD = new WheatFieldFeature();
     public static final MountainRockFeature MOUNTAIN_ROCK = new MountainRockFeature();
+    public static final RedDesertSandFeature RED_DESERT_SAND = new RedDesertSandFeature();
+    public static final DeadTreeFeature DEAD_TREES = new DeadTreeFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -67,6 +69,8 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "wheat_field"), WHEAT_FIELD);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga JSONs
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "red_desert_sand"), RED_DESERT_SAND); // in the red desert JSON, like dead_trees
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "dead_trees"), DEAD_TREES);
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
@@ -95,6 +99,7 @@ public class ModFeatures {
         for (String iridium : List.of("iridium_ore", "deepslate_iridium_ore")) { // clumps of 1-3, y -30..30, in the warm biomes lush caves form under
             add(iridium, Stream.concat(JUNGLES.stream(), MANGROVES.stream()).toList(), GenerationStep.Feature.UNDERGROUND_ORES);
         }
+        add("iridium_ore_montane", List.of(ModBiomes.MONTANE_JUNGLE), GenerationStep.Feature.UNDERGROUND_ORES); // the same clumps on up through the mountain, y 30..260
         add("thick_grass_patch", PLAINS); // big patches with thick grass in the middle, only in some areas (foliage noise); off with Natural Grass
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
