@@ -28,6 +28,7 @@
 		"entity.EndermanPickUpBlockGoalMixin",
 		"entity.EntityMixin",
 		"world.MultiNoiseBiomeSourceMixin",
+		"world.NoiseConfigMixin",
 		"world.RegistryEntryReferenceAccessor",
 		"entity.EvokerFangsEntityMixin",
 		"entity.IllusionerEntityMixin",
