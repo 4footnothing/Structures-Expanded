@@ -30,9 +30,9 @@ import java.util.stream.StreamSupport;
 
 // Counting advancements: each has 10 "impossible" criteria (step_1..step_10) granted here as the count passes each tenth (checked
 // every second), so the tab shows x/10 progress (AdvancementWidgetMixin shows the real count instead). The counts are statistics:
-// our own (Statistics > General: blocks fertilised, trades with Lancaster, seconds frozen, chests looted, ender pearl distance),
+// our own (Statistics > General: blocks fertilised, trades with Lancaster, seconds frozen, chests looted, ender pearl distance, levels enchanted),
 // sums kept in one of ours (logs picked up, blocks mined, distance on foot, distance riding mobs) or vanilla's (swim, elytra, boat).
-// Distances are in cm, so their goals count in units of 100. Explorer comes with the first of its children; Miner needs every
+// Distances are in cm, so their goals count in units of 100. Explorer and Enchanter come with the first of their children; Miner needs every
 // vanilla ore mined once (stone and deepslate kinds count as one). Late Nights / No Sleep Till Christmas: vanilla's time since rest.
 public class ProgressAdvancements {
 
@@ -49,6 +49,7 @@ public class ProgressAdvancements {
     public static final Identifier MINING_MOBS = Structuresexpanded.id("mining_mobs_killed");
     public static final Identifier GOLDEN_TOUCH_TIME = Structuresexpanded.id("golden_touch_time"); // seconds
     public static final Identifier WATER_FROZEN = Structuresexpanded.id("water_frozen"); // blocks, by Ice Walker
+    public static final Identifier LEVELS_ENCHANTED = Structuresexpanded.id("levels_enchanted"); // levels paid at the enchanting table
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
     private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
 
@@ -75,9 +76,11 @@ public class ProgressAdvancements {
             new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM),
             new Goal("explorer/i_could_walk_500_miles", ON_FOOT, 804_672, CM), new Goal("explorer/going_in_for_a_quick_dip", Stats.SWIM_ONE_CM, 100_000, CM),
             new Goal("explorer/rocket_man", Stats.AVIATE_ONE_CM, 5_000_000, CM), new Goal("explorer/portal_gun", PEARL_DISTANCE, 300_000, CM),
-            new Goal("explorer/taking_the_long_road", RIDING, 1_000_000, CM), new Goal("explorer/rowing_across_the_channel", Stats.BOAT_ONE_CM, 240_000, CM));
+            new Goal("explorer/taking_the_long_road", RIDING, 1_000_000, CM), new Goal("explorer/rowing_across_the_channel", Stats.BOAT_ONE_CM, 240_000, CM),
+            new Goal("enchanter/sir_enchantalot", LEVELS_ENCHANTED, 300), new Goal("enchanter/xp_throw_away", LEVELS_ENCHANTED, 1_000));
     private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
-    private static final String EXPLORER = "explorer/explorer";
+    private static final String EXPLORER = "explorer/explorer", ENCHANTER = "enchanter/enchanter";
+    private static final List<String> ENCHANTER_CHILDREN = List.of("enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/rare_perk");
 
     // Our stats that are sums of others, worked out again every second.
     private static final Map<Identifier, ToLongFunction<StatHandler>> SUMS = Map.of(
@@ -113,7 +116,7 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
@@ -146,6 +149,11 @@ public class ProgressAdvancements {
     // One second of Support reached one other player (Support).
     public static void supported(ServerPlayerEntity wearer) {
         wearer.increaseStat(SUPPORT_TIME, 1);
+    }
+
+    // Levels paid for an enchantment at the table (EnchantedItemCriterionMixin).
+    public static void enchanted(ServerPlayerEntity player, int levels) {
+        player.increaseStat(LEVELS_ENCHANTED, levels);
     }
 
     // A player killed a mining mob (MiningMobs).
@@ -182,6 +190,9 @@ public class ProgressAdvancements {
         });
         if (ALL.stream().anyMatch(goal -> goal.advancement().startsWith("explorer/") && done(player, goal.advancement()))) {
             grant(player, EXPLORER, "explored");
+        }
+        if (ENCHANTER_CHILDREN.stream().anyMatch(child -> done(player, child))) {
+            grant(player, ENCHANTER, "enchanted");
         }
         StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
         if (speed != null && speed.isInfinite() && player.hasStatusEffect(ModEffects.ROWER)) {

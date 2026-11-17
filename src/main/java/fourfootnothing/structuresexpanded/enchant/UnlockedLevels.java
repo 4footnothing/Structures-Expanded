@@ -12,14 +12,16 @@ import java.util.List;
 import java.util.Map;
 
 // Anvil levels that need an advancement (AnvilScreenHandlerMixin): Logger and Hasty level n needs that level's advancement (else no
-// result), Rocketry II needs Rocket Man, Depth Strider III + III = IV needs Olympic Swimmer, Quick Charge IV + IV = V needs nothing. Checked on the server; it corrects
-// the client's preview.
+// result), Rocketry II needs Rocket Man, Depth Strider III + III = IV needs Olympic Swimmer; Quick Charge, Projectile Protection and Feather Falling
+// IV + IV = V need nothing. Checked on the server; it corrects the client's preview.
 public class UnlockedLevels {
 
     private static final Map<RegistryKey<Enchantment>, List<String>> LEVELS = Map.of(
             LoggerEnchant.KEY, List.of("collection/logger", "collection/logging_co", "collection/deforestation", "collection/no_more_trees"),
             Hasty.KEY, List.of("mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer"),
             Rocketry.KEY, List.of("explorer/mile_high_club", "explorer/rocket_man"));
+    private static final Map<RegistryKey<Enchantment>, Integer> PAIRED = Map.of( // two of the level under make this one
+            Enchantments.QUICK_CHARGE, QuickChargeBooks.MAX, Enchantments.PROJECTILE_PROTECTION, LevelFiveBooks.LEVEL, Enchantments.FEATHER_FALLING, LevelFiveBooks.LEVEL);
     private static final int DEPTH_STRIDER_MAX = 4;
     private static final String DEPTH_STRIDER_ADVANCEMENT = "explorer/olympic_swimmer";
 
@@ -33,8 +35,9 @@ public class UnlockedLevels {
 
     // The level cap for left + right: Depth Strider may reach IV once unlocked.
     public static int cap(PlayerEntity player, RegistryEntry<Enchantment> enchantment, int left, int right, int cap) {
-        if (enchantment.matchesKey(Enchantments.QUICK_CHARGE) && made(left, right) == QuickChargeBooks.MAX) {
-            return QuickChargeBooks.MAX;
+        Integer paired = enchantment.getKey().map(PAIRED::get).orElse(null);
+        if (paired != null && made(left, right) == paired) {
+            return paired;
         }
         return enchantment.matchesKey(Enchantments.DEPTH_STRIDER) && made(left, right) == DEPTH_STRIDER_MAX
                 && player instanceof ServerPlayerEntity serverPlayer && ProgressAdvancements.done(serverPlayer, DEPTH_STRIDER_ADVANCEMENT)

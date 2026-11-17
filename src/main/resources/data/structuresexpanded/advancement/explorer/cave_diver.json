@@ -8,7 +8,7 @@
       "text": "Cave Diver"
     },
     "description": {
-      "text": "Visit the Webbed Caves"
+      "text": "Visit the Webbed Caves and the Moss Caves"
     },
     "frame": "goal",
     "show_toast": true,
@@ -26,6 +26,22 @@
             "predicate": {
               "location": {
                 "biomes": "structuresexpanded:webbed_caves"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "moss_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:moss_caves"
               }
             }
           }
