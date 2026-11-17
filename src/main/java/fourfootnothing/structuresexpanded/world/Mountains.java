@@ -11,7 +11,7 @@ import java.util.Arrays;
 
 // The landforms of the montane jungle, alpine taiga and red desert biomes: at most one per 1536-block grid cell (nine in ten cells try),
 // picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a rolling top at y 240-265.
-// Cold and humid: a massif with spikes and crests like vanilla's jagged peaks, up to y 305. Desert-hot: a basin sunk to y 34-46.
+// Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so. Desert-hot: a basin sunk to y 34-46.
 // MountainDensity shapes the terrain to height(), ModBiomes lays the biome over the same footprint.
 public final class Mountains {
 
@@ -86,11 +86,11 @@ public final class Mountains {
                 double step = height / SHOULDER, part = step - Math.floor(step); // shoulders: every 44 blocks of height a gentler stretch, then a steeper one
                 return MathHelper.lerp(0.35, height, SHOULDER * (Math.floor(step) + MathHelper.clamp(part * 2 - 0.5, 0, 1)));
             }
-            // a massif that steepens towards the middle, long crests, and spikes that grow with the height
-            double slope = 1 - d, ridge = 1 - Math.abs(noise(blockX, blockZ, 130, 1)), crest = 1 - Math.abs(noise(blockX, blockZ, 48, 2));
-            double spike = Math.max(0, noise(blockX, blockZ, 22, 3)), high = slope * Math.sqrt(slope);
-            return Math.min(MAX_TOP, FOOT + (top - FOOT) * (Math.pow(slope, 1.3) * (0.64 + 0.16 * ridge * ridge) + high * (0.2 * spike * Math.sqrt(spike) + 0.1 * crest * crest))
-                    + 3 * noise(blockX, blockZ, 9, 4) * slope);
+            // a massif that steepens towards the middle, long crests, and broad peaks that grow with the height (about 1.8 blocks a step up high, at most 6)
+            double slope = 1 - d, ridge = 1 - Math.abs(noise(blockX, blockZ, 130, 1)), crest = 1 - Math.abs(noise(blockX, blockZ, 80, 2));
+            double peak = Math.max(0, noise(blockX, blockZ, 60, 3)), high = slope * Math.sqrt(slope);
+            return Math.min(MAX_TOP, FOOT + (top - FOOT) * (Math.pow(slope, 1.3) * (0.64 + 0.16 * ridge * ridge) + high * (0.2 * peak + 0.1 * crest * crest))
+                    + 1.5 * noise(blockX, blockZ, 13, 4) * slope);
         }
 
         private double noise(int blockX, int blockZ, double scale, int layer) {

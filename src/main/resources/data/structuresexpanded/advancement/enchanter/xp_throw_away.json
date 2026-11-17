@@ -1,0 +1,53 @@
+{
+  "parent": "structuresexpanded:enchanter/sir_enchantalot",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:xp_orb_icon"
+      }
+    },
+    "title": {
+      "text": "XP Throw Away"
+    },
+    "description": {
+      "text": "Spend 1,000 levels at the enchanting table"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_8": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_9": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_10": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

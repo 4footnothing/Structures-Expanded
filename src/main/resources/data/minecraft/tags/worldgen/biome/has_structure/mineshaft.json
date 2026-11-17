@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:webbed_caves"
+    "structuresexpanded:webbed_caves",
+    "structuresexpanded:moss_caves"
   ]
 }
