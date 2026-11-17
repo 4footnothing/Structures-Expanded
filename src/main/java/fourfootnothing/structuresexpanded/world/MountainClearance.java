@@ -24,7 +24,7 @@ public class MountainClearance {
         for (int x = at.getX() - reach; x <= at.getX() + reach; x += 16) {
             for (int z = at.getZ() - reach; z <= at.getZ() + reach; z += 16) {
                 Mountains.Mountain mountain = density.at(x, z);
-                if (mountain != null && !mountain.basin() && mountain.height(x, z) > at.getY() - MARGIN) {
+                if (mountain != null && mountain.height(x, z) > at.getY() - MARGIN) {
                     return true;
                 }
             }

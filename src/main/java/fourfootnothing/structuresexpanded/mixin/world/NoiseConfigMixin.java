@@ -11,8 +11,7 @@ import net.minecraft.world.gen.noise.NoiseRouter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// Montane jungle / alpine taiga mountains and red desert basins: stone worlds (the overworld's kinds) get their terrain density
-// (and the one the surface is guessed from) wrapped in MountainDensity.
+// Montane jungle / alpine taiga mountains: stone worlds (the overworld's kinds) get their terrain density wrapped in MountainDensity.
 @Mixin(NoiseConfig.class)
 public abstract class NoiseConfigMixin {
 
@@ -25,8 +24,7 @@ public abstract class NoiseConfigMixin {
         DensityFunction temperature = router.temperature(), humidity = router.vegetation(), continents = router.continents();
         return new NoiseRouter(router.barrierNoise(), router.fluidLevelFloodednessNoise(), router.fluidLevelSpreadNoise(), router.lavaNoise(),
                 temperature, humidity, continents, router.erosion(), router.depth(), router.ridges(),
-                new MountainDensity(router.initialDensityWithoutJaggedness(), seed, temperature, humidity, continents, true),
-                new MountainDensity(router.finalDensity(), seed, temperature, humidity, continents, false),
+                router.initialDensityWithoutJaggedness(), new MountainDensity(router.finalDensity(), seed, temperature, humidity, continents),
                 router.veinToggle(), router.veinRidged(), router.veinGap());
     }
 }

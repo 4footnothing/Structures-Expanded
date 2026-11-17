@@ -34,10 +34,7 @@ public class ModFeatures {
     public static final OreClumpFeature ORE_CLUMP = new OreClumpFeature();
     public static final WheatFieldFeature WHEAT_FIELD = new WheatFieldFeature();
     public static final MountainRockFeature MOUNTAIN_ROCK = new MountainRockFeature();
-    public static final RedDesertSandFeature RED_DESERT_SAND = new RedDesertSandFeature();
-    public static final DeadTreeFeature DEAD_TREES = new DeadTreeFeature();
     public static final OasisFeature OASIS = new OasisFeature();
-    public static final MossCaveFeature MOSS_CAVE = new MossCaveFeature();
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -71,10 +68,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "wheat_field"), WHEAT_FIELD);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga JSONs
-        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "red_desert_sand"), RED_DESERT_SAND); // in the red desert JSON, like dead_trees
-        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "dead_trees"), DEAD_TREES);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "oasis"), OASIS); // in the oasis JSON
-        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "moss_cave"), MOSS_CAVE); // in the moss caves JSON
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);

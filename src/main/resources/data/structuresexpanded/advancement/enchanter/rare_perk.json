@@ -8,7 +8,7 @@
       "text": "Rare Perk"
     },
     "description": {
-      "text": "Get a level V enchantment above vanilla's best, like Feather Falling V or Projectile Protection V"
+      "text": "Get a level V enchantment from the enchanting table: Feather Falling V or Projectile Protection V"
     },
     "frame": "goal",
     "show_toast": true,
@@ -16,205 +16,77 @@
     "hidden": false
   },
   "criteria": {
-    "protection": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:enchantments": [
-                {
-                  "enchantments": "minecraft:protection",
-                  "levels": {
-                    "min": 5
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "protection_book": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "minecraft:protection",
-                  "levels": {
-                    "min": 5
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "fire_protection": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:enchantments": [
-                {
-                  "enchantments": "minecraft:fire_protection",
-                  "levels": {
-                    "min": 5
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "fire_protection_book": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "minecraft:fire_protection",
-                  "levels": {
-                    "min": 5
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "blast_protection": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:enchantments": [
-                {
-                  "enchantments": "minecraft:blast_protection",
-                  "levels": {
-                    "min": 5
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "blast_protection_book": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "minecraft:blast_protection",
-                  "levels": {
-                    "min": 5
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
     "projectile_protection": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:enchanted_item",
       "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:enchantments": [
-                {
-                  "enchantments": "minecraft:projectile_protection",
-                  "levels": {
-                    "min": 5
-                  }
+        "item": {
+          "predicates": {
+            "minecraft:enchantments": [
+              {
+                "enchantments": "minecraft:projectile_protection",
+                "levels": {
+                  "min": 5
                 }
-              ]
-            }
+              }
+            ]
           }
-        ]
+        }
       }
     },
     "projectile_protection_book": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:enchanted_item",
       "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "minecraft:projectile_protection",
-                  "levels": {
-                    "min": 5
-                  }
+        "item": {
+          "predicates": {
+            "minecraft:stored_enchantments": [
+              {
+                "enchantments": "minecraft:projectile_protection",
+                "levels": {
+                  "min": 5
                 }
-              ]
-            }
+              }
+            ]
           }
-        ]
+        }
       }
     },
     "feather_falling": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:enchanted_item",
       "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:enchantments": [
-                {
-                  "enchantments": "minecraft:feather_falling",
-                  "levels": {
-                    "min": 5
-                  }
+        "item": {
+          "predicates": {
+            "minecraft:enchantments": [
+              {
+                "enchantments": "minecraft:feather_falling",
+                "levels": {
+                  "min": 5
                 }
-              ]
-            }
+              }
+            ]
           }
-        ]
+        }
       }
     },
     "feather_falling_book": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:enchanted_item",
       "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "minecraft:feather_falling",
-                  "levels": {
-                    "min": 5
-                  }
+        "item": {
+          "predicates": {
+            "minecraft:stored_enchantments": [
+              {
+                "enchantments": "minecraft:feather_falling",
+                "levels": {
+                  "min": 5
                 }
-              ]
-            }
+              }
+            ]
           }
-        ]
+        }
       }
     }
   },
   "requirements": [
     [
-      "protection",
-      "protection_book",
-      "fire_protection",
-      "fire_protection_book",
-      "blast_protection",
-      "blast_protection_book",
       "projectile_protection",
       "projectile_protection_book",
       "feather_falling",
