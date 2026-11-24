@@ -55,6 +55,7 @@ import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
 import fourfootnothing.structuresexpanded.item.PortalPearl;
 import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.item.MusicDiscs;
+import fourfootnothing.structuresexpanded.item.SpawnEggs;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
 import fourfootnothing.structuresexpanded.map.BiomeMap;
 import fourfootnothing.structuresexpanded.map.StructureMap;
@@ -110,6 +111,7 @@ public class Structuresexpanded implements ModInitializer {
 		TntMiners.register();
 		MiningMobs.register();
 		RedHusks.register();
+		SpawnEggs.register();
 		GoldenTouch.register();
 		StructureBosses.register();
 		Graveyards.register();
