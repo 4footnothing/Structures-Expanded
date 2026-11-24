@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:coloured_badlands"
+    "structuresexpanded:coloured_badlands",
+    "structuresexpanded:arid_grassland"
   ]
 }

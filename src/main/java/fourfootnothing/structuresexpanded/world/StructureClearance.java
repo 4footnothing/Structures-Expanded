@@ -165,8 +165,8 @@ public class StructureClearance {
     private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, BlockPos trunk, int margin) {
         for (Map.Entry<Structure, LongSet> entry : chunk.getStructureReferences().entrySet()) {
             Identifier id = structures.getId(entry.getKey());
-            if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
-                continue; // fallen logs belong among trees, like vanilla's
+            if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/") || id.getPath().startsWith("villager_city/")) {
+                continue; // fallen logs belong among trees, like vanilla's; cities are vanilla's villages, which nothing keeps clear either
             }
             boolean blended = trunk != null && BLENDED.stream().anyMatch(id.getPath()::startsWith);
             for (long startChunk : entry.getValue()) {
@@ -224,8 +224,12 @@ public class StructureClearance {
     }
 
     private static StructureStart getStart(ChunkRegion region, long packed, Structure structure) {
+        int x = ChunkPos.getPackedX(packed), z = ChunkPos.getPackedZ(packed);
+        if (!region.isChunkLoaded(x, z)) {
+            return null; // outside the region getChunk throws, after building a whole crash report (slow: big structures hit it in every chunk)
+        }
         try {
-            Chunk chunk = region.getChunk(ChunkPos.getPackedX(packed), ChunkPos.getPackedZ(packed), ChunkStatus.STRUCTURE_STARTS, false);
+            Chunk chunk = region.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS, false);
             return chunk == null ? null : chunk.getStructureStart(structure);
         } catch (RuntimeException e) {
             return null;

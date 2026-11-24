@@ -16,10 +16,10 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 
 // The stone flats' ground (vanilla's surface gives a biome it doesn't know grass everywhere): before anything grows, each column of
 // the biome gets stone (andesite in places) for its grass and dirt, gravel in big patches, and keeps its grass in others: few up on the
-// flats, more and more down towards the biome's edge (y 90), so it fades into the land round it.
+// flats, more and more down towards the biome's edge (y 90-100), so it fades into the land round it.
 public class StoneFlatsFeature extends Feature<DefaultFeatureConfig> {
 
-    private static final int DEPTH = 5, GRAVEL_DEPTH = 2, EDGE = 90, FADE = 20;
+    private static final int DEPTH = 5, GRAVEL_DEPTH = 2, EDGE = 90, FADE = 10;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(0x570E1FL));
 
     public StoneFlatsFeature() {
@@ -38,7 +38,7 @@ public class StoneFlatsFeature extends Feature<DefaultFeatureConfig> {
                 if (!world.getBiome(pos.set(x, top, z)).matchesKey(ModBiomes.STONE_FLATS)) {
                     continue;
                 }
-                double fade = MathHelper.clamp((EDGE + FADE - top) / (double) FADE, 0, 1); // 1 at the edge, 0 from 20 blocks up
+                double fade = MathHelper.clamp((EDGE + FADE - top) / (double) FADE, 0, 1); // 1 at the edge, 0 from 10 blocks up
                 if (NOISE.sample(x / 24.0, z / 24.0) > 0.5 - 0.9 * fade) {
                     continue; // grass
                 }

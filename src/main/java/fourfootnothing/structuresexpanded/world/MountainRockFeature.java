@@ -17,6 +17,7 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 // The surface of our mountains: vanilla's surface gives a biome it doesn't know grass everywhere, cliffs included. Runs once a chunk
 // before anything grows: a column standing 3 or more over or under a neighbour gets stone for its grass and dirt, and the alpine
 // taiga's other columns over the snow line (about y 185, wandering) get snow blocks, as on vanilla's jagged peaks (no trees up there).
+// The surface rules also treat every cave floor inside the mountain as open ground: grass and dirt under a roof go back to stone.
 public class MountainRockFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int STEEP = 3, DEPTH = 6, SNOW_LINE = 185, SNOW_DEPTH = 3;
@@ -34,13 +35,18 @@ public class MountainRockFeature extends Feature<DefaultFeatureConfig> {
         for (int x = chunk.getStartX(); x <= chunk.getEndX(); x++) {
             for (int z = chunk.getStartZ(); z <= chunk.getEndZ(); z++) {
                 int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z);
+                RegistryEntry<Biome> biome = world.getBiome(pos.set(x, top, z));
+                boolean alpine = biome.matchesKey(ModBiomes.ALPINE_TAIGA);
+                if (!alpine && !biome.matchesKey(ModBiomes.MONTANE_JUNGLE)) {
+                    continue;
+                }
+                changed |= caveFloors(world, pos, top);
                 if (top < Mountains.BIOME_HEIGHT) {
                     continue;
                 }
-                RegistryEntry<Biome> biome = world.getBiome(pos.set(x, top, z));
-                boolean alpine = biome.matchesKey(ModBiomes.ALPINE_TAIGA), steep = steep(world, x, z, top);
+                boolean steep = steep(world, x, z, top);
                 boolean snow = alpine && !steep && top >= SNOW_LINE + Biome.FOLIAGE_NOISE.sample(x / 60.0, z / 60.0, false) * 12;
-                if (!alpine && !biome.matchesKey(ModBiomes.MONTANE_JUNGLE) || !steep && !snow) {
+                if (!steep && !snow) {
                     continue;
                 }
                 BlockState cover = (snow ? Blocks.SNOW_BLOCK : Blocks.STONE).getDefaultState();
@@ -50,6 +56,21 @@ public class MountainRockFeature extends Feature<DefaultFeatureConfig> {
                         changed = true;
                     }
                 }
+            }
+        }
+        return changed;
+    }
+
+    // Grass and dirt anywhere under the column's first air gap (a cave's floor, its walls) to stone.
+    private static boolean caveFloors(StructureWorldAccess world, BlockPos.Mutable pos, int top) {
+        boolean roofed = false, changed = false;
+        for (int y = top - 1; y >= Mountains.FLOOR; y--) {
+            BlockState state = world.getBlockState(pos.setY(y));
+            if (state.isAir() || !state.getFluidState().isEmpty()) {
+                roofed = true;
+            } else if (roofed && state.isIn(BlockTags.DIRT)) {
+                world.setBlockState(pos, Blocks.STONE.getDefaultState(), 2);
+                changed = true;
             }
         }
         return changed;

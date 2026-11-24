@@ -3,8 +3,9 @@
   "biomes": [
     "minecraft:jagged_peaks",
     "minecraft:stony_peaks",
-    "minecraft:savanna"
-    ],
+    "minecraft:savanna",
+    "structuresexpanded:arid_grassland"
+  ],
   "step": "surface_structures",
   "terrain_adaptation": "none",
   "spawn_overrides": {},
