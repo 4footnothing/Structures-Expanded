@@ -2,7 +2,8 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:taiga",
-    "minecraft:old_growth_spruce_taiga"
+    "minecraft:old_growth_spruce_taiga",
+    "structuresexpanded:dense_taiga"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

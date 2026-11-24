@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:badlands",
     "minecraft:wooded_badlands",
-    "minecraft:eroded_badlands"
+    "minecraft:eroded_badlands",
+    "structuresexpanded:coloured_badlands"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

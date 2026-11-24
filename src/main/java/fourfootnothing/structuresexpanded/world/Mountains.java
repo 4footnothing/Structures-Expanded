@@ -9,9 +9,11 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 import java.util.Arrays;
 
-// The landforms of the montane jungle and alpine taiga biomes: at most one per 1536-block grid cell (nine in ten cells try),
-// picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a rolling top at y 240-265.
-// Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so.
+// The landforms of the montane jungle, alpine taiga, stone flats and coloured badlands biomes: at most one per 1536-block grid cell
+// (nine in ten cells try), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
+// rolling top at y 240-265. Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so.
+// Temperate or dry cold (windswept hills' climate), 30% of those cells: stone flats, a high upland of broad flat-topped mounds at y 150-174.
+// Desert-hot, 60%: coloured badlands, terraced mesas up to y 125-160 over a valley floor at y 70.
 // MountainDensity shapes the terrain to height(), ModBiomes lays the biome over the same footprint.
 public final class Mountains {
 
@@ -19,12 +21,13 @@ public final class Mountains {
     public static final int MAX_TOP = 305; // room for trees under the build limit
     public static final int BIOME_HEIGHT = 90; // a mountain's biome covers the columns it reaches this high in
     private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44;
-    private static final float CHANCE = 0.9F;
+    private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
+    private static final int TERRACE = 8; // the badlands mesas' steps
     private static final long SALT = 0x4D4F554E54L;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
 
-    public enum Kind { MONTANE_JUNGLE, ALPINE_TAIGA }
+    public enum Kind { MONTANE_JUNGLE, ALPINE_TAIGA, STONE_FLATS, COLOURED_BADLANDS }
 
     // The last cell this thread asked about, and the heights of its last 256 columns (chunks are sampled block by block).
     private static final class Last {
@@ -53,19 +56,38 @@ public final class Mountains {
             return last.heights[slot];
         }
 
-        // This column takes the landform's biome.
+        // This column takes the landform's biome: the badlands' whole footprint (valleys too), the others where they rise past y 90.
         public boolean covers(int blockX, int blockZ) {
-            return height(blockX, blockZ) >= BIOME_HEIGHT;
+            return kind == Kind.COLOURED_BADLANDS ? outline(blockX, blockZ) < 1 : height(blockX, blockZ) >= BIOME_HEIGHT;
+        }
+
+        // Distance from the middle over the radius, with a wandering rim: under 1 inside. The stone flats and badlands wander further and
+        // slower, so they don't read as circles.
+        private double outline(int blockX, int blockZ) {
+            double dx = blockX - x, dz = blockZ - z, distance = Math.sqrt(dx * dx + dz * dz) / radius;
+            boolean wide = kind == Kind.STONE_FLATS || kind == Kind.COLOURED_BADLANDS;
+            return distance > 1.35 ? distance : distance + (wide ? 0.32 * noise(blockX, blockZ, 260, 6) : 0.13 * noise(blockX, blockZ, 150, 0));
         }
 
         private double compute(int blockX, int blockZ) {
-            double dx = blockX - x, dz = blockZ - z, distance = Math.sqrt(dx * dx + dz * dz) / radius;
-            if (distance > 1.25) {
-                return 0;
-            }
-            double d = distance + 0.13 * noise(blockX, blockZ, 150, 0); // a wandering outline
+            double d = outline(blockX, blockZ);
             if (d >= 1) {
                 return 0;
+            }
+            if (kind == Kind.STONE_FLATS) {
+                // the outer 40% climbs; broad mounds (full height) joined by saddles at 60% of it, their tops flattened by the easing
+                double edge = smooth((1 - d) / 0.4), mound = smooth((noise(blockX, blockZ, 170, 1) + 0.2) / 0.6);
+                return FOOT + (top - FOOT) * edge * (0.6 + 0.4 * mound) + (2.5 * noise(blockX, blockZ, 40, 2) + 1.2 * noise(blockX, blockZ, 14, 3)) * edge;
+            }
+            if (kind == Kind.COLOURED_BADLANDS) {
+                // mesas where the field noise passes a threshold that rises towards the rim, steep sides cut into 8-block terraces,
+                // each mesa's height from slow noise; between them a valley floor at y 70 that sinks away over the outer 15%
+                double edge = smooth((1 - d) / 0.3), floor = 50 + 20 * smooth((1 - d) / 0.15) + 3 * noise(blockX, blockZ, 60, 4);
+                double field = noise(blockX, blockZ, 110, 1) + 0.45 * noise(blockX, blockZ, 45, 2);
+                double rise = smooth((field - 0.05 - 0.5 * (1 - edge)) / 0.22);
+                double mesa = MathHelper.lerp(0.5 + 0.5 * noise(blockX, blockZ, 300, 3), top - 35, top) - 70;
+                double steps = rise * mesa / TERRACE, part = steps - Math.floor(steps);
+                return floor + TERRACE * (Math.floor(steps) + MathHelper.clamp((part - 0.6) / 0.4, 0, 1)) + 1.2 * noise(blockX, blockZ, 9, 5) * rise;
             }
             if (kind == Kind.MONTANE_JUNGLE) {
                 // the climb takes the outer 75%, running ahead and falling behind (spurs and valleys); the inner 25% is the rolling top
@@ -79,6 +101,11 @@ public final class Mountains {
             double peak = Math.max(0, noise(blockX, blockZ, 60, 3)), high = slope * Math.sqrt(slope);
             return Math.min(MAX_TOP, FOOT + (top - FOOT) * (Math.pow(slope, 1.3) * (0.64 + 0.16 * ridge * ridge) + high * (0.2 * peak + 0.1 * crest * crest))
                     + 1.5 * noise(blockX, blockZ, 13, 4) * slope);
+        }
+
+        private static double smooth(double t) {
+            t = MathHelper.clamp(t, 0, 1);
+            return t * t * (3 - 2 * t);
         }
 
         private double noise(int blockX, int blockZ, double scale, int layer) {
@@ -121,13 +148,23 @@ public final class Mountains {
         Random random = Random.create(hash);
         int room = CELL - 2 * MARGIN, x = cellX * CELL + MARGIN + random.nextInt(room), z = cellZ * CELL + MARGIN + random.nextInt(room);
         DensityFunction.NoisePos middle = new DensityFunction.UnblendedNoisePos(x, 0, z);
-        double warmth = temperature.sample(middle); // vanilla's bands: 0.2-0.55 jungle, under -0.15 taiga and snow
-        Kind kind = warmth > 0.55 ? null : warmth >= 0.2 ? Kind.MONTANE_JUNGLE : warmth < -0.15 ? Kind.ALPINE_TAIGA : null;
-        if (kind == null || continents.sample(middle) < -0.11 || humidity.sample(middle) < -0.1) {
+        double warmth = temperature.sample(middle); // vanilla's bands: over 0.55 desert, 0.2-0.55 jungle, under -0.15 taiga and snow
+        if (continents.sample(middle) < -0.11) {
             return null;
         }
-        int radius = random.nextInt(81), top = random.nextInt(13);
+        boolean humid = humidity.sample(middle) >= -0.1;
+        Kind kind = warmth > 0.55 ? Kind.COLOURED_BADLANDS : warmth >= 0.2 ? (humid ? Kind.MONTANE_JUNGLE : null)
+                : humid && warmth < -0.15 ? Kind.ALPINE_TAIGA : Kind.STONE_FLATS;
+        if (kind == null) {
+            return null;
+        }
+        int radius = random.nextInt(81), top = random.nextInt(13); // the jungle's and alpine's draws first, as before the other kinds
         double shift = random.nextDouble() * 1000;
-        return kind == Kind.MONTANE_JUNGLE ? new Mountain(kind, x, z, 400 + radius, 240 + top * 2, shift) : new Mountain(kind, x, z, 340 + radius * 4 / 3, 295 + top, shift);
+        return switch (kind) {
+            case MONTANE_JUNGLE -> new Mountain(kind, x, z, 400 + radius, 240 + top * 2, shift);
+            case ALPINE_TAIGA -> new Mountain(kind, x, z, 340 + radius * 4 / 3, 295 + top, shift);
+            case STONE_FLATS -> random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, 300 + radius * 4 / 3, 150 + top * 2, shift) : null;
+            case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift) : null;
+        };
     }
 }

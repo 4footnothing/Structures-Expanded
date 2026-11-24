@@ -2,7 +2,8 @@
   "type": "structuresexpanded:enclosed_dungeon",
   "biomes": [
     "minecraft:dripstone_caves",
-    "structuresexpanded:webbed_caves"
+    "structuresexpanded:webbed_caves",
+    "structuresexpanded:stone_flats"
   ],
   "step": "underground_structures",
   "terrain_adaptation": "none",

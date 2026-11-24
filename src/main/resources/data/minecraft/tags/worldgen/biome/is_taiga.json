@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:alpine_taiga"
+    "structuresexpanded:alpine_taiga",
+    "structuresexpanded:dense_taiga"
   ]
 }

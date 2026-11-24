@@ -5,8 +5,10 @@ import fourfootnothing.structuresexpanded.client.music.CoppercaMusicClient;
 import fourfootnothing.structuresexpanded.client.music.JukeboxTunes;
 import fourfootnothing.structuresexpanded.client.render.CameraShake;
 import fourfootnothing.structuresexpanded.client.render.MinerZombieRenderer;
+import fourfootnothing.structuresexpanded.client.render.RedHuskRenderer;
 import fourfootnothing.structuresexpanded.underground.MinerZombies;
 import fourfootnothing.structuresexpanded.underground.MiningMobs;
+import fourfootnothing.structuresexpanded.underground.RedHusks;
 import fourfootnothing.structuresexpanded.underground.TntMiners;
 import fourfootnothing.structuresexpanded.client.render.TntMinerZombieRenderer;
 import net.minecraft.client.render.entity.SkeletonEntityRenderer;
@@ -42,6 +44,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
         EntityRendererRegistry.register(TntMiners.TYPE, TntMinerZombieRenderer::new);
         EntityRendererRegistry.register(MiningMobs.ZOMBIE, ZombieEntityRenderer::new);
         EntityRendererRegistry.register(MiningMobs.SKELETON, SkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(RedHusks.TYPE, RedHuskRenderer::new);
         ClientTickEvents.END_CLIENT_TICK.register(TakeoffClient::tick);
         BookOfIllagersScreen.register();
         UtilityBookScreen.register();

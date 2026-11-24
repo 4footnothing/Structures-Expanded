@@ -494,7 +494,10 @@ public class UtilityBookScreen extends GuideBookScreen {
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
                 "Killed by a player."));
         pages.addAll(rowPages("Husk", List.of(new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami: 0-2"))),
-                "Any husk."));
+                "Any husk, red husks too."));
+        pages.addAll(rowPages("Red Husk", Stream.concat(lootRows(registries, "entities/red_husk").stream(),
+                Stream.of(new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami: 0-2")))).toList(),
+                "Husks of the red desert caves, under the badlands."));
         pages.addAll(rowPages("Scout Evoker", List.of(new Row(List.of(book(registries, Featherweight.KEY, 1)), Text.literal("Featherweight: 1"))),
                 "The evoker of an Illusioner's scout party."));
         return pages;

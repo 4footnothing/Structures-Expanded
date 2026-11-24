@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import fourfootnothing.structuresexpanded.LoadedEntities;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -248,11 +249,13 @@ public class CoppercaOrbitEvents {
         CoppercaDisplays.clearAll();
     }
 
+    private static final LoadedEntities<SkeletonEntity> SKELETONS = LoadedEntities.of(SkeletonEntity.class);
+
     private static void serverTick(MinecraftServer server) {
         boolean sweep = server.getTicks() % 40 == 0;
         for (ServerWorld world : server.getWorlds()) {
             ArrowTrailEvents.tick(world);
-            List<? extends SkeletonEntity> coppercas = world.getEntitiesByType(EntityType.SKELETON, CoppercaTemple::isCopperca);
+            List<SkeletonEntity> coppercas = SKELETONS.in(world).stream().filter(skeleton -> skeleton.getType() == EntityType.SKELETON && CoppercaTemple.isCopperca(skeleton)).toList();
             CoppercaTemple.tick(world, coppercas);
             CoppercaProtection.update(world, coppercas);
             for (SkeletonEntity copperca : coppercas) {

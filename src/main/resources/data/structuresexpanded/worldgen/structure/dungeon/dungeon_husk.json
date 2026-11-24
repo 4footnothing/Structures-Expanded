@@ -4,7 +4,8 @@
     "minecraft:desert",
     "minecraft:badlands",
     "minecraft:wooded_badlands",
-    "minecraft:eroded_badlands"
+    "minecraft:eroded_badlands",
+    "structuresexpanded:coloured_badlands"
   ],
   "step": "underground_structures",
   "terrain_adaptation": "none",
@@ -13,8 +14,12 @@
   "size": 1,
   "start_height": {
     "type": "minecraft:uniform",
-    "min_inclusive": { "absolute": -50 },
-    "max_inclusive": { "absolute": 50 }
+    "min_inclusive": {
+      "absolute": -50
+    },
+    "max_inclusive": {
+      "absolute": 50
+    }
   },
   "max_distance_from_center": 116,
   "use_expansion_hack": false,
