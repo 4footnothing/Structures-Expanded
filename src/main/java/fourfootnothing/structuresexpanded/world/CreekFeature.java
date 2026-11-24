@@ -19,12 +19,11 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
-import net.minecraft.world.gen.noise.NoiseConfig;
 
 import java.util.List;
 
@@ -32,8 +31,8 @@ import java.util.List;
 // water 1-2 deep up to sea level (y 62) on a bed of mud, clay, gravel, sand and dirt, then banks climbing 1 block a block back up to
 // the ground, so higher ground gets a little valley; mud on the low banks in patches. Then, as rivers have them: sea grass, lily pads,
 // sugar cane on the banks at the water's level, sword grass (short grass without Custom Plants) along the water. Only where the ground
-// stands over the water and the column's biome is a creek or one it runs through; never in or by a structure. The _WG heightmaps are
-// brought up to date, the later features place by them.
+// stands over the water; never in or by a structure. Plants a neighbour chunk already grew on a cut column go with it. The _WG
+// heightmaps are brought up to date, the later features place by them.
 public class CreekFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int REACH = 14, STRUCTURE_GAP = 3, NONE = Integer.MIN_VALUE; // the furthest a bank reaches past the water
@@ -49,9 +48,8 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunk = new ChunkPos(context.getOrigin());
         long seed = ModBiomes.seed();
-        NoiseConfig noise = world.toServerWorld().getChunkManager().getNoiseConfig();
-        DensityFunction depth = noise.getMultiNoiseSampler().depth();
-        MountainDensity mountains = noise.getNoiseRouter().finalDensity() instanceof MountainDensity density ? density : null;
+        MultiNoiseUtil.MultiNoiseSampler noise = world.toServerWorld().getChunkManager().getNoiseConfig().getMultiNoiseSampler();
+        Creeks.Land land = new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion());
         List<BlockBox> structures = world instanceof ChunkRegion region ? StructureClearance.pieceBoxes(region, chunk) : List.of();
         Chunk own = world.getChunk(chunk.x, chunk.z);
         BlockPos.Mutable pos = new BlockPos.Mutable();
@@ -60,17 +58,19 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
         for (int i = 0; i < 256; i++) {
             int x = chunk.getStartX() + (i >> 4), z = chunk.getStartZ() + (i & 15);
             bed[i] = bank[i] = NONE;
-            double distance = Creeks.distance(seed, x, z);
+            Creeks.Hit hit = Creeks.find(land, x, z);
+            double distance = hit.distance(), width = hit.halfWidth();
             int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
             if (distance > 2 + REACH || top <= Creeks.WATER_TOP || nearStructure(structures, x, z, top)) {
                 continue;
             }
-            Mountains.Mountain mountain = mountains == null ? null : mountains.at(x, z);
-            double ground = Math.max(Creeks.ground(depth, x, z), mountain == null ? 0 : mountain.height(x, z));
-            double width = Creeks.halfWidth(seed, x, z, ground);
-            if (width < 0.5 || distance >= width + top - Creeks.WATER_TOP || !ModBiomes.in(world.getBiome(pos.set(x, top, z)), ModBiomes.CREEK_HOSTS)
-                    && !world.getBiome(pos).matchesKey(ModBiomes.CREEK)) {
+            if (width < 0.5 || distance >= width + top - Creeks.WATER_TOP) {
                 continue;
+            }
+            int highest = top; // the column's top before the cut, plants included
+            for (BlockState above; !(above = world.getBlockState(pos.set(x, highest + 1, z))).isAir() && above.getFluidState().isEmpty()
+                    && above.getCollisionShape(world, pos).isEmpty(); highest++) {
+                world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2); // grass, flowers: they'd float
             }
             BlockState surface = world.getBlockState(pos.set(x, top, z));
             changed = true;
@@ -101,7 +101,7 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
                         : surface.isIn(BlockTags.DIRT) || surface.isIn(BlockTags.SAND) ? surface : Blocks.GRASS_BLOCK.getDefaultState(), 2);
             }
             for (Heightmap.Type type : new Heightmap.Type[] {Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG}) {
-                own.getHeightmap(type).trackUpdate(x & 15, top, z & 15, world.getBlockState(pos.set(x, top, z)));
+                own.getHeightmap(type).trackUpdate(x & 15, highest, z & 15, world.getBlockState(pos.set(x, highest, z)));
             }
         }
         if (changed) {

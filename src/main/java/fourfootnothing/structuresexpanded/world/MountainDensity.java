@@ -5,7 +5,8 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves).
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
-public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents) implements DensityFunction {
+public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
+                              DensityFunction erosion) implements DensityFunction {
 
     @Override
     public double sample(NoisePos pos) {
@@ -31,12 +32,12 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {
-        return Mountains.at(seed, temperature, humidity, continents, blockX, blockZ);
+        return Mountains.at(seed, temperature, humidity, continents, erosion, blockX, blockZ);
     }
 
     @Override
     public DensityFunction apply(DensityFunctionVisitor visitor) {
-        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents));
+        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion));
     }
 
     @Override

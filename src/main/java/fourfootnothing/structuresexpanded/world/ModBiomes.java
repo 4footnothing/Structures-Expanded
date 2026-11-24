@@ -22,11 +22,14 @@ import java.util.stream.Stream;
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
 // - montane jungle, alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to bottom.
 // - dense forest / dense taiga (forest's / taiga's JSON with 48 / 40 tree tries a chunk): round blobs with a wavy rim on a seeded grid,
-//   at most one per cell, radius 60-130 in about a third of the 448-block cells, only where vanilla has forest / taiga.
+//   at most one per cell, only where vanilla has forest / taiga: forest radius 60-130 in a third of the 448-block cells, taiga radius
+//   90-170 in 45% of the 576-block cells.
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
-// - creek (river's JSON, cut by CreekFeature): along the Creeks line over plains, forests, taigas, savanna and meadow, at the surface.
+// - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
+//   landforms, at the surface.
 // - cave biomes, at the depths vanilla's cave biomes use (where there isn't one of those): desert caves under desert / oasis and red desert
-//   caves under the badlands, blobs of radius 16-32 in 0.45 of the 288-block cells, block y 0 and up; webbed caves elsewhere, radius 12-24
+//   caves under the badlands, blobs of radius 16-32 in 0.45 of the 288-block cells, block y -16 and up (DesertCaveFeature fades them out
+//   below y 8); webbed caves elsewhere, radius 12-24
 //   in a quarter of the 320-block cells.
 public final class ModBiomes {
 
@@ -37,14 +40,12 @@ public final class ModBiomes {
             COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES);
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA,
             Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
-    public static final Set<RegistryKey<Biome>> CREEK_HOSTS = Set.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW, BiomeKeys.FOREST, BiomeKeys.FLOWER_FOREST,
-            BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST, BiomeKeys.DARK_FOREST, BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA,
-            BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SAVANNA, DENSE_FOREST, DENSE_TAIGA);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
     private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
     private static final float OASIS_CHANCE = 0.4F;
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
+    private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
     private static final int CREEK_MARGIN = 2; // the biome reaches this far past the water, so the cell holding a creek's edge is a creek cell
     private static volatile long seed;
 
@@ -89,20 +90,23 @@ public final class ModBiomes {
         }
         int blockX = (x << 2) + 2, blockZ = (z << 2) + 2; // the cell's middle
         RegistryEntry<Biome> surface = biome;
-        Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), blockX, blockZ);
+        Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), blockX, blockZ);
         RegistryEntry<Biome> landform = mountain != null && mountain.covers(blockX, blockZ) ? ours.get(LANDFORMS.get(mountain.kind())) : null;
         if (landform != null) {
             surface = landform;
         } else if (biome.matchesKey(BiomeKeys.FOREST) || biome.matchesKey(BiomeKeys.TAIGA)) {
             boolean forest = biome.matchesKey(BiomeKeys.FOREST);
             RegistryEntry<Biome> dense = ours.get(forest ? DENSE_FOREST : DENSE_TAIGA);
-            surface = dense != null && inBlob(seed ^ (forest ? FOREST_SALT : TAIGA_SALT), x << 2, z << 2, 448, 0.35F, 60, 130) ? dense : biome;
+            surface = dense != null && (forest ? inBlob(seed ^ FOREST_SALT, x << 2, z << 2, 448, 0.35F, 60, 130) : inBlob(seed ^ TAIGA_SALT, x << 2, z << 2, 576, 0.45F, 90, 170)) ? dense : biome;
         }
         boolean desert = surface.matchesKey(BiomeKeys.DESERT), badlands = in(surface, BADLANDS);
         Blob oasisBlob = desert && ours.get(OASIS) != null ? oasis(blockX, blockZ) : null; // the cell's middle, as OasisFeature measures
         boolean oasis = oasisBlob != null && oasisBlob.ratio(blockX, blockZ) <= 1;
-        boolean creek = in(surface, CREEK_HOSTS) && ours.get(CREEK) != null && Creeks.distance(seed, blockX, blockZ) < 2 + CREEK_MARGIN;
-        boolean dry = (desert || badlands) && y >= 0 && ours.get(desert ? DESERT_CAVES : RED_DESERT_CAVES) != null
+        Creeks.Land land = landform == null && ours.get(CREEK) != null && !surface.isIn(BiomeTags.IS_OCEAN) && !surface.isIn(BiomeTags.IS_RIVER)
+                ? new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion()) : null;
+        Creeks.Hit hit = land == null ? Creeks.Hit.NONE : Creeks.find(land, blockX, blockZ);
+        boolean creek = hit.halfWidth() >= 0.5 && hit.distance() < hit.halfWidth() + CREEK_MARGIN;
+        boolean dry = (desert || badlands) && y >= DRY_BOTTOM >> 2 && ours.get(desert ? DESERT_CAVES : RED_DESERT_CAVES) != null
                 && inBlob(seed ^ DESERT_CAVES_SALT ^ (desert ? 0 : 1), x << 2, z << 2, 288, 0.45F, 16, 32);
         boolean webbed = !dry && ours.get(WEBBED_CAVES) != null && inBlob(seed ^ CAVES_SALT, x << 2, z << 2, 320, 0.25F, 12, 24);
         if (!(oasis || creek || dry || webbed)) {
@@ -114,9 +118,7 @@ public final class ModBiomes {
                 return ours.get(OASIS);
             }
             if (creek) {
-                double ground = Math.max(Creeks.ground(noise.depth(), blockX, blockZ), mountain == null ? 0 : mountain.height(blockX, blockZ));
-                double width = Creeks.halfWidth(seed, blockX, blockZ, ground);
-                return width >= 0.5 && Creeks.distance(seed, blockX, blockZ) < width + CREEK_MARGIN ? ours.get(CREEK) : surface;
+                return ours.get(CREEK);
             }
             return surface;
         }
