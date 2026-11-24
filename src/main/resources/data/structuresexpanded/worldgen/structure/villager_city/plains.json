@@ -1,0 +1,25 @@
+{
+  "type": "structuresexpanded:dry_jigsaw",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow"
+  ],
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "start_pool": "minecraft:village/plains/town_centers",
+  "size": 9,
+  "max_distance_from_center": 112,
+  "pool_aliases": [
+    {
+      "type": "minecraft:direct",
+      "alias": "minecraft:village/plains/houses",
+      "target": "structuresexpanded:villager_city/plains/houses"
+    },
+    {
+      "type": "minecraft:direct",
+      "alias": "minecraft:village/plains/zombie/houses",
+      "target": "structuresexpanded:villager_city/plains/zombie/houses"
+    }
+  ]
+}

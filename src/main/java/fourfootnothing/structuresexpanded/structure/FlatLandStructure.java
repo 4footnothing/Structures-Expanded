@@ -274,7 +274,7 @@ public final class FlatLandStructure extends Structure {
     }
 
     // Water (or lava) on top of this column.
-    private static boolean wet(Structure.Context context, int x, int z) {
+    static boolean wet(Structure.Context context, int x, int z) {
         ChunkGenerator generator = context.chunkGenerator();
         return generator.getHeightInGround(x, z, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig())
                 != generator.getHeightInGround(x, z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig());

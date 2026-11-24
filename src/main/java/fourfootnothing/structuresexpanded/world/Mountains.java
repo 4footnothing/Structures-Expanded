@@ -15,7 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 // The landforms of the montane jungle, alpine taiga, stone flats and coloured badlands biomes: at most one per 1536-block grid cell
 // (nine in ten cells try), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
 // rolling top at y 240-265. Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so.
-// Temperate or dry cold (windswept hills' climate): stone flats, a high flat upland at y 150-174, placed so its rim meets vanilla's
+// Temperate or dry cold (windswept hills' climate): stone flats, an upland as flat as plains at y 100-124 (land over it inside the rim is
+// shaved down to it, MountainDensity), placed so its rim meets vanilla's
 // windswept hills where the cell has them (always made then, else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds
 // up to y 125-160 over a rolling valley floor at y 70.
 // MountainDensity shapes the terrain to height(), ModBiomes lays the biome over the same footprint.
@@ -24,6 +25,7 @@ public final class Mountains {
     public static final int FLOOR = 56;    // a mountain leaves the terrain under this alone (caves stay)
     public static final int MAX_TOP = 305; // room for trees under the build limit
     public static final int BIOME_HEIGHT = 90; // a mountain's biome covers the columns it reaches this high in
+    public static final int FLATS_LOWEST = 97; // under the lowest stone flats top: nothing to shave
     private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44;
     private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
     private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
@@ -67,6 +69,11 @@ public final class Mountains {
             return kind == Kind.COLOURED_BADLANDS ? outline(blockX, blockZ) < 1 : height(blockX, blockZ) >= BIOME_HEIGHT;
         }
 
+        // How much land standing over the stone flats' top is shaved down to it: all of it in the middle half, none from 3/4 out.
+        public double shave(int blockX, int blockZ) {
+            return kind == Kind.STONE_FLATS ? smooth((0.75 - outline(blockX, blockZ)) / 0.25) : 0;
+        }
+
         // Distance from the middle over the radius, with a wandering rim: under 1 inside. The stone flats and badlands wander further and
         // slower, so they don't read as circles.
         private double outline(int blockX, int blockZ) {
@@ -81,9 +88,9 @@ public final class Mountains {
                 return 0;
             }
             if (kind == Kind.STONE_FLATS) {
-                // the outer 55% climbs to a wide flat top that only swells and dips a few blocks (broad mounds at most 10% higher)
-                double edge = smooth((1 - d) / 0.55), mound = smooth((noise(blockX, blockZ, 220, 1) + 0.3) / 0.8);
-                return FOOT + (top - FOOT) * edge * (0.9 + 0.1 * mound) + (1.5 * noise(blockX, blockZ, 60, 2) + 0.5 * noise(blockX, blockZ, 20, 3)) * edge;
+                // the outer 55% climbs to a top as flat as plains (a block or two of rise and fall)
+                double edge = smooth((1 - d) / 0.55);
+                return FOOT + (top - FOOT) * edge + (1.5 * noise(blockX, blockZ, 90, 2) + 0.5 * noise(blockX, blockZ, 25, 3)) * edge;
             }
             if (kind == Kind.COLOURED_BADLANDS) {
                 // smooth mounds like vanilla's badlands hills where the field noise passes a threshold that rises towards the rim, each
@@ -186,7 +193,7 @@ public final class Mountains {
                         z = tryZ;
                     }
                 }
-                yield best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, size, 150 + top * 2, shift) : null;
+                yield best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, size, 100 + top * 2, shift) : null;
             }
             case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift) : null;
         };

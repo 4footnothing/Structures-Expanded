@@ -1,9 +1,11 @@
 package fourfootnothing.structuresexpanded.world;
 
 import net.minecraft.util.dynamic.CodecHolder;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 
-// A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves).
+// A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
+// and land over the stone flats' top is shaved off.
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
                               DensityFunction erosion) implements DensityFunction {
@@ -23,12 +25,26 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
 
     private double shape(double density, NoisePos pos) {
         int y = pos.blockY();
-        if (density > 0 || y < Mountains.FLOOR || y > Mountains.MAX_TOP) {
+        if (y < Mountains.FLOOR || y > Mountains.MAX_TOP) {
             return density;
+        }
+        if (density > 0) {
+            return y < Mountains.FLATS_LOWEST ? density : shaved(density, pos, y);
         }
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
         double height = mountain == null ? 0 : mountain.height(pos.blockX(), pos.blockZ());
         return height > y && !mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? Math.min(1, (height - y) / 8) : density;
+    }
+
+    // Solid ground over the stone flats' top, inside their rim, turns to air (part way where the shaving fades out).
+    private double shaved(double density, NoisePos pos, int y) {
+        Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
+        double shave = mountain == null ? 0 : mountain.shave(pos.blockX(), pos.blockZ());
+        if (shave <= 0) {
+            return density;
+        }
+        double height = mountain.height(pos.blockX(), pos.blockZ());
+        return y > height ? MathHelper.lerp(shave, density, Math.min(density, (height - y) / 8)) : density;
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {

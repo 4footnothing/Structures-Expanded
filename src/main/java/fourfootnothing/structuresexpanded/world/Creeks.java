@@ -19,7 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Creeks {
 
     public static final int WATER_TOP = 62; // sea level's water
-    private static final int CELL = 192, STEP = 6, STEPS = 40, BRANCH_STEPS = 18, REACH = 20, CACHE_SIZE = 4096, SOURCE_TRIES = 3;
+    public static final int REACH = 40; // the furthest find() looks (CreekFeature's valleys reach this far)
+    private static final int CELL = 192, STEP = 6, STEPS = 40, BRANCH_STEPS = 17, CACHE_SIZE = 4096, SOURCE_TRIES = 3;
     private static final double SOURCE_LOW = 64, SOURCE_HIGH = 69.5, WATER = 61.5, DEEP = 58, HIGHEST = 71;
     private static final float CHANCE = 0.75F;
     private static final long SALT = 0xC2EE6L;
@@ -79,7 +80,7 @@ public final class Creeks {
         final Hit[] hits = new Hit[16];
     }
 
-    // The nearest creek within 20 blocks (Hit.NONE if none). The biome source asks each column at every height: the last 16 columns a
+    // The nearest creek within REACH blocks (Hit.NONE if none). The biome source asks each column at every height: the last 16 columns a
     // thread asked about are kept.
     public static Hit find(Land land, int x, int z) {
         Cache cache = CACHE.get();
@@ -90,7 +91,7 @@ public final class Creeks {
         }
         double best = REACH * REACH, along = 0;
         int cellX = Math.floorDiv(x, CELL), cellZ = Math.floorDiv(z, CELL);
-        for (int dx = -2; dx <= 2; dx++) { // a creek reaches at most 348 blocks past its cell
+        for (int dx = -2; dx <= 2; dx++) { // a creek reaches at most 348 blocks past its cell, 384 with REACH
             for (int dz = -2; dz <= 2; dz++) {
                 for (Line line : network(land, cellX + dx, cellZ + dz)) {
                     if (x < line.minX() || x > line.maxX() || z < line.minZ() || z > line.maxZ()) {

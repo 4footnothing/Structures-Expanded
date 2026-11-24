@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "structuresexpanded:villager_city/plains",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:villager_city/desert",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:villager_city/savanna",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:villager_city/snowy",
+      "weight": 1
+    },
+    {
+      "structure": "structuresexpanded:villager_city/taiga",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 518374021,
+    "spacing": 64,
+    "separation": 24,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
+  }
+}

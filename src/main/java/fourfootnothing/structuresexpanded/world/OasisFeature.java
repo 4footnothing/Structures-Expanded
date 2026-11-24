@@ -48,7 +48,8 @@ public class OasisFeature extends Feature<DefaultFeatureConfig> {
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunk = new ChunkPos(context.getOrigin());
-        ModBiomes.Blob oasis = ModBiomes.oasis(chunk.getCenterX(), chunk.getCenterZ()); // an oasis keeps 23 blocks off its cell's edges, chunks never cross one
+        ModBiomes.Blob oasis = ModBiomes.oasis(chunk.getCenterX(), chunk.getCenterZ(), // an oasis keeps 23 blocks off its cell's edges, chunks never cross one
+                world.toServerWorld().getChunkManager().getNoiseConfig().getMultiNoiseSampler());
         Random random = context.getRandom();
         BlockPos.Mutable pos = new BlockPos.Mutable();
         int level = oasis == null ? 0 : level(context.getGenerator(), world, oasis);

@@ -10,12 +10,14 @@ import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 // Our biomes (data/.../worldgen/biome). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so they
@@ -24,6 +26,8 @@ import java.util.stream.Stream;
 // - dense forest / dense taiga (forest's / taiga's JSON with 48 / 40 tree tries a chunk): round blobs with a wavy rim on a seeded grid,
 //   at most one per cell, only where vanilla has forest / taiga: forest radius 60-130 in a third of the 448-block cells, taiga radius
 //   90-170 in 45% of the 576-block cells.
+// - arid grassland (savanna's JSON without trees, AridGrassFeature's grass): blobs the same way where vanilla has savanna, radius 45-90
+//   in 30% of the 448-block cells.
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
 //   landforms, at the surface.
@@ -35,19 +39,21 @@ public final class ModBiomes {
 
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stone_flats"),
-            COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves");
+            COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
+            ARID_GRASSLAND = key("arid_grassland");
     private static final List<RegistryKey<Biome>> OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES);
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, ARID_GRASSLAND);
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA,
             Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
-    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L;
+    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, ARID_SALT = 0xA21D6L;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
     private static final float OASIS_CHANCE = 0.4F;
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
     private static final int CREEK_MARGIN = 2; // the biome reaches this far past the water, so the cell holding a creek's edge is a creek cell
     private static volatile long seed;
+    private static final Map<Long, Boolean> OASES = new ConcurrentHashMap<>(); // whether each oasis lies wholly on inland desert
 
     // One biome source's entries of our biomes (missing: not in its registry).
     public record Entries(Map<RegistryKey<Biome>, RegistryEntry<Biome>> biomes) {
@@ -98,9 +104,11 @@ public final class ModBiomes {
             boolean forest = biome.matchesKey(BiomeKeys.FOREST);
             RegistryEntry<Biome> dense = ours.get(forest ? DENSE_FOREST : DENSE_TAIGA);
             surface = dense != null && (forest ? inBlob(seed ^ FOREST_SALT, x << 2, z << 2, 448, 0.35F, 60, 130) : inBlob(seed ^ TAIGA_SALT, x << 2, z << 2, 576, 0.45F, 90, 170)) ? dense : biome;
+        } else if (biome.matchesKey(BiomeKeys.SAVANNA) && ours.get(ARID_GRASSLAND) != null && inBlob(seed ^ ARID_SALT, x << 2, z << 2, 448, 0.3F, 45, 90)) {
+            surface = ours.get(ARID_GRASSLAND);
         }
         boolean desert = surface.matchesKey(BiomeKeys.DESERT), badlands = in(surface, BADLANDS);
-        Blob oasisBlob = desert && ours.get(OASIS) != null ? oasis(blockX, blockZ) : null; // the cell's middle, as OasisFeature measures
+        Blob oasisBlob = desert && ours.get(OASIS) != null ? oasis(blockX, blockZ, noise) : null; // the cell's middle, as OasisFeature measures
         boolean oasis = oasisBlob != null && oasisBlob.ratio(blockX, blockZ) <= 1;
         Creeks.Land land = landform == null && ours.get(CREEK) != null && !surface.isIn(BiomeTags.IS_OCEAN) && !surface.isIn(BiomeTags.IS_RIVER)
                 ? new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion()) : null;
@@ -132,10 +140,33 @@ public final class ModBiomes {
         return biome.getKey().map(keys::contains).orElse(false);
     }
 
-    // The oasis of this block column's grid cell, or null.
+    // The oasis of this block column's grid cell, or null: none there, or not all inland desert (its middle and 12 points just past its rim
+    // hot, inland and over sea level by vanilla's climate and height estimate), so it never runs onto the sea or out of the desert.
     @Nullable
-    public static Blob oasis(int x, int z) {
-        return blob(seed ^ OASIS_SALT, x, z, OASIS_CELL, OASIS_CHANCE, OASIS_MIN, OASIS_MAX);
+    public static Blob oasis(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
+        Blob blob = blob(seed ^ OASIS_SALT, x, z, OASIS_CELL, OASIS_CHANCE, OASIS_MIN, OASIS_MAX);
+        if (blob == null) {
+            return null;
+        }
+        long key = blob.hash();
+        Boolean dry = OASES.get(key);
+        if (dry == null) {
+            if (OASES.size() > 4096) {
+                OASES.clear();
+            }
+            dry = inland(blob.x(), blob.z(), noise);
+            for (int i = 0; i < 12 && dry; i++) {
+                double angle = i * Math.PI / 6, reach = blob.radius() * 1.4;
+                dry = inland(blob.x() + (int) (Math.cos(angle) * reach), blob.z() + (int) (Math.sin(angle) * reach), noise);
+            }
+            OASES.put(key, dry);
+        }
+        return dry ? blob : null;
+    }
+
+    private static boolean inland(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
+        DensityFunction.NoisePos pos = new DensityFunction.UnblendedNoisePos(x, 64, z);
+        return noise.temperature().sample(pos) > 0.55 && noise.continentalness().sample(pos) >= -0.11 && 64 + 128 * noise.depth().sample(pos) >= 64;
     }
 
     // The world's seed, for features that lay out the same shapes as the biomes (CreekFeature).
