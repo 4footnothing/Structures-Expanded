@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "structuresexpanded:item/tnt_miner_zombie_spawn_egg"
+  }
+}
