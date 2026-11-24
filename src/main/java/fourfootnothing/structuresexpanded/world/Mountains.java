@@ -8,12 +8,16 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 // The landforms of the montane jungle, alpine taiga, stone flats and coloured badlands biomes: at most one per 1536-block grid cell
 // (nine in ten cells try), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
 // rolling top at y 240-265. Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so.
-// Temperate or dry cold (windswept hills' climate), 30% of those cells: stone flats, a high upland of broad flat-topped mounds at y 150-174.
-// Desert-hot, 60%: coloured badlands, terraced mesas up to y 125-160 over a valley floor at y 70.
+// Temperate or dry cold (windswept hills' climate): stone flats, a high flat upland at y 150-174, placed so its rim meets vanilla's
+// windswept hills where the cell has them (always made then, else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds
+// up to y 125-160 over a rolling valley floor at y 70.
 // MountainDensity shapes the terrain to height(), ModBiomes lays the biome over the same footprint.
 public final class Mountains {
 
@@ -22,7 +26,9 @@ public final class Mountains {
     public static final int BIOME_HEIGHT = 90; // a mountain's biome covers the columns it reaches this high in
     private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44;
     private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
-    private static final int TERRACE = 8; // the badlands mesas' steps
+    private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
+    private static final int FLATS_TRIES = 16, CACHE_SIZE = 4096;
+    private static final Map<Long, Optional<Mountain>> CELLS = new ConcurrentHashMap<>(); // created once a cell: the flats' search is slow
     private static final long SALT = 0x4D4F554E54L;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
@@ -75,19 +81,18 @@ public final class Mountains {
                 return 0;
             }
             if (kind == Kind.STONE_FLATS) {
-                // the outer 40% climbs; broad mounds (full height) joined by saddles at 60% of it, their tops flattened by the easing
-                double edge = smooth((1 - d) / 0.4), mound = smooth((noise(blockX, blockZ, 170, 1) + 0.2) / 0.6);
-                return FOOT + (top - FOOT) * edge * (0.6 + 0.4 * mound) + (2.5 * noise(blockX, blockZ, 40, 2) + 1.2 * noise(blockX, blockZ, 14, 3)) * edge;
+                // the outer 55% climbs to a wide flat top that only swells and dips a few blocks (broad mounds at most 10% higher)
+                double edge = smooth((1 - d) / 0.55), mound = smooth((noise(blockX, blockZ, 220, 1) + 0.3) / 0.8);
+                return FOOT + (top - FOOT) * edge * (0.9 + 0.1 * mound) + (1.5 * noise(blockX, blockZ, 60, 2) + 0.5 * noise(blockX, blockZ, 20, 3)) * edge;
             }
             if (kind == Kind.COLOURED_BADLANDS) {
-                // mesas where the field noise passes a threshold that rises towards the rim, steep sides cut into 8-block terraces,
-                // each mesa's height from slow noise; between them a valley floor at y 70 that sinks away over the outer 15%
-                double edge = smooth((1 - d) / 0.3), floor = 50 + 20 * smooth((1 - d) / 0.15) + 3 * noise(blockX, blockZ, 60, 4);
-                double field = noise(blockX, blockZ, 110, 1) + 0.45 * noise(blockX, blockZ, 45, 2);
-                double rise = smooth((field - 0.05 - 0.5 * (1 - edge)) / 0.22);
-                double mesa = MathHelper.lerp(0.5 + 0.5 * noise(blockX, blockZ, 300, 3), top - 35, top) - 70;
-                double steps = rise * mesa / TERRACE, part = steps - Math.floor(steps);
-                return floor + TERRACE * (Math.floor(steps) + MathHelper.clamp((part - 0.6) / 0.4, 0, 1)) + 1.2 * noise(blockX, blockZ, 9, 5) * rise;
+                // smooth mounds like vanilla's badlands hills where the field noise passes a threshold that rises towards the rim, each
+                // mound's height from slow noise; between them a rolling valley floor at about y 70 that sinks away over the outer 15%
+                double edge = smooth((1 - d) / 0.35), floor = 50 + 20 * smooth((1 - d) / 0.15) + 4 * noise(blockX, blockZ, 80, 4) + 1.5 * noise(blockX, blockZ, 25, 6);
+                double field = noise(blockX, blockZ, 140, 1) + 0.35 * noise(blockX, blockZ, 55, 2) + 0.1 * noise(blockX, blockZ, 22, 5);
+                double rise = smooth((field + 0.3 - 0.8 * (1 - edge)) / 0.9); // sides about 80 blocks wide
+                double mound = MathHelper.lerp(0.5 + 0.5 * noise(blockX, blockZ, 300, 3), top - 35, top) - 70;
+                return floor + rise * mound + 2 * noise(blockX, blockZ, 30, 7) * rise;
             }
             if (kind == Kind.MONTANE_JUNGLE) {
                 // the climb takes the outer 75%, running ahead and falling behind (spurs and valleys); the inner 25% is the rolling top
@@ -123,7 +128,8 @@ public final class Mountains {
     }
 
     // The landform of this block column's grid cell, or null. The climate functions are the world's (any wrapping of them gives the same answer).
-    public static Mountain at(long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents, int blockX, int blockZ) {
+    public static Mountain at(long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents, DensityFunction erosion,
+                              int blockX, int blockZ) {
         int cellX = Math.floorDiv(blockX, CELL), cellZ = Math.floorDiv(blockZ, CELL);
         long hash = seed ^ SALT ^ cellX * 341873128712L ^ cellZ * 132897987541L; // then splitmix64's finish
         hash = (hash ^ hash >>> 30) * 0xBF58476D1CE4E5B9L;
@@ -138,23 +144,26 @@ public final class Mountains {
             last.climate = temperature;
             last.seed = seed;
             last.cell = cell;
-            last.mountain = create(hash, cellX, cellZ, temperature, humidity, continents);
+            long key = seed * 31 + cell;
+            Optional<Mountain> mountain = CELLS.get(key);
+            if (mountain == null) {
+                if (CELLS.size() > CACHE_SIZE) {
+                    CELLS.clear(); // shortcut: dropped wholesale, the cells in use get made again
+                }
+                mountain = Optional.ofNullable(create(hash, cellX, cellZ, temperature, humidity, continents, erosion));
+                CELLS.put(key, mountain);
+            }
+            last.mountain = mountain.orElse(null);
             Arrays.fill(last.columns, ChunkPos.MARKER);
         }
         return last.mountain;
     }
 
-    private static Mountain create(long hash, int cellX, int cellZ, DensityFunction temperature, DensityFunction humidity, DensityFunction continents) {
+    private static Mountain create(long hash, int cellX, int cellZ, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
+                                   DensityFunction erosion) {
         Random random = Random.create(hash);
         int room = CELL - 2 * MARGIN, x = cellX * CELL + MARGIN + random.nextInt(room), z = cellZ * CELL + MARGIN + random.nextInt(room);
-        DensityFunction.NoisePos middle = new DensityFunction.UnblendedNoisePos(x, 0, z);
-        double warmth = temperature.sample(middle); // vanilla's bands: over 0.55 desert, 0.2-0.55 jungle, under -0.15 taiga and snow
-        if (continents.sample(middle) < -0.11) {
-            return null;
-        }
-        boolean humid = humidity.sample(middle) >= -0.1;
-        Kind kind = warmth > 0.55 ? Kind.COLOURED_BADLANDS : warmth >= 0.2 ? (humid ? Kind.MONTANE_JUNGLE : null)
-                : humid && warmth < -0.15 ? Kind.ALPINE_TAIGA : Kind.STONE_FLATS;
+        Kind kind = kind(x, z, temperature, humidity, continents);
         if (kind == null) {
             return null;
         }
@@ -163,8 +172,46 @@ public final class Mountains {
         return switch (kind) {
             case MONTANE_JUNGLE -> new Mountain(kind, x, z, 400 + radius, 240 + top * 2, shift);
             case ALPINE_TAIGA -> new Mountain(kind, x, z, 340 + radius * 4 / 3, 295 + top, shift);
-            case STONE_FLATS -> random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, 300 + radius * 4 / 3, 150 + top * 2, shift) : null;
+            case STONE_FLATS -> {
+                // of a few spots of the cell with the flats' climate, the one whose rim comes closest to vanilla's windswept hills (gravelly
+                // hills too); a cell where the rim meets them always has flats, the others 30% of the time
+                int size = 300 + radius * 4 / 3;
+                double best = windswept(x, z, size, erosion);
+                for (int i = 0; i < FLATS_TRIES; i++) {
+                    int tryX = cellX * CELL + MARGIN + random.nextInt(room), tryZ = cellZ * CELL + MARGIN + random.nextInt(room);
+                    double off = windswept(tryX, tryZ, size, erosion);
+                    if (off < best && kind(tryX, tryZ, temperature, humidity, continents) == Kind.STONE_FLATS) {
+                        best = off;
+                        x = tryX;
+                        z = tryZ;
+                    }
+                }
+                yield best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, size, 150 + top * 2, shift) : null;
+            }
             case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift) : null;
         };
+    }
+
+    // How far from windswept hills' erosion the land just past a rim of this size gets at its nearest (of 12 points round it).
+    private static double windswept(int x, int z, int radius, DensityFunction erosion) {
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < 12; i++) {
+            double angle = i * Math.PI / 6;
+            int px = x + (int) (Math.cos(angle) * radius * 1.1), pz = z + (int) (Math.sin(angle) * radius * 1.1);
+            best = Math.min(best, Math.abs(erosion.sample(new DensityFunction.UnblendedNoisePos(px, 0, pz)) - WINDSWEPT_EROSION));
+        }
+        return best;
+    }
+
+    // The landform a cell centred here would have by its climate (null: none, or not inland).
+    private static Kind kind(int x, int z, DensityFunction temperature, DensityFunction humidity, DensityFunction continents) {
+        DensityFunction.NoisePos middle = new DensityFunction.UnblendedNoisePos(x, 0, z);
+        if (continents.sample(middle) < -0.11) {
+            return null;
+        }
+        double warmth = temperature.sample(middle); // vanilla's bands: over 0.55 desert, 0.2-0.55 jungle, under -0.15 taiga and snow
+        boolean humid = humidity.sample(middle) >= -0.1;
+        return warmth > 0.55 ? Kind.COLOURED_BADLANDS : warmth >= 0.2 ? (humid ? Kind.MONTANE_JUNGLE : null)
+                : humid && warmth < -0.15 ? Kind.ALPINE_TAIGA : Kind.STONE_FLATS;
     }
 }
