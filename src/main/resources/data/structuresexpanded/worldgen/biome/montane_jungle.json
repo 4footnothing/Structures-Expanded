@@ -145,9 +145,9 @@
       },
       {
         "type": "minecraft:parrot",
-        "maxCount": 2,
+        "maxCount": 3,
         "minCount": 1,
-        "weight": 40
+        "weight": 100
       },
       {
         "type": "minecraft:panda",
@@ -210,7 +210,7 @@
         "type": "minecraft:ocelot",
         "maxCount": 3,
         "minCount": 1,
-        "weight": 2
+        "weight": 8
       }
     ],
     "underground_water_creature": [

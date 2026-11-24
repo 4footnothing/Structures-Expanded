@@ -1,0 +1,171 @@
+package fourfootnothing.structuresexpanded.world;
+
+import fourfootnothing.structuresexpanded.block.ModBlocks;
+import fourfootnothing.structuresexpanded.settings.StructureSettings;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.TallSeagrassBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.noise.SimplexNoiseSampler;
+import net.minecraft.util.math.random.CheckedRandom;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.ChunkRegion;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.world.gen.feature.DefaultFeatureConfig;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.minecraft.world.gen.noise.NoiseConfig;
+
+import java.util.List;
+
+// The creeks (Creeks, biome creek): in raw generation, once a chunk near a creek cell, every column of the chunk on a creek is cut:
+// water 1-2 deep up to sea level (y 62) on a bed of mud, clay, gravel, sand and dirt, then banks climbing 1 block a block back up to
+// the ground, so higher ground gets a little valley; mud on the low banks in patches. Then, as rivers have them: sea grass, lily pads,
+// sugar cane on the banks at the water's level, sword grass (short grass without Custom Plants) along the water. Only where the ground
+// stands over the water and the column's biome is a creek or one it runs through; never in or by a structure. The _WG heightmaps are
+// brought up to date, the later features place by them.
+public class CreekFeature extends Feature<DefaultFeatureConfig> {
+
+    private static final int REACH = 14, STRUCTURE_GAP = 3, NONE = Integer.MIN_VALUE; // the furthest a bank reaches past the water
+    private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(0xBEDL));
+    private static final Block[] BED = {Blocks.MUD, Blocks.CLAY, Blocks.GRAVEL, Blocks.SAND, Blocks.DIRT};
+
+    public CreekFeature() {
+        super(DefaultFeatureConfig.CODEC);
+    }
+
+    @Override
+    public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
+        StructureWorldAccess world = context.getWorld();
+        ChunkPos chunk = new ChunkPos(context.getOrigin());
+        long seed = ModBiomes.seed();
+        NoiseConfig noise = world.toServerWorld().getChunkManager().getNoiseConfig();
+        DensityFunction depth = noise.getMultiNoiseSampler().depth();
+        MountainDensity mountains = noise.getNoiseRouter().finalDensity() instanceof MountainDensity density ? density : null;
+        List<BlockBox> structures = world instanceof ChunkRegion region ? StructureClearance.pieceBoxes(region, chunk) : List.of();
+        Chunk own = world.getChunk(chunk.x, chunk.z);
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        int[] bed = new int[256], bank = new int[256]; // per column: the water's bed, or the cut bank's top (NONE: untouched)
+        boolean changed = false;
+        for (int i = 0; i < 256; i++) {
+            int x = chunk.getStartX() + (i >> 4), z = chunk.getStartZ() + (i & 15);
+            bed[i] = bank[i] = NONE;
+            double distance = Creeks.distance(seed, x, z);
+            int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
+            if (distance > 2 + REACH || top <= Creeks.WATER_TOP || nearStructure(structures, x, z, top)) {
+                continue;
+            }
+            Mountains.Mountain mountain = mountains == null ? null : mountains.at(x, z);
+            double ground = Math.max(Creeks.ground(depth, x, z), mountain == null ? 0 : mountain.height(x, z));
+            double width = Creeks.halfWidth(seed, x, z, ground);
+            if (width < 0.5 || distance >= width + top - Creeks.WATER_TOP || !ModBiomes.in(world.getBiome(pos.set(x, top, z)), ModBiomes.CREEK_HOSTS)
+                    && !world.getBiome(pos).matchesKey(ModBiomes.CREEK)) {
+                continue;
+            }
+            BlockState surface = world.getBlockState(pos.set(x, top, z));
+            changed = true;
+            if (distance < width) { // water: 2 deep in the middle half, 1 at the sides
+                bed[i] = Creeks.WATER_TOP - (distance < width / 2 ? 2 : 1);
+                for (int y = top; y > bed[i]; y--) {
+                    world.setBlockState(pos.setY(y), (y > Creeks.WATER_TOP ? Blocks.AIR : Blocks.WATER).getDefaultState(), 2);
+                }
+                double kind = 0.5 + 0.5 * NOISE.sample(x / 7.0, z / 7.0);
+                world.setBlockState(pos.setY(bed[i]), BED[Math.min(BED.length - 1, (int) (kind * BED.length))].getDefaultState(), 2);
+                for (Direction side : Direction.Type.HORIZONTAL) { // a cave beside or under the water would drain it
+                    for (int y = bed[i] + 1; y <= Creeks.WATER_TOP; y++) {
+                        if (world.isAir(pos.set(x, y, z).move(side))) {
+                            world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
+                        }
+                    }
+                }
+                if (world.isAir(pos.set(x, bed[i] - 1, z))) {
+                    world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
+                }
+            } else { // bank: the ground stepped down towards the water, its own top block kept (mud in patches low down)
+                bank[i] = Creeks.WATER_TOP + (int) (distance - width);
+                for (int y = top; y > bank[i]; y--) {
+                    world.setBlockState(pos.setY(y), Blocks.AIR.getDefaultState(), 2);
+                }
+                boolean mud = bank[i] <= Creeks.WATER_TOP + 1 && NOISE.sample(x / 9.0 + 40.5, z / 9.0) > 0.25;
+                world.setBlockState(pos.setY(bank[i]), mud ? Blocks.MUD.getDefaultState()
+                        : surface.isIn(BlockTags.DIRT) || surface.isIn(BlockTags.SAND) ? surface : Blocks.GRASS_BLOCK.getDefaultState(), 2);
+            }
+            for (Heightmap.Type type : new Heightmap.Type[] {Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG}) {
+                own.getHeightmap(type).trackUpdate(x & 15, top, z & 15, world.getBlockState(pos.set(x, top, z)));
+            }
+        }
+        if (changed) {
+            plant(world, chunk, bed, bank, context.getRandom(), world.toServerWorld().getGameRules().getBoolean(StructureSettings.CUSTOM_PLANTS));
+        }
+        return changed;
+    }
+
+    private static void plant(StructureWorldAccess world, ChunkPos chunk, int[] bed, int[] bank, Random random, boolean customPlants) {
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int i = 0; i < 256; i++) {
+            int x = chunk.getStartX() + (i >> 4), z = chunk.getStartZ() + (i & 15);
+            float roll = random.nextFloat();
+            if (bed[i] != NONE) {
+                boolean deep = bed[i] < Creeks.WATER_TOP - 1;
+                if (roll < 0.05F) {
+                    world.setBlockState(pos.set(x, Creeks.WATER_TOP + 1, z), Blocks.LILY_PAD.getDefaultState(), 2);
+                } else if (deep && roll < 0.12F) {
+                    world.setBlockState(pos.set(x, bed[i] + 1, z), Blocks.TALL_SEAGRASS.getDefaultState().with(TallSeagrassBlock.HALF, DoubleBlockHalf.LOWER), 2);
+                    world.setBlockState(pos.set(x, bed[i] + 2, z), Blocks.TALL_SEAGRASS.getDefaultState().with(TallSeagrassBlock.HALF, DoubleBlockHalf.UPPER), 2);
+                } else if (roll < 0.4F) {
+                    world.setBlockState(pos.set(x, bed[i] + 1, z), Blocks.SEAGRASS.getDefaultState(), 2);
+                }
+                continue;
+            }
+            if (bank[i] == NONE || !besideWater(bed, i, 3) || !world.isAir(pos.set(x, bank[i] + 1, z))) {
+                continue;
+            }
+            BlockState ground = world.getBlockState(pos.set(x, bank[i], z));
+            if (bank[i] == Creeks.WATER_TOP && besideWater(bed, i, 1) && roll < 0.14F && (ground.isIn(BlockTags.DIRT) || ground.isIn(BlockTags.SAND))) {
+                for (int y = 1, height = 1 + random.nextInt(3); y <= height; y++) {
+                    world.setBlockState(pos.set(x, bank[i] + y, z), Blocks.SUGAR_CANE.getDefaultState(), 2);
+                }
+            } else if (ground.isOf(Blocks.GRASS_BLOCK) && roll < 0.45F) {
+                if (roll < 0.06F && world.isAir(pos.set(x, bank[i] + 2, z))) {
+                    TallPlantBlock.placeAt(world, Blocks.TALL_GRASS.getDefaultState(), pos.set(x, bank[i] + 1, z), 2);
+                } else {
+                    world.setBlockState(pos.set(x, bank[i] + 1, z), (customPlants && roll < 0.35F ? ModBlocks.SWORD_GRASS : Blocks.SHORT_GRASS).getDefaultState(), 2);
+                }
+            }
+        }
+    }
+
+    // A water column of this chunk lies within reach (in each direction, the chunk's own columns only).
+    private static boolean besideWater(int[] bed, int i, int reach) {
+        int x = i >> 4, z = i & 15;
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                int nx = x + dx, nz = z + dz;
+                if (Math.abs(dx) + Math.abs(dz) <= reach && nx >= 0 && nx < 16 && nz >= 0 && nz < 16 && bed[nx << 4 | nz] != NONE) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean nearStructure(List<BlockBox> boxes, int x, int z, int top) {
+        for (BlockBox box : boxes) {
+            if (x >= box.getMinX() - STRUCTURE_GAP && x <= box.getMaxX() + STRUCTURE_GAP && z >= box.getMinZ() - STRUCTURE_GAP && z <= box.getMaxZ() + STRUCTURE_GAP
+                    && box.getMaxY() >= Creeks.WATER_TOP - 4 && box.getMinY() <= top + 4) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.underground;
 
+import fourfootnothing.structuresexpanded.LoadedEntities;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.mixin.entity.MobEntityAccessor;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -58,13 +59,15 @@ public class MinerZombies {
     private static final List<Pickaxe> PICKAXES = List.of(new Pickaxe("wooden", Items.WOODEN_PICKAXE, 10), new Pickaxe("stone", Items.STONE_PICKAXE, 20),
             new Pickaxe("iron", Items.IRON_PICKAXE, 50), new Pickaxe("golden", Items.GOLDEN_PICKAXE, 15), new Pickaxe("diamond", Items.DIAMOND_PICKAXE, 5));
     private static final Map<ZombieEntity, BlockPos> LIGHTS = new HashMap<>();
+    private static final LoadedEntities<MinerZombieEntity> MINERS = LoadedEntities.of(MinerZombieEntity.class);
+    private static final LoadedEntities<TntMinerZombieEntity> TNT_MINERS = LoadedEntities.of(TntMinerZombieEntity.class);
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(TYPE, ZombieEntity.createZombieAttributes().add(EntityAttributes.MAX_HEALTH, HEALTH));
         spawnDeepDown(TYPE, WEIGHT);
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            world.getEntitiesByType(TYPE, zombie -> true).forEach(zombie -> light(world, zombie, LIGHT));
-            world.getEntitiesByType(TntMiners.TYPE, zombie -> true).forEach(zombie -> light(world, zombie, RED_LIGHT));
+            MINERS.in(world).forEach(zombie -> light(world, zombie, LIGHT));
+            TNT_MINERS.in(world).forEach(zombie -> light(world, zombie, RED_LIGHT));
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity.getType() == TYPE || entity.getType() == TntMiners.TYPE) {

@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.world;
 
+import net.minecraft.block.Blocks;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
@@ -35,6 +36,11 @@ public class ModFeatures {
     public static final WheatFieldFeature WHEAT_FIELD = new WheatFieldFeature();
     public static final MountainRockFeature MOUNTAIN_ROCK = new MountainRockFeature();
     public static final OasisFeature OASIS = new OasisFeature();
+    public static final StoneFlatsFeature STONE_FLATS = new StoneFlatsFeature();
+    public static final BadlandsBandsFeature BADLANDS_BANDS = new BadlandsBandsFeature();
+    public static final CreekFeature CREEK = new CreekFeature();
+    public static final DesertCaveFeature DESERT_CAVE = new DesertCaveFeature(ModBiomes.DESERT_CAVES, Blocks.SANDSTONE, Blocks.SAND);
+    public static final DesertCaveFeature RED_DESERT_CAVE = new DesertCaveFeature(ModBiomes.RED_DESERT_CAVES, Blocks.RED_SANDSTONE, Blocks.RED_SAND);
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
@@ -46,11 +52,11 @@ public class ModFeatures {
     private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, ModBiomes.DENSE_FOREST, BiomeKeys.DARK_FOREST);
     private static final List<RegistryKey<Biome>> MANGROVES = List.of(BiomeKeys.MANGROVE_SWAMP);
     private static final List<RegistryKey<Biome>> SPRUCE_AND_SNOWY = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA,
-            BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
+            BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
     private static final List<RegistryKey<Biome>> DESERTS = List.of(BiomeKeys.DESERT);
     private static final List<RegistryKey<Biome>> RIVERS = List.of(BiomeKeys.RIVER, BiomeKeys.FROZEN_RIVER);
     private static final List<RegistryKey<Biome>> SNOWY = List.of(BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE); // the ones with grass to grow on
-    private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA);
+    private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA);
     private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA);
 
     public static void register() {
@@ -69,6 +75,11 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "wheat_field"), WHEAT_FIELD);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "oasis"), OASIS); // in the oasis JSON
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "stone_flats"), STONE_FLATS); // these five in their biomes' JSONs
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "badlands_bands"), BADLANDS_BANDS);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "creek"), CREEK);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "desert_cave"), DESERT_CAVE);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "red_desert_cave"), RED_DESERT_CAVE);
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);

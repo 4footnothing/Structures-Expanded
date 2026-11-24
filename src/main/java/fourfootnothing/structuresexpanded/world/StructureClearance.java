@@ -144,6 +144,22 @@ public class StructureClearance {
         return false;
     }
 
+    // The piece boxes of every structure (anyone's) reaching into this chunk; one whose start can't be read counts as the whole chunk.
+    public static List<BlockBox> pieceBoxes(ChunkRegion region, ChunkPos chunk) {
+        List<BlockBox> boxes = new ArrayList<>();
+        for (Map.Entry<Structure, LongSet> entry : region.getChunk(chunk.x, chunk.z).getStructureReferences().entrySet()) {
+            for (long startChunk : entry.getValue()) {
+                StructureStart start = getStart(region, startChunk, entry.getKey());
+                if (start == null) {
+                    boxes.add(new BlockBox(chunk.getStartX(), region.getBottomY(), chunk.getStartZ(), chunk.getEndX(), region.getTopYInclusive(), chunk.getEndZ()));
+                } else {
+                    start.getChildren().forEach(piece -> boxes.add(piece.getBoundingBox()));
+                }
+            }
+        }
+        return boxes;
+    }
+
     // A chunk lists every structure whose bounds reach into it; check those bounds against the tree.
     // trunk: set for a tree, which may then grow in a blended structure's box, away from what is built there.
     private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, BlockPos trunk, int margin) {

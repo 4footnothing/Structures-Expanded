@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.naturesfollowers;
 
+import fourfootnothing.structuresexpanded.LoadedEntities;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.enchant.EnchantLevels;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
@@ -36,7 +37,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.AffineTransformation;
 import org.joml.Vector3f;
 
@@ -60,6 +60,9 @@ public class NaturesFollowers {
     private static final float CROWN_SIZE = 0.5F, CROWN_LIFT = 0.3F, PLAYER_CROWN_LIFT = 0.6F; // a player carries riders lower down
     private static final float APPLE_HUNGER = 0.5F;
 
+    private static final LoadedEntities<ZombieEntity> ZOMBIES = LoadedEntities.of(ZombieEntity.class);
+    private static final LoadedEntities<DisplayEntity.ItemDisplayEntity> DISPLAYS = LoadedEntities.of(DisplayEntity.ItemDisplayEntity.class);
+
     public static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof ZombieEntity zombie && isFollower(zombie) && zombie.addCommandTag(EQUIPPED_TAG)) {
@@ -67,7 +70,10 @@ public class NaturesFollowers {
             }
         });
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            for (ZombieEntity zombie : world.getEntitiesByType(TypeFilter.instanceOf(ZombieEntity.class), NaturesFollowers::isFollower)) {
+            for (ZombieEntity zombie : ZOMBIES.in(world)) {
+                if (!isFollower(zombie)) {
+                    continue;
+                }
                 Fertiliser.tick(zombie); // their Fertiliser boots work like a player's
                 if (zombie.isAlive() && zombie.getPassengerList().isEmpty()) {
                     crown(world, zombie, FollowerSect.of(zombie));
@@ -77,8 +83,7 @@ public class NaturesFollowers {
                 helmet(world, player);
             }
             // a crown left behind (its zombie or player died, was removed or converted) goes too
-            world.getEntitiesByType(TypeFilter.instanceOf(DisplayEntity.ItemDisplayEntity.class), display -> display.getCommandTags().contains(CROWN_TAG)
-                    && !display.hasVehicle()).forEach(Entity::discard);
+            DISPLAYS.in(world).stream().filter(display -> display.getCommandTags().contains(CROWN_TAG) && !display.hasVehicle()).forEach(Entity::discard);
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (!blocked && entity instanceof PlayerEntity && source.getAttacker() instanceof ZombieEntity zombie && FollowerSect.of(zombie) == FollowerSect.GLOW_BERRY) {

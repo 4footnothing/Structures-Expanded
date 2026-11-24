@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biome Map</title>
+<style>
+  :root {
+    --bg: #f4f3ef; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --line: #dddbd3;
+    --map: #e9e7df; --grid: rgba(0,0,0,0.12); --axis: rgba(0,0,0,0.4); --tip: #1d1d1b; --tip-ink: #ffffff; --accent: #1d1d1b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --panel: #1e1e1c; --ink: #ecebe6; --muted: #9a998f; --line: #33322e;
+      --map: #10100f; --grid: rgba(255,255,255,0.14); --axis: rgba(255,255,255,0.45); --tip: #ecebe6; --tip-ink: #151514; --accent: #ecebe6;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; }
+  aside { width: 300px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .layers { display: flex; gap: 0; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .layers button { flex: 1; border-radius: 0; margin-left: -1px; }
+  .layers button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  .layers button:last-child { border-radius: 0 6px 6px 0; }
+  .layers button[aria-pressed="true"] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+  .actions { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .actions label { color: var(--muted); display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  #list { overflow-y: auto; flex: 1; padding: 6px 0 16px; }
+  .head { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 8px 16px 5px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 3px 16px; cursor: pointer; }
+  .row:hover, .row.picked { background: var(--bg); }
+  .row.picked .name { font-weight: 600; }
+  .row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+  main { position: relative; flex: 1; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; background: var(--map); cursor: grab; image-rendering: pixelated; }
+  canvas.dragging { cursor: grabbing; }
+  #tip { position: absolute; pointer-events: none; background: var(--tip); color: var(--tip-ink); padding: 5px 8px; border-radius: 6px; font-size: 12px; white-space: nowrap; display: none; }
+  #coords { position: absolute; left: 12px; bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #help { position: absolute; right: 12px; bottom: 10px; color: var(--muted); font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; }
+  @media (max-width: 700px) {
+    body { flex-direction: column; }
+    aside { width: 100%; height: 45%; border-right: 0; border-bottom: 1px solid var(--line); }
+    #help { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Biome Map</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div class="layers" id="layers" role="group" aria-label="Layer"></div>
+  <div class="actions">
+    <button id="reset">Reset view</button>
+    <button id="clear">Show all</button>
+    <label><input type="checkbox" id="grid" checked> Grid</label>
+  </div>
+  <div id="list"></div>
+</aside>
+<main>
+  <canvas id="map"></canvas>
+  <div id="tip"></div>
+  <div id="coords">x 0, z 0</div>
+  <div id="help">Scroll to zoom · drag to pan · click a biome to pick it out</div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+
+// ---------- data ----------
+const W = DATA.width, STEP = DATA.step, R = DATA.radius;
+const ids = DATA.biomes;                                   // "minecraft:plains", "structuresexpanded:creek"
+const OURS = 'structuresexpanded:';
+const title = id => id.split(':')[1].split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+function decode(b64) {                                     // run-length: biome index, then the run's length as a varint
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), out = new Uint8Array(W * W);
+  for (let i = 0, at = 0; i < bytes.length;) {
+    const id = bytes[i++]; let length = 0, shift = 0, b;
+    do { b = bytes[i++]; length |= (b & 0x7f) << shift; shift += 7; } while (b & 0x80);
+    out.fill(id, at, at + length); at += length;
+  }
+  return out;
+}
+const layers = DATA.layers.map(l => ({ name: l.name, y: l.y, cells: decode(l.data) }));
+for (const l of layers) { l.counts = new Array(ids.length).fill(0); for (const c of l.cells) l.counts[c]++; }
+
+// Colours after the usual seed-map ones; ours picked to stand apart from the vanilla biome they come from.
+const PALETTE = {
+  ocean: '#000070', deep_ocean: '#000030', warm_ocean: '#0000ac', lukewarm_ocean: '#000090', deep_lukewarm_ocean: '#000040',
+  cold_ocean: '#202070', deep_cold_ocean: '#202038', frozen_ocean: '#7070d6', deep_frozen_ocean: '#404090',
+  plains: '#8db360', sunflower_plains: '#b5db88', snowy_plains: '#ffffff', ice_spikes: '#b4dcdc', desert: '#fa9418',
+  swamp: '#07f9b2', mangrove_swamp: '#2ccc8e', forest: '#056621', flower_forest: '#2d8e49', birch_forest: '#307444',
+  old_growth_birch_forest: '#589c6c', dark_forest: '#40511a', pale_garden: '#a7ada3', taiga: '#0b6659', snowy_taiga: '#31554a',
+  old_growth_pine_taiga: '#596651', old_growth_spruce_taiga: '#818e79', savanna: '#bdb25f', savanna_plateau: '#a79d64',
+  windswept_savanna: '#e5da87', windswept_hills: '#606060', windswept_gravelly_hills: '#888888', windswept_forest: '#5b7352',
+  jungle: '#537b09', sparse_jungle: '#628b17', bamboo_jungle: '#768e14', badlands: '#d94515', eroded_badlands: '#ff6d3d',
+  wooded_badlands: '#b09765', meadow: '#60a445', cherry_grove: '#ffb7d5', grove: '#88bb67', snowy_slopes: '#c4c4c4',
+  frozen_peaks: '#a0a0ff', jagged_peaks: '#dcdcc8', stony_peaks: '#7b8f74', river: '#0000ff', frozen_river: '#a0a0ff',
+  beach: '#fade55', snowy_beach: '#faf0c0', stony_shore: '#a2a284', mushroom_fields: '#ff00ff', dripstone_caves: '#8e7256',
+  lush_caves: '#7ba331', deep_dark: '#0b1a27',
+  [OURS + 'dense_forest']: '#023d12', [OURS + 'dense_taiga']: '#05403a', [OURS + 'montane_jungle']: '#2f4a05',
+  [OURS + 'alpine_taiga']: '#6fa094', [OURS + 'stone_flats']: '#a9a99d', [OURS + 'coloured_badlands']: '#b0261a',
+  [OURS + 'oasis']: '#3cc43c', [OURS + 'creek']: '#5ab4ff', [OURS + 'webbed_caves']: '#d8d8e8', [OURS + 'desert_caves']: '#e8cc7e',
+  [OURS + 'red_desert_caves']: '#c25a2c', [OURS + 'lush_tops']: '#9be04a',
+};
+const colourOf = id => PALETTE[id] ?? PALETTE[id.replace('minecraft:', '')] ??
+  `hsl(${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 360} 60% 55%)`;
+const colours = ids.map(colourOf);
+const rgb = colours.map(c => { const t = document.createElement('canvas').getContext('2d'); t.fillStyle = c; t.fillRect(0, 0, 1, 1); return t.getImageData(0, 0, 1, 1).data; });
+
+document.getElementById('meta').textContent =
+  `Seed ${DATA.seed} · ${(R * 2).toLocaleString()} × ${(R * 2).toLocaleString()} blocks · ${STEP} blocks a pixel`;
+
+// ---------- state ----------
+let current = 0, picked = -1;
+const image = document.createElement('canvas'); image.width = image.height = W;
+function paint() {                                          // the layer into an offscreen image, the picked biome bright, the rest faded
+  const ctx = image.getContext('2d'), data = ctx.createImageData(W, W), cells = layers[current].cells, px = data.data;
+  for (let i = 0; i < cells.length; i++) {
+    const c = rgb[cells[i]], o = i * 4, faded = picked >= 0 && cells[i] !== picked;
+    px[o] = faded ? c[0] * 0.25 + 160 : c[0]; px[o + 1] = faded ? c[1] * 0.25 + 160 : c[1]; px[o + 2] = faded ? c[2] * 0.25 + 160 : c[2]; px[o + 3] = 255;
+  }
+  ctx.putImageData(data, 0, 0);
+}
+
+// ---------- sidebar ----------
+const layerBox = document.getElementById('layers');
+layers.forEach((l, i) => {
+  const b = document.createElement('button');
+  b.textContent = l.name; b.title = l.y === 'surface' ? 'The surface biome of each spot' : `Biomes at y ${l.y}`;
+  b.addEventListener('click', () => { current = i; refresh(); });
+  layerBox.append(b);
+});
+const list = document.getElementById('list');
+function sidebar() {
+  [...layerBox.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === current)));
+  list.replaceChildren();
+  const l = layers[current], total = W * W;
+  for (const [head, ours] of [['Structures Expanded', true], ['Vanilla', false]]) {
+    const members = ids.map((id, i) => i).filter(i => l.counts[i] && ids[i].startsWith(OURS) === ours).sort((a, b) => l.counts[b] - l.counts[a]);
+    if (!members.length) continue;
+    list.append(Object.assign(document.createElement('div'), { className: 'head', textContent: head }));
+    for (const i of members) {
+      const row = document.createElement('div'); row.className = 'row' + (i === picked ? ' picked' : '');
+      row.tabIndex = 0; row.setAttribute('role', 'button');
+      const s = document.createElement('span'); s.className = 'swatch'; s.style.background = colours[i];
+      const n = document.createElement('span'); n.className = 'name'; n.textContent = title(ids[i]);
+      const c = document.createElement('span'); c.className = 'count';
+      const share = l.counts[i] * 100 / total; c.textContent = (share >= 0.1 ? share.toFixed(1) : '<0.1') + '%';
+      row.append(s, n, c);
+      const pick = () => { picked = picked === i ? -1 : i; refresh(); };
+      row.addEventListener('click', pick);
+      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      list.append(row);
+    }
+  }
+}
+function refresh() { paint(); sidebar(); draw(); }
+document.getElementById('clear').onclick = () => { picked = -1; refresh(); };
+document.getElementById('grid').onchange = () => draw();
+
+// ---------- map ----------
+const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
+const tip = document.getElementById('tip'), coords = document.getElementById('coords');
+let scale = 0, cx = 0, cz = 0; // screen pixels per block, view centre in blocks
+function fit() { const r = canvas.getBoundingClientRect(); scale = Math.min(r.width, r.height) / (R * 2.05); cx = 0; cz = 0; }
+function resize() {
+  const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!scale && r.width && r.height) fit();
+  draw();
+}
+const toWorld = (px, py) => { const r = canvas.getBoundingClientRect(); return [cx + (px - r.width / 2) / scale, cz + (py - r.height / 2) / scale]; };
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name);
+function draw() {
+  const r = canvas.getBoundingClientRect();
+  if (!scale || !r.width || !r.height) return;
+  ctx.clearRect(0, 0, r.width, r.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(image, r.width / 2 + (-R - cx) * scale, r.height / 2 + (-R - cz) * scale, W * STEP * scale, W * STEP * scale);
+  if (!document.getElementById('grid').checked) return;
+  const step = [100, 250, 500, 1000, 2500, 5000, 10000].find(s => s >= 80 / scale) || 10000;
+  const [x0, z0] = toWorld(0, 0), [x1, z1] = toWorld(r.width, r.height);
+  ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif';
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) {
+    const sx = r.width / 2 + (x - cx) * scale;
+    ctx.strokeStyle = x === 0 ? css('--axis') : css('--grid');
+    ctx.beginPath(); ctx.moveTo(sx + 0.5, 0); ctx.lineTo(sx + 0.5, r.height); ctx.stroke();
+  }
+  for (let z = Math.ceil(z0 / step) * step; z <= z1; z += step) {
+    const sy = r.height / 2 + (z - cz) * scale;
+    ctx.strokeStyle = z === 0 ? css('--axis') : css('--grid');
+    ctx.beginPath(); ctx.moveTo(0, sy + 0.5); ctx.lineTo(r.width, sy + 0.5); ctx.stroke();
+  }
+  ctx.fillStyle = css('--panel'); // labels on a strip so they read over any colour
+  ctx.fillRect(0, 0, r.width, 18); ctx.fillRect(0, 0, 54, r.height);
+  ctx.fillStyle = css('--muted');
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) ctx.fillText(x.toLocaleString(), r.width / 2 + (x - cx) * scale + 4, 13);
+  for (let z = Math.ceil(z0 / step) * step; z <= z1; z += step) ctx.fillText(z.toLocaleString(), 4, r.height / 2 + (z - cz) * scale - 4);
+}
+
+function biomeAt(wx, wz) {
+  const px = Math.floor((wx + R) / STEP), pz = Math.floor((wz + R) / STEP);
+  return px < 0 || pz < 0 || px >= W || pz >= W ? -1 : layers[current].cells[pz * W + px];
+}
+let drag = null;
+canvas.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, cx, cz, moved: false }; canvas.classList.add('dragging'); });
+window.addEventListener('mouseup', e => {
+  if (drag && !drag.moved && e.target === canvas) { // a click on the map picks the biome under it
+    const r = canvas.getBoundingClientRect(), b = biomeAt(...toWorld(e.clientX - r.left, e.clientY - r.top));
+    if (b >= 0) { picked = picked === b ? -1 : b; refresh(); }
+  }
+  drag = null; canvas.classList.remove('dragging');
+});
+window.addEventListener('mousemove', e => {
+  if (!scale) return;
+  const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (drag) {
+    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
+    cx = drag.cx - (e.clientX - drag.x) / scale; cz = drag.cz - (e.clientY - drag.y) / scale;
+    draw();
+  }
+  if (px < 0 || py < 0 || px > r.width || py > r.height) { tip.style.display = 'none'; return; }
+  const [wx, wz] = toWorld(px, py);
+  coords.textContent = `x ${Math.round(wx).toLocaleString()}, z ${Math.round(wz).toLocaleString()}`;
+  const b = drag ? -1 : biomeAt(wx, wz);
+  if (b < 0) { tip.style.display = 'none'; return; }
+  tip.textContent = title(ids[b]) + (ids[b].startsWith(OURS) ? ' (Structures Expanded)' : '');
+  tip.style.display = 'block';
+  tip.style.left = Math.min(px + 14, r.width - tip.offsetWidth - 8) + 'px'; tip.style.top = (py + 14) + 'px';
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (!scale) return;
+  const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  const [wx, wz] = toWorld(px, py);
+  scale = Math.min(4, Math.max(0.002, scale * Math.exp(-e.deltaY * 0.0015)));
+  cx = wx - (px - r.width / 2) / scale; cz = wz - (py - r.height / 2) / scale; // keep the point under the cursor
+  draw();
+}, { passive: false });
+document.getElementById('reset').onclick = () => { fit(); draw(); };
+new ResizeObserver(resize).observe(canvas);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+refresh();
+resize();
+</script>
+</body>
+</html>

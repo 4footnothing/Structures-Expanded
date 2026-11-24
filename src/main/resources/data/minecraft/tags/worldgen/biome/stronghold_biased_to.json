@@ -5,6 +5,12 @@
     "structuresexpanded:webbed_caves",
     "structuresexpanded:montane_jungle",
     "structuresexpanded:alpine_taiga",
-    "structuresexpanded:oasis"
+    "structuresexpanded:oasis",
+    "structuresexpanded:dense_taiga",
+    "structuresexpanded:stone_flats",
+    "structuresexpanded:coloured_badlands",
+    "structuresexpanded:creek",
+    "structuresexpanded:desert_caves",
+    "structuresexpanded:red_desert_caves"
   ]
 }

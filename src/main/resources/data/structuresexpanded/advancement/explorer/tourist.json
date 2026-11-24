@@ -8,7 +8,7 @@
       "text": "Tourist"
     },
     "description": {
-      "text": "Visit the Dense Forest, Montane Jungle, Alpine Taiga and an Oasis"
+      "text": "Visit the Dense Forest, Dense Taiga, Montane Jungle, Alpine Taiga, Stone Flats, Coloured Badlands, a Creek and an Oasis"
     },
     "frame": "goal",
     "show_toast": true,
@@ -26,6 +26,22 @@
             "predicate": {
               "location": {
                 "biomes": "structuresexpanded:dense_forest"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "dense_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:dense_taiga"
               }
             }
           }
@@ -58,6 +74,54 @@
             "predicate": {
               "location": {
                 "biomes": "structuresexpanded:alpine_taiga"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stone_flats": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:stone_flats"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "coloured_badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:coloured_badlands"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "creek": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:creek"
               }
             }
           }

@@ -43,6 +43,7 @@
 		"screen.ForgingScreenHandlerAccessor",
 		"block.FarmlandBlockMixin",
 		"entity.HoldInHandsGoalMixin",
+		"entity.HuskEntityMixin",
 		"entity.LivingEntityMixin",
 		"entity.MeleeAttackGoalMixin",
 		"entity.MerchantEntityInvoker",
@@ -93,6 +94,7 @@
 		"client.AdvancementWidgetMixin",
 		"client.InGameHudMixin",
 		"client.StatusEffectsDisplayMixin",
+		"client.VideoOptionsScreenMixin",
 		"client.render.ArmorFeatureRendererMixin",
 		"client.render.IllagerEntityRenderStateMixin",
 		"client.render.IllagerEntityRendererMixin",
@@ -110,6 +112,7 @@
 		"client.render.LayerGlintAccessor",
 		"client.render.PlayerEntityRenderStateMixin",
 		"client.render.PlayerEntityRendererMixin",
+		"client.render.WorldRendererMixin",
 		"client.WorldEventHandlerMixin"
 	],
 	"injectors": {
