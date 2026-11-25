@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:stone_flats"
+    "structuresexpanded:stone_flats",
+    "structuresexpanded:lava_pools"
   ]
 }

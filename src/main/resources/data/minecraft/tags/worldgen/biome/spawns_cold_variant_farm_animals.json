@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "structuresexpanded:dense_taiga",
-    "structuresexpanded:stone_flats"
+    "structuresexpanded:stone_flats",
+    "structuresexpanded:lava_pools",
+    "structuresexpanded:snowy_alpine_taiga"
   ]
 }

@@ -36,6 +36,7 @@ public class ModFeatures {
     public static final WheatFieldFeature WHEAT_FIELD = new WheatFieldFeature();
     public static final MountainRockFeature MOUNTAIN_ROCK = new MountainRockFeature();
     public static final OasisFeature OASIS = new OasisFeature();
+    public static final LavaPoolsFeature LAVA_POOLS = new LavaPoolsFeature();
     public static final StoneFlatsFeature STONE_FLATS = new StoneFlatsFeature();
     public static final BadlandsBandsFeature BADLANDS_BANDS = new BadlandsBandsFeature();
     public static final CreekFeature CREEK = new CreekFeature();
@@ -53,11 +54,11 @@ public class ModFeatures {
     private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, ModBiomes.DENSE_FOREST, BiomeKeys.DARK_FOREST);
     private static final List<RegistryKey<Biome>> MANGROVES = List.of(BiomeKeys.MANGROVE_SWAMP);
     private static final List<RegistryKey<Biome>> SPRUCE_AND_SNOWY = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA,
-            BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
+            BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.SNOWY_ALPINE_TAIGA, ModBiomes.DENSE_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
     private static final List<RegistryKey<Biome>> DESERTS = List.of(BiomeKeys.DESERT);
     private static final List<RegistryKey<Biome>> RIVERS = List.of(BiomeKeys.RIVER, BiomeKeys.FROZEN_RIVER);
-    private static final List<RegistryKey<Biome>> SNOWY = List.of(BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE); // the ones with grass to grow on
-    private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA);
+    private static final List<RegistryKey<Biome>> SNOWY = List.of(BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE, ModBiomes.SNOWY_ALPINE_TAIGA); // the ones with grass to grow on
+    private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.SNOWY_ALPINE_TAIGA, ModBiomes.DENSE_TAIGA);
     private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA, ModBiomes.SAVANNA_GRASSLAND);
 
     public static void register() {
@@ -74,8 +75,9 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "cave_patch"), CAVE_PATCH); // mycena groups
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "wheat_field"), WHEAT_FIELD);
-        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga JSONs
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga / snowy alpine taiga JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "oasis"), OASIS); // in the oasis JSON
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lava_pools"), LAVA_POOLS); // in the lava pools JSON
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "stone_flats"), STONE_FLATS); // these five in their biomes' JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "badlands_bands"), BADLANDS_BANDS);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "creek"), CREEK);
