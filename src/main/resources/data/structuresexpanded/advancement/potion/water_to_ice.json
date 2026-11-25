@@ -5,10 +5,10 @@
       "id": "minecraft:ice"
     },
     "title": {
-      "text": "Water To Ice"
+      "text": "Water to Ice"
     },
     "description": {
-      "text": "Turn 1,000 blocks of water into ice with Ice Walker"
+      "text": "Turn 1,000 blocks of Water into Ice with Ice Walker"
     },
     "frame": "task",
     "show_toast": true,

@@ -8,7 +8,7 @@
       "text": "Tourist"
     },
     "description": {
-      "text": "Visit the Dense Forest, Dense Taiga, Montane Jungle, Alpine Taiga, Stone Flats, Coloured Badlands, Arid Grassland, a Creek and an Oasis"
+      "text": "Visit the Dense Forest, Dense Taiga, Montane Jungle, Alpine Taiga, Stone Flats, Coloured Badlands, Savanna Grassland, a Creek and an Oasis"
     },
     "frame": "goal",
     "show_toast": true,
@@ -144,7 +144,7 @@
         ]
       }
     },
-    "arid_grassland": {
+    "savanna_grassland": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -153,7 +153,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": "structuresexpanded:arid_grassland"
+                "biomes": "structuresexpanded:savanna_grassland"
               }
             }
           }

@@ -3,7 +3,7 @@
   "display": {
     "icon": { "id": "minecraft:blue_ice" },
     "title": { "text": "Snow Tower" },
-    "description": { "text": "Now ran by illagers" },
+    "description": { "text": "Now run by illagers" },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

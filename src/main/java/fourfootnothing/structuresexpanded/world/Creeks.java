@@ -34,11 +34,11 @@ public final class Creeks {
     // The land a world's creeks follow: vanilla's height estimate (its depth function falls 1/128 a block and is 0 about at the surface),
     // or our landform's height where higher.
     public record Land(long seed, DensityFunction depth, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
-                       DensityFunction erosion) {
+                       DensityFunction erosion, DensityFunction ridges) {
 
         public double ground(int x, int z) {
             double estimate = 64 + 128 * depth.sample(new DensityFunction.UnblendedNoisePos(x, 64, z));
-            Mountains.Mountain mountain = Mountains.at(seed, temperature, humidity, continents, erosion, x, z);
+            Mountains.Mountain mountain = Mountains.at(seed, temperature, humidity, continents, erosion, ridges, x, z);
             return mountain == null ? estimate : Math.max(estimate, mountain.height(x, z));
         }
 

@@ -4,7 +4,7 @@
     "icon": {
       "id": "minecraft:dead_bush"
     },
-    "title": { "text": "A Husks Home" },
+    "title": { "text": "A Husk's Home" },
     "description": { "text": "Enter the Husks Hold" },
     "frame": "task",
     "show_toast": true,

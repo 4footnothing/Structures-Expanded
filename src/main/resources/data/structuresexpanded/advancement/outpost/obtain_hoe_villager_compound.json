@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:outpost/enter_villager_compound",
   "display": {
     "icon": { "id": "minecraft:golden_hoe" },
-    "title": { "text": "Seems Like A Fair Trade" },
+    "title": { "text": "Seems Like a Fair Trade" },
     "description": { "text": "Obtain Harold's Hoe" },
     "frame": "task",
     "show_toast": true,

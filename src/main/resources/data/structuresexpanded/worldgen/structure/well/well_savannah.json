@@ -4,7 +4,7 @@
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
-    "structuresexpanded:arid_grassland"
+    "structuresexpanded:savanna_grassland"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

@@ -70,7 +70,7 @@ public class ProgressAdvancements {
             new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
             new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
-            new Goal("other/breaking_up_the_mining_union", MINING_MOBS, 100),
+            new Goal("other/breaking_up_the_mining_union", MINING_MOBS, 100), new Goal("combat/servant", Stats.MOB_KILLS, 10),
             new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 30_000, CM),
             new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
             new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM),
@@ -194,9 +194,12 @@ public class ProgressAdvancements {
         if (ENCHANTER_CHILDREN.stream().anyMatch(child -> done(player, child))) {
             grant(player, ENCHANTER, "enchanted");
         }
-        StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
-        if (speed != null && speed.isInfinite() && player.hasStatusEffect(ModEffects.ROWER)) {
+        StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED), rower = player.getStatusEffect(ModEffects.ROWER);
+        if (speed != null && speed.isInfinite() && rower != null) {
             grant(player, "potion/enhanced_abilities", "lifelong"); // both lifelong potions: Everlasting Swiftness + Rower
+            if (speed.getAmplifier() >= 1 && rower.getAmplifier() >= 1) {
+                grant(player, "potion/ultra_enhanced_abilities", "lifelong"); // their II versions
+            }
         }
         int awake = stats.getStat(Stats.CUSTOM, Stats.TIME_SINCE_REST);
         if (awake >= LATE_NIGHTS) {

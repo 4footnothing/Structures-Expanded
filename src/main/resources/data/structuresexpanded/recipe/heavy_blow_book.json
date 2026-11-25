@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DED",
+    "FGF"
+  ],
+  "key": {
+    "A": "minecraft:stone_sword",
+    "B": "minecraft:iron_sword",
+    "C": "minecraft:diamond_sword",
+    "D": "minecraft:armor_stand",
+    "E": "minecraft:book",
+    "F": "minecraft:iron_boots",
+    "G": "minecraft:shield"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:stored_enchantments": {
+        "structuresexpanded:heavy_blow": 1
+      }
+    }
+  }
+}

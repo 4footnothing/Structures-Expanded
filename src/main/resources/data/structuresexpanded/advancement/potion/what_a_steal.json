@@ -5,10 +5,10 @@
       "id": "minecraft:gold_ingot"
     },
     "title": {
-      "text": "What A Steal!"
+      "text": "What a Steal!"
     },
     "description": {
-      "text": "Trade with a villager with both Hero of the Village and Negotiator"
+      "text": "Trade with a Villager with both Hero of the Village and Negotiator"
     },
     "frame": "goal",
     "show_toast": true,

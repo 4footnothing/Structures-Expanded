@@ -3,7 +3,7 @@
   "display": {
     "icon": { "id": "minecraft:beef" },
     "title": { "text": "Mooshroom Mover" },
-    "description": { "text": "Kill a mooshroom with the Mushroom Mover" },
+    "description": { "text": "Kill a Mooshroom with the Mushroom Mover" },
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,

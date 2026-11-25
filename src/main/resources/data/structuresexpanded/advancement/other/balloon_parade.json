@@ -3,7 +3,7 @@
   "display": {
     "icon": { "id": "minecraft:lantern" },
     "title": { "text": "Balloon Parade" },
-    "description": { "text": "Find a balloon parade" },
+    "description": { "text": "Find a Balloon Parade" },
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,

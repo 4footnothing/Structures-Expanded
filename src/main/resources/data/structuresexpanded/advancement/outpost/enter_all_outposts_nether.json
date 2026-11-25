@@ -3,7 +3,7 @@
   "display": {
     "icon": { "id": "minecraft:netherite_scrap" },
     "title": { "text": "Nether Native" },
-    "description": { "text": "Enter every nether outpost" },
+    "description": { "text": "Enter every Nether outpost" },
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,

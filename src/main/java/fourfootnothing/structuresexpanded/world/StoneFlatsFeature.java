@@ -15,11 +15,12 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 // The stone flats' ground (vanilla's surface gives a biome it doesn't know grass everywhere): before anything grows, each column of
-// the biome gets stone (andesite in places) for its grass and dirt, gravel in big patches, and keeps its grass in others: few up on the
-// flats, more and more down towards the biome's edge (y 90-100), so it fades into the land round it.
+// the biome gets stone (andesite in places) for its grass and dirt, gravel in big patches, and keeps its grass in others: few in the
+// middle, more and more over the outer part (from 0.45 of the way out to the biome's edge at 0.8), so it fades into the land round it.
 public class StoneFlatsFeature extends Feature<DefaultFeatureConfig> {
 
-    private static final int DEPTH = 5, GRAVEL_DEPTH = 2, EDGE = 90, FADE = 10;
+    private static final int DEPTH = 5, GRAVEL_DEPTH = 2;
+    private static final double FADE_START = 0.45, FADE = 0.35;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(0x570E1FL));
 
     public StoneFlatsFeature() {
@@ -32,13 +33,15 @@ public class StoneFlatsFeature extends Feature<DefaultFeatureConfig> {
         ChunkPos chunk = new ChunkPos(context.getOrigin());
         BlockPos.Mutable pos = new BlockPos.Mutable();
         boolean changed = false;
+        MountainDensity density = world.toServerWorld().getChunkManager().getNoiseConfig().getNoiseRouter().finalDensity() instanceof MountainDensity d ? d : null;
         for (int x = chunk.getStartX(); x <= chunk.getEndX(); x++) {
             for (int z = chunk.getStartZ(); z <= chunk.getEndZ(); z++) {
                 int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
                 if (!world.getBiome(pos.set(x, top, z)).matchesKey(ModBiomes.STONE_FLATS)) {
                     continue;
                 }
-                double fade = MathHelper.clamp((EDGE + FADE - top) / (double) FADE, 0, 1); // 1 at the edge, 0 from 10 blocks up
+                Mountains.Mountain flats = density == null ? null : density.at(x, z);
+                double fade = flats == null ? 1 : MathHelper.clamp((flats.rim(x, z) - FADE_START) / FADE, 0, 1); // 1 at the edge, 0 in the middle
                 if (NOISE.sample(x / 24.0, z / 24.0) > 0.5 - 0.9 * fade) {
                     continue; // grass
                 }

@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:root",
   "display": {
     "icon": { "id": "minecraft:beacon" },
-    "title": { "text": "The Worlds Wonders" },
+    "title": { "text": "The World's Wonders" },
     "description": { "text": "Enter a monument" },
     "frame": "task",
     "show_toast": true,

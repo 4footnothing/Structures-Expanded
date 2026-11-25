@@ -3,7 +3,7 @@
   "display": {
     "icon": { "id": "minecraft:glass_bottle" },
     "title": { "text": "Did You Live?" },
-    "description": { "text": "Drink the God potion" },
+    "description": { "text": "Drink the God Potion" },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

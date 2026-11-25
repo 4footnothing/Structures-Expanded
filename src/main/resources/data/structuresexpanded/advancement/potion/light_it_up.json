@@ -8,7 +8,7 @@
       "text": "Light It Up"
     },
     "description": {
-      "text": "Hold a torch while Heated Up"
+      "text": "Hold a Torch while Heated Up"
     },
     "frame": "task",
     "show_toast": true,

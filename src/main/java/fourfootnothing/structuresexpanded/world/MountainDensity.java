@@ -8,7 +8,7 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 // and land over the stone flats' top is shaved off.
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
-                              DensityFunction erosion) implements DensityFunction {
+                              DensityFunction erosion, DensityFunction ridges) implements DensityFunction {
 
     @Override
     public double sample(NoisePos pos) {
@@ -48,12 +48,12 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {
-        return Mountains.at(seed, temperature, humidity, continents, erosion, blockX, blockZ);
+        return Mountains.at(seed, temperature, humidity, continents, erosion, ridges, blockX, blockZ);
     }
 
     @Override
     public DensityFunction apply(DensityFunctionVisitor visitor) {
-        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion));
+        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion, ridges));
     }
 
     @Override

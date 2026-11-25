@@ -25,6 +25,7 @@ import fourfootnothing.structuresexpanded.enchant.Takeoff;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
+import fourfootnothing.structuresexpanded.enchant.HeavyBlow;
 import fourfootnothing.structuresexpanded.enchant.StripMiner;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
@@ -321,6 +322,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4, logger),
                         recipe(registries, "hasty_book", "mining/miner"),
                         levels(registries, "Hasty II - IV", Hasty.KEY, 4, hasty),
+                        recipe(registries, "heavy_blow_book", "combat/servant"),
+                        levels(registries, "Heavy Blow II - IV", HeavyBlow.KEY, 4, List.of("combat/squire", "combat/knight", "combat/unnoble_knight")),
                         levels(registries, "Strip Miner II", StripMiner.KEY, 2, null),
                         recipe(registries, "rocketry_book", "explorer/mile_high_club"),
                         new Page(Text.literal("Depth Strider IV"), List.of(), ItemStack.EMPTY,

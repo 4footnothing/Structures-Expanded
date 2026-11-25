@@ -5,10 +5,10 @@
       "id": "structuresexpanded:cerami_upgrade_smithing_template"
     },
     "title": {
-      "text": "Lesson In Ceramics"
+      "text": "Lesson in Ceramics"
     },
     "description": {
-      "text": "Obtain a Cerami Upgrade smithing template"
+      "text": "Obtain a Cerami Upgrade Smithing Template"
     },
     "frame": "task",
     "show_toast": true,

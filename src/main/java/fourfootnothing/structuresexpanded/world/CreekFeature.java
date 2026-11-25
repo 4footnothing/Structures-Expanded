@@ -50,7 +50,7 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
         ChunkPos chunk = new ChunkPos(context.getOrigin());
         long seed = ModBiomes.seed();
         MultiNoiseUtil.MultiNoiseSampler noise = world.toServerWorld().getChunkManager().getNoiseConfig().getMultiNoiseSampler();
-        Creeks.Land land = new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion());
+        Creeks.Land land = new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness());
         List<BlockBox> structures = null; // looked up once a column needs cutting (most chunks have no creek)
         Chunk own = world.getChunk(chunk.x, chunk.z);
         BlockPos.Mutable pos = new BlockPos.Mutable();
