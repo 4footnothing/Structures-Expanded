@@ -24,8 +24,8 @@ import java.util.stream.Stream;
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
 // - montane jungle, alpine taiga, snowy alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to
 //   bottom; vanilla's jungle on the montane's foothills (not over rivers, beaches or the sea).
-// - lava pools (the stone flats' JSON without plants, the pools from LavaPoolsFeature): blobs of radius 14-24 in 0.6 of the 192-block cells,
-//   where the blob's middle lies in the inner half of a stone flats.
+// - lava pools (the stone flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 14-22 in 0.8 of the 96-block
+//   cells, where the blob's middle lies within 0.72 of a stone flats' radius on flat ground: scattered over them.
 // - dense forest / dense taiga (forest's / taiga's JSON with 48 / 40 tree tries a chunk): round blobs with a wavy rim on a seeded grid,
 //   at most one per cell, only where vanilla has forest / taiga: forest radius 60-130 in a third of the 448-block cells, taiga radius
 //   90-170 in 45% of the 576-block cells.
@@ -52,15 +52,18 @@ public final class ModBiomes {
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
     private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, SAVANNA_SALT = 0xA21D6L, LAVA_SALT = 0x1A7A9L;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
-    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.6F;
-    private static final int LAVA_CELL = 192, LAVA_MIN = 14, LAVA_MAX = 24;
-    private static final double LAVA_RIM = 0.5; // the blob's middle this far out in the flats at most
+    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.8F;
+    public static final int LAVA_CELL = 96; // lines up with chunks (LavaPoolsFeature)
+    private static final int LAVA_MIN = 14, LAVA_MAX = 22;
+    private static final double LAVA_RIM = 0.72; // the blob's middle this far out in the flats at most (their biome ends at 0.8)
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
     private static final int SURFACE = 16; // a landform's biome reaches this far under its ground over vanilla's cave biomes
     private static final int CREEK_MARGIN = 2; // the biome reaches this far past the water, so the cell holding a creek's edge is a creek cell
     private static volatile long seed;
     private static final Map<Long, Boolean> OASES = new ConcurrentHashMap<>(); // whether each oasis lies wholly on inland desert
+    private static final Map<Long, Boolean> FLAT_SPRINGS = new ConcurrentHashMap<>(); // whether each spring's ground is flat
+    private static final int SPRING_SLOPE = 3; // a spring's ground rises or falls at most this much round it
 
     // One biome source's entries of our biomes and the borrowed vanilla ones (missing: not in its registry).
     public record Entries(Map<RegistryKey<Biome>, RegistryEntry<Biome>> biomes) {
@@ -178,7 +181,7 @@ public final class ModBiomes {
         return dry ? blob : null;
     }
 
-    // The lava pools of this block column's grid cell, or null: none there, or the blob's middle not in the inner half of a stone flats.
+    // The lava pools of this block column's grid cell, or null: none there, the blob's middle not well inside a stone flats, or not on flat ground.
     @Nullable
     public static Blob lavaPools(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
         Blob blob = blob(seed ^ LAVA_SALT, x, z, LAVA_CELL, LAVA_CHANCE, LAVA_MIN, LAVA_MAX);
@@ -186,7 +189,30 @@ public final class ModBiomes {
             return null;
         }
         Mountains.Mountain flats = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blob.x(), blob.z());
-        return flats != null && flats.kind() == Mountains.Kind.STONE_FLATS && flats.rim(blob.x(), blob.z()) < LAVA_RIM ? blob : null;
+        return flats != null && flats.kind() == Mountains.Kind.STONE_FLATS && flats.rim(blob.x(), blob.z()) < LAVA_RIM && flat(blob) ? blob : null;
+    }
+
+    // The real ground at a spring's middle and 8 points just past its biome's rim lies within SPRING_SLOPE (not sunk into the hills the
+    // flats' outer part keeps). Without the terrain (no overworld loaded yet) it counts as flat.
+    private static boolean flat(Blob blob) {
+        Boolean flat = FLAT_SPRINGS.get(blob.hash());
+        if (flat == null) {
+            MountainDensity terrain = MountainDensity.of(seed);
+            if (terrain == null) {
+                return true;
+            }
+            if (FLAT_SPRINGS.size() > 4096) {
+                FLAT_SPRINGS.clear();
+            }
+            int middle = terrain.ground(blob.x(), blob.z());
+            flat = true;
+            for (int i = 0; i < 8 && flat; i++) {
+                double angle = i * Math.PI / 4, reach = blob.radius() * 1.3;
+                flat = Math.abs(terrain.ground(blob.x() + (int) (Math.cos(angle) * reach), blob.z() + (int) (Math.sin(angle) * reach)) - middle) <= SPRING_SLOPE;
+            }
+            FLAT_SPRINGS.put(blob.hash(), flat);
+        }
+        return flat;
     }
 
     private static boolean inland(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {

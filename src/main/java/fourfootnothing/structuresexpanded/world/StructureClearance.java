@@ -23,6 +23,7 @@ import net.minecraft.world.EmptyBlockView;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.structure.Structure;
 
 import java.util.ArrayList;
@@ -145,9 +146,18 @@ public class StructureClearance {
     }
 
     // The piece boxes of every structure (anyone's) reaching into this chunk; one whose start can't be read counts as the whole chunk.
+    // Vanilla's underground ones (mineshafts, strongholds, ...) are left out: a creek seals the ground round its water, and a mineshaft
+    // reaching a chunk (its start mostly out of reach) took the whole chunk, leaving gaps in the creeks.
     public static List<BlockBox> pieceBoxes(ChunkRegion region, ChunkPos chunk) {
         List<BlockBox> boxes = new ArrayList<>();
+        Registry<Structure> registry = region.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (Map.Entry<Structure, LongSet> entry : region.getChunk(chunk.x, chunk.z).getStructureReferences().entrySet()) {
+            Identifier id = registry.getId(entry.getKey());
+            GenerationStep.Feature step = entry.getKey().getFeatureGenerationStep();
+            if (id != null && id.getNamespace().equals("minecraft") && (step == GenerationStep.Feature.UNDERGROUND_STRUCTURES
+                    || step == GenerationStep.Feature.STRONGHOLDS || step == GenerationStep.Feature.UNDERGROUND_DECORATION)) {
+                continue;
+            }
             for (long startChunk : entry.getValue()) {
                 StructureStart start = getStart(region, startChunk, entry.getKey());
                 if (start == null) {

@@ -13,14 +13,16 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // Where the creeks run (shared by ModBiomes, which lays the creek biome over them, and CreekFeature, which cuts them). Each 192-block
 // grid cell may start one on low land (vanilla's height estimate y 64-69.5, mild climate): it follows the land downhill, meandering,
-// until it runs into a river, lake or the sea (the estimate under sea level, and on until it is well under); one that doesn't get there within 240 blocks isn't made,
-// so every creek ends in other water. Up to two side creeks branch off it uphill. The water (top y 62) widens from 1 block at the head
+// until it runs into a river, lake or the sea (the estimate under sea level, and on until it is well under; then on until the real terrain
+// there is under water too, as the estimate can be 10 blocks off); one that doesn't get there within 240 + 60 blocks isn't made, so every
+// creek ends in other water. Up to two side creeks branch off it uphill. The water (top y 62) widens from 1 block at the head
 // to 4 at the mouth; side creeks join at the width the creek has there.
 public final class Creeks {
 
     public static final int WATER_TOP = 62; // sea level's water
     public static final int REACH = 40; // the furthest find() looks (CreekFeature's valleys reach this far)
-    private static final int CELL = 192, STEP = 6, STEPS = 40, BRANCH_STEPS = 17, CACHE_SIZE = 4096, SOURCE_TRIES = 3;
+    private static final int CELL = 192, STEP = 6, STEPS = 40, BRANCH_STEPS = 17, CACHE_SIZE = 4096, SOURCE_TRIES = 3, INTO_WATER = 10;
+    private static final int REAL_WATER = 58; // sampled block by block, the ground this low is under water (the real, smoothed terrain fills narrow channels a little)
     private static final double SOURCE_LOW = 64, SOURCE_HIGH = 69.5, WATER = 61.5, DEEP = 58, HIGHEST = 71;
     private static final float CHANCE = 0.75F;
     private static final long SALT = 0xC2EE6L;
@@ -175,6 +177,9 @@ public final class Creeks {
             if (ground < WATER || mouth >= 0) {
                 mouth = mouth < 0 ? step : mouth;
                 if (ground < DEEP || step - mouth >= 5) {
+                    if (!intoWater(land, points, headingX, headingZ)) {
+                        return null;
+                    }
                     for (int i = 0; i < points.size(); i++) {
                         points.get(i)[2] = Math.min(1, i / (double) Math.max(1, mouth));
                     }
@@ -198,6 +203,27 @@ public final class Creeks {
             z += headingZ * STEP;
         }
         return null;
+    }
+
+    // On from the estimate's water until the real terrain is under water too, straight ahead (ending there: a step more may cross a narrow
+    // river onto its far bank); false if it isn't within
+    // INTO_WATER steps. Without the terrain (no overworld loaded yet) the estimate stands.
+    private static boolean intoWater(Land land, List<double[]> points, double headingX, double headingZ) {
+        MountainDensity terrain = MountainDensity.of(land.seed());
+        if (terrain == null) {
+            return true;
+        }
+        double[] last = points.getLast();
+        double x = last[0], z = last[1];
+        for (int step = 0; step <= INTO_WATER; step++) {
+            if (terrain.ground((int) Math.floor(x), (int) Math.floor(z)) <= REAL_WATER) {
+                return true;
+            }
+            x += headingX * STEP;
+            z += headingZ * STEP;
+            points.add(new double[] {x, z, 0});
+        }
+        return false;
     }
 
     // A side creek: from a point on the land part of the creek, up and away at 35-65 degrees to its upstream side, as long as the land
