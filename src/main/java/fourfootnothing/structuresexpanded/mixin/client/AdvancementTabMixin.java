@@ -15,6 +15,7 @@ import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -42,6 +43,8 @@ public abstract class AdvancementTabMixin {
     private int maxPanX;
     @Shadow
     private int maxPanY;
+    @Unique
+    private double structuresexpanded$scrollX, structuresexpanded$scrollY; // our background's scroll, page pixels: drags only, so zooming never moves it
 
     @ModifyConstant(method = {"render", "drawWidgetTooltip"}, constant = @Constant(intValue = 234))
     private int structuresexpanded$pageWidth(int width) {
@@ -64,14 +67,17 @@ public abstract class AdvancementTabMixin {
         return Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom()));
     }
 
-    // Our tab's background: a gradient of stone kinds filling the first view (the tree's middle), andesite above and tuff below (AdvancementBackground).
+    // Our tab's background: a gradient of stone kinds filling the page as first opened, stone above and deepslate below (AdvancementBackground).
+    // Its tiles scroll with drags only (vanilla's follow the tree's origin, which zooming moves too, so the gradient shifted with every zoom step).
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIFFIIII)V"))
     private void structuresexpanded$background(DrawContext context, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int width, int height,
                                                int textureWidth, int textureHeight, Operation<Void> original) {
         if (root.getAdvancementEntry().id().equals(Structuresexpanded.id("root"))) {
-            int top = (minPanY + maxPanY) / 2 - Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom())); // where the first view starts
-            texture = AdvancementBackground.tile(Math.floorDiv(x - MathHelper.floor(originX), 16), Math.floorDiv(y - MathHelper.floor(originY), 16),
-                    top, top + AdvancementView.pageHeight());
+            int col = (x - MathHelper.floor(originX) % 16) / 16, row = (y - MathHelper.floor(originY) % 16) / 16; // vanilla's tile index (from -1)
+            int scrollX = MathHelper.floor(structuresexpanded$scrollX), scrollY = MathHelper.floor(structuresexpanded$scrollY);
+            x = Math.floorMod(scrollX, 16) + 16 * col;
+            y = Math.floorMod(scrollY, 16) + 16 * row;
+            texture = AdvancementBackground.tile(col - Math.floorDiv(scrollX, 16), row - Math.floorDiv(scrollY, 16), 0, AdvancementView.pageHeight());
         }
         original.call(context, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
@@ -98,9 +104,13 @@ public abstract class AdvancementTabMixin {
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$move(double offsetX, double offsetY, CallbackInfo ci) {
         float zoom = AdvancementView.zoom();
-        double halfWidth = AdvancementView.pageWidth() / (2.0 * zoom), halfHeight = AdvancementView.pageHeight() / (2.0 * zoom);
+        double halfWidth = AdvancementView.pageWidth() / (2.0 * zoom), halfHeight = AdvancementView.pageHeight() / (2.0 * zoom), oldX = originX, oldY = originY;
         originX = MathHelper.clamp(originX + offsetX / zoom, halfWidth - maxPanX, halfWidth - minPanX);
         originY = MathHelper.clamp(originY + offsetY / zoom, halfHeight - maxPanY, halfHeight - minPanY);
+        if (!AdvancementView.zooming) {
+            structuresexpanded$scrollX += (originX - oldX) * zoom; // as far as the tree moved on screen
+            structuresexpanded$scrollY += (originY - oldY) * zoom;
+        }
         ci.cancel();
     }
 

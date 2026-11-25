@@ -7,6 +7,8 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.util.math.noise.SimplexNoiseSampler;
+import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
@@ -23,14 +25,15 @@ import java.util.stream.Stream;
 // Our biomes (data/.../worldgen/biome). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so they
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
 // - montane jungle, alpine taiga, snowy alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to
-//   bottom; vanilla's jungle on the montane's foothills (not over rivers, beaches or the sea).
-// - lava pools (the stone flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 14-22 in 0.8 of the 96-block
-//   cells, where the blob's middle lies within 0.72 of a stone flats' radius on flat ground: scattered over them.
-// - dense forest / dense taiga (forest's / taiga's JSON with 48 / 40 tree tries a chunk): round blobs with a wavy rim on a seeded grid,
-//   at most one per cell, only where vanilla has forest / taiga: forest radius 60-130 in a third of the 448-block cells, taiga radius
-//   90-170 in 45% of the 576-block cells.
-// - savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass): blobs the same way where vanilla has savanna, radius 45-90
-//   in 30% of the 448-block cells.
+//   bottom; vanilla's jungle on the montane's foothills where they stand over the land round them (not over rivers, beaches or the sea).
+// - lava pools (the stone flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.85 of the 64-block
+//   cells, in fields where a slow noise is high, the blob's middle within 0.72 of a stone flats' radius on flat ground: clusters of springs.
+// - dense forest, dense taiga, savanna grassland: slices of vanilla's own climate inside its forest / taiga / savanna, as a biome mod adds
+//   biomes to the climate table, so their edges follow the same humidity contours as vanilla's biomes (weirdness left alone: its 0 is
+//   where rivers run, slices by it hugged one bank): dense forest (forest's JSON, 48 tree tries a chunk) the humid side of forest
+//   (humidity over 0.06, towards birch / taiga / jungle); dense taiga (taiga's JSON, 40 tries) the humid part of the temperate taiga
+//   (over 0.23, towards old growth spruce); savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass) the driest
+//   savanna (vanilla's driest humidity band, under -0.35).
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
 //   landforms, at the surface.
@@ -50,11 +53,14 @@ public final class ModBiomes {
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA,
             Mountains.Kind.SNOWY_ALPINE_TAIGA, SNOWY_ALPINE_TAIGA, Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
-    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, SAVANNA_SALT = 0xA21D6L, LAVA_SALT = 0x1A7A9L;
+    private static final long CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, LAVA_SALT = 0x1A7A9L;
+    private static final int FOOTHILL_RISE = 3; // the foothills are jungle where they stand this much over vanilla's ground
+    private static final SimplexNoiseSampler FIELDS = new SimplexNoiseSampler(new CheckedRandom(0xF1E1DL)); // where springs cluster
+    private static final double FIELD_SCALE = 200, FIELD_LEVEL = 0.2;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
-    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.8F;
-    public static final int LAVA_CELL = 96; // lines up with chunks (LavaPoolsFeature)
-    private static final int LAVA_MIN = 14, LAVA_MAX = 22;
+    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.85F;
+    public static final int LAVA_CELL = 64; // lines up with chunks (LavaPoolsFeature)
+    private static final int LAVA_MIN = 10, LAVA_MAX = 14;
     private static final double LAVA_RIM = 0.72; // the blob's middle this far out in the flats at most (their biome ends at 0.8)
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
@@ -115,14 +121,18 @@ public final class ModBiomes {
             Blob lava = landform == ours.get(STONE_FLATS) && ours.get(LAVA_POOLS) != null ? lavaPools(blockX, blockZ, noise) : null;
             surface = lava != null && lava.ratio(blockX, blockZ) <= 1 ? ours.get(LAVA_POOLS) : landform;
         } else if (mountain != null && ours.get(BiomeKeys.JUNGLE) != null && mountain.foothills(blockX, blockZ) && !biome.isIn(BiomeTags.IS_OCEAN)
-                && !biome.isIn(BiomeTags.IS_RIVER) && !biome.isIn(BiomeTags.IS_BEACH)) {
+                && !biome.isIn(BiomeTags.IS_RIVER) && !biome.isIn(BiomeTags.IS_BEACH)
+                && mountain.height(blockX, blockZ) > 64 + 128 * noise.depth().sample(new DensityFunction.UnblendedNoisePos(blockX, 64, blockZ)) + FOOTHILL_RISE) {
             surface = ours.get(BiomeKeys.JUNGLE);
-        } else if (biome.matchesKey(BiomeKeys.FOREST) || biome.matchesKey(BiomeKeys.TAIGA)) {
-            boolean forest = biome.matchesKey(BiomeKeys.FOREST);
-            RegistryEntry<Biome> dense = ours.get(forest ? DENSE_FOREST : DENSE_TAIGA);
-            surface = dense != null && (forest ? inBlob(seed ^ FOREST_SALT, x << 2, z << 2, 448, 0.35F, 60, 130) : inBlob(seed ^ TAIGA_SALT, x << 2, z << 2, 576, 0.45F, 90, 170)) ? dense : biome;
-        } else if (biome.matchesKey(BiomeKeys.SAVANNA) && ours.get(SAVANNA_GRASSLAND) != null && inBlob(seed ^ SAVANNA_SALT, x << 2, z << 2, 448, 0.3F, 45, 90)) {
-            surface = ours.get(SAVANNA_GRASSLAND);
+        } else if (biome.matchesKey(BiomeKeys.FOREST) || biome.matchesKey(BiomeKeys.TAIGA) || biome.matchesKey(BiomeKeys.SAVANNA)) {
+            DensityFunction.NoisePos at = new DensityFunction.UnblendedNoisePos(x << 2, y << 2, z << 2); // where vanilla sampled its climate
+            double humidity = noise.humidity().sample(at);
+            RegistryKey<Biome> slice = biome.matchesKey(BiomeKeys.FOREST) ? humidity > 0.06 ? DENSE_FOREST : null
+                    : biome.matchesKey(BiomeKeys.TAIGA) ? humidity > 0.23 && noise.temperature().sample(at) > -0.45 ? DENSE_TAIGA : null
+                    : humidity < -0.35 ? SAVANNA_GRASSLAND : null;
+            if (slice != null && ours.get(slice) != null) {
+                surface = ours.get(slice);
+            }
         }
         boolean desert = surface.matchesKey(BiomeKeys.DESERT), badlands = in(surface, BADLANDS);
         Blob oasisBlob = desert && ours.get(OASIS) != null ? oasis(blockX, blockZ, noise) : null; // the cell's middle, as OasisFeature measures
@@ -181,7 +191,8 @@ public final class ModBiomes {
         return dry ? blob : null;
     }
 
-    // The lava pools of this block column's grid cell, or null: none there, the blob's middle not well inside a stone flats, or not on flat ground.
+    // The lava pools of this block column's grid cell, or null: none there, outside the springs' fields, the blob's middle not well inside a
+    // stone flats, or not on flat ground.
     @Nullable
     public static Blob lavaPools(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
         Blob blob = blob(seed ^ LAVA_SALT, x, z, LAVA_CELL, LAVA_CHANCE, LAVA_MIN, LAVA_MAX);
@@ -189,6 +200,10 @@ public final class ModBiomes {
             return null;
         }
         Mountains.Mountain flats = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blob.x(), blob.z());
+        double shift = (seed >>> 44) / 64.0; // each world its own fields
+        if (FIELDS.sample(blob.x() / FIELD_SCALE + shift, blob.z() / FIELD_SCALE - shift) < FIELD_LEVEL) {
+            return null;
+        }
         return flats != null && flats.kind() == Mountains.Kind.STONE_FLATS && flats.rim(blob.x(), blob.z()) < LAVA_RIM && flat(blob) ? blob : null;
     }
 
