@@ -5,10 +5,10 @@
       "id": "minecraft:water_bucket"
     },
     "title": {
-      "text": "Lost At Sea"
+      "text": "Lost at Sea"
     },
     "description": {
-      "text": "Find a raft"
+      "text": "Find a Raft"
     },
     "frame": "task",
     "show_toast": true,

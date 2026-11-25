@@ -35,6 +35,7 @@ import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Support;
 import fourfootnothing.structuresexpanded.enchant.Hasty;
+import fourfootnothing.structuresexpanded.enchant.HeavyBlow;
 import fourfootnothing.structuresexpanded.enchant.Slam;
 import fourfootnothing.structuresexpanded.enchant.DepthStriderPlus;
 import fourfootnothing.structuresexpanded.enchant.StripMiner;
@@ -104,6 +105,7 @@ public class Structuresexpanded implements ModInitializer {
 		Support.register();
 		LoggerEnchant.register();
 		Hasty.register();
+		HeavyBlow.register();
 		Slam.register();
 		DepthStriderPlus.register();
 		StripMiner.register();

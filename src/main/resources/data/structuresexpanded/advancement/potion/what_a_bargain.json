@@ -5,10 +5,10 @@
       "id": "minecraft:iron_ingot"
     },
     "title": {
-      "text": "What A Bargain!"
+      "text": "What a Bargain!"
     },
     "description": {
-      "text": "Trade with a villager while under the effect of Negotiator"
+      "text": "Trade with a Villager while under the effect of Negotiator"
     },
     "frame": "task",
     "show_toast": true,

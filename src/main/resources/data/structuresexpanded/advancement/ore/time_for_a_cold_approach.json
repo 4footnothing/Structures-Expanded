@@ -5,10 +5,10 @@
       "id": "structuresexpanded:iceolite_upgrade_smithing_template"
     },
     "title": {
-      "text": "Time For A Cold Approach"
+      "text": "Time for a Cold Approach"
     },
     "description": {
-      "text": "Obtain an Iceolite Upgrade smithing template"
+      "text": "Obtain an Iceolite Upgrade Smithing Template"
     },
     "frame": "task",
     "show_toast": true,

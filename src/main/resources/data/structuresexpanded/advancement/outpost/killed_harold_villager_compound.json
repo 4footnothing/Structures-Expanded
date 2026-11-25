@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:outpost/obtain_hoe_villager_compound",
   "display": {
     "icon": { "id": "minecraft:golden_hoe" },
-    "title": { "text": "Live by the hoe, die by the hoe" },
+    "title": { "text": "Live by the Hoe, Die by the Hoe" },
     "description": { "text": "Kill Harold using his own hoe" },
     "frame": "task",
     "show_toast": true,

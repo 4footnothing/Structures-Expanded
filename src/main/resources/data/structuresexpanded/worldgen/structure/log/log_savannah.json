@@ -3,7 +3,7 @@
   "biomes": [
     "minecraft:savanna",
     "minecraft:savanna_plateau",
-    "structuresexpanded:arid_grassland"
+    "structuresexpanded:savanna_grassland"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "none",

@@ -1,0 +1,28 @@
+{
+  "parent": "structuresexpanded:potion/enhanced_abilities",
+  "display": {
+    "icon": {
+      "id": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "custom_color": 16747520
+        }
+      }
+    },
+    "title": {
+      "text": "Ultra Enhanced Abilities"
+    },
+    "description": {
+      "text": "Have Everlasting Swiftness II and Rower II at the same time"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "lifelong": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

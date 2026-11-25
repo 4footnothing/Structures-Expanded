@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:root",
   "display": {
     "icon": { "id": "minecraft:elytra" },
-    "title": { "text": "Up In The Clouds" },
+    "title": { "text": "Up in the Clouds" },
     "description": { "text": "Find a flying structure" },
     "frame": "task",
     "show_toast": true,

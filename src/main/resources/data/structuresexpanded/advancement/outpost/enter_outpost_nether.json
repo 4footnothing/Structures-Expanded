@@ -5,7 +5,7 @@
       "id": "minecraft:netherrack"
     },
     "title": { "text": "The Nether" },
-    "description": { "text": "Enter a nether outpost" },
+    "description": { "text": "Enter a Nether outpost" },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

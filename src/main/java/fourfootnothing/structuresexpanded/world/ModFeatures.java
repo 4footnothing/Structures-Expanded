@@ -39,7 +39,7 @@ public class ModFeatures {
     public static final StoneFlatsFeature STONE_FLATS = new StoneFlatsFeature();
     public static final BadlandsBandsFeature BADLANDS_BANDS = new BadlandsBandsFeature();
     public static final CreekFeature CREEK = new CreekFeature();
-    public static final AridGrassFeature ARID_GRASS = new AridGrassFeature();
+    public static final SavannaGrassFeature SAVANNA_GRASS = new SavannaGrassFeature();
     public static final DesertCaveFeature DESERT_CAVE = new DesertCaveFeature(ModBiomes.DESERT_CAVES, Blocks.SANDSTONE, Blocks.SAND);
     public static final DesertCaveFeature RED_DESERT_CAVE = new DesertCaveFeature(ModBiomes.RED_DESERT_CAVES, Blocks.RED_SANDSTONE, Blocks.RED_SAND);
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
@@ -58,7 +58,7 @@ public class ModFeatures {
     private static final List<RegistryKey<Biome>> RIVERS = List.of(BiomeKeys.RIVER, BiomeKeys.FROZEN_RIVER);
     private static final List<RegistryKey<Biome>> SNOWY = List.of(BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE); // the ones with grass to grow on
     private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA);
-    private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA, ModBiomes.ARID_GRASSLAND);
+    private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA, ModBiomes.SAVANNA_GRASSLAND);
 
     public static void register() {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "plant_clump"), PLANT_CLUMP);
@@ -81,7 +81,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "creek"), CREEK);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "desert_cave"), DESERT_CAVE);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "red_desert_cave"), RED_DESERT_CAVE);
-        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "arid_grass"), ARID_GRASS); // in the arid grassland JSON
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "savanna_grass"), SAVANNA_GRASS); // in the savanna grassland JSON
         // trees from structure/tree/<kind> as vanilla minecraft:tree features (tree variants)
         Registry.register(Registries.TRUNK_PLACER_TYPE, Identifier.of("structuresexpanded", "template_trunk_placer"), TEMPLATE_TRUNK_PLACER);
         Registry.register(Registries.FOLIAGE_PLACER_TYPE, Identifier.of("structuresexpanded", "template_foliage_placer"), TEMPLATE_FOLIAGE_PLACER);
@@ -108,7 +108,7 @@ public class ModFeatures {
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
         // creeks: in every chunk, not only the creek biome's, so their valleys (up to 40 blocks out) never stop at a chunk edge
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(ModBiomes.DENSE_FOREST, ModBiomes.DENSE_TAIGA,
-                ModBiomes.OASIS, ModBiomes.WEBBED_CAVES, ModBiomes.DESERT_CAVES, ModBiomes.RED_DESERT_CAVES, ModBiomes.ARID_GRASSLAND)), GenerationStep.Feature.RAW_GENERATION,
+                ModBiomes.OASIS, ModBiomes.WEBBED_CAVES, ModBiomes.DESERT_CAVES, ModBiomes.RED_DESERT_CAVES, ModBiomes.SAVANNA_GRASSLAND)), GenerationStep.Feature.RAW_GENERATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "creek")));
         add("cerami_ore", DESERTS, GenerationStep.Feature.UNDERGROUND_ORES); // clumps of 3-6 in the sandstone under the sand
         for (String iridium : List.of("iridium_ore", "deepslate_iridium_ore")) { // clumps of 1-3, y -30..30, in the warm biomes lush caves form under

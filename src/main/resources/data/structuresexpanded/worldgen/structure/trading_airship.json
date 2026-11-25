@@ -4,7 +4,7 @@
     "minecraft:jagged_peaks",
     "minecraft:stony_peaks",
     "minecraft:savanna",
-    "structuresexpanded:arid_grassland"
+    "structuresexpanded:savanna_grassland"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "none",

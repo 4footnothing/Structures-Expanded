@@ -7,8 +7,8 @@
   "terrain_adaptation": "beard_thin",
   "spawn_overrides": {},
   "start_pool": "minecraft:village/snowy/town_centers",
-  "size": 9,
-  "max_distance_from_center": 112,
+  "size": 10,
+  "max_distance_from_center": 128,
   "pool_aliases": [
     {
       "type": "minecraft:direct",
@@ -19,6 +19,16 @@
       "type": "minecraft:direct",
       "alias": "minecraft:village/snowy/zombie/houses",
       "target": "structuresexpanded:villager_city/snowy/zombie/houses"
+    },
+    {
+      "type": "minecraft:direct",
+      "alias": "minecraft:village/snowy/streets",
+      "target": "structuresexpanded:villager_city/snowy/streets"
+    },
+    {
+      "type": "minecraft:direct",
+      "alias": "minecraft:village/snowy/zombie/streets",
+      "target": "structuresexpanded:villager_city/snowy/zombie/streets"
     }
   ]
 }

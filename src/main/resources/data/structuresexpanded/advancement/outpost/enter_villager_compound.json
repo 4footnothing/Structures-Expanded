@@ -5,7 +5,7 @@
       "id": "minecraft:wheat_seeds"
     },
     "title": { "text": "Safe Space" },
-    "description": { "text": "Enter the Villagers Compound" },
+    "description": { "text": "Enter the Villager Compound" },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

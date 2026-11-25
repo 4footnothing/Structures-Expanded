@@ -5,7 +5,7 @@
       "id": "minecraft:grass_block"
     },
     "title": { "text": "The Overworld" },
-    "description": { "text": "Enter an overworld outpost" },
+    "description": { "text": "Enter an Overworld outpost" },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

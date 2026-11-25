@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 // - dense forest / dense taiga (forest's / taiga's JSON with 48 / 40 tree tries a chunk): round blobs with a wavy rim on a seeded grid,
 //   at most one per cell, only where vanilla has forest / taiga: forest radius 60-130 in a third of the 448-block cells, taiga radius
 //   90-170 in 45% of the 576-block cells.
-// - arid grassland (savanna's JSON without trees, AridGrassFeature's grass): blobs the same way where vanilla has savanna, radius 45-90
+// - savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass): blobs the same way where vanilla has savanna, radius 45-90
 //   in 30% of the 448-block cells.
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
@@ -40,13 +40,13 @@ public final class ModBiomes {
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stone_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
-            ARID_GRASSLAND = key("arid_grassland");
+            SAVANNA_GRASSLAND = key("savanna_grassland");
     private static final List<RegistryKey<Biome>> OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, ARID_GRASSLAND);
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND);
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA,
             Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
-    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, ARID_SALT = 0xA21D6L;
+    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, SAVANNA_SALT = 0xA21D6L;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
     private static final float OASIS_CHANCE = 0.4F;
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
@@ -96,7 +96,7 @@ public final class ModBiomes {
         }
         int blockX = (x << 2) + 2, blockZ = (z << 2) + 2; // the cell's middle
         RegistryEntry<Biome> surface = biome;
-        Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), blockX, blockZ);
+        Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blockX, blockZ);
         RegistryEntry<Biome> landform = mountain != null && mountain.covers(blockX, blockZ) ? ours.get(LANDFORMS.get(mountain.kind())) : null;
         if (landform != null) {
             surface = landform;
@@ -104,14 +104,14 @@ public final class ModBiomes {
             boolean forest = biome.matchesKey(BiomeKeys.FOREST);
             RegistryEntry<Biome> dense = ours.get(forest ? DENSE_FOREST : DENSE_TAIGA);
             surface = dense != null && (forest ? inBlob(seed ^ FOREST_SALT, x << 2, z << 2, 448, 0.35F, 60, 130) : inBlob(seed ^ TAIGA_SALT, x << 2, z << 2, 576, 0.45F, 90, 170)) ? dense : biome;
-        } else if (biome.matchesKey(BiomeKeys.SAVANNA) && ours.get(ARID_GRASSLAND) != null && inBlob(seed ^ ARID_SALT, x << 2, z << 2, 448, 0.3F, 45, 90)) {
-            surface = ours.get(ARID_GRASSLAND);
+        } else if (biome.matchesKey(BiomeKeys.SAVANNA) && ours.get(SAVANNA_GRASSLAND) != null && inBlob(seed ^ SAVANNA_SALT, x << 2, z << 2, 448, 0.3F, 45, 90)) {
+            surface = ours.get(SAVANNA_GRASSLAND);
         }
         boolean desert = surface.matchesKey(BiomeKeys.DESERT), badlands = in(surface, BADLANDS);
         Blob oasisBlob = desert && ours.get(OASIS) != null ? oasis(blockX, blockZ, noise) : null; // the cell's middle, as OasisFeature measures
         boolean oasis = oasisBlob != null && oasisBlob.ratio(blockX, blockZ) <= 1;
         Creeks.Land land = landform == null && ours.get(CREEK) != null && !surface.isIn(BiomeTags.IS_OCEAN) && !surface.isIn(BiomeTags.IS_RIVER)
-                ? new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion()) : null;
+                ? new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness()) : null;
         Creeks.Hit hit = land == null ? Creeks.Hit.NONE : Creeks.find(land, blockX, blockZ);
         boolean creek = hit.halfWidth() >= 0.5 && hit.distance() < hit.halfWidth() + CREEK_MARGIN;
         boolean dry = (desert || badlands) && y >= DRY_BOTTOM >> 2 && ours.get(desert ? DESERT_CAVES : RED_DESERT_CAVES) != null

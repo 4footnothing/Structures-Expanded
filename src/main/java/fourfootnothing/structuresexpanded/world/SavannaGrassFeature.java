@@ -1,6 +1,5 @@
 package fourfootnothing.structuresexpanded.world;
 
-import fourfootnothing.structuresexpanded.block.ModBlocks;
 import fourfootnothing.structuresexpanded.block.ThickGrassBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TallPlantBlock;
@@ -15,14 +14,14 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-// The arid grassland's cover (biome arid_grassland, ModBiomes): nearly every grass block of the biome gets tall grass, thick grass in
-// big patches, thick dry grass in others (a slow noise picks which), short grass now and then; about 1 in 25 stays bare. Once a chunk,
-// after the trees, for its own columns.
-public class AridGrassFeature extends Feature<DefaultFeatureConfig> {
+// The savanna grassland's cover (biome savanna_grassland, ModBiomes): nearly every grass block of the biome gets tall grass, thick grass in
+// big patches (a slow noise picks where), short grass now and then; about 1 in 25 stays bare. No dry grass. Once a chunk, after the
+// trees, for its own columns.
+public class SavannaGrassFeature extends Feature<DefaultFeatureConfig> {
 
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(0xA21D6L));
 
-    public AridGrassFeature() {
+    public SavannaGrassFeature() {
         super(DefaultFeatureConfig.CODEC);
     }
 
@@ -36,7 +35,7 @@ public class AridGrassFeature extends Feature<DefaultFeatureConfig> {
         for (int x = chunk.getStartX(); x <= chunk.getEndX(); x++) {
             for (int z = chunk.getStartZ(); z <= chunk.getEndZ(); z++) {
                 int y = world.getTopY(Heightmap.Type.WORLD_SURFACE_WG, x, z);
-                if (!world.getBlockState(pos.set(x, y - 1, z)).isOf(Blocks.GRASS_BLOCK) || !world.getBiome(pos).matchesKey(ModBiomes.ARID_GRASSLAND)) {
+                if (!world.getBlockState(pos.set(x, y - 1, z)).isOf(Blocks.GRASS_BLOCK) || !world.getBiome(pos).matchesKey(ModBiomes.SAVANNA_GRASSLAND)) {
                     continue;
                 }
                 float roll = random.nextFloat();
@@ -48,8 +47,6 @@ public class AridGrassFeature extends Feature<DefaultFeatureConfig> {
                 boolean room2 = world.isAir(pos.up()), room3 = room2 && world.isAir(pos.up(2));
                 if (kind > 0.25 && room3 && roll < 0.85F) {
                     ThickGrassBlock.placeAt(world, pos, 2);
-                } else if (kind < -0.35 && room2 && roll < 0.85F) {
-                    TallPlantBlock.placeAt(world, ModBlocks.THICK_DRY_GRASS.getDefaultState(), pos, 2);
                 } else if (room2 && roll < 0.88F) {
                     TallPlantBlock.placeAt(world, Blocks.TALL_GRASS.getDefaultState(), pos, 2);
                 } else {

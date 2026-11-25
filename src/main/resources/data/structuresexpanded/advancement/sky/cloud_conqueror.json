@@ -3,7 +3,7 @@
   "display": {
     "icon": { "id": "minecraft:tnt" },
     "title": { "text": "Cloud Conqueror" },
-    "description": { "text": "Find the illagers' flying ship" },
+    "description": { "text": "Find the Illager Airship" },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
