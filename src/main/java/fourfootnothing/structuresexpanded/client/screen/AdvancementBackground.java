@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 // The Structures Expanded tab's background (AdvancementTabMixin): stone at the top, then andesite, cobblestone, mossy cobblestone, tuff and deepslate at
-// the bottom, the whole gradient within the tab's first view; stone carries on above it, deepslate below. Band edges wave across the columns and are speckled per tile, so they blend unevenly instead of in lines.
+// the bottom, the whole gradient within the page as first opened (it scrolls with drags, not with zoom); stone carries on above it, deepslate below. Band edges wave across the columns and are speckled per tile, so they blend unevenly instead of in lines.
 public final class AdvancementBackground {
 
     private static final List<Identifier> BANDS = Stream.of("stone", "andesite", "cobblestone", "mossy_cobblestone", "tuff", "deepslate")
