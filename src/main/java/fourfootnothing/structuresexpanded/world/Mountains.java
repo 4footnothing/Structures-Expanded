@@ -14,12 +14,16 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // The landforms of the montane jungle, alpine taiga, stone flats and coloured badlands biomes: at most one per 1536-block grid cell
 // (nine in ten cells try), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
-// rolling top at y 240-265. Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so.
+// rolling top at y 240-265, standing on foothills that rise from the land round it over 320 blocks to 55% of its top (jungle biome,
+// ModBiomes). Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so (snowy in vanilla's
+// coldest band).
 // Temperate or dry cold (windswept hills' climate): stone flats, land as flat as plains at plains height (y 66-72: higher land inside the
 // rim is shaved down to it, MountainDensity), placed so its rim meets vanilla's windswept hills where the cell has them (always made then,
 // else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds up to y 125-160 over a rolling valley floor at y 70.
-// The mountains and flats give way where vanilla has rivers and the sea (open()): valleys run through them along vanilla's rivers, and a
-// mountain takes the spot of its cell with the least river and sea under it.
+// The mountains and flats give way where vanilla has rivers and the sea (open()): a mountain (and the montane's foothills) sinks into valleys
+// along vanilla's rivers, 160-block sides, the flats' rim draws back from them; a mountain takes the spot of its cell with the least river
+// and sea under it, and isn't made if even that has a valley through its middle (it would stand in pieces).
+// A landform may reach past its cell (the montane's foothills): at() also asks the neighbouring cells near an edge and takes the highest.
 // MountainDensity shapes the terrain to height(), ModBiomes lays the biome over the same footprint.
 public final class Mountains {
 
@@ -28,10 +32,14 @@ public final class Mountains {
     public static final int BIOME_HEIGHT = 90; // a mountain's biome covers the columns it reaches this high in
     public static final int FLATS_LOWEST = 63; // under the lowest stone flats top: nothing to shave
     private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44, GRID = 8;
-    private static final int VALLEY = 300, BANK = 48, BANK_FLOOR = 12, MOUNTAIN_TRIES = 8; // ramps: a mountain's valley sides, the flats' banks
+    private static final int VALLEY = 160, BANK = 48, BANK_FLOOR = 12, MOUNTAIN_TRIES = 16; // ramps: a mountain's valley sides, the flats' banks
     private static final double RIVER = 0.06, SEA = -0.15;
-    private static final double OPEN = 1.1; // how far a river or the sea pushes the rim in (1: to the middle)
+    private static final double MIDDLE_OPEN = 0.3; // a mountain whose middle is this open or more isn't made
+    private static final double OPEN = 1.1; // how far a river or the sea pushes the flats' rim in (1: to the middle)
     private static final double FLATS_BIOME = 0.8;
+    private static final int APRON = 320; // the montane's foothills, blocks past its rim
+    private static final double APRON_SHARE = 0.55; // their height at the rim, of the montane's top
+    private static final int EDGE = 280; // a landform reaches at most this far into a neighbouring cell (montane: 1.13 * 480 + 320 - MARGIN)
     private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
     private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
     private static final int FLATS_TRIES = 16, CACHE_SIZE = 4096;
@@ -40,13 +48,15 @@ public final class Mountains {
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
 
-    public enum Kind { MONTANE_JUNGLE, ALPINE_TAIGA, STONE_FLATS, COLOURED_BADLANDS }
+    public enum Kind { MONTANE_JUNGLE, ALPINE_TAIGA, SNOWY_ALPINE_TAIGA, STONE_FLATS, COLOURED_BADLANDS }
 
     // The last cell this thread asked about, and the heights of its last 256 columns (chunks are sampled block by block).
     private static final class Last {
         Object climate;
         long seed, cell;
         Mountain mountain;
+        final Mountain[] neighbours = new Mountain[9];
+        final boolean[] known = new boolean[9];
         final long[] columns = new long[256];
         final double[] heights = new double[256];
     }
@@ -74,7 +84,21 @@ public final class Mountains {
         // they rise past y 90.
         public boolean covers(int blockX, int blockZ) {
             return kind == Kind.COLOURED_BADLANDS ? outline(blockX, blockZ) < 1 : kind == Kind.STONE_FLATS ? outline(blockX, blockZ) < FLATS_BIOME
-                    : height(blockX, blockZ) >= BIOME_HEIGHT;
+                    : (kind != Kind.MONTANE_JUNGLE || outline(blockX, blockZ) < 1) && height(blockX, blockZ) >= BIOME_HEIGHT;
+        }
+
+        // The montane's foothills (past its rim), jungle biome.
+        public boolean foothills(int blockX, int blockZ) {
+            if (kind != Kind.MONTANE_JUNGLE) {
+                return false;
+            }
+            double d = outline(blockX, blockZ);
+            return d >= 1 && d < 1 + (double) APRON / radius;
+        }
+
+        // How far from the middle this landform can raise the ground, in blocks.
+        public double reach() {
+            return Mountains.reach(kind, radius);
         }
 
         // Distance from the middle over the radius (rim: 1), for StoneFlatsFeature's grass.
@@ -92,8 +116,8 @@ public final class Mountains {
         private double outline(int blockX, int blockZ) {
             double dx = blockX - x, dz = blockZ - z, distance = Math.sqrt(dx * dx + dz * dz) / radius;
             boolean wide = kind == Kind.STONE_FLATS || kind == Kind.COLOURED_BADLANDS;
-            return distance > 1.35 ? distance : distance + (wide ? 0.32 * noise(blockX, blockZ, 260, 6) : 0.13 * noise(blockX, blockZ, 150, 0))
-                    + OPEN * opening(blockX, blockZ);
+            return distance > (kind == Kind.MONTANE_JUNGLE ? 1.35 + (double) APRON / radius : 1.35) ? distance : distance + (wide ? 0.32 * noise(blockX, blockZ, 260, 6) : 0.13 * noise(blockX, blockZ, 150, 0))
+                    + (kind == Kind.STONE_FLATS ? OPEN * opening(blockX, blockZ) : 0);
         }
 
         // open() here, between the grid's points.
@@ -109,8 +133,23 @@ public final class Mountains {
                     MathHelper.lerp(fx, open[(j + 1) * side + i], open[(j + 1) * side + i + 1]));
         }
 
+        // A mountain sinks to the ground round it where open() opens it (river valleys).
         private double compute(int blockX, int blockZ) {
+            double height = shape(blockX, blockZ);
+            return height <= 0 || kind == Kind.STONE_FLATS ? height : MathHelper.lerp(opening(blockX, blockZ), height, FOOT);
+        }
+
+        private double shape(int blockX, int blockZ) {
             double d = outline(blockX, blockZ);
+            if (kind == Kind.MONTANE_JUNGLE) {
+                // foothills: rolling land rising from under the ground round it to 55% of the top at the rim, and the mountain standing on them
+                // (the lift fades out by the rolling top, so that stays as it was)
+                double lift = APRON_SHARE * top - FOOT + 6 * noise(blockX, blockZ, 90, 5) + 2 * noise(blockX, blockZ, 30, 6), out = (d - 1) * radius;
+                if (out >= APRON) {
+                    return 0;
+                }
+                return out >= 0 ? shoulders(FOOT) + lift * smooth((APRON - out) / APRON) : montane(blockX, blockZ, d) + lift * smooth((d - 0.25) / 0.75);
+            }
             if (d >= 1) {
                 return 0;
             }
@@ -128,18 +167,24 @@ public final class Mountains {
                 double mound = MathHelper.lerp(0.5 + 0.5 * noise(blockX, blockZ, 300, 3), top - 35, top) - 70;
                 return floor + rise * mound + 2 * noise(blockX, blockZ, 30, 7) * rise;
             }
-            if (kind == Kind.MONTANE_JUNGLE) {
-                // the climb takes the outer 75%, running ahead and falling behind (spurs and valleys); the inner 25% is the rolling top
-                double climb = MathHelper.clamp((1 - d) / 0.75 + (0.14 * noise(blockX, blockZ, 130, 1) + 0.04 * noise(blockX, blockZ, 45, 2)) * Math.min(1, (1 - d) * 5), 0, 1);
-                double height = FOOT + (top - FOOT) * MathHelper.lerp(0.5, climb, climb * climb * (3 - 2 * climb)) + (7 * noise(blockX, blockZ, 70, 3) + 3 * noise(blockX, blockZ, 23, 4)) * climb;
-                double step = height / SHOULDER, part = step - Math.floor(step); // shoulders: every 44 blocks of height a gentler stretch, then a steeper one
-                return MathHelper.lerp(0.35, height, SHOULDER * (Math.floor(step) + MathHelper.clamp(part * 2 - 0.5, 0, 1)));
-            }
             // a massif that steepens towards the middle, long crests, and broad peaks that grow with the height (about 1.8 blocks a step up high, at most 6)
             double slope = 1 - d, ridge = 1 - Math.abs(noise(blockX, blockZ, 130, 1)), crest = 1 - Math.abs(noise(blockX, blockZ, 80, 2));
             double peak = Math.max(0, noise(blockX, blockZ, 60, 3)), high = slope * Math.sqrt(slope);
             return Math.min(MAX_TOP, FOOT + (top - FOOT) * (Math.pow(slope, 1.3) * (0.64 + 0.16 * ridge * ridge) + high * (0.2 * peak + 0.1 * crest * crest))
                     + 1.5 * noise(blockX, blockZ, 13, 4) * slope);
+        }
+
+        // The montane itself: the climb takes the outer 75%, running ahead and falling behind (spurs and valleys); the inner 25% is the rolling top.
+        private double montane(int blockX, int blockZ, double d) {
+            double climb = MathHelper.clamp((1 - d) / 0.75 + (0.14 * noise(blockX, blockZ, 130, 1) + 0.04 * noise(blockX, blockZ, 45, 2)) * Math.min(1, (1 - d) * 5), 0, 1);
+            double height = FOOT + (top - FOOT) * MathHelper.lerp(0.5, climb, climb * climb * (3 - 2 * climb)) + (7 * noise(blockX, blockZ, 70, 3) + 3 * noise(blockX, blockZ, 23, 4)) * climb;
+            return shoulders(height);
+        }
+
+        // Every 44 blocks of height a gentler stretch, then a steeper one.
+        private static double shoulders(double height) {
+            double step = height / SHOULDER, part = step - Math.floor(step);
+            return MathHelper.lerp(0.35, height, SHOULDER * (Math.floor(step) + MathHelper.clamp(part * 2 - 0.5, 0, 1)));
         }
 
         private static double smooth(double t) {
@@ -162,9 +207,55 @@ public final class Mountains {
     }
 
     // The landform of this block column's grid cell, or null. The climate functions are the world's (any wrapping of them gives the same answer).
+    // Near a cell's edge the neighbouring cells' landforms may reach in: the one raising the ground highest wins.
     public static Mountain at(long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents, DensityFunction erosion,
                               DensityFunction ridges, int blockX, int blockZ) {
         int cellX = Math.floorDiv(blockX, CELL), cellZ = Math.floorDiv(blockZ, CELL);
+        Last last = LAST.get();
+        long cell = ChunkPos.toLong(cellX, cellZ);
+        if (last.climate != temperature || last.seed != seed || last.cell != cell) {
+            last.climate = temperature;
+            last.seed = seed;
+            last.cell = cell;
+            last.mountain = cell(seed, cellX, cellZ, temperature, humidity, continents, erosion, ridges);
+            Arrays.fill(last.known, false);
+            Arrays.fill(last.columns, ChunkPos.MARKER);
+        }
+        int inX = blockX - cellX * CELL, inZ = blockZ - cellZ * CELL;
+        int sideX = inX < EDGE ? -1 : inX >= CELL - EDGE ? 1 : 0, sideZ = inZ < EDGE ? -1 : inZ >= CELL - EDGE ? 1 : 0;
+        Mountain best = last.mountain;
+        if (sideX == 0 && sideZ == 0) {
+            return best;
+        }
+        double highest = best == null ? 0 : best.height(blockX, blockZ);
+        for (int k = 0; k < 3; k++) {
+            int dx = k == 1 ? 0 : sideX, dz = k == 0 ? 0 : sideZ;
+            if (dx == 0 && dz == 0) {
+                continue;
+            }
+            int slot = (dx + 1) * 3 + dz + 1;
+            if (!last.known[slot]) {
+                last.known[slot] = true;
+                last.neighbours[slot] = cell(seed, cellX + dx, cellZ + dz, temperature, humidity, continents, erosion, ridges);
+            }
+            Mountain other = last.neighbours[slot];
+            if (other != null) {
+                double ox = blockX - other.x, oz = blockZ - other.z, reach = other.reach();
+                if (ox * ox + oz * oz < reach * reach) {
+                    double height = other.height(blockX, blockZ);
+                    if (height > highest) {
+                        highest = height;
+                        best = other;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    // A cell's landform (made once, kept), or null.
+    private static Mountain cell(long seed, int cellX, int cellZ, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
+                                 DensityFunction erosion, DensityFunction ridges) {
         long hash = seed ^ SALT ^ cellX * 341873128712L ^ cellZ * 132897987541L; // then splitmix64's finish
         hash = (hash ^ hash >>> 30) * 0xBF58476D1CE4E5B9L;
         hash = (hash ^ hash >>> 27) * 0x94D049BB133111EBL;
@@ -172,25 +263,22 @@ public final class Mountains {
         if ((hash & 0xFFFF) >= CHANCE * 0x10000) {
             return null;
         }
-        Last last = LAST.get();
-        long cell = ChunkPos.toLong(cellX, cellZ);
-        if (last.climate != temperature || last.seed != seed || last.cell != cell) {
-            last.climate = temperature;
-            last.seed = seed;
-            last.cell = cell;
-            long key = seed * 31 + cell;
-            Optional<Mountain> mountain = CELLS.get(key);
-            if (mountain == null) {
-                if (CELLS.size() > CACHE_SIZE) {
-                    CELLS.clear(); // shortcut: dropped wholesale, the cells in use get made again
-                }
-                mountain = Optional.ofNullable(create(hash, cellX, cellZ, temperature, humidity, continents, erosion, ridges));
-                CELLS.put(key, mountain);
+        long key = seed * 31 + ChunkPos.toLong(cellX, cellZ);
+        Optional<Mountain> mountain = CELLS.get(key);
+        if (mountain == null) {
+            if (CELLS.size() > CACHE_SIZE) {
+                CELLS.clear(); // shortcut: dropped wholesale, the cells in use get made again
             }
-            last.mountain = mountain.orElse(null);
-            Arrays.fill(last.columns, ChunkPos.MARKER);
+            mountain = Optional.ofNullable(create(hash, cellX, cellZ, temperature, humidity, continents, erosion, ridges));
+            CELLS.put(key, mountain);
         }
-        return last.mountain;
+        return mountain.orElse(null);
+    }
+
+    // How far from its middle a landform of this kind and radius can raise the ground: its wandering rim, and the montane's foothills.
+    private static double reach(Kind kind, int radius) {
+        boolean wide = kind == Kind.STONE_FLATS || kind == Kind.COLOURED_BADLANDS;
+        return radius * (wide ? 1.32 : 1.13) + (kind == Kind.MONTANE_JUNGLE ? APRON : 0);
     }
 
     private static Mountain create(long hash, int cellX, int cellZ, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
@@ -204,9 +292,9 @@ public final class Mountains {
         int radius = random.nextInt(81), top = random.nextInt(13); // the jungle's and alpine's draws first, as before the other kinds
         double shift = random.nextDouble() * 1000;
         return switch (kind) {
-            case MONTANE_JUNGLE, ALPINE_TAIGA -> {
+            case MONTANE_JUNGLE, ALPINE_TAIGA, SNOWY_ALPINE_TAIGA -> {
                 // of a few spots of the cell with this climate, the one with the least river and sea under it, so rivers mostly run round the foot
-                int size = kind == Kind.MONTANE_JUNGLE ? 400 + radius : 340 + radius * 4 / 3;
+                int size = kind == Kind.MONTANE_JUNGLE ? 400 + radius : 440 + radius * 4 / 3;
                 double least = wet(x, z, size, continents, erosion, ridges);
                 for (int i = 0; i < MOUNTAIN_TRIES && least > 0; i++) {
                     int tryX = cellX * CELL + MARGIN + random.nextInt(room), tryZ = cellZ * CELL + MARGIN + random.nextInt(room);
@@ -219,7 +307,9 @@ public final class Mountains {
                         }
                     }
                 }
-                yield new Mountain(kind, x, z, size, kind == Kind.MONTANE_JUNGLE ? 240 + top * 2 : 295 + top, shift, open(x, z, size, VALLEY, continents, erosion, ridges));
+                float[] open = open(x, z, size, reach(kind, size), VALLEY, continents, erosion, ridges);
+                int side = (int) Math.round(Math.sqrt(open.length));
+                yield open[side / 2 * side + side / 2] >= MIDDLE_OPEN ? null : new Mountain(kind, x, z, size, kind == Kind.MONTANE_JUNGLE ? 240 + top * 2 : 295 + top, shift, open);
             }
             case STONE_FLATS -> {
                 // of a few spots of the cell with the flats' climate, the one whose rim comes closest to vanilla's windswept hills (gravelly
@@ -235,16 +325,16 @@ public final class Mountains {
                         z = tryZ;
                     }
                 }
-                yield best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, size, 66 + top / 2, shift, open(x, z, size, BANK, continents, erosion, ridges)) : null;
+                yield best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, size, 66 + top / 2, shift, open(x, z, size, reach(kind, size), BANK, continents, erosion, ridges)) : null;
             }
             case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift, null) : null;
         };
     }
 
-    // How open a footprint is every 8 blocks (out to 1.4 radii, past its wandering rim): 1 on vanilla's rivers and sea and a few blocks
+    // How open a footprint is every 8 blocks (out to 1.4 radii or its reach, past its wandering rim): 1 on vanilla's rivers and sea and a few blocks
     // round them, falling away over ramp blocks (a chamfer distance over the grid), so the valleys' sides are as wide as asked.
-    private static float[] open(int x, int z, int radius, int ramp, DensityFunction continents, DensityFunction erosion, DensityFunction ridges) {
-        int reach = (int) (radius * 1.4) / GRID * GRID, side = 2 * reach / GRID + 1;
+    private static float[] open(int x, int z, int radius, double extent, int ramp, DensityFunction continents, DensityFunction erosion, DensityFunction ridges) {
+        int reach = (int) Math.max(radius * 1.4, extent + GRID) / GRID * GRID, side = 2 * reach / GRID + 1;
         float[] distance = new float[side * side];
         for (int j = 0; j < side; j++) {
             for (int i = 0; i < side; i++) {
@@ -308,7 +398,7 @@ public final class Mountains {
         return best;
     }
 
-    // The landform a cell centred here would have by its climate (null: none, or not inland).
+    // The landform a cell centred here would have by its climate (null: none, or not inland). Under -0.45: vanilla's snowy biomes.
     private static Kind kind(int x, int z, DensityFunction temperature, DensityFunction humidity, DensityFunction continents) {
         DensityFunction.NoisePos middle = new DensityFunction.UnblendedNoisePos(x, 0, z);
         if (continents.sample(middle) < -0.11) {
@@ -317,6 +407,6 @@ public final class Mountains {
         double warmth = temperature.sample(middle); // vanilla's bands: over 0.55 desert, 0.2-0.55 jungle, under -0.15 taiga and snow
         boolean humid = humidity.sample(middle) >= -0.1;
         return warmth > 0.55 ? Kind.COLOURED_BADLANDS : warmth >= 0.2 ? (humid ? Kind.MONTANE_JUNGLE : null)
-                : humid && warmth < -0.15 ? Kind.ALPINE_TAIGA : Kind.STONE_FLATS;
+                : humid && warmth < -0.15 ? (warmth < -0.45 ? Kind.SNOWY_ALPINE_TAIGA : Kind.ALPINE_TAIGA) : Kind.STONE_FLATS;
     }
 }

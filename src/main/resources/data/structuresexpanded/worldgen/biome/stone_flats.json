@@ -22,7 +22,8 @@
   },
   "features": [
     [
-      "structuresexpanded:stone_flats"
+      "structuresexpanded:stone_flats",
+      "structuresexpanded:lava_pools"
     ],
     [
       "minecraft:lake_lava_underground",

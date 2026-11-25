@@ -22,7 +22,10 @@ import java.util.stream.Stream;
 
 // Our biomes (data/.../worldgen/biome). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so they
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
-// - montane jungle, alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to bottom.
+// - montane jungle, alpine taiga, snowy alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to
+//   bottom; vanilla's jungle on the montane's foothills (not over rivers, beaches or the sea).
+// - lava pools (the stone flats' JSON without plants, the pools from LavaPoolsFeature): blobs of radius 14-24 in 0.6 of the 192-block cells,
+//   where the blob's middle lies in the inner half of a stone flats.
 // - dense forest / dense taiga (forest's / taiga's JSON with 48 / 40 tree tries a chunk): round blobs with a wavy rim on a seeded grid,
 //   at most one per cell, only where vanilla has forest / taiga: forest radius 60-130 in a third of the 448-block cells, taiga radius
 //   90-170 in 45% of the 576-block cells.
@@ -40,22 +43,26 @@ public final class ModBiomes {
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stone_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
-            SAVANNA_GRASSLAND = key("savanna_grassland");
+            SAVANNA_GRASSLAND = key("savanna_grassland"), SNOWY_ALPINE_TAIGA = key("snowy_alpine_taiga"), LAVA_POOLS = key("lava_pools");
     private static final List<RegistryKey<Biome>> OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND);
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, SNOWY_ALPINE_TAIGA, LAVA_POOLS);
+    private static final List<RegistryKey<Biome>> BORROWED = List.of(BiomeKeys.JUNGLE); // vanilla's, laid over other spots too
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA,
-            Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
+            Mountains.Kind.SNOWY_ALPINE_TAIGA, SNOWY_ALPINE_TAIGA, Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
-    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, SAVANNA_SALT = 0xA21D6L;
+    private static final long FOREST_SALT = 0x5DE7F0E5L, TAIGA_SALT = 0x7A16AL, CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, SAVANNA_SALT = 0xA21D6L, LAVA_SALT = 0x1A7A9L;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
-    private static final float OASIS_CHANCE = 0.4F;
+    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.6F;
+    private static final int LAVA_CELL = 192, LAVA_MIN = 14, LAVA_MAX = 24;
+    private static final double LAVA_RIM = 0.5; // the blob's middle this far out in the flats at most
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
+    private static final int SURFACE = 16; // a landform's biome reaches this far under its ground over vanilla's cave biomes
     private static final int CREEK_MARGIN = 2; // the biome reaches this far past the water, so the cell holding a creek's edge is a creek cell
     private static volatile long seed;
     private static final Map<Long, Boolean> OASES = new ConcurrentHashMap<>(); // whether each oasis lies wholly on inland desert
 
-    // One biome source's entries of our biomes (missing: not in its registry).
+    // One biome source's entries of our biomes and the borrowed vanilla ones (missing: not in its registry).
     public record Entries(Map<RegistryKey<Biome>, RegistryEntry<Biome>> biomes) {
 
         public static final Entries NONE = new Entries(Map.of());
@@ -66,7 +73,7 @@ public final class ModBiomes {
 
         private static Map<RegistryKey<Biome>, RegistryEntry<Biome>> entries(RegistryEntryLookup<Biome> lookup) {
             Map<RegistryKey<Biome>, RegistryEntry<Biome>> map = new HashMap<>();
-            OURS.forEach(key -> lookup.getOptional(key).ifPresent(entry -> map.put(key, entry)));
+            Stream.concat(OURS.stream(), BORROWED.stream()).forEach(key -> lookup.getOptional(key).ifPresent(entry -> map.put(key, entry)));
             return Map.copyOf(map);
         }
 
@@ -76,7 +83,7 @@ public final class ModBiomes {
         }
 
         public Stream<RegistryEntry<Biome>> stream() {
-            return biomes.values().stream();
+            return biomes.entrySet().stream().filter(entry -> OURS.contains(entry.getKey())).map(Map.Entry::getValue); // ours: the source has vanilla's
         }
     }
 
@@ -90,16 +97,23 @@ public final class ModBiomes {
 
     // Vanilla's biome for this spot (biome coordinates), or ours laid over it.
     public static RegistryEntry<Biome> replace(RegistryEntry<Biome> biome, int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noise, Entries ours) {
-        if (ours == Entries.NONE || biome.matchesKey(BiomeKeys.LUSH_CAVES) || biome.matchesKey(BiomeKeys.DRIPSTONE_CAVES) || biome.matchesKey(BiomeKeys.DEEP_DARK)
-                || !biome.isIn(BiomeTags.IS_OVERWORLD)) {
+        if (ours == Entries.NONE || !biome.isIn(BiomeTags.IS_OVERWORLD)) {
             return biome;
         }
+        boolean cave = biome.matchesKey(BiomeKeys.LUSH_CAVES) || biome.matchesKey(BiomeKeys.DRIPSTONE_CAVES) || biome.matchesKey(BiomeKeys.DEEP_DARK);
         int blockX = (x << 2) + 2, blockZ = (z << 2) + 2; // the cell's middle
         RegistryEntry<Biome> surface = biome;
         Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blockX, blockZ);
         RegistryEntry<Biome> landform = mountain != null && mountain.covers(blockX, blockZ) ? ours.get(LANDFORMS.get(mountain.kind())) : null;
+        if (cave && (landform == null || (y << 2) < mountain.height(blockX, blockZ) - SURFACE)) {
+            return biome; // vanilla's caves, but not at a landform's ground (the stone flats stand where vanilla had hills, so it thinks that's underground)
+        }
         if (landform != null) {
-            surface = landform;
+            Blob lava = landform == ours.get(STONE_FLATS) && ours.get(LAVA_POOLS) != null ? lavaPools(blockX, blockZ, noise) : null;
+            surface = lava != null && lava.ratio(blockX, blockZ) <= 1 ? ours.get(LAVA_POOLS) : landform;
+        } else if (mountain != null && ours.get(BiomeKeys.JUNGLE) != null && mountain.foothills(blockX, blockZ) && !biome.isIn(BiomeTags.IS_OCEAN)
+                && !biome.isIn(BiomeTags.IS_RIVER) && !biome.isIn(BiomeTags.IS_BEACH)) {
+            surface = ours.get(BiomeKeys.JUNGLE);
         } else if (biome.matchesKey(BiomeKeys.FOREST) || biome.matchesKey(BiomeKeys.TAIGA)) {
             boolean forest = biome.matchesKey(BiomeKeys.FOREST);
             RegistryEntry<Biome> dense = ours.get(forest ? DENSE_FOREST : DENSE_TAIGA);
@@ -162,6 +176,17 @@ public final class ModBiomes {
             OASES.put(key, dry);
         }
         return dry ? blob : null;
+    }
+
+    // The lava pools of this block column's grid cell, or null: none there, or the blob's middle not in the inner half of a stone flats.
+    @Nullable
+    public static Blob lavaPools(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
+        Blob blob = blob(seed ^ LAVA_SALT, x, z, LAVA_CELL, LAVA_CHANCE, LAVA_MIN, LAVA_MAX);
+        if (blob == null) {
+            return null;
+        }
+        Mountains.Mountain flats = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blob.x(), blob.z());
+        return flats != null && flats.kind() == Mountains.Kind.STONE_FLATS && flats.rim(blob.x(), blob.z()) < LAVA_RIM ? blob : null;
     }
 
     private static boolean inland(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {

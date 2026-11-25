@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:pale_garden",
     "minecraft:dark_forest",
-    "structuresexpanded:stone_flats"
+    "structuresexpanded:stone_flats",
+    "structuresexpanded:lava_pools"
   ],
   "step": "underground_structures",
   "terrain_adaptation": "none",

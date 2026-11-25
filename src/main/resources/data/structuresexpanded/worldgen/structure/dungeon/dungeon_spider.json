@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:dripstone_caves",
     "structuresexpanded:webbed_caves",
-    "structuresexpanded:stone_flats"
+    "structuresexpanded:stone_flats",
+    "structuresexpanded:lava_pools"
   ],
   "step": "underground_structures",
   "terrain_adaptation": "none",
