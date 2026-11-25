@@ -4,11 +4,36 @@ import net.minecraft.util.dynamic.CodecHolder;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
 // and land over the stone flats' top is shaved off.
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
                               DensityFunction erosion, DensityFunction ridges) implements DensityFunction {
+
+    private static final Map<Long, MountainDensity> BY_SEED = new ConcurrentHashMap<>(); // the overworld's, for Creeks
+
+    // The overworld terrain of this seed (null before its world loads), sampled outside a chunk: for the real ground where an estimate won't do.
+    public static MountainDensity of(long seed) {
+        return BY_SEED.get(seed);
+    }
+
+    public static MountainDensity remember(MountainDensity density) {
+        BY_SEED.put(density.seed(), density);
+        return density;
+    }
+
+    // The real ground's top in this column between y 40 and 90 (40 if none): the first solid block from above.
+    public int ground(int blockX, int blockZ) {
+        for (int y = 90; y > 40; y--) {
+            if (sample(new UnblendedNoisePos(blockX, y, blockZ)) > 0) {
+                return y;
+            }
+        }
+        return 40;
+    }
 
     @Override
     public double sample(NoisePos pos) {

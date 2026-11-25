@@ -11,6 +11,7 @@ import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
@@ -20,16 +21,18 @@ import net.minecraft.world.gen.noise.NoiseConfig;
 import java.util.ArrayList;
 import java.util.List;
 
-// Lava pools (ModBiomes): hot springs on the stone flats. A cluster of 3-6 round pools of lava (1-3 deep over magma and blackstone), each
-// ringed by orange terracotta, then yellow terracotta, then calcite with blackstone in patches, and calcite / blackstone splotches thinning
-// out towards the biome's rim. One level for the whole cluster (the lowest ground at the pools' middles by the generator, so every chunk
-// agrees), the ground round it eased to that. Raw generation after StoneFlatsFeature, once a chunk for its own columns (in the stone
-// flats' chunks too, so a pool's rings never miss a chunk). The biome has no
-// plants (its JSON), so nothing near the lava burns.
+// Lava pools (ModBiomes): hot springs scattered over the stone flats. Each is 1-3 round pools of lava (1-3 deep over magma and blackstone)
+// at one level (the lowest ground at the pools' middles by the generator, so every chunk agrees), ringed by even bands a set number of
+// blocks wide: orange terracotta, yellow terracotta, calcite, diorite; past them the ground eases back to its own height. Steam:
+// mixin/client/LavaFluidMixin. Raw generation after StoneFlatsFeature, once a chunk for its own columns, from its own and the neighbouring
+// cells' springs (the rings reach past a cell); it runs in the stone flats' chunks too. The biome has no plants (its JSON), and the
+// flats' grass stays outside the rings, so nothing near the lava burns.
 public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
 
-    private static final double ORANGE = 1.3, YELLOW = 1.65, CALCITE = 2.3, EASE = 1.7; // ring edges, in pool radii
+    private static final double ORANGE = 1.5, YELLOW = 3, CALCITE = 5, DIORITE = 7, EASE = 11; // band edges, blocks past the lava
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(0x1A7A9L));
+
+    private record Spring(List<double[]> pools, int level) {}
 
     public LavaPoolsFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -39,26 +42,35 @@ public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunk = new ChunkPos(context.getOrigin());
-        ModBiomes.Blob blob = ModBiomes.lavaPools(chunk.getCenterX(), chunk.getCenterZ(), // the 192-block cells line up with chunks
-                world.toServerWorld().getChunkManager().getNoiseConfig().getMultiNoiseSampler());
-        if (blob == null) {
+        List<Spring> springs = springs(context.getGenerator(), world, chunk);
+        if (springs.isEmpty()) {
             return false;
         }
-        List<double[]> pools = pools(blob);
-        int level = level(context.getGenerator(), world, pools);
         Random random = context.getRandom();
         BlockPos.Mutable pos = new BlockPos.Mutable();
         boolean changed = false;
         for (int x = chunk.getStartX(); x <= chunk.getEndX(); x++) {
             for (int z = chunk.getStartZ(); z <= chunk.getEndZ(); z++) {
-                double s = nearest(pools, x, z);
-                if (s >= CALCITE + EASE) {
+                Spring spring = null;
+                double past = EASE, depthShare = 0; // blocks past the nearest lava's edge (negative inside), how far in over that pool's radius
+                for (Spring s : springs) {
+                    for (int i = 0; i < s.pools().size(); i++) {
+                        double[] pool = s.pools().get(i);
+                        double reach = pool[2] * (1 + 0.12 * NOISE.sample(x / 7.0 + i * 40, z / 7.0)), distance = Math.hypot(x - pool[0], z - pool[1]);
+                        if (distance - reach < past) {
+                            past = distance - reach;
+                            depthShare = 1 - distance / reach;
+                            spring = s;
+                        }
+                    }
+                }
+                if (spring == null) {
                     continue;
                 }
                 changed = true;
-                int natural = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
-                if (s < 1) {
-                    int depth = 1 + (int) Math.round(2 * Math.sqrt(1 - s));
+                int level = spring.level(), natural = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
+                if (past < 0) {
+                    int depth = 1 + (int) Math.round(2 * Math.sqrt(depthShare));
                     cut(world, pos.set(x, 0, z), level, natural);
                     for (int y = Math.min(natural, level - depth); y <= level; y++) {
                         BlockState floor = (random.nextFloat() < 0.3F ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE).getDefaultState();
@@ -66,19 +78,17 @@ public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
                     }
                     continue;
                 }
-                boolean black = NOISE.sample(x / 5.0, z / 5.0) > 0.45;
-                BlockState top = s < ORANGE ? Blocks.ORANGE_TERRACOTTA.getDefaultState() : s < YELLOW ? Blocks.YELLOW_TERRACOTTA.getDefaultState()
-                        : s < CALCITE + 0.4 * NOISE.sample(x / 4.0 + 30, z / 4.0) || NOISE.sample(x / 3.0 - 30, z / 3.0) > 0.3 + 0.3 * (s - CALCITE) / EASE
-                        ? (black ? Blocks.BLACKSTONE : Blocks.CALCITE).getDefaultState() : null;
-                double eased = MathHelper.clamp((s - CALCITE) / EASE, 0, 1);
+                BlockState band = (past < ORANGE ? Blocks.ORANGE_TERRACOTTA : past < YELLOW ? Blocks.YELLOW_TERRACOTTA : past < CALCITE ? Blocks.CALCITE
+                        : past < DIORITE ? Blocks.DIORITE : Blocks.AIR).getDefaultState();
+                double eased = MathHelper.clamp((past - DIORITE) / (EASE - DIORITE), 0, 1);
                 int target = (int) Math.round(MathHelper.lerp(eased * eased * (3 - 2 * eased), level, natural));
                 cut(world, pos.set(x, 0, z), target, natural);
                 for (int y = natural + 1; y < target; y++) {
                     world.setBlockState(pos.setY(y), Blocks.STONE.getDefaultState(), 2);
                 }
-                if (top != null) {
+                if (!band.isAir()) {
                     for (int y = target; y > target - 2; y--) {
-                        world.setBlockState(pos.setY(y), top, 2);
+                        world.setBlockState(pos.setY(y), band, 2);
                     }
                 } else if (target > natural) {
                     world.setBlockState(pos.setY(target), Blocks.STONE.getDefaultState(), 2);
@@ -88,29 +98,43 @@ public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
         return changed;
     }
 
-    // 3-6 pools (x, z, radius) from the blob's hash, so every chunk agrees: a bigger one near the middle, the others spread round it
-    // (all lava within 0.7 of the radius, so its chunks are the biome's or the flats', which run this too).
-    private static List<double[]> pools(ModBiomes.Blob blob) {
-        Random random = Random.create(blob.hash());
-        List<double[]> pools = new ArrayList<>();
-        int count = 3 + random.nextInt(4);
-        for (int i = 0; i < count; i++) {
-            double angle = (i + 0.6 * random.nextDouble()) * Math.PI * 2 / count, out = i == 0 ? 0.05 : 0.3 + 0.2 * random.nextDouble();
-            double radius = blob.radius() * (i == 0 ? 0.16 + 0.04 * random.nextDouble() : 0.09 + 0.07 * random.nextDouble());
-            pools.add(new double[]{blob.x() + Math.cos(angle) * out * blob.radius(), blob.z() + Math.sin(angle) * out * blob.radius(), Math.max(1.8, radius)});
+    // The springs of this chunk's 96-block cell and the cells round it (they line up with chunks) that reach into the chunk.
+    private static List<Spring> springs(ChunkGenerator generator, StructureWorldAccess world, ChunkPos chunk) {
+        MultiNoiseUtil.MultiNoiseSampler sampler = world.toServerWorld().getChunkManager().getNoiseConfig().getMultiNoiseSampler();
+        List<Spring> springs = new ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                ModBiomes.Blob blob = ModBiomes.lavaPools(chunk.getCenterX() + dx * ModBiomes.LAVA_CELL, chunk.getCenterZ() + dz * ModBiomes.LAVA_CELL, sampler);
+                if (blob == null) {
+                    continue;
+                }
+                List<double[]> pools = pools(blob);
+                int reach = 0;
+                for (double[] pool : pools) {
+                    reach = Math.max(reach, (int) Math.ceil(Math.hypot(pool[0] - blob.x(), pool[1] - blob.z()) + pool[2] * 1.12 + EASE));
+                }
+                if (blob.x() + reach >= chunk.getStartX() && blob.x() - reach <= chunk.getEndX() && blob.z() + reach >= chunk.getStartZ() && blob.z() - reach <= chunk.getEndZ()) {
+                    springs.add(new Spring(pools, level(generator, world, pools)));
+                }
+            }
         }
-        return pools;
+        return springs;
     }
 
-    // Distance over the radius to the nearest pool (rims dented by noise): under 1 is lava.
-    private static double nearest(List<double[]> pools, int x, int z) {
-        double best = Double.MAX_VALUE;
-        for (int i = 0; i < pools.size(); i++) {
-            double[] pool = pools.get(i);
-            double reach = pool[2] * (1 + 0.15 * NOISE.sample(x / 6.0 + i * 40, z / 6.0));
-            best = Math.min(best, Math.hypot(x - pool[0], z - pool[1]) / reach);
+    // 1-3 pools (x, z, radius) from the blob's hash, so every chunk agrees: one in the middle, the others beside it, all within 0.6 of the
+    // biome's radius (the bands round them fill the rest; all lava within its cell).
+    private static List<double[]> pools(ModBiomes.Blob blob) {
+        Random random = Random.create(blob.hash());
+        double scale = blob.radius() * 0.6;
+        List<double[]> pools = new ArrayList<>();
+        int count = 1 + random.nextInt(3);
+        double start = random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < count; i++) {
+            double angle = start + i * Math.PI * 2 / Math.max(1, count - 1) + 0.5 * random.nextDouble(), out = i == 0 ? 0 : 0.45 + 0.2 * random.nextDouble();
+            double radius = scale * (i == 0 ? 0.28 + 0.07 * random.nextDouble() : 0.15 + 0.08 * random.nextDouble());
+            pools.add(new double[]{blob.x() + Math.cos(angle) * out * scale, blob.z() + Math.sin(angle) * out * scale, Math.max(1.8, radius)});
         }
-        return best;
+        return pools;
     }
 
     // The lava's level: the lowest of the generator's ground heights at the pools' middles.

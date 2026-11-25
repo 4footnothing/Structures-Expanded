@@ -94,6 +94,7 @@
 		"client.AdvancementTabTypeMixin",
 		"client.AdvancementWidgetMixin",
 		"client.InGameHudMixin",
+		"client.LavaFluidMixin",
 		"client.StatusEffectsDisplayMixin",
 		"client.VideoOptionsScreenMixin",
 		"client.render.ArmorFeatureRendererMixin",

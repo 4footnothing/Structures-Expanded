@@ -64,7 +64,7 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
             int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
             double wet = width >= 0.5 ? width : 0; // a dry head has no water, but the valley still closes round it
             int cut = Creeks.WATER_TOP + bank(distance - wet);
-            if (distance >= Creeks.REACH || top <= Creeks.WATER_TOP || distance >= wet && cut >= top) {
+            if (distance >= Creeks.REACH || top < Creeks.WATER_TOP || distance >= wet && cut >= top) { // ground at y 62 is dry: cut it, or it walls the creek off
                 continue;
             }
             if (structures == null) {
