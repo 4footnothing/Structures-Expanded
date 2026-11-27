@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:collection/gardener",
   "display": {
     "icon": {
-      "id": "minecraft:bone_meal"
+      "id": "minecraft:enchanted_book"
     },
     "title": {
       "translate": "advancements.structuresexpanded.natures_gift.title"

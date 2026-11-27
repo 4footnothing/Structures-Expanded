@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.recipe.StonecuttingRecipe;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.Registries;
@@ -81,6 +82,8 @@ public final class CraftingAdvancements {
         List<Item> chestBoats = items(ItemTags.CHEST_BOATS).toList();
         woods.put("boat", items(ItemTags.BOATS).filter(item -> !chestBoats.contains(item)).toList());
         woods.put("chest_boat", chestBoats);
+        woods.put("chest", List.of(Items.CHEST));
+        woods.put("crafting_table", List.of(Items.CRAFTING_TABLE));
         Map<String, List<Item>> stones = new LinkedHashMap<>();
         for (var recipe : server.getRecipeManager().values()) {
             if (recipe.value() instanceof StonecuttingRecipe cutting) {
