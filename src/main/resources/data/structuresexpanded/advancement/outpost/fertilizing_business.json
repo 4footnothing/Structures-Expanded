@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:outpost/natures_gift_witches_tree",
   "display": {
     "icon": {
-      "id": "minecraft:bone_meal"
+      "id": "minecraft:leather_boots"
     },
     "title": {
       "translate": "advancements.structuresexpanded.fertilizing_business.title"

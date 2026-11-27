@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 public class BoostedCarrot {
 
     public static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("boosted_carrot"));
-    public static final Item ITEM = new Item(new Item.Settings().registryKey(KEY).rarity(Rarity.RARE));
+    public static final Item ITEM = new Item(new Item.Settings().registryKey(KEY).rarity(Rarity.RARE).food(LongRoadCarrot.NOTHING));
     public static final Identifier BOOST = Structuresexpanded.id("boosted_carrot");
     private static final double SPEED_TWO = 0.4; // Speed II: +20% per level
 

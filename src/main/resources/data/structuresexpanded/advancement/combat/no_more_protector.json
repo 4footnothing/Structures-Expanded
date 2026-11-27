@@ -1,0 +1,34 @@
+{
+  "parent": "structuresexpanded:combat/big_brutes",
+  "display": {
+    "icon": {
+      "id": "minecraft:carved_pumpkin"
+    },
+    "title": {
+      "text": "No More Protector"
+    },
+    "description": {
+      "text": "Kill the Golem"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "golem": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"golem\"]}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

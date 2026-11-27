@@ -51,6 +51,7 @@ public class ProgressAdvancements {
     public static final Identifier GOLDEN_TOUCH_TIME = Structuresexpanded.id("golden_touch_time"); // seconds
     public static final Identifier WATER_FROZEN = Structuresexpanded.id("water_frozen"); // blocks, by Ice Walker
     public static final Identifier LEVELS_ENCHANTED = Structuresexpanded.id("levels_enchanted"); // levels paid at the enchanting table
+    public static final Identifier MOST_KILLED = Structuresexpanded.id("most_killed"); // kills of the mob type killed most
     public static final Identifier POPPIES_PLACED = Structuresexpanded.id("poppies_placed"); // vanilla's "used" count of poppies
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
     private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
@@ -72,7 +73,7 @@ public class ProgressAdvancements {
             new Goal("mining/drilling_machine", BLOCKS_MINED, 25_000), new Goal("mining/excavator", BLOCKS_MINED, 50_000),
             new Goal("mining/tunnel_borer", BLOCKS_MINED, 100_000),
             new Goal("other/robber", CHESTS_LOOTED, 100), new Goal("other/plundered", CHESTS_LOOTED, 1_000),
-            new Goal("other/breaking_up_the_mining_union", MINING_MOBS, 100), new Goal("combat/servant", Stats.MOB_KILLS, 10),
+            new Goal("other/breaking_up_the_mining_union", MINING_MOBS, 100), new Goal("combat/servant", Stats.MOB_KILLS, 10), new Goal("combat/targeted_attacks", MOST_KILLED, 100),
             new Goal("explorer/olympic_swimmer", Stats.SWIM_ONE_CM, 10_000, CM), new Goal("explorer/ultra_marathon", ON_FOOT, 30_000, CM),
             new Goal("explorer/mile_high_club", Stats.AVIATE_ONE_CM, 100_000, CM), new Goal("explorer/row_row_row_your_boat", Stats.BOAT_ONE_CM, 20_000, CM),
             new Goal("explorer/giddy_up", RIDING, 50_000, CM), new Goal("explorer/teleporter", PEARL_DISTANCE, 5_000, CM),
@@ -87,6 +88,7 @@ public class ProgressAdvancements {
     // Our stats that are sums of others, worked out again every second.
     private static final Map<Identifier, ToLongFunction<StatHandler>> SUMS = Map.of(
             POPPIES_PLACED, stats -> stats.getStat(Stats.USED, Items.POPPY),
+            MOST_KILLED, stats -> Registries.ENTITY_TYPE.stream().mapToLong(type -> stats.getStat(Stats.KILLED, type)).max().orElse(0),
             LOGS, stats -> sum(StreamSupport.stream(Registries.ITEM.iterateEntries(ItemTags.LOGS).spliterator(), false).map(RegistryEntry::value),
                     item -> stats.getStat(Stats.PICKED_UP, item)),
             BLOCKS_MINED, stats -> sum(Registries.BLOCK.stream(), block -> stats.getStat(Stats.MINED, block)),
@@ -119,7 +121,7 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED, POPPIES_PLACED)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED, POPPIES_PLACED, MOST_KILLED)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }

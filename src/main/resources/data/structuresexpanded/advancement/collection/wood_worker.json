@@ -57,6 +57,12 @@
     },
     "chest_boat": {
       "trigger": "minecraft:impossible"
+    },
+    "chest": {
+      "trigger": "minecraft:impossible"
+    },
+    "crafting_table": {
+      "trigger": "minecraft:impossible"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:collection/gardener",
   "display": {
     "icon": {
       "id": "minecraft:dandelion"

@@ -1,0 +1,204 @@
+{
+  "parent": "structuresexpanded:combat/fighter",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "text": "Big Brutes"
+    },
+    "description": {
+      "text": "Kill a mini boss"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "golem": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"golem\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "alexnoseder": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"alexnoseder\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "raverphalas": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"raverphalas\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "porky": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"porky\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "piggy": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"piggy\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "pigspeare": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"pigspeare\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "pigticus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"pigticus\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "illusioners_pupil": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"illusioners_pupil\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "lancaster": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"lancaster\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "illagossa": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"illagossa\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "the_withered": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"the_withered\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "the_illusioner": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"the_illusioner\"]}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "golem",
+      "alexnoseder",
+      "raverphalas",
+      "porky",
+      "piggy",
+      "pigspeare",
+      "pigticus",
+      "illusioners_pupil",
+      "lancaster",
+      "illagossa",
+      "the_withered",
+      "the_illusioner"
+    ]
+  ]
+}
