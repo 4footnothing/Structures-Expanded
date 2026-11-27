@@ -1,11 +1,11 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:combat/fighter",
   "display": {
     "icon": {
       "id": "minecraft:wooden_sword"
     },
     "title": {
-      "text": "Servant"
+      "text": "Sword for Hire"
     },
     "description": {
       "text": "Kill 10 mobs"

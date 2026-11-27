@@ -59,6 +59,7 @@
 		"entity.MobEntityMixin",
 		"entity.PersistentProjectileEntityMixin",
 		"world.PhantomSpawnerMixin",
+		"entity.PlayerAdvancementTrackerMixin",
 		"entity.PlayerEntityMixin",
 		"entity.PlayerGeneratesContainerLootCriterionMixin",
 		"entity.EnchantedItemCriterionMixin",

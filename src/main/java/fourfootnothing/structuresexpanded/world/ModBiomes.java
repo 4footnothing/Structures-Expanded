@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 
 // Our biomes (data/.../worldgen/biome). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so they
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
-// - montane jungle, alpine taiga, snowy alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to
+// - montane jungle, alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to
 //   bottom; vanilla's jungle on the montane's foothills where they stand over the land round them (not over rivers, beaches or the sea).
 // - lava pools (the stone flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.85 of the 64-block
 //   cells, in fields where a slow noise is high, the blob's middle within 0.72 of a stone flats' radius on flat ground: clusters of springs.
@@ -33,7 +33,7 @@ import java.util.stream.Stream;
 //   where rivers run, slices by it hugged one bank): dense forest (forest's JSON, 48 tree tries a chunk) the humid side of forest
 //   (humidity over 0.06, towards birch / taiga / jungle); dense taiga (taiga's JSON, 40 tries) the humid part of the temperate taiga
 //   (over 0.23, towards old growth spruce); savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass) the driest
-//   savanna (vanilla's driest humidity band, under -0.35).
+//   savanna (the dry end of vanilla's driest humidity band, under -0.5).
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
 //   landforms, at the surface.
@@ -46,12 +46,11 @@ public final class ModBiomes {
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stone_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
-            SAVANNA_GRASSLAND = key("savanna_grassland"), SNOWY_ALPINE_TAIGA = key("snowy_alpine_taiga"), LAVA_POOLS = key("lava_pools");
+            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools");
     private static final List<RegistryKey<Biome>> OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, SNOWY_ALPINE_TAIGA, LAVA_POOLS);
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS);
     private static final List<RegistryKey<Biome>> BORROWED = List.of(BiomeKeys.JUNGLE); // vanilla's, laid over other spots too
-    private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA,
-            Mountains.Kind.SNOWY_ALPINE_TAIGA, SNOWY_ALPINE_TAIGA, Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
+    private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA, Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
     private static final long CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, LAVA_SALT = 0x1A7A9L;
     private static final int FOOTHILL_RISE = 3; // the foothills are jungle where they stand this much over vanilla's ground
@@ -129,7 +128,7 @@ public final class ModBiomes {
             double humidity = noise.humidity().sample(at);
             RegistryKey<Biome> slice = biome.matchesKey(BiomeKeys.FOREST) ? humidity > 0.06 ? DENSE_FOREST : null
                     : biome.matchesKey(BiomeKeys.TAIGA) ? humidity > 0.23 && noise.temperature().sample(at) > -0.45 ? DENSE_TAIGA : null
-                    : humidity < -0.35 ? SAVANNA_GRASSLAND : null;
+                    : humidity < -0.5 ? SAVANNA_GRASSLAND : null;
             if (slice != null && ours.get(slice) != null) {
                 surface = ours.get(slice);
             }

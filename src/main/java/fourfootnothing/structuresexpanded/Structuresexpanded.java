@@ -5,6 +5,8 @@ import fourfootnothing.structuresexpanded.item.Iridium;
 import fourfootnothing.structuresexpanded.item.FreezingArrow;
 import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import fourfootnothing.structuresexpanded.advancement.CraftingAdvancements;
+import fourfootnothing.structuresexpanded.advancement.HomeGarden;
 import fourfootnothing.structuresexpanded.advancement.VariantAdvancements;
 import fourfootnothing.structuresexpanded.block.FloraBoneMeal;
 import fourfootnothing.structuresexpanded.block.ModBlocks;
@@ -121,6 +123,8 @@ public class Structuresexpanded implements ModInitializer {
 		Graveyards.register();
 		BossKillCredit.register();
 		ProgressAdvancements.register();
+		CraftingAdvancements.register();
+		HomeGarden.register();
 		VariantAdvancements.register();
 		IllagerCampBosses.register();
 		CampCleared.register();

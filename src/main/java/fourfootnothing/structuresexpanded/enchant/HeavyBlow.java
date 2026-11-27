@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // Heavy Blow (swords, I-IV; data/structuresexpanded/enchantment/heavy_blow.json): every 40 / 35 / 25 / 10 hits a player lands with it stun the
 // mob: Slowness III (-45%, the nearest to half speed) and Weakness I for 2 s, and a shield blocking that hit is disabled like an axe's.
-// Books: crafted I (Servant), II-IV from Squire, Knight, Unnoble Knight (rewards), higher levels on an anvil once unlocked (UnlockedLevels).
+// Books: crafted I (Sword for Hire), II-IV from Squire, Knight, Unnoble Knight (rewards), higher levels on an anvil once unlocked (UnlockedLevels).
 public class HeavyBlow {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("heavy_blow"));

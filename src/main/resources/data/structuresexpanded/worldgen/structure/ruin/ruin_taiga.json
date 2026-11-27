@@ -6,8 +6,7 @@
     "minecraft:snowy_taiga",
     "minecraft:old_growth_pine_taiga",
     "structuresexpanded:alpine_taiga",
-    "structuresexpanded:dense_taiga",
-    "structuresexpanded:snowy_alpine_taiga"
+    "structuresexpanded:dense_taiga"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

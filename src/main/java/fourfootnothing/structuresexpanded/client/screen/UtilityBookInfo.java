@@ -182,7 +182,7 @@ class UtilityBookInfo {
                         "I-IV. Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
                 ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
                         "I-IV. Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
-                ours(registries, "Heavy Blow", "heavy_blow", "Servant, Squire, Knight and Unnoble Knight. I can be crafted.", "Swords.",
+                ours(registries, "Heavy Blow", "heavy_blow", "Sword for Hire, Squire, Knight and Unnoble Knight. I can be crafted.", "Swords.",
                         "I-IV. Every 40 / 35 / 25 / 10 hits stun the mob for 2 s: Slowness III and Weakness. A shield blocking that hit is disabled, like an axe does."),
                 ours(registries, "Strip Miner", "strip_miner", "Miner zombies you kill: 1%. II: two I books on an anvil.", "Pickaxes.",
                         "I-II. A broken block also breaks the 4 behind it, the way you look. II also breaks the block under each, a tunnel to walk down."),
