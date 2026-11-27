@@ -24,6 +24,7 @@
 			"fourfootnothing.structuresexpanded.StructuresexpandedDataGenerator"
 		]
 	},
+	"accessWidener": "structuresexpanded.accesswidener",
 	"mixins": [
 		"structuresexpanded.mixins.json"
 	],

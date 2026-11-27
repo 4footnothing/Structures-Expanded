@@ -15,6 +15,7 @@ import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
+import fourfootnothing.structuresexpanded.enchant.Immunity;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.item.SnowPiercer;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
@@ -43,8 +44,11 @@ public class StructureBossDrops {
     private record Drop(Item item, int min, int max) {
     }
 
-    // Enchanted books at a level (min-max of them).
-    private record Books(RegistryKey<Enchantment> enchantment, int level, int min, int max) {
+    // Enchanted books at a level (min-max of them), dropped at all only with that chance.
+    private record Books(RegistryKey<Enchantment> enchantment, int level, int min, int max, float chance) {
+        Books(RegistryKey<Enchantment> enchantment, int level, int min, int max) {
+            this(enchantment, level, min, max, 1);
+        }
     }
 
     // unique: one named item (item JSON, like /give's components) always dropped as well.
@@ -96,12 +100,13 @@ public class StructureBossDrops {
                     new Drop(Items.TNT_MINECART, 1, 1), new Drop(Items.TNT_MINECART, 1, 1)), // minecarts don't stack: two drops
                     List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null),
             WitheredBoss.TAG, new Loot(List.of(new Drop(Items.NETHERITE_SCRAP, 0, 3), new Drop(Items.WITHER_SKELETON_SKULL, 1, 1),
-                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(), null), // + 10-20 levels of XP (WitheredBoss)
+                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(new Books(Immunity.KEY, 1, 1, 1, 0.1F)), null), // + 10-20 levels of XP (WitheredBoss)
             IllusionerBoss.TAG, new Loot(List.of( // + 100 levels of XP (IllusionerBoss)
                     new Drop(Items.ICE, 20, 64), new Drop(Items.PACKED_ICE, 20, 64), new Drop(Items.BLUE_ICE, 20, 64), new Drop(Items.SNOWBALL, 8, 16),
                     new Drop(Items.SNOW_BLOCK, 8, 16), new Drop(Items.LAPIS_LAZULI, 16, 32), new Drop(Items.DIAMOND, 8, 16), new Drop(ModBlocks.ICEOLITE, 12, 48),
                     new Drop(SmithingUpgrade.ICEOLITE.item, 1, 1)),
-                    List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1), new Books(Enchantments.FROST_WALKER, 2, 1, 1)),
+                    List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1), new Books(Enchantments.FROST_WALKER, 2, 1, 1),
+                            new Books(Immunity.KEY, 1, 1, 1, 1 / 3F)),
                     SnowPiercer.STACK)
     );
 
@@ -110,7 +115,10 @@ public class StructureBossDrops {
     private static final Map<String, String> LOCATORS = Map.of(IllagossaBoss.TAG, IllagossaBoss.LOCATOR, PupilBoss.TAG, "ice_spire_locator");
 
     // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.
-    public record Shown(ItemStack stack, int min, int max) {
+    public record Shown(ItemStack stack, int min, int max, float chance) {
+        public Shown(ItemStack stack, int min, int max) {
+            this(stack, min, max, 1);
+        }
     }
 
     // What a boss drops (all of it, every kill); empty for a tag without loot here.
@@ -128,7 +136,7 @@ public class StructureBossDrops {
                 shown.add(new Shown(new ItemStack(drop.item()), drop.min(), drop.max()));
             }
         }
-        loot.books().forEach(books -> shown.add(new Shown(LevelFiveBooks.book(registries, books.enchantment(), books.level()), books.min(), books.max())));
+        loot.books().forEach(books -> shown.add(new Shown(LevelFiveBooks.book(registries, books.enchantment(), books.level()), books.min(), books.max(), books.chance())));
         if (loot.unique() != null) {
             ItemStack.CODEC.parse(registries.getOps(JsonOps.INSTANCE), JsonParser.parseString(loot.unique())).result()
                     .ifPresent(stack -> shown.add(new Shown(stack, 1, 1)));
@@ -167,7 +175,7 @@ public class StructureBossDrops {
             stacks.add(new ItemStack(drop.item(), MathHelper.nextBetween(world.getRandom(), drop.min(), drop.max())));
         }
         for (Books books : loot.books()) {
-            int count = MathHelper.nextBetween(world.getRandom(), books.min(), books.max());
+            int count = world.getRandom().nextFloat() < books.chance() ? MathHelper.nextBetween(world.getRandom(), books.min(), books.max()) : 0;
             for (int i = 0; i < count; i++) {
                 stacks.add(LevelFiveBooks.book(world.getRegistryManager(), books.enchantment(), books.level()));
             }

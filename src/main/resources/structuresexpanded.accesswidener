@@ -1,0 +1,3 @@
+accessWidener v2 named
+# The parched (backport/ParchedEntity) gives its own step sound: package-private in vanilla.
+accessible method net/minecraft/entity/mob/AbstractSkeletonEntity getStepSound ()Lnet/minecraft/sound/SoundEvent;

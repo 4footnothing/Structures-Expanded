@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 // Immunity (any armour piece, I; data/structuresexpanded/enchantment/immunity.json): harmful effects last 12.5% shorter per piece
 // (all four = half). Infinite effects (the Copper Temple's Degradation), instant ones and an elder guardian's Mining Fatigue are untouched.
-// Not obtainable yet. Applied in LivingEntityMixin (addStatusEffect).
+// Book: The Withered 10%, The Illusioner 33% (StructureBossDrops). Applied in LivingEntityMixin (addStatusEffect).
 public class Immunity {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("immunity"));

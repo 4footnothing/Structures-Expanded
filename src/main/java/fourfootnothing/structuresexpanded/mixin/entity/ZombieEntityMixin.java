@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
+import fourfootnothing.structuresexpanded.backport.CamelHuskJockey;
 import fourfootnothing.structuresexpanded.underground.MiningMobs;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.SpawnReason;
@@ -19,5 +20,6 @@ public abstract class ZombieEntityMixin {
     private void structuresexpanded$miningZombies(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason, EntityData data, CallbackInfoReturnable<EntityData> cir) {
         ZombieEntity zombie = (ZombieEntity) (Object) this;
         MiningMobs.spawned(zombie);
+        CamelHuskJockey.spawned(zombie, world, difficulty, reason); // husks: now and then on a camel husk
     }
 }

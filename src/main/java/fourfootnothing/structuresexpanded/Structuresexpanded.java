@@ -31,6 +31,7 @@ import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.NoGravity;
 import fourfootnothing.structuresexpanded.enchant.Takeoff;
 import fourfootnothing.structuresexpanded.item.SnowPiercer;
+import fourfootnothing.structuresexpanded.backport.Backports;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Support;
@@ -113,6 +114,7 @@ public class Structuresexpanded implements ModInitializer {
 		TntMiners.register();
 		MiningMobs.register();
 		RedHusks.register();
+		Backports.register();
 		SpawnEggs.register();
 		GoldenTouch.register();
 		StructureBosses.register();

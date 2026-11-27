@@ -533,7 +533,8 @@ public class UtilityBookScreen extends GuideBookScreen {
 
     private static List<Row> bossRows(List<StructureBossDrops.Shown> shown) {
         return shown.stream().map(drop -> new Row(List.of(drop.stack()), Text.literal(name(drop.stack()).getString() + ": "
-                + (drop.min() == 0 && drop.max() == 1 ? "50%" : drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max())))).toList();
+                + (drop.chance() < 1 ? new DecimalFormat("0.#").format(drop.chance() * 100) + "%"
+                : drop.min() == 0 && drop.max() == 1 ? "50%" : drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max())))).toList();
     }
 
     // One row per pool of a loot table: its item(s), how many and how likely (random chance conditions, empty entries, a 0-1 count); a single item
