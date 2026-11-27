@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:collection/florist",
+  "parent": "structuresexpanded:collection/flower_power",
   "display": {
     "icon": {
       "id": "minecraft:oak_sapling"

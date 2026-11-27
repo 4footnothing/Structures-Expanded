@@ -1,0 +1,50 @@
+{
+  "parent": "structuresexpanded:ore/ore_galore",
+  "display": {
+    "icon": {
+      "id": "minecraft:stonecutter"
+    },
+    "title": {
+      "text": "Stone Mason"
+    },
+    "description": {
+      "text": "Craft every type of block the stonecutter makes"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut": {
+      "trigger": "minecraft:impossible"
+    },
+    "tiles": {
+      "trigger": "minecraft:impossible"
+    },
+    "pillar": {
+      "trigger": "minecraft:impossible"
+    },
+    "grate": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

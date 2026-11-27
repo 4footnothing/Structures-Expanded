@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:root",
   "display": {
     "icon": {
-      "id": "minecraft:golden_pickaxe"
+      "id": "minecraft:netherite_pickaxe"
     },
     "title": {
       "text": "Ore Galore"

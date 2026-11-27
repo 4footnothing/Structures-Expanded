@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:ore/ore_galore",
   "display": {
     "icon": {
       "id": "minecraft:wooden_pickaxe"

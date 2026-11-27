@@ -12,7 +12,7 @@ import java.util.Set;
 // Every recipe of ours only crafts for players who unlocked it (CraftingScreenHandlerMixin), like vanilla with limited crafting: an advancement
 // unlocks it (advancement/recipes/* on getting an ingredient, made by claude-notes/gen_recipe_unlocks_nov9.js, or a visible one's reward).
 // The LOCKED ones below are also never made by crafters (CrafterBlockMixin).
-// Fertiliser book: Nature's Gift. Illager camp locator: Defensive Win (stopping Alexnoseder's revenge raid). Ice spire locator: Cold Feet (finding one). Heavy Blow book: Servant. Logger, Hasty and
+// Fertiliser book: Nature's Gift. Illager camp locator: Defensive Win (stopping Alexnoseder's revenge raid). Ice spire locator: Cold Feet (finding one). Heavy Blow book: Sword for Hire. Logger, Hasty and
 // Rocketry books, Boosted Carrot, Enderman Pearl, Insomniac, Enchanted Golden Apple: Logger, Miner, Mile High Club, Giddy Up, Teleporter, Late Nights, E-Gap.
 public class LockedRecipes {
 

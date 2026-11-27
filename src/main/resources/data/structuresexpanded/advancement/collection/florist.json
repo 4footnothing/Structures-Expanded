@@ -8,9 +8,9 @@
       "text": "Florist"
     },
     "description": {
-      "text": "Collect every type of flower"
+      "text": "Collect a flower"
     },
-    "frame": "goal",
+    "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
@@ -306,5 +306,38 @@
         ]
       }
     }
-  }
+  },
+  "requirements": [
+    [
+      "dandelion",
+      "poppy",
+      "blue_orchid",
+      "allium",
+      "azure_bluet",
+      "red_tulip",
+      "orange_tulip",
+      "white_tulip",
+      "pink_tulip",
+      "oxeye_daisy",
+      "cornflower",
+      "lily_of_the_valley",
+      "wither_rose",
+      "torchflower",
+      "open_eyeblossom",
+      "closed_eyeblossom",
+      "sunflower",
+      "lilac",
+      "peony",
+      "rose_bush",
+      "pitcher_plant",
+      "pink_petals",
+      "wildflowers",
+      "spore_blossom",
+      "cactus_flower",
+      "waratah",
+      "eichhornia",
+      "water_lily",
+      "lycoris"
+    ]
+  ]
 }

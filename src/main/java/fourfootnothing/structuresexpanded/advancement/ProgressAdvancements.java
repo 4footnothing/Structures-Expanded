@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.block.ModBlocks;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -50,6 +51,7 @@ public class ProgressAdvancements {
     public static final Identifier GOLDEN_TOUCH_TIME = Structuresexpanded.id("golden_touch_time"); // seconds
     public static final Identifier WATER_FROZEN = Structuresexpanded.id("water_frozen"); // blocks, by Ice Walker
     public static final Identifier LEVELS_ENCHANTED = Structuresexpanded.id("levels_enchanted"); // levels paid at the enchanting table
+    public static final Identifier POPPIES_PLACED = Structuresexpanded.id("poppies_placed"); // vanilla's "used" count of poppies
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
     private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
 
@@ -63,7 +65,7 @@ public class ProgressAdvancements {
     private static final List<Goal> ALL = List.of(
             new Goal("outpost/fertilizing_business", FERTILIZED, 1_000),
             new Goal("collection/logging_co", LOGS, 10_000), new Goal("collection/deforestation", LOGS, 25_000),
-            new Goal("collection/no_more_trees", LOGS, 50_000),
+            new Goal("collection/no_more_trees", LOGS, 50_000), new Goal("collection/poppy_plague", POPPIES_PLACED, 1_000),
             new Goal("trade/lancasters_trader", LANCASTER_TRADES, 25), new Goal("trade/lancasters_partner", LANCASTER_TRADES, 75),
             new Goal("potion/freeze_dont_move", TIME_FROZEN, 60), new Goal("potion/support_role", SUPPORT_TIME, 600),
             new Goal("potion/a_hint_of_gold", GOLDEN_TOUCH_TIME, 100), new Goal("potion/water_to_ice", WATER_FROZEN, 1_000),
@@ -84,6 +86,7 @@ public class ProgressAdvancements {
 
     // Our stats that are sums of others, worked out again every second.
     private static final Map<Identifier, ToLongFunction<StatHandler>> SUMS = Map.of(
+            POPPIES_PLACED, stats -> stats.getStat(Stats.USED, Items.POPPY),
             LOGS, stats -> sum(StreamSupport.stream(Registries.ITEM.iterateEntries(ItemTags.LOGS).spliterator(), false).map(RegistryEntry::value),
                     item -> stats.getStat(Stats.PICKED_UP, item)),
             BLOCKS_MINED, stats -> sum(Registries.BLOCK.stream(), block -> stats.getStat(Stats.MINED, block)),
@@ -116,7 +119,7 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED, POPPIES_PLACED)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
@@ -225,7 +228,7 @@ public class ProgressAdvancements {
         }
     }
 
-    private static void grant(ServerPlayerEntity player, String path, String criterion) {
+    public static void grant(ServerPlayerEntity player, String path, String criterion) {
         AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Structuresexpanded.id(path));
         if (advancement != null && !player.getAdvancementTracker().getProgress(advancement).getCriterionProgress(criterion).isObtained()) {
             player.getAdvancementTracker().grantCriterion(advancement, criterion);

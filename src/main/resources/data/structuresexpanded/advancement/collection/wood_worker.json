@@ -1,0 +1,62 @@
+{
+  "parent": "structuresexpanded:collection/getting_wood",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_stairs"
+    },
+    "title": {
+      "text": "Wood Worker"
+    },
+    "description": {
+      "text": "Craft every type of wood item"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "door": {
+      "trigger": "minecraft:impossible"
+    },
+    "trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "button": {
+      "trigger": "minecraft:impossible"
+    },
+    "pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "chest_boat": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -48,7 +48,7 @@ public final class Mountains {
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
 
-    public enum Kind { MONTANE_JUNGLE, ALPINE_TAIGA, SNOWY_ALPINE_TAIGA, STONE_FLATS, COLOURED_BADLANDS }
+    public enum Kind { MONTANE_JUNGLE, ALPINE_TAIGA, STONE_FLATS, COLOURED_BADLANDS }
 
     // The last cell this thread asked about, and the heights of its last 256 columns (chunks are sampled block by block).
     private static final class Last {
@@ -292,7 +292,7 @@ public final class Mountains {
         int radius = random.nextInt(81), top = random.nextInt(13); // the jungle's and alpine's draws first, as before the other kinds
         double shift = random.nextDouble() * 1000;
         return switch (kind) {
-            case MONTANE_JUNGLE, ALPINE_TAIGA, SNOWY_ALPINE_TAIGA -> {
+            case MONTANE_JUNGLE, ALPINE_TAIGA -> {
                 // of a few spots of the cell with this climate, the one with the least river and sea under it, so rivers mostly run round the foot
                 int size = kind == Kind.MONTANE_JUNGLE ? 400 + radius : 440 + radius * 4 / 3;
                 double least = wet(x, z, size, continents, erosion, ridges);
@@ -398,7 +398,7 @@ public final class Mountains {
         return best;
     }
 
-    // The landform a cell centred here would have by its climate (null: none, or not inland). Under -0.45: vanilla's snowy biomes.
+    // The landform a cell centred here would have by its climate (null: none, or not inland).
     private static Kind kind(int x, int z, DensityFunction temperature, DensityFunction humidity, DensityFunction continents) {
         DensityFunction.NoisePos middle = new DensityFunction.UnblendedNoisePos(x, 0, z);
         if (continents.sample(middle) < -0.11) {
@@ -407,6 +407,6 @@ public final class Mountains {
         double warmth = temperature.sample(middle); // vanilla's bands: over 0.55 desert, 0.2-0.55 jungle, under -0.15 taiga and snow
         boolean humid = humidity.sample(middle) >= -0.1;
         return warmth > 0.55 ? Kind.COLOURED_BADLANDS : warmth >= 0.2 ? (humid ? Kind.MONTANE_JUNGLE : null)
-                : humid && warmth < -0.15 ? (warmth < -0.45 ? Kind.SNOWY_ALPINE_TAIGA : Kind.ALPINE_TAIGA) : Kind.STONE_FLATS;
+                : humid && warmth < -0.15 ? Kind.ALPINE_TAIGA : Kind.STONE_FLATS;
     }
 }

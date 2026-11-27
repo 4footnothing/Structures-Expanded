@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "structuresexpanded:montane_jungle",
-    "structuresexpanded:alpine_taiga",
-    "structuresexpanded:snowy_alpine_taiga"
+    "structuresexpanded:alpine_taiga"
   ]
 }

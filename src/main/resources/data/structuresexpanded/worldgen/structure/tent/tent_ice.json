@@ -5,8 +5,7 @@
     "minecraft:snowy_slopes",
     "minecraft:snowy_taiga",
     "minecraft:grove",
-    "structuresexpanded:alpine_taiga",
-    "structuresexpanded:snowy_alpine_taiga"
+    "structuresexpanded:alpine_taiga"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
