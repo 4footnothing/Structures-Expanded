@@ -205,7 +205,7 @@ class UtilityBookInfo {
                 vanilla(registries, "Thorns", Enchantments.THORNS, 3, "Vanilla.", armour + " Shields too.", "On a shield, hits back when it blocks a melee hit."),
                 ours(registries, "Deflection", "deflection", "Alexnoseder The Great and Illagossa.", "Chestplates.", "Projectiles bounce off you behind a totem (all but Copperca's arrows), and it works alongside Protection."),
                 ours(registries, "Resistance", "resistance", "Treasure: loot and villager trades.", armour, "+25% knockback resistance per piece. Bosses still knock you back."),
-                ours(registries, "Immunity", "immunity", "Not obtainable yet.", armour, "Harmful effects last 12.5% shorter per piece. Infinite and instant ones don't change."),
+                ours(registries, "Immunity", "immunity", "The Withered (10%), The Illusioner (33%).", armour, "Harmful effects last 12.5% shorter per piece. Infinite and instant ones, and an elder guardian's Mining Fatigue, don't change."),
                 ours(registries, "Featherweight", "featherweight", "The Illusioner's Pupil and the evoker of an Illusioner's scout party.", "Boots.", "You walk on powder snow."),
                 ours(registries, "Frostspark", "frostspark", "The Illusioner's Pupil (III). Treasure: loot and villager trades.", "Boots.", "I-III. Soul Speed for snow, powder snow and every kind of ice."),
                 ours(registries, "Nature's Wrath", "natures_wrath", "Glow Berry and Apple Followers: 2%.", "Swords.", "For 3 s after a hit, a target standing on nature is hurt and slowed. Heated Up ends it."),

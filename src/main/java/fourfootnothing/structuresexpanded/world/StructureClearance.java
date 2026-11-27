@@ -175,8 +175,8 @@ public class StructureClearance {
     private static boolean touchesOurStructure(ChunkRegion region, Chunk chunk, Registry<Structure> structures, BlockBox tree, BlockPos trunk, int margin) {
         for (Map.Entry<Structure, LongSet> entry : chunk.getStructureReferences().entrySet()) {
             Identifier id = structures.getId(entry.getKey());
-            if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/") || id.getPath().startsWith("villager_city/")) {
-                continue; // fallen logs belong among trees, like vanilla's; cities are vanilla's villages, which nothing keeps clear either
+            if (id == null || !id.getNamespace().equals("structuresexpanded") || id.getPath().startsWith("log/")) {
+                continue; // fallen logs belong among trees, like vanilla's
             }
             boolean blended = trunk != null && BLENDED.stream().anyMatch(id.getPath()::startsWith);
             for (long startChunk : entry.getValue()) {

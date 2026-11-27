@@ -12,6 +12,8 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.structure.StructureSet;
+import fourfootnothing.structuresexpanded.structure.SameTypeSpacing;
+import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -29,11 +31,14 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 // Wheat fields: a big round patch of fully grown wheat on wet farmland (a water hole every 9 blocks, like a farm, and bunches of hay bales) round every spot the
-// Farmer's Home set picks in the plains, whether or not the home fits there. So how rare the fields are is that set's spacing and
-// frequency, and a Farmer's Home always stands in one. Runs in every plains chunk and plants the columns of the fields that reach into it.
+// Farmer's Home set picks in the plains where the home really generates (its start is laid out here as vanilla would, once per spot:
+// the spot's chunk is usually out of the region's reach). So the fields' rarity is that set's, and every field has its home.
+// Runs in every plains chunk and plants the columns of the fields that reach into it.
 public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
 
     private static final RegistryKey<StructureSet> FARMERS_HOMES = RegistryKey.of(RegistryKeys.STRUCTURE_SET, Structuresexpanded.id("farmers_home"));
@@ -43,6 +48,10 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
     private static final int WATER_GRID = 9;                 // water wets farmland 4 blocks round it
     private static final int BALE_GRID = 14;                 // one bunch of hay bales at most per cell this wide
     private static final int SURFACE_Y = 80;                // where the middle's biome is read: over the ground, under the peaks
+    private static final Map<Key, Boolean> HOMES = new ConcurrentHashMap<>(); // per seed and spot: does a home generate there
+
+    private record Key(long seed, long chunk) {
+    }
 
     public WheatFieldFeature() {
         super(DefaultFeatureConfig.CODEC);
@@ -69,7 +78,7 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
             int midX = middle.getStartX(), midZ = middle.getStartZ(); // the home's corner there (which way it lies from it is its rotation)
             if (Math.abs(middle.x - chunk.x) > REACH || Math.abs(middle.z - chunk.z) > REACH || !placement.shouldGenerate(calculator, middle.x, middle.z)
                     || !isPlains(manager.getChunkGenerator().getBiomeSource().getBiome(BiomeCoords.fromBlock(midX), BiomeCoords.fromBlock(SURFACE_Y), BiomeCoords.fromBlock(midZ),
-                    manager.getNoiseConfig().getMultiNoiseSampler()))) {
+                    manager.getNoiseConfig().getMultiNoiseSampler())) || !hasHome(world, middle)) {
                 continue;
             }
             int radius = MIN_RADIUS + Random.create(middle.toLong()).nextInt(MAX_RADIUS - MIN_RADIUS + 1);
@@ -82,6 +91,22 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
             }
         }
         return planted;
+    }
+
+    // The Farmer's Home set's start at this spot as ChunkGenerator.setStructureStarts makes it (after SameTypeSpacing's skip).
+    private static boolean hasHome(StructureWorldAccess world, ChunkPos middle) {
+        ServerChunkManager manager = world.toServerWorld().getChunkManager();
+        long seed = manager.getStructurePlacementCalculator().getStructureSeed();
+        return HOMES.computeIfAbsent(new Key(seed, middle.toLong()), key -> {
+            RegistryEntry<StructureSet> set = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE_SET).getOrThrow(FARMERS_HOMES);
+            RegistryEntry<Structure> home = set.value().structures().getFirst().structure();
+            if (SameTypeSpacing.tooClose(manager.getChunkGenerator(), set, home, manager.getStructurePlacementCalculator(), manager.getNoiseConfig(), world, middle)) {
+                return false;
+            }
+            return home.value().createStructureStart(home, world.toServerWorld().getRegistryKey(), world.getRegistryManager(), manager.getChunkGenerator(),
+                    manager.getChunkGenerator().getBiomeSource(), manager.getNoiseConfig(), world.toServerWorld().getStructureTemplateManager(), seed, middle, 0, world,
+                    home.value().getValidBiomes()::contains).hasChildren();
+        });
     }
 
     private static boolean isPlains(RegistryEntry<Biome> biome) {

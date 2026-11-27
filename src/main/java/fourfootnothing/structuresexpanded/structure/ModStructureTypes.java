@@ -14,7 +14,6 @@ public class ModStructureTypes {
     public static StructureType<FlatLandStructure> FLAT_LAND;
     public static StructureType<NetherFloorStructure> NETHER_FLOOR;
     public static StructureType<BalloonParadeStructure> BALLOON_PARADE;
-    public static StructureType<DryJigsawStructure> DRY_JIGSAW;
     public static StructurePieceType LUSH_SURROUNDINGS_PIECE;
     public static StructureProcessorType<KeepFloraProcessor> KEEP_FLORA;
     public static StructureProcessorType<BirchLeavesProcessor> BIRCH_LEAVES;
@@ -37,8 +36,6 @@ public class ModStructureTypes {
                 Identifier.of(Structuresexpanded.MOD_ID, "flat_land"),
                 () -> FlatLandStructure.CODEC
         );
-
-        DRY_JIGSAW = Registry.register(Registries.STRUCTURE_TYPE, Identifier.of(Structuresexpanded.MOD_ID, "dry_jigsaw"), () -> DryJigsawStructure.CODEC);
 
         NETHER_FLOOR = Registry.register(Registries.STRUCTURE_TYPE, Identifier.of(Structuresexpanded.MOD_ID, "nether_floor"), () -> NetherFloorStructure.CODEC);
 

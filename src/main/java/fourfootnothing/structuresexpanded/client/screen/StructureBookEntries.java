@@ -44,13 +44,6 @@ class StructureBookEntries {
             new Entry("Nether Cage", Items.NETHER_BRICKS, "outpost/nether_cage", "Chests, Mob Drops, Pigticus's Axe, Fire Protection V Book", "Porky (Boss), Piggy (Boss), Pigspeare (Boss), Pigticus (Boss), Blazes, Magma Cubes"),
             new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"));
 
-    static final List<Entry> CITIES = List.of(
-            new Entry("Plains City", Items.BELL, "villager_city/plains", "Chests, Trading", "Villagers, Iron Golems, Cats"),
-            new Entry("Desert City", Items.CUT_SANDSTONE, "villager_city/desert", "Chests, Trading", "Villagers, Iron Golems, Cats"),
-            new Entry("Savanna City", Items.ACACIA_PLANKS, "villager_city/savanna", "Chests, Trading", "Villagers, Iron Golems, Cats"),
-            new Entry("Snowy City", Items.SNOW_BLOCK, "villager_city/snowy", "Chests, Trading", "Villagers, Iron Golems, Cats"),
-            new Entry("Taiga City", Items.SPRUCE_PLANKS, "villager_city/taiga", "Chests, Trading", "Villagers, Iron Golems, Cats"));
-
     static final List<Entry> NATURES_FOLLOWERS = List.of(
             new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Iridium, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
             new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Iridium, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));

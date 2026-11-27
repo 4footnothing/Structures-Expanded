@@ -3,6 +3,7 @@
   "values": [
     "structuresexpanded:miner_zombie",
     "structuresexpanded:tnt_miner_zombie",
-    "structuresexpanded:mineshaft_zombie"
+    "structuresexpanded:mineshaft_zombie",
+    "minecraft:camel_husk"
   ]
 }

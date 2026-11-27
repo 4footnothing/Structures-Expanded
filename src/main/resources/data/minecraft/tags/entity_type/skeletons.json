@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:mineshaft_skeleton"
+    "structuresexpanded:mineshaft_skeleton",
+    "minecraft:parched"
   ]
 }
