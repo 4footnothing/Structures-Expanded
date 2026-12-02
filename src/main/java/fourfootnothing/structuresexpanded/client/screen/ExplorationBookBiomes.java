@@ -40,9 +40,10 @@ final class ExplorationBookBiomes {
                     "Those of the biome it covers.", "Bougainvillea on the moss patches, and the plants and ores of the biome it covers."));
 
     private static final List<Biome> UNDERGROUND = List.of(
-            biome("Webbed Caves", Items.COBWEB, "webbed_caves", "Caves full of cobwebs.", "A cave's.", null),
-            biome("Desert Caves", Items.SANDSTONE, "desert_caves", "Caves under deserts.", "Husks: here they spawn without seeing the sky.", null),
-            biome("Red Desert Caves", Items.RED_SANDSTONE, "red_desert_caves", "Caves under the badlands.", "Red Husks.", "Red husks drop cerami and redstone."));
+            biome("Webbed Caves", Items.COBWEB, "webbed_caves", "Caves full of cobwebs.", "Only spiders (75%), cave spiders (20%) and spider jockeys (5%).", null),
+            biome("Desert Caves", Items.SANDSTONE, "desert_caves", "Caves under deserts.", "Husks: here they spawn without seeing the sky.",
+                    "Mostly coal, iron and cerami ore; no gold or copper."),
+            biome("Red Desert Caves", Items.RED_SANDSTONE, "red_desert_caves", "Caves under the badlands.", "Red Husks.", "Mostly gold ore; no coal or copper. Red husks drop cerami and redstone."));
 
     private ExplorationBookBiomes() {
     }

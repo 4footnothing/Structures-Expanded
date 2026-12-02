@@ -53,7 +53,7 @@ final class ExplorationBookItems {
                         fact("Dropped By", "The Illusioner's Pupil: 8-12. The Illusioner: 12-48. Lancaster sells 4 for an emerald."),
                         fact("Used For", "Ice Spire Locator, Freezing Arrows, Iceolite Block, Ice Walker, copying the Iceolite Upgrade, deep blue armour trims.")),
                 ore("Cerami", recipes, List.of(ModBlocks.CERAMI_ORE, ModBlocks.CERAMI),
-                        fact("Biomes", "Deserts, in the sandstone under the sand."), fact("Y Level", "In the desert's sandstone, clumps of 3-6."),
+                        fact("Biomes", "Deserts, in the sandstone under the sand; many more in the Desert Caves."), fact("Y Level", "In the desert's sandstone, clumps of 3-6."),
                         fact("Mined", "1-3 cerami with any pickaxe (Fortune adds more)."),
                         fact("Dropped By", "Every husk, red husks too: 0-2 (+0-1 a Looting level). Desert and Mesa Ruins chests: 0-3."),
                         fact("Used For", "Cerami Bricks, the Cerami Upgrade, terracotta orange armour trims.")),
