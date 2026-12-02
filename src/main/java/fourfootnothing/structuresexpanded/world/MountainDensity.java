@@ -10,8 +10,13 @@ import java.util.concurrent.ConcurrentHashMap;
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
 // and land over the stone flats' top is shaved off.
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
+// estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the shaving.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
-                              DensityFunction erosion, DensityFunction ridges) implements DensityFunction {
+                              DensityFunction erosion, DensityFunction ridges, boolean estimate) implements DensityFunction {
+
+    // Vanilla gives the 20 blocks over its guessed surface local water tables walled in stone: guessed this far under the flats' top,
+    // shaved-off hills are plain air (else they stand as stone shells full of water).
+    private static final int ESTIMATE_DROP = 24;
 
     private static final Map<Long, MountainDensity> BY_SEED = new ConcurrentHashMap<>(); // the overworld's, for Creeks
 
@@ -50,6 +55,9 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
 
     private double shape(double density, NoisePos pos) {
         int y = pos.blockY();
+        if (estimate) {
+            return y < Mountains.FLATS_LOWEST - ESTIMATE_DROP || y > Mountains.MAX_TOP ? density : shaved(density, pos, y);
+        }
         if (y < Mountains.FLOOR || y > Mountains.MAX_TOP) {
             return density;
         }
@@ -68,6 +76,10 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
         if (shave <= 0) {
             return density;
         }
+        if (estimate) {
+            double guess = mountain.height(pos.blockX(), pos.blockZ()) - ESTIMATE_DROP;
+            return y > guess ? Math.min(density, (guess - y) / 8) : density; // all the way down, even where the shaving fades out
+        }
         double height = mountain.height(pos.blockX(), pos.blockZ());
         return y > height ? MathHelper.lerp(shave, density, Math.min(density, (height - y) / 8)) : density;
     }
@@ -78,7 +90,7 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
 
     @Override
     public DensityFunction apply(DensityFunctionVisitor visitor) {
-        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion, ridges));
+        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion, ridges, estimate));
     }
 
     @Override
