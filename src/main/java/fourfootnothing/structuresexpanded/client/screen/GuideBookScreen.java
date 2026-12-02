@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.client.screen;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -83,7 +84,7 @@ public abstract class GuideBookScreen extends Screen {
         }
     }
 
-    // An icon + name row that runs 'action' when clicked (20 high, hover shade).
+    // An icon + name row that runs 'action' when clicked (20 high, hover shade); a long name takes a second line, never a smaller size.
     protected void link(DrawContext context, int x, int y, ItemStack icon, Text name, int colour, int mouseX, int mouseY, Runnable action) {
         Link link = new Link(x - 2, y - 2, TEXT_WIDTH + 4, 20, action);
         links.add(link);
@@ -91,18 +92,10 @@ public abstract class GuideBookScreen extends Screen {
             context.fill(link.x(), link.y(), link.x() + link.width(), link.y() + link.height(), HOVER);
         }
         drawItem(context, icon, x, y);
-        line(context, name, x + 20, y + 4, TEXT_WIDTH - 20, colour);
-    }
-
-    // Small text that runs 'action' when clicked (darker on hover); outside the text area, so it never counts as overflow.
-    protected void textLink(DrawContext context, Text text, int x, int y, int mouseX, int mouseY, Runnable action) {
-        Link link = new Link(x - 1, y - 1, (int) (textRenderer.getWidth(text) * SMALL) + 2, 9, action);
-        links.add(link);
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(x, y);
-        context.getMatrices().scale(SMALL, SMALL);
-        context.drawText(textRenderer, text, 0, 0, link.contains(mouseX, mouseY) ? TITLE : FAINT, false);
-        context.getMatrices().popMatrix();
+        List<OrderedText> lines = textRenderer.wrapLines(name, TEXT_WIDTH - 20);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            context.drawText(textRenderer, lines.get(i), x + 20, y + (lines.size() == 1 ? 4 : i * 9), colour, false);
+        }
     }
 
     // An item on the page (16 x 16).
@@ -121,16 +114,31 @@ public abstract class GuideBookScreen extends Screen {
         return Math.max(0, lowest - (top() + MARGIN + TEXT_HEIGHT));
     }
 
-    // A page title, centred, with a thin rule under it.
-    protected void header(DrawContext context, Text text, int x, int y) {
+    // A page title, centred, with a thin rule under it: always full size, a long one wraps. Returns how far down the page's content starts.
+    protected int header(DrawContext context, Text text, int x, int y) {
         headers.add(text.getString());
-        line(context, text, x + Math.max(0, TEXT_WIDTH - textRenderer.getWidth(text)) / 2, y, TEXT_WIDTH, TITLE);
-        context.drawHorizontalLine(x + 8, x + TEXT_WIDTH - 8, y + 12, FAINT);
+        List<OrderedText> lines = textRenderer.wrapLines(text, TEXT_WIDTH);
+        for (int i = 0; i < lines.size(); i++) {
+            context.drawText(textRenderer, lines.get(i), x + (TEXT_WIDTH - textRenderer.getWidth(lines.get(i))) / 2, y + i * 10, TITLE, false);
+        }
+        context.drawHorizontalLine(x + 8, x + TEXT_WIDTH - 8, y + 12 + (lines.size() - 1) * 10, FAINT);
+        reached(y + 13 + (lines.size() - 1) * 10);
+        return headerHeight(text);
+    }
+
+    // Title + rule + gap: 22, and 10 more for each extra line a long title wraps to.
+    public static int headerHeight(Text title) {
+        return 22 + (MinecraftClient.getInstance().textRenderer.wrapLines(title, TEXT_WIDTH).size() - 1) * 10;
     }
 
     // Small wrapped body text; returns the y below it.
     protected int paragraph(DrawContext context, Text text, int x, int y, int colour) {
-        List<OrderedText> lines = textRenderer.wrapLines(text, (int) (TEXT_WIDTH / SMALL));
+        return paragraph(context, text, x, y, TEXT_WIDTH, colour);
+    }
+
+    // The same in a narrower column.
+    protected int paragraph(DrawContext context, Text text, int x, int y, int width, int colour) {
+        List<OrderedText> lines = textRenderer.wrapLines(text, (int) (width / SMALL));
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
         context.getMatrices().scale(SMALL, SMALL);
@@ -140,22 +148,6 @@ public abstract class GuideBookScreen extends Screen {
         context.getMatrices().popMatrix();
         reached(y + (int) Math.ceil(lines.size() * 10 * SMALL));
         return y + (int) Math.ceil(lines.size() * 10 * SMALL);
-    }
-
-    // One line of text, shrunk (kept vertically centred) when it's wider than 'width', so it stays on the page.
-    protected void line(DrawContext context, Text text, int x, int y, int width, int colour) {
-        line(context, text, x, y, width, colour, 1);
-    }
-
-    // Same, at most 'scale' size (SMALL for body text).
-    protected void line(DrawContext context, Text text, int x, int y, int width, int colour, float maxScale) {
-        float scale = Math.min(maxScale, (float) width / textRenderer.getWidth(text));
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(x, y + (1 - scale) * 4);
-        context.getMatrices().scale(scale, scale);
-        context.drawText(textRenderer, text, 0, 0, colour, false);
-        context.getMatrices().popMatrix();
-        reached(y + (int) Math.ceil(9 * scale));
     }
 
     @Override

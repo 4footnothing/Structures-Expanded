@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BFB",
+    "LAL",
+    "BSB"
+  ],
+  "key": {
+    "B": "minecraft:bone",
+    "F": "minecraft:rotten_flesh",
+    "L": "minecraft:birch_log",
+    "A": "minecraft:writable_book",
+    "S": "minecraft:iron_shovel"
+  },
+  "result": {
+    "id": "structuresexpanded:graveyard_locator",
+    "count": 1
+  }
+}

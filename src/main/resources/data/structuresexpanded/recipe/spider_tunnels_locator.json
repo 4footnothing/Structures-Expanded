@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SCS",
+    "EAE",
+    "DFD"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "C": "minecraft:cobweb",
+    "E": "minecraft:spider_eye",
+    "A": "minecraft:writable_book",
+    "D": "minecraft:coarse_dirt",
+    "F": "minecraft:fermented_spider_eye"
+  },
+  "result": {
+    "id": "structuresexpanded:spider_tunnels_locator",
+    "count": 1
+  }
+}

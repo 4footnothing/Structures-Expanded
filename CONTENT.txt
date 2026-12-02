@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.11.1 (kept up to date with every change)
+  Version 21.8-0.11.2 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -827,7 +827,10 @@
 
   LOCATOR BOOKS
     Kinds ......... Copper Temple, Husks Hold, Mushroom House, Nether Cage, Illager Camp,
-                    Skeleton Skull, Villager Compound, Witches Tree, Ice Spire
+                    Skeleton Skull, Villager Compound, Witches Tree, Ice Spire, Graveyard, Spider Tunnels
+    Graveyard ..... bones, rotten flesh, birch logs, iron shovel + book and quill (unlocked by Out and About)
+    Spider Tunnels  string, cobweb, spider eyes, coarse dirt, fermented spider eye + book and quill
+                    (unlocked by Out and About)
     Does .......... lists the nearest structures of its kind, with coordinates and distance
     From .......... crafted; Lancaster sells two; Illagossa drops the Illager Camp one,
                     the Illusioner's Pupil the Ice Spire one

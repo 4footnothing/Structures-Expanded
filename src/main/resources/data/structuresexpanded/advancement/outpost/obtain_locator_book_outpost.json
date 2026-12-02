@@ -1,26 +1,101 @@
 {
   "parent": "structuresexpanded:root",
   "display": {
-    "icon": { "id": "minecraft:writable_book" },
-    "title": { "text": "Make Searching Easier!" },
-    "description": { "text": "Craft any locator book" },
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "text": "Make Searching Easier!"
+    },
+    "description": {
+      "text": "Craft any locator book"
+    },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
   },
   "criteria": {
-    "copper_temple": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:copper_temple_locator" } },
-    "witches_tree": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:witches_tree_locator" } },
-    "illager_camp": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:illager_camp_locator" } },
-    "husks_hold": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:husks_hold_locator" } },
-    "villager_compound": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:villager_compound_locator" } },
-    "mushroom_house": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:mushroom_house_locator" } },
-    "nether_cage": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:nether_cage_locator" } },
-    "skeleton_skull": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:skeleton_skull_locator" } },
-    "ice_spire": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipe_id": "structuresexpanded:ice_spire_locator" } }
+    "copper_temple": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:copper_temple_locator"
+      }
+    },
+    "witches_tree": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:witches_tree_locator"
+      }
+    },
+    "illager_camp": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:illager_camp_locator"
+      }
+    },
+    "husks_hold": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:husks_hold_locator"
+      }
+    },
+    "villager_compound": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:villager_compound_locator"
+      }
+    },
+    "mushroom_house": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:mushroom_house_locator"
+      }
+    },
+    "nether_cage": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:nether_cage_locator"
+      }
+    },
+    "skeleton_skull": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:skeleton_skull_locator"
+      }
+    },
+    "ice_spire": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:ice_spire_locator"
+      }
+    },
+    "graveyard": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:graveyard_locator"
+      }
+    },
+    "spider_tunnels": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:spider_tunnels_locator"
+      }
+    }
   },
   "requirements": [
-    ["copper_temple", "witches_tree", "illager_camp", "husks_hold", "villager_compound", "mushroom_house", "nether_cage", "skeleton_skull", "ice_spire"]
+    [
+      "copper_temple",
+      "witches_tree",
+      "illager_camp",
+      "husks_hold",
+      "villager_compound",
+      "mushroom_house",
+      "nether_cage",
+      "skeleton_skull",
+      "ice_spire",
+      "graveyard",
+      "spider_tunnels"
+    ]
   ]
 }
