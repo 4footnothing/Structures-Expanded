@@ -35,7 +35,8 @@ import java.util.stream.Stream;
 //   where rivers run, slices by it hugged one bank): dense forest (forest's JSON, 48 tree tries a chunk) the humid side of forest
 //   (humidity over 0.06, towards birch / taiga / jungle); dense taiga (taiga's JSON, 40 tries) the humid part of the temperate taiga
 //   (over 0.23, towards old growth spruce); savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass) the driest
-//   savanna (the dry end of vanilla's driest humidity band, under -0.5).
+//   savanna (the dry end of vanilla's driest humidity band, under -0.5); cold plains (plains' JSON with taiga's grass colour, its own
+//   plants) all of vanilla's plains in the cold temperature band (under -0.15, where its taigas are).
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
 //   landforms, at the surface.
@@ -50,12 +51,12 @@ public final class ModBiomes {
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stone_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
-            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools");
+            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools"), COLD_PLAINS = key("cold_plains");
     // parent -> its Lush Tops copy
     public static final Map<RegistryKey<Biome>, RegistryKey<Biome>> LUSH_TOPS = Stream.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP, BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE,
             BiomeKeys.BAMBOO_JUNGLE).collect(Collectors.toUnmodifiableMap(parent -> parent, parent -> key("lush_tops_" + parent.getValue().getPath())));
     private static final List<RegistryKey<Biome>> OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS);
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS, COLD_PLAINS);
     private static final List<RegistryKey<Biome>> ALL_OURS = Stream.concat(OURS.stream(), LUSH_TOPS.values().stream()).toList();
     private static final List<RegistryKey<Biome>> BORROWED = List.of(BiomeKeys.JUNGLE); // vanilla's, laid over other spots too
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA, Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
@@ -133,11 +134,12 @@ public final class ModBiomes {
                 && !biome.isIn(BiomeTags.IS_RIVER) && !biome.isIn(BiomeTags.IS_BEACH)
                 && mountain.height(blockX, blockZ) > 64 + 128 * noise.depth().sample(new DensityFunction.UnblendedNoisePos(blockX, 64, blockZ)) + FOOTHILL_RISE) {
             surface = ours.get(BiomeKeys.JUNGLE);
-        } else if (biome.matchesKey(BiomeKeys.FOREST) || biome.matchesKey(BiomeKeys.TAIGA) || biome.matchesKey(BiomeKeys.SAVANNA)) {
+        } else if (biome.matchesKey(BiomeKeys.FOREST) || biome.matchesKey(BiomeKeys.TAIGA) || biome.matchesKey(BiomeKeys.SAVANNA) || biome.matchesKey(BiomeKeys.PLAINS)) {
             DensityFunction.NoisePos at = new DensityFunction.UnblendedNoisePos(x << 2, y << 2, z << 2); // where vanilla sampled its climate
             double humidity = noise.humidity().sample(at);
             RegistryKey<Biome> slice = biome.matchesKey(BiomeKeys.FOREST) ? humidity > 0.06 ? DENSE_FOREST : null
                     : biome.matchesKey(BiomeKeys.TAIGA) ? humidity > 0.23 && noise.temperature().sample(at) > -0.45 ? DENSE_TAIGA : null
+                    : biome.matchesKey(BiomeKeys.PLAINS) ? noise.temperature().sample(at) < -0.15 ? COLD_PLAINS : null
                     : humidity < -0.5 ? SAVANNA_GRASSLAND : null;
             if (slice != null && ours.get(slice) != null) {
                 surface = ours.get(slice);

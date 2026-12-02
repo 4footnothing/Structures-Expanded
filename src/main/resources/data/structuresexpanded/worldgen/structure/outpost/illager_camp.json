@@ -2,7 +2,8 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:dark_forest",
-    "minecraft:plains"
+    "minecraft:plains",
+    "structuresexpanded:cold_plains"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_box",

@@ -26,7 +26,7 @@ final class ExplorationBookFlora {
     private static final String SPARSE_NOTE = "Place one on a sparse block of the same kind to turn it back into full leaves.";
     private static final String MYCENA = "Caves under every overworld biome. It glows. Bone meal sets a new one on free floor within 2 blocks.";
     private static final String LILY_PADS = "Rivers, round lily pads. Bone meal on a lily pad grows one.";
-    private static final String LEPTOSPERMUM = "Taigas, snowy biomes and windswept forests.";
+    private static final String LEPTOSPERMUM = "Taigas, snowy biomes, windswept forests and cold plains.";
 
     private record Plant(String name, ItemConvertible item, String found, String... recipes) {
     }
