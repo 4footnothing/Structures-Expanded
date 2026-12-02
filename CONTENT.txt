@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.11.3 (kept up to date with every change)
+  Version 21.8-0.11.4 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -402,7 +402,8 @@
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass
     Oasis .................... sand and water in the desert
-    Creek .................... creeks running downhill into rivers, lakes or the sea
+    Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
+                               banks, sugar cane and lily pads, half plain like a small river
     Lush Tops ................ swamp, mangrove swamp, jungle, sparse jungle or bamboo jungle land over
                                lush caves: looks like the biome it covers, with moss + azalea patches
                                (/locate biome structuresexpanded:lush_tops finds any of them)

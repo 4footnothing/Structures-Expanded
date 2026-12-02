@@ -34,7 +34,8 @@ final class ExplorationBookBiomes {
             biome("Coloured Badlands", Items.ORANGE_TERRACOTTA, "coloured_badlands", "Badlands mounds banded in colour.", "The badlands'.", null),
             biome("Savanna Grassland", Items.SHORT_GRASS, "savanna_grassland", "Open savanna grass with few trees.", "A savanna's.", null),
             biome("Oasis", Items.SAND, "oasis", "Sand and water in the middle of a desert.", "A desert's.", null),
-            biome("Creek", Items.WATER_BUCKET, "creek", "Creeks that run downhill from low land into a river, lake or the sea.", "Those of the land round it.", null),
+            biome("Creek", Items.WATER_BUCKET, "creek", "Creeks that run downhill from low land into a river, lake or the sea.", "Those of the land round it.",
+                    "Half have mud banks, sugar cane and lily pads; the others are plain, like a small river."),
             new Biome("Lush Tops", Items.MOSS_BLOCK, ids("lush_tops_swamp", "lush_tops_mangrove_swamp", "lush_tops_jungle", "lush_tops_sparse_jungle", "lush_tops_bamboo_jungle"),
                     "Swamp, mangrove swamp or jungle land over lush caves. It looks like the biome it covers, with moss and azalea patches.",
                     "Those of the biome it covers.", "Bougainvillea on the moss patches, and the plants and ores of the biome it covers."));

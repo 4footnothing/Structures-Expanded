@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.graveyard;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.decoration.Brightness;
@@ -13,6 +14,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
@@ -20,7 +22,8 @@ import java.util.List;
 import java.util.UUID;
 
 // A cleared grave's chest: its two halves get the tier's two loot tables (chests/outpost/graveyard_<tier>_a / _b), and until someone looks
-// inside it shows a spinning gold ingot and a glowing outline seen through blocks (like the chests on Lancaster's ship).
+// inside it shows a spinning gold ingot and a glowing outline seen through blocks (like the chests on Lancaster's ship). Breaking the chest
+// takes its marker away at once (the outline is a plank box inside the chest: left for the next update it showed as a squashed plank).
 class GraveyardChests {
 
     static final String TAG = "graveyard_marker";
@@ -28,6 +31,14 @@ class GraveyardChests {
     private static final float INGOT_SIZE = 0.45F;
     private static final float INSET = 1 / 16F + 0.005F; // a chest's sides are a pixel in from its block's
     private static final int SPIN_TICKS = 10; // per quarter turn, = Graveyards.CHECK
+
+    static void register() {
+        PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, entity) -> {
+            if (state.isOf(Blocks.CHEST) && world instanceof ServerWorld server) {
+                server.getEntitiesByClass(DisplayEntity.class, new Box(pos).expand(2), display -> display.getCommandTags().contains(TAG)).forEach(DisplayEntity::discard);
+            }
+        });
+    }
 
     // False if the chest is gone (broken before its dead was killed).
     static boolean fill(Graveyards.Yard yard, int grave, int tier) {
@@ -55,7 +66,7 @@ class GraveyardChests {
             List<UUID> shown = yard.markers.get(grave);
             if (unopened && shown == null) {
                 yard.markers.put(grave, summon(world, halves));
-            } else if (!unopened && shown != null) {
+            } else if (shown != null && (!unopened || shown.stream().anyMatch(id -> world.getEntity(id) == null))) { // opened, or a half broken: summoned again for what is left
                 shown.forEach(id -> CoppercaDisplays.discard(world, id));
                 yard.markers.remove(grave);
             } else if (shown != null) {
