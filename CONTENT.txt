@@ -1,293 +1,785 @@
-STRUCTURES EXPANDED - CONTENT LIST (21.8-0.10.81)
-Kept up to date with every change. Biome names without a prefix are vanilla; * = one of ours.
-Mob stats: HP, then speed / damage as multiples of the vanilla mob. All bosses get +10% max HP per player (max +100%) and +2% damage per player.
+================================================================================
+  STRUCTURES EXPANDED - CONTENT LIST
+  Version 21.8-0.10.81 (kept up to date with every change)
+================================================================================
 
-=== STRUCTURES ===
--- Monuments --
-Copper Temple ............ jungle, bamboo_jungle (ring placement, like strongholds)
-Ice Spire ................ ice_spikes (ring placement)
--- Outposts --
-Illager Camp ............. dark_forest, plains
-Villager Compound ........ forest, windswept_forest, *dense_forest
-Husks Hold ............... desert
-Mushroom House ........... dark_forest
-Graveyard ................ birch_forest, old_growth_birch_forest
-Lone Grave ............... birch_forest, old_growth_birch_forest
-Witches Tree ............. swamp
-Nether Cage .............. nether_wastes (Nether)
-Skeleton Skull ........... soul_sand_valley (Nether)
--- Nature's Followers --
-Glow Berry House ......... jungle, *montane_jungle
-Apple House .............. plains, sunflower_plains
--- Homes --
-Cleric's Home ............ dark_forest
-Farmer's Home ............ plains, sunflower_plains (wheat fields grow round it)
-Fisherman's Home ......... beach
-Weaponsmith's Home ....... forest, *dense_forest
--- Towers --
-Plains Tower ............. plains
-Snow Tower ............... snowy_taiga
-Docking Tower ............ windswept_hills, windswept_gravelly_hills, windswept_forest, windswept_savanna, *stone_flats
-Nether Spire ............. nether_wastes (Nether)
--- Watchtowers --
-Oak Watchtower ........... plains, forest, *dense_forest
-Spruce Watchtower ........ taiga, old_growth_spruce_taiga, *dense_taiga
--- Tents --
-Plains Tent .............. plains, sunflower_plains, forest, flower_forest, birch_forest, old_growth_birch_forest, *dense_forest
-Cherry Tent .............. cherry_grove
-Desert Tent .............. desert
-Ice Tent ................. snowy_plains, snowy_slopes, snowy_taiga, grove, *alpine_taiga
-Jungle Tent .............. jungle, sparse_jungle, *montane_jungle
-Mesa Tent ................ badlands, wooded_badlands, eroded_badlands, *coloured_badlands
--- Ruins --
-Copper Temple Ruins ...... jungle, bamboo_jungle
-Beach Ruins .............. beach
-Desert Ruins ............. desert
-Jungle Ruins ............. jungle, sparse_jungle, *montane_jungle
-Mesa Ruins ............... badlands, eroded_badlands, *coloured_badlands
-Plains Ruins ............. plains, forest, birch_forest, old_growth_birch_forest, *dense_forest
-Taiga Ruins .............. taiga, old_growth_pine_taiga, snowy_taiga, snowy_slopes, *alpine_taiga, *dense_taiga
--- Wells --
-Plains Well .............. plains, sunflower_plains
-Jungle Well .............. jungle, sparse_jungle, bamboo_jungle
-Savannah Well ............ savanna, savanna_plateau, windswept_savanna, *savanna_grassland
-Snow Well ................ snowy_plains, snowy_taiga, ice_spikes
-Taiga Well ............... taiga, old_growth_pine_taiga, old_growth_spruce_taiga, *dense_taiga
--- Air --
-Hot Air Balloons ......... every overworld biome
-Balloon Parade ........... every overworld biome
-Illager Airship .......... dark_forest, plains
-Trading Airship .......... jagged_peaks, stony_peaks, savanna, *savanna_grassland
--- Water --
-Rafts .................... every ocean
-Trading Boats ............ every ocean
--- Underground dungeons --
-Bogged Dungeon ........... mangrove_swamp
-Guardian Dungeon ......... every ocean
-Husk Dungeon ............. desert, badlands, wooded_badlands, eroded_badlands, *coloured_badlands
-Magma Cube Dungeon ....... every Nether biome
-Silverfish Dungeon ....... stony_peaks, stony_shore, windswept_gravelly_hills
-Skeleton Dungeon ......... dark_forest, pale_garden, *stone_flats, *lava_pools
-Slime Dungeon ............ swamp
-Spider Dungeon ........... dripstone_caves, *webbed_caves, *stone_flats, *lava_pools
-Stray Dungeon ............ snowy_plains, snowy_slopes, snowy_taiga
--- Fallen logs (not in the Book of Structures) --
-Birch Log ................ birch_forest, old_growth_birch_forest
-Cherry Log ............... cherry_grove
-Dark Oak Log ............. dark_forest
-Jungle Log ............... jungle, sparse_jungle
-Plains (Oak) Log ......... plains, forest, *dense_forest
-Savannah Log ............. savanna, savanna_plateau, *savanna_grassland
-Taiga Log ................ taiga, old_growth_spruce_taiga, *dense_taiga
+  CONTENTS
+    1. Structures
+    2. Mobs
+         2a. Bosses
+         2b. Other mobs
+         2c. Vanilla mobs with extra drops
+    3. Biomes
+    4. Custom ores
+    5. Custom weapons
+    6. Custom enchantments
+         6a. New enchantments
+         6b. Vanilla enchantments past their max level
+    7. Custom potions
+         7a. Brewable potions
+         7b. Chest potions
+    8. Other custom items
+         8a. Armour and tools
+         8b. Advancement rewards
+         8c. Smithing templates
+         8d. Books
+         8e. Other items, blocks and plants
 
-=== MOBS ===
--- Bosses --
-Copperca (skeleton)
-  800 HP | 5 phases (shield + orb trials at 75%, phase 4 at 50%, guards at 25%; rooftop from phase 3)
-  Structure: Copper Temple | Biome: jungle, bamboo_jungle
-  Drops: The Bow Of Copperca, Copperca's Armour (chestplate, leggings, boots), skeleton drops, 1,500 XP
-Golem (iron golem)
-  1000 HP, 1.2x speed, 1.4x damage, 1.3x size | 2 phases (frenzy below 50%: 2x speed, iron ring)
-  Structure: Villager Compound | Biome: forest, windswept_forest, *dense_forest
-  Drops: 2-16 iron ingots, 4-20 iron nuggets, 4 iron blocks, carved pumpkin, poppy, 1-2 Protection V books
-Alexnoseder The Great (vindicator)
-  400 HP, 1.3x speed, 2x damage, 1.5x attack speed | 1 phase + a totem revive at 25% HP; enrages (3x damage) if Raverphalas dies
-  Structure: Illager Camp (rides Raverphalas) | Biome: dark_forest, plains
-  Drops: The Blade of Alexnoseder, totem of undying, 6-12 emeralds, 2-4 emerald blocks, 1-2 Deflection books
-Raverphalas (ravager)
-  600 HP, 1x speed, 2x damage, 2x attack speed, 1.3x size | 1 phase; enrages (3x) if Alexnoseder dies
-  Structure: Illager Camp | Biome: dark_forest, plains
-  Drops: saddle, 12-24 leather, 5-15 iron ingots, 1-2 Blast Protection V books
-Porky (piglin brute)
-  100 HP, 1.5x speed | 1 phase (the cage's four are fought one by one)
-  Structure: Nether Cage | Biome: nether_wastes | Drops: vanilla brute drops
-Piggy (piglin brute)
-  200 HP | 1 phase | Structure: Nether Cage | Biome: nether_wastes | Drops: vanilla brute drops
-Pigspeare (piglin brute)
-  100 HP, 2.1x speed | 1 phase | Structure: Nether Cage | Biome: nether_wastes | Drops: vanilla brute drops
-Pigticus (piglin brute)
-  350 HP, 0.8x speed, 2x damage | 1 phase | Structure: Nether Cage | Biome: nether_wastes
-  Drops: Pigticus's Axe, 1-3 Fire Protection V books
-The Illusioner's Pupil (evoker)
-  600 HP | 3 phases | Structure: Snow Tower | Biome: snowy_taiga
-  Drops: 10-32 each of ice, packed ice, blue ice, snow blocks; 5-16 diamonds, 8-12 iceolite, Iceolite Upgrade,
-         Frostspark III book, Featherweight book, Illusioner banner, Ice Spire Locator
-Lancaster (wandering trader)
-  200 HP | 1 phase (an iron golem steps out per 10% of his health lost) | Structure: Trading Airship
-  Biome: jagged_peaks, stony_peaks, savanna, *savanna_grassland
-  Drops: 20-40 bottles o' enchanting, 3-12 gold ingots, 8-18 lapis; the killer gets Bad Dealer (1 hour)
-Illagossa (vindicator)
-  400 HP, 1.1x speed, 1.3x damage | 4 phases (75 / 50 / 25%) | Structure: Illager Airship | Biome: dark_forest, plains
-  Drops: totem of undying, 6-12 TNT, 2 TNT minecarts, Deflection book, Feather Falling VI book, Illager Camp Locator, 50 levels of XP
-The Withered (wither skeleton)
-  200 HP (full netherite) | 3 phases (60 / 30%) | Structure: vanilla Nether Fortress (rises after 50 wither skeleton kills in one fortress)
-  Biome: Nether (fortresses)
-  Drops: 0-3 netherite scrap, wither skeleton skull, 5-15 coal, 8-12 bones, Immunity book (10%), 10-20 levels of XP
-The Illusioner (illusioner)
-  1000 HP | 5 phases (200 HP each) | Structure: Ice Spire | Biome: ice_spikes
-  Drops: Snow Piercer, 20-64 each of ice, packed ice, blue ice; 8-16 snowballs, 8-16 snow blocks, 16-32 lapis, 8-16 diamonds,
-         12-48 iceolite, Iceolite Upgrade, Frostspark III, Featherweight, Frost Walker II and Immunity (33%) books, 100 levels of XP
+  KEY
+    *biome     one of our own biomes (others are vanilla)
+    1.5x       compared with the vanilla mob it is based on
+    Bosses     +10% max health per player (max +100%), +2% damage per player
 
--- Other mobs (custom or changed) --
-Miner Zombie (own entity, 5 pickaxe kinds)
-  30 HP (1.5x zombie), headlamp | Spawns where zombies do, y 0 and below
-  Drops: zombie drops, leather 0-2, cobbled deepslate 2-3, pickaxe-themed loot (sticks / cobble / coal / iron / gold / diamonds + lapis),
-         its pickaxe (2%), Strip Miner book (1%)
-TNT Miner Zombie (own entity)
-  60 HP, throws TNT | Spawns with miner zombies, about 1 in 7 | Drops: zombie drops, leather 0-2, cobbled deepslate 2-3, gunpowder 0-2
-Mineshaft Zombie (own entity)
-  Zombie stats, full gold armour + gold sword, hits give Golden Touch 0:05 | Mineshafts (40% of zombie spawns there)
-  Drops: zombie drops, coal 0-2, torches 0-3, gold nuggets / gold ingots / raw gold, its gear (8.5% a piece)
-Mineshaft Skeleton (own entity)
-  Skeleton stats, full gold armour, hits give Golden Touch 0:05 | Mineshafts (40% of skeleton spawns there)
-  Drops: arrows, bones, coal 0-2, torches 0-3, gold nuggets / gold ingots / raw gold, its armour (8.5% a piece)
-Red Husk (own entity)
-  Husk stats | *red_desert_caves, badlands (80% of zombie spawns) | Drops: husk drops, redstone 1-3 (6%), cerami 0-2
-Glow Berry Follower (zombie)
-  40 HP, glows | Structure: Glow Berry House | Biome: jungle, *montane_jungle
-  Drops: moss, leaves, bone meal, 2-8 glow berries, iridium 0-1, Fertilizer (5%), Nature's Wrath (2%), Support (0.1%) books,
-         Follower's Sword (0.5%), Glow Berry Helmet (1%)
-Apple Follower (zombie)
-  48 HP, 0.8x speed, 1.3x damage | Structure: Apple House | Biome: plains, sunflower_plains
-  Drops: 3-5 apples, golden apple 0-1, leaves, iridium 0-1, Fertilizer (5%), Nature's Wrath (2%), Support (0.1%) books,
-         Follower's Sword (0.5%), Apple Helmet (1%)
-Graveyard Dead (zombie / skeleton)
-  20 HP + 2 per grave, better armed each grave | Structure: Graveyard, Lone Grave | Biome: birch_forest, old_growth_birch_forest
-  Drops: nothing (killing one opens its grave's chest)
-Copper Skeleton (skeleton) - summoned by Copperca | Drops: Degradation Arrows (0:10: 25%, 0:30: 8%)
-Copper Guards - four giant copper statues circling the temple in Copperca's last phase (not mobs you can kill)
-Lancaster's Golems (iron golem) - 200 HP, 0.7x size, 1.3x damage; called by hitting Lancaster
-Alexnoseder's Scout Party (pillagers, vindicators, ravager)
-  Leader 3x HP / 1.5x damage on a ravager, 2 banner pillagers 2x HP, 6 pillagers, 2 vindicators | Roams plains, sunflower_plains, dark_forest
-  Killing the leader gives Alexnoseder's Revenge (a revenge raid at the next village)
-Illusioner's Scout Party (pillagers, evoker, vindicator + wolves)
-  Ravager pillager 4x HP, a banner evoker (vexes become strays), 4 pillagers, vindicator leader with 4 wolves | Roams snowy biomes
-  Scout Evoker drops a Featherweight book; killing it gives Illusioner's Revenge
-Parched (backported from 1.21.11) - 16 HP, shoots Weakness arrows | desert | Drops: arrows, bones, tipped arrow 0-1
-Camel Husk (backported from 1.21.11) - undead camel ridden by a husk and a parched (10% of husks) | desert
-  Drops: 2-3 rotten flesh (the husk riding it: 0-1 rabbit feet)
-Vanilla mobs with extra drops (killed by a player):
-  Pillager: No Gravity book 2%, Quick Charge IV book 20% (only when riding a ravager)
-  Skeleton: No Gravity book 0.5% | Witch: Poison book 2%, Fertilizer I books 1-3 (in the Witches Tree) | Bogged: Poison book 1%
-  Phantom: Takeoff book 5% | Ghast: Fireball book 1% (+1% per Looting) | Husk: cerami 0-2
 
-=== BIOMES ===
-Dense Forest ............. thicker forest (slice of vanilla's forest climate)
-Dense Taiga .............. thicker taiga
-Alpine Taiga ............. taiga mountains with snowy tops
-Montane Jungle ........... jungle mountains with jungle foothills
-Stone Flats .............. flat rocky land (windswept hills family), hot springs
-Lava Pools ............... stone flats with lava pools
-Coloured Badlands ........ badlands mounds with coloured bands
-Savanna Grassland ........ open savanna grass
-Oasis .................... sand and water in the desert
-Creek .................... creeks running downhill into rivers / lakes / the sea
-Webbed Caves ............. cave biome full of cobwebs
-Desert Caves ............. cave biome under deserts (husks spawn here)
-Red Desert Caves ......... cave biome under badlands (red husks)
-Lush Tops ................ never generates: /locate biome finds the land over lush caves
+================================================================================
+  1. STRUCTURES
+================================================================================
 
-=== CUSTOM ORES ===
-Iceolite Ore
-  Spawns: snowy biomes, y 0-30, veins of about 3-7
-  Mined: drops Hardened Iceolite (Silk Touch: the ore). Smelting / blasting the ore or Hardened Iceolite gives Iceolite
-  Crafting: 9 iceolite <-> Iceolite Block
-  Also from: The Illusioner's Pupil (8-12), The Illusioner (12-48), Lancaster trades (4 for an emerald)
-  Used for: Ice Spire Locator, Freezing Arrows, Ice Walker potion, Iceolite Upgrade, deep blue armour trim
-Cerami Ore
-  Spawns: desert sandstone, clumps of 3-6
-  Mined: 1-3 cerami (Fortune adds more), any pickaxe. Smelting / blasting the ore gives cerami
-  Crafting: Cerami Bricks (+ stairs, slab, wall)
-  Also from: every husk (0-2, red husks too), Desert and Mesa Ruins chests (0-3)
-  Used for: Cerami Upgrade, terracotta orange armour trim
-Iridium Ore / Deepslate Iridium Ore
-  Spawns: jungles and mangrove swamps, y -30 to 30, clumps of 1-3
-  Mined: 1 iridium (Fortune adds more), iron pickaxe or better. Smelting / blasting the ore gives 1 iridium
-  Also from: Glow Berry and Apple Followers (0-1)
-  Used for: Iridium Upgrade I-II, jade green armour trim
+  MONUMENTS
+    Copper Temple ............ jungle, bamboo_jungle  (ring placement, like strongholds)
+    Ice Spire ................ ice_spikes  (ring placement)
 
-=== CUSTOM WEAPONS ===
-The Bow Of Copperca (bow) - Power X, Punch V, Infinity, Curse of Vanishing | Copperca, every kill
-The Blade of Alexnoseder (iron sword) - Sharpness XII, Sweeping Edge V, Knockback II, Breach IV, Curse of Vanishing | Alexnoseder, every kill
-Pigticus's Axe (golden axe) - Looting X, Unbreaking III, Curse of Vanishing, can't take Mending | Pigticus, every kill
-Snow Piercer (bow) - freezes what it hits for 1 s (half damage meanwhile), Curse of Vanishing, no Infinity | The Illusioner, every kill
-Mushroom Mover (wooden sword) - Knockback X, Unbreaking V, Curse of Vanishing | a barrel in the Mushroom House
-Follower's Sword (wooden sword) - Sharpness X, Nature's Wrath | Glow Berry / Apple Followers (0.5%)
-Freezing Arrow - freezes what it hits for 0.5 s | crafted: arrow in a ring of 8 iceolite
-Degradation Arrows (tipped) - give Degradation | Copper Skeletons (0:10: 25%, 0:30: 8%)
+  OUTPOSTS
+    Illager Camp ............. dark_forest, plains
+    Villager Compound ........ forest, windswept_forest, *dense_forest
+    Husks Hold ............... desert
+    Mushroom House ........... dark_forest
+    Graveyard ................ birch_forest, old_growth_birch_forest
+    Lone Grave ............... birch_forest, old_growth_birch_forest
+    Witches Tree ............. swamp
+    Nether Cage .............. nether_wastes  (Nether)
+    Skeleton Skull ........... soul_sand_valley  (Nether)
 
-=== CUSTOM ENCHANTMENTS ===
-Logger I-IV (axes) - breaking a log breaks 2 / 4 / 8 more, IV the whole tree | Logger advancements; I crafted (3 axes, logs, leaves, book)
-Hasty I-IV (pickaxes) - pickaxe gains Efficiency every 7,500 / 6,500 / 5,000 / 3,000 blocks | mining advancements; I crafted
-Heavy Blow I-IV (swords) - every 40 / 35 / 25 / 10 hits stun the mob 2 s, disables shields | fighter advancements; I crafted
-Strip Miner I-II (pickaxes) - breaks the 4 blocks behind too; II also the block under each | Miner Zombies 1%; II: two I on an anvil
-Rocketry I-II (elytra) - rockets boost 2x / 4x | Mile High Club then crafted; II: Rocket Man or two I on an anvil
-Takeoff (elytra) - a rocket on the ground launches you into gliding | Phantoms 5%
-Fertilizer I-IV (boots) - bone meals blocks you step on (50% / always / + of 5 / 3x3) | Witches Tree witches, Followers 5%; then crafted (9 flowers)
-Replant I-III (hoes) - broken crops replant themselves (50% / 75% / always) | crafted (needs a Fertilizer book)
-Leap I-III (leggings) - jump higher | crafted (froglights, frogspawn, mud) or enchanting table
-Slam I-III (maces) - left click while falling to fall 15 / 30 / 60% faster | enchanting table
-Random Tip (bows, crossbows) - each arrow becomes one of 8 kinds at random | crafted (tipped arrows)
-Fireball I-III (bows, crossbows) - shoots fire charges that don't break blocks | Ghasts 1% (+1% per Looting)
-No Gravity (bows, crossbows) - arrows fly straight for 10 s | crafted; Pillagers 2%, Skeletons 0.5%
-Support (chestplates) - you and players within 10 blocks get a golden heart, Regeneration I, 10% less damage | Followers 0.1%
-Poison (shields) - blocking a melee hit gives the attacker Poison III 3 s (10 s cooldown) | Witches 2%, Bogged 1%
-Deflection (chestplates) - projectiles bounce off you | Alexnoseder, Illagossa
-Resistance (armour) - +25% knockback resistance per piece | treasure: loot and villager trades
-Immunity (armour) - harmful effects 12.5% shorter per piece | The Withered (10%), The Illusioner (33%)
-Featherweight (boots) - walk on powder snow | The Illusioner's Pupil, The Illusioner, Illusioner scout party evoker
-Frostspark I-III (boots) - Soul Speed on snow and ice | Pupil / Illusioner (III); treasure: loot and villager trades
-Nature's Wrath (swords) - for 3 s after a hit, a target on nature is hurt and slowed | Followers 2%
-Vanilla enchantments past their max:
-  Protection V (Golem), Fire Protection V (Pigticus), Blast Protection V (Raverphalas),
-  Projectile Protection V / Feather Falling V (two IV books on an anvil, or a level 30 table rarely), Feather Falling VI (Illagossa),
-  Depth Strider IV (two III books after Olympic Swimmer) / V (Going In For A Quick Dip advancement),
-  Quick Charge IV (ravager-riding Pillagers 20%) / V (two IV books), Thorns now also goes on shields
+  NATURE'S FOLLOWERS
+    Glow Berry House ......... jungle, *montane_jungle
+    Apple House .............. plains, sunflower_plains
 
-=== CUSTOM POTIONS ===
-Copper Cure (0:15 / 0:45 / 2:00) - Degradation can't wear down your gear | awkward + raw copper (+ copper ingot, + copper block for longer)
-Heated Up (0:15 / 0:45 / 2:00) - can't freeze, melts snow, lights your way, fire trail when gliding | Fire Resistance + magma cream (+ blaze powder, + blaze rod)
-Golden Touch (0:10 / 0:30 / 1:00) - armour and tools turn to gold while it lasts | Regeneration + gold nugget (+ gold ingot, + gold block); Mineshaft mobs' hits 0:05
-Ice Walker (2:00 / 4:00) - Frost Walker without the enchantment | Mundane (water + redstone) + iceolite (+ hardened iceolite)
-Negotiator (5:00) - villager trades 25% cheaper | Lancaster always sells it, other wandering traders sometimes
-Everlasting Swiftness - Speed I until you die | long Swiftness + strong Swiftness, after Ultra Marathon
-Everlasting Swiftness II - Speed II until you die | I COULD Walk 500 Miles gives one; then Everlasting Swiftness + sugar
-Rower - rowed boats 1.5x as fast until you die | strong Swiftness + water bucket, after Row Row Row Your Boat
-Rower II - rowed boats 5x as fast until you die | Rowing Across The Channel gives one; then Rower + diamond shovel
-The Potion Of Copperca - Speed II, Strength II, Absorption II for 5:00 | Copper Temple chests
-Speed - Speed IV, Weakness II for 0:30 | Witches Tree
-God - Speed V, Strength V, Resistance IV for 0:15, Glowing, Instant Damage VI | Witches Tree
-Giants Strength - Strength V, Slowness III for 0:30 | Witches Tree
-Obsidian - Fire Resistance IV, Resistance VI, Slowness III for 1:00 | Witches Tree
+  HOMES
+    Cleric's Home ............ dark_forest
+    Farmer's Home ............ plains, sunflower_plains  (wheat fields grow round it)
+    Fisherman's Home ......... beach
+    Weaponsmith's Home ....... forest, *dense_forest
 
-=== OTHER CUSTOM ITEMS ===
-Copperca's Armour (leather chestplate, leggings, boots) - Unbreaking X, Thorns V | Copperca, every kill
-Copper Helmet (head) - Thorns X, no armour | a barrel in the Copper Temple
-Glow Berry Helmet - while worn: glow berry crown, Health Boost I, Regeneration I | Glow Berry Followers 1%
-Apple Helmet - while worn: apple crown, Strength I, hunger lasts twice as long | Apple Followers 1%
-Indiana's Iron (iron pickaxe) - Fortune V, Efficiency V, Curse of Vanishing | a chest in the Husks Hold
-Harold's Hoe (golden hoe) - Efficiency V, Fortune V, Unbreaking III, Curse of Vanishing | Harold's trade (Villager Compound): 10 gold blocks + 30 emerald blocks
-Rocket Man's Elytra - unbreakable, Rocketry II | Rocket Man advancement
-Boosted Carrot - feed a horse: +40% speed for good | Giddy Up advancement; crafted (4 carrots, 4 sugar, diamond)
-Long Road Carrot - feed a horse: 2x health, +60% speed for good | Taking The Long Road advancement
-Enderman Pearl - never used up, thrown 1.5x as far, no fall damage or endermites | Teleporter advancement; crafted (ender pearl, eyes, end crystals, obsidian)
-Portal Pearl - takes you to the next dimension (sneak to go back), 5 s cooldown | Portal Gun advancement
-Insomniac (food) - no phantoms until you die | Late Nights advancement; crafted (bread in 8 phantom membranes)
-Iceolite Upgrade (smithing template) - armour / elytra + hardened iceolite: +1 Armor Toughness | Pupil, The Illusioner; copied with 7 diamonds
-Cerami Upgrade (smithing template) - tool / sword / mace + cerami: +0.2 Attack Speed | Desert Ruins chests 4%; copied with 7 diamonds
-Cerami Upgrade II - another +0.2 Attack Speed | crafted: Cerami Upgrade + cerami in 7 diamond blocks
-Iridium Upgrade (smithing template) - sword / axe / mace / trident + iridium: +1 Life Steal (10% of damage dealt) | Followers' houses (rare); crafted: 2 iridium in 7 diamonds
-Iridium Upgrade II - another +1 Life Steal | crafted: 2 iridium in 7 diamond blocks
-Locator Books (Copper Temple, Husks Hold, Mushroom House, Nether Cage, Illager Camp, Skeleton Skull, Villager Compound, Witches Tree, Ice Spire)
-  - list the nearest structures of their kind | crafted; Lancaster sells two; Illagossa drops the Illager Camp one, the Pupil the Ice Spire one
-Book of Structures - every structure, its biomes, loot and mobs | crafted: book in 8 stone
-Book of Utility - every recipe, brew, drop and special item | crafted: crafting table + book + brewing stand
-Book of Factions - the illager factions | crafted: book + 4 wooden swords
-Music Discs: Thick Ice, Safety, Retreating Army, Marching Army | no survival source found (creative menu)
-New recipes for vanilla items: Enchanted Golden Apple (gold blocks, ancient debris, gold ingots, apple),
-  Totem of Undying (gold blocks, emerald blocks, golden carrots, enchanted golden apple), Suspicious Stew (bowl + blue + brown mycena)
-Blocks: Iceolite Block, Cerami Bricks (+ stairs, slab, wall), Mosscerna wood set (log, wood, planks, stairs, slab, fence, gate, door, trapdoor, button),
-  cracked stone brick stairs / slab / wall, smooth stone stairs / wall, sparse leaves for every tree
-Plants: Yellow / Pink Grass, Thick Grass, Thick Dry Grass, Cattail, Ficinia, Sparganium, Lomandra, Dicksonia, Yellow Bulb Grass, Waratah,
-  Sword Grass, Green / White / Pink Leptospermum, Eichhornia, Water Lily, Lycoris, Lily Pad Bunch, Bougainvillea, Spanish Moss, Moss Vines,
-  Brown / Yellow Anthracophyllum, Ball Bush, Blue / Brown / Orange / Pink Mycena, Blue / Orange Weeds (many craft into dyes)
+  TOWERS
+    Plains Tower ............. plains
+    Snow Tower ............... snowy_taiga
+    Docking Tower ............ windswept_hills, windswept_gravelly_hills, windswept_forest,
+                               windswept_savanna, *stone_flats
+    Nether Spire ............. nether_wastes  (Nether)
+
+  WATCHTOWERS
+    Oak Watchtower ........... plains, forest, *dense_forest
+    Spruce Watchtower ........ taiga, old_growth_spruce_taiga, *dense_taiga
+
+  TENTS
+    Plains Tent .............. plains, sunflower_plains, forest, flower_forest, birch_forest,
+                               old_growth_birch_forest, *dense_forest
+    Cherry Tent .............. cherry_grove
+    Desert Tent .............. desert
+    Ice Tent ................. snowy_plains, snowy_slopes, snowy_taiga, grove, *alpine_taiga
+    Jungle Tent .............. jungle, sparse_jungle, *montane_jungle
+    Mesa Tent ................ badlands, wooded_badlands, eroded_badlands, *coloured_badlands
+
+  RUINS
+    Copper Temple Ruins ...... jungle, bamboo_jungle
+    Beach Ruins .............. beach
+    Desert Ruins ............. desert
+    Jungle Ruins ............. jungle, sparse_jungle, *montane_jungle
+    Mesa Ruins ............... badlands, eroded_badlands, *coloured_badlands
+    Plains Ruins ............. plains, forest, birch_forest, old_growth_birch_forest, *dense_forest
+    Taiga Ruins .............. taiga, old_growth_pine_taiga, snowy_taiga, snowy_slopes,
+                               *alpine_taiga, *dense_taiga
+
+  WELLS
+    Plains Well .............. plains, sunflower_plains
+    Jungle Well .............. jungle, sparse_jungle, bamboo_jungle
+    Savannah Well ............ savanna, savanna_plateau, windswept_savanna, *savanna_grassland
+    Snow Well ................ snowy_plains, snowy_taiga, ice_spikes
+    Taiga Well ............... taiga, old_growth_pine_taiga, old_growth_spruce_taiga, *dense_taiga
+
+  AIR
+    Hot Air Balloons ......... every overworld biome
+    Balloon Parade ........... every overworld biome
+    Illager Airship .......... dark_forest, plains
+    Trading Airship .......... jagged_peaks, stony_peaks, savanna, *savanna_grassland
+
+  WATER
+    Rafts .................... every ocean
+    Trading Boats ............ every ocean
+
+  UNDERGROUND DUNGEONS
+    Bogged Dungeon ........... mangrove_swamp
+    Guardian Dungeon ......... every ocean
+    Husk Dungeon ............. desert, badlands, wooded_badlands, eroded_badlands, *coloured_badlands
+    Magma Cube Dungeon ....... every Nether biome
+    Silverfish Dungeon ....... stony_peaks, stony_shore, windswept_gravelly_hills
+    Skeleton Dungeon ......... dark_forest, pale_garden, *stone_flats, *lava_pools
+    Slime Dungeon ............ swamp
+    Spider Dungeon ........... dripstone_caves, *webbed_caves, *stone_flats, *lava_pools
+    Stray Dungeon ............ snowy_plains, snowy_slopes, snowy_taiga
+
+  FALLEN LOGS  (not in the Book of Structures)
+    Birch Log ................ birch_forest, old_growth_birch_forest
+    Cherry Log ............... cherry_grove
+    Dark Oak Log ............. dark_forest
+    Jungle Log ............... jungle, sparse_jungle
+    Oak Log .................. plains, forest, *dense_forest
+    Savannah Log ............. savanna, savanna_plateau, *savanna_grassland
+    Taiga Log ................ taiga, old_growth_spruce_taiga, *dense_taiga
+
+
+================================================================================
+  2. MOBS
+================================================================================
+
+--------------------------------------------------------------------------------
+  2a. BOSSES
+--------------------------------------------------------------------------------
+
+  COPPERCA
+    Mob ........... Skeleton
+    Stats ......... 800 HP
+    Phases ........ 5  (75%: orb shield + trials, then rooftop; 50%: phase 4; 25%: copper guards)
+    Structure ..... Copper Temple
+    Biomes ........ jungle, bamboo_jungle
+    Drops ......... The Bow Of Copperca
+                    Copperca's Armour (chestplate, leggings, boots)
+                    Normal skeleton drops
+                    1,500 XP
+
+  GOLEM
+    Mob ........... Iron Golem
+    Stats ......... 1000 HP, 1.2x speed, 1.4x damage, 1.3x size
+    Phases ........ 2  (below 50%: frenzy, 2x speed, iron ring)
+    Structure ..... Villager Compound
+    Biomes ........ forest, windswept_forest, *dense_forest
+    Drops ......... 2-16 iron ingots
+                    4-20 iron nuggets
+                    4 iron blocks
+                    Carved pumpkin, poppy
+                    1-2 Protection V books
+
+  ALEXNOSEDER THE GREAT
+    Mob ........... Vindicator (rides Raverphalas)
+    Stats ......... 400 HP, 1.3x speed, 2x damage, 1.5x attack speed
+    Phases ........ 1  (+ a totem revive at 25% HP; 3x damage if Raverphalas dies)
+    Structure ..... Illager Camp
+    Biomes ........ dark_forest, plains
+    Drops ......... The Blade of Alexnoseder
+                    Totem of undying
+                    6-12 emeralds, 2-4 emerald blocks
+                    1-2 Deflection books
+
+  RAVERPHALAS
+    Mob ........... Ravager
+    Stats ......... 600 HP, 2x damage, 2x attack speed, 1.3x size
+    Phases ........ 1  (3x damage and attack speed if Alexnoseder dies)
+    Structure ..... Illager Camp
+    Biomes ........ dark_forest, plains
+    Drops ......... Saddle
+                    12-24 leather
+                    5-15 iron ingots
+                    1-2 Blast Protection V books
+
+  NETHER CAGE PIGLINS  (fought one by one: Porky, Piggy, Pigspeare, Pigticus)
+    Mob ........... Piglin Brute
+    Structure ..... Nether Cage
+    Biomes ........ nether_wastes
+    Phases ........ 1 each
+    Porky ......... 100 HP, 1.5x speed                 Drops: normal brute drops
+    Piggy ......... 200 HP                             Drops: normal brute drops
+    Pigspeare ..... 100 HP, 2.1x speed                 Drops: normal brute drops
+    Pigticus ...... 350 HP, 0.8x speed, 2x damage      Drops: Pigticus's Axe, 1-3 Fire Protection V books
+
+  THE ILLUSIONER'S PUPIL
+    Mob ........... Evoker
+    Stats ......... 600 HP
+    Phases ........ 3
+    Structure ..... Snow Tower
+    Biomes ........ snowy_taiga
+    Drops ......... 10-32 each of ice, packed ice, blue ice, snow blocks
+                    5-16 diamonds
+                    8-12 iceolite
+                    Iceolite Upgrade
+                    Frostspark III book, Featherweight book
+                    Illusioner banner
+                    Ice Spire Locator
+
+  LANCASTER
+    Mob ........... Wandering Trader
+    Stats ......... 200 HP
+    Phases ........ 1  (an iron golem steps out per 10% of his health lost)
+    Structure ..... Trading Airship
+    Biomes ........ jagged_peaks, stony_peaks, savanna, *savanna_grassland
+    Drops ......... 20-40 bottles o' enchanting
+                    3-12 gold ingots
+                    8-18 lapis lazuli
+                    The killer gets Bad Dealer for 1 hour (nobody will trade with you)
+
+  ILLAGOSSA
+    Mob ........... Vindicator
+    Stats ......... 400 HP, 1.1x speed, 1.3x damage
+    Phases ........ 4  (75%, 50%, 25%)
+    Structure ..... Illager Airship
+    Biomes ........ dark_forest, plains
+    Drops ......... Totem of undying
+                    6-12 TNT, 2 TNT minecarts
+                    Deflection book, Feather Falling VI book
+                    Illager Camp Locator
+                    50 levels of XP
+
+  THE WITHERED
+    Mob ........... Wither Skeleton (full netherite)
+    Stats ......... 200 HP
+    Phases ........ 3  (60%, 30%)
+    Structure ..... Vanilla Nether Fortress (rises after 50 wither skeleton kills in one fortress)
+    Biomes ........ Nether (wherever fortresses are)
+    Drops ......... 0-3 netherite scrap
+                    Wither skeleton skull
+                    5-15 coal, 8-12 bones
+                    Immunity book (10%)
+                    10-20 levels of XP
+
+  THE ILLUSIONER
+    Mob ........... Illusioner
+    Stats ......... 1000 HP
+    Phases ........ 5  (200 HP each)
+    Structure ..... Ice Spire
+    Biomes ........ ice_spikes
+    Drops ......... Snow Piercer
+                    20-64 each of ice, packed ice, blue ice
+                    8-16 snowballs, 8-16 snow blocks
+                    16-32 lapis lazuli, 8-16 diamonds
+                    12-48 iceolite
+                    Iceolite Upgrade
+                    Frostspark III, Featherweight, Frost Walker II books
+                    Immunity book (33%)
+                    100 levels of XP
+
+--------------------------------------------------------------------------------
+  2b. OTHER MOBS
+--------------------------------------------------------------------------------
+
+  MINER ZOMBIE  (own mob, 5 kinds by pickaxe: wooden, stone, iron, golden, diamond)
+    Stats ......... 30 HP (1.5x zombie), glowing headlamp
+    Spawns ........ wherever zombies spawn, y 0 and below
+    Drops ......... Zombie drops, 0-2 leather, 2-3 cobbled deepslate
+                    Loot that goes with its pickaxe (sticks / cobblestone / coal / iron / gold / diamonds + lapis)
+                    Its pickaxe (2%)
+                    Strip Miner book (1%)
+
+  TNT MINER ZOMBIE  (own mob)
+    Stats ......... 60 HP, throws TNT, the TNT on its back can be lit to blow it up
+    Spawns ........ with miner zombies, about 1 for every 7
+    Drops ......... Zombie drops, 0-2 leather, 2-3 cobbled deepslate, 0-2 gunpowder
+
+  MINESHAFT ZOMBIE  (own mob)
+    Stats ......... zombie stats, full gold armour + gold sword, hits give Golden Touch (0:05)
+    Spawns ........ mineshafts (40% of the zombies there)
+    Drops ......... Zombie drops, 0-2 coal, 0-3 torches, gold nuggets / gold ingots / raw gold
+                    Its gear (8.5% a piece)
+
+  MINESHAFT SKELETON  (own mob)
+    Stats ......... skeleton stats, full gold armour, hits give Golden Touch (0:05)
+    Spawns ........ mineshafts (40% of the skeletons there)
+    Drops ......... Arrows, bones, 0-2 coal, 0-3 torches, gold nuggets / gold ingots / raw gold
+                    Its armour (8.5% a piece)
+
+  RED HUSK  (own mob)
+    Stats ......... husk stats
+    Spawns ........ *red_desert_caves, badlands
+    Drops ......... Husk drops, 1-3 redstone (6%), 0-2 cerami
+
+  GLOW BERRY FOLLOWER  (zombie)
+    Stats ......... 40 HP, glows
+    Structure ..... Glow Berry House
+    Biomes ........ jungle, *montane_jungle
+    Drops ......... Moss, leaves, bone meal, 2-8 glow berries, 0-1 iridium
+                    Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
+                    Follower's Sword (0.5%), Glow Berry Helmet (1%)
+
+  APPLE FOLLOWER  (zombie)
+    Stats ......... 48 HP, 0.8x speed, 1.3x damage
+    Structure ..... Apple House
+    Biomes ........ plains, sunflower_plains
+    Drops ......... 3-5 apples, 0-1 golden apple, leaves, 0-1 iridium
+                    Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
+                    Follower's Sword (0.5%), Apple Helmet (1%)
+
+  GRAVEYARD DEAD  (zombie or skeleton)
+    Stats ......... 20 HP + 2 per grave, better armed each grave
+    Structure ..... Graveyard, Lone Grave
+    Biomes ........ birch_forest, old_growth_birch_forest
+    Drops ......... nothing (killing one opens its grave's chest)
+
+  COPPER SKELETON  (skeleton)
+    Spawns ........ summoned by Copperca
+    Drops ......... Degradation Arrow 0:10 (25%), Degradation Arrow 0:30 (8%)
+
+  COPPER GUARDS
+    Four giant copper statues that circle the temple in Copperca's last phase (can't be killed).
+
+  LANCASTER'S GOLEMS  (iron golem)
+    Stats ......... 200 HP, 0.7x size, 1.3x damage
+    Spawns ........ called out of Lancaster by hitting him
+
+  ALEXNOSEDER'S SCOUT PARTY  (pillagers, vindicators, ravager)
+    Members ....... leader on a ravager (3x HP, 1.5x damage), 2 banner pillagers (2x HP),
+                    6 pillagers, 2 vindicators
+    Spawns ........ roams plains, sunflower_plains, dark_forest
+    Note .......... killing the leader gives Alexnoseder's Revenge (a revenge raid at the next village)
+
+  ILLUSIONER'S SCOUT PARTY  (pillagers, evoker, vindicator + wolves)
+    Members ....... pillager on a ravager (4x HP), a banner evoker (its vexes become strays),
+                    4 pillagers, a vindicator leader with 4 wolves
+    Spawns ........ roams snowy biomes
+    Drops ......... the evoker drops a Featherweight book
+    Note .......... killing the evoker gives Illusioner's Revenge
+
+  PARCHED  (backported from 1.21.11)
+    Stats ......... 16 HP, shoots Weakness arrows
+    Spawns ........ desert
+    Drops ......... 0-2 arrows, 0-2 bones, 0-1 tipped arrow
+
+  CAMEL HUSK  (backported from 1.21.11)
+    Stats ......... undead camel, ridden by a husk with a parched behind it
+    Spawns ........ desert (10% of husks ride one)
+    Drops ......... 2-3 rotten flesh (the husk riding it: 0-1 rabbit feet)
+
+--------------------------------------------------------------------------------
+  2c. VANILLA MOBS WITH EXTRA DROPS  (killed by a player)
+--------------------------------------------------------------------------------
+    Pillager ...... No Gravity book (2%), Quick Charge IV book (20%, only when riding a ravager)
+    Skeleton ...... No Gravity book (0.5%)
+    Witch ......... Poison book (2%), 1-3 Fertilizer I books (only in the Witches Tree)
+    Bogged ........ Poison book (1%)
+    Phantom ....... Takeoff book (5%)
+    Ghast ......... Fireball book (1%, +1% per Looting level)
+    Husk .......... 0-2 cerami
+
+
+================================================================================
+  3. BIOMES
+================================================================================
+
+  SURFACE
+    Dense Forest ............. thicker forest
+    Dense Taiga .............. thicker taiga
+    Alpine Taiga ............. taiga mountains with snowy tops
+    Montane Jungle ........... jungle mountains with jungle foothills
+    Stone Flats .............. flat rocky land, hot springs
+    Lava Pools ............... stone flats with lava pools
+    Coloured Badlands ........ badlands mounds with coloured bands
+    Savanna Grassland ........ open savanna grass
+    Oasis .................... sand and water in the desert
+    Creek .................... creeks running downhill into rivers, lakes or the sea
+
+  CAVES
+    Webbed Caves ............. caves full of cobwebs
+    Desert Caves ............. caves under deserts (husks spawn here)
+    Red Desert Caves ......... caves under badlands (red husks spawn here)
+
+  OTHER
+    Lush Tops ................ never generates: /locate biome finds the land over lush caves
+
+
+================================================================================
+  4. CUSTOM ORES
+================================================================================
+
+  ICEOLITE ORE
+    Spawns ........ snowy biomes, y 0 to 30, veins of about 3-7
+    Mined ......... drops Hardened Iceolite (Silk Touch: the ore itself)
+    Smelting ...... the ore or Hardened Iceolite -> Iceolite
+    Crafting ...... 9 Iceolite <-> Iceolite Block
+    Also from ..... The Illusioner's Pupil (8-12), The Illusioner (12-48), Lancaster (4 for an emerald)
+    Used for ...... Ice Spire Locator, Freezing Arrows, Ice Walker potion, Iceolite Upgrade,
+                    deep blue armour trim
+
+  CERAMI ORE
+    Spawns ........ desert sandstone, clumps of 3-6
+    Mined ......... 1-3 Cerami (Fortune adds more), any pickaxe
+    Smelting ...... the ore -> Cerami
+    Crafting ...... Cerami Bricks (+ stairs, slab, wall)
+    Also from ..... every husk (0-2, red husks too), Desert and Mesa Ruins chests (0-3)
+    Used for ...... Cerami Upgrade, terracotta orange armour trim
+
+  IRIDIUM ORE / DEEPSLATE IRIDIUM ORE
+    Spawns ........ jungles and mangrove swamps, y -30 to 30, clumps of 1-3
+    Mined ......... 1 Iridium (Fortune adds more), iron pickaxe or better
+    Smelting ...... the ore -> 1 Iridium
+    Also from ..... Glow Berry and Apple Followers (0-1)
+    Used for ...... Iridium Upgrade I-II, jade green armour trim
+
+
+================================================================================
+  5. CUSTOM WEAPONS
+================================================================================
+
+  THE BOW OF COPPERCA  (bow)
+    Enchantments .. Power X, Punch V, Infinity, Curse of Vanishing
+    From .......... Copperca, every kill
+
+  THE BLADE OF ALEXNOSEDER  (iron sword)
+    Enchantments .. Sharpness XII, Sweeping Edge V, Knockback II, Breach IV, Curse of Vanishing
+    From .......... Alexnoseder The Great, every kill
+
+  PIGTICUS'S AXE  (golden axe)
+    Enchantments .. Looting X, Unbreaking III, Curse of Vanishing (can't take Mending)
+    From .......... Pigticus, every kill
+
+  SNOW PIERCER  (bow)
+    Enchantments .. Curse of Vanishing (can't take Infinity)
+    Does .......... freezes what it hits for 1 s, taking half damage meanwhile
+    From .......... The Illusioner, every kill
+
+  MUSHROOM MOVER  (wooden sword)
+    Enchantments .. Knockback X, Unbreaking V, Curse of Vanishing
+    From .......... a barrel in the Mushroom House
+
+  FOLLOWER'S SWORD  (wooden sword)
+    Enchantments .. Sharpness X, Nature's Wrath
+    From .......... Glow Berry and Apple Followers (0.5%)
+
+  FREEZING ARROW
+    Does .......... freezes what it hits for 0.5 s
+    From .......... crafted: an arrow in a ring of 8 iceolite
+
+  DEGRADATION ARROWS  (tipped arrows)
+    Does .......... gives Degradation: no mining, and gear wears down
+    From .......... Copper Skeletons (0:10 ones 25%, 0:30 ones 8%)
+
+
+================================================================================
+  6. CUSTOM ENCHANTMENTS
+================================================================================
+
+--------------------------------------------------------------------------------
+  6a. NEW ENCHANTMENTS
+--------------------------------------------------------------------------------
+
+  LOGGER  (I-IV)
+    Goes on ....... axes
+    Does .......... breaking a log also breaks 2 / 4 / 8 more, or the whole tree at IV
+    From .......... Logger advancements; I is crafted (3 axes, logs, leaves, book)
+
+  HASTY  (I-IV)
+    Goes on ....... pickaxes
+    Does .......... the pickaxe gains a level of Efficiency every 7,500 / 6,500 / 5,000 / 3,000 blocks
+    From .......... mining advancements; I is crafted
+
+  HEAVY BLOW  (I-IV)
+    Goes on ....... swords
+    Does .......... every 40 / 35 / 25 / 10 hits stun the mob for 2 s; disables a blocking shield
+    From .......... Sword for Hire, Squire, Knight, Unnoble Knight advancements; I is crafted
+
+  STRIP MINER  (I-II)
+    Goes on ....... pickaxes
+    Does .......... also breaks the 4 blocks behind; II also breaks the block under each
+    From .......... Miner Zombies (1%); II: two I books on an anvil
+
+  ROCKETRY  (I-II)
+    Goes on ....... elytra
+    Does .......... firework rockets boost you 2x / 4x as hard
+    From .......... crafted after Mile High Club; II: Rocket Man, or two I books on an anvil
+
+  TAKEOFF
+    Goes on ....... elytra
+    Does .......... using a rocket on the ground launches you into gliding
+    From .......... Phantoms (5%)
+
+  FERTILIZER  (I-IV)
+    Goes on ....... boots
+    Does .......... bone meals blocks you step on (I 50%, II always, III a + of 5 blocks, IV 3x3)
+    From .......... Witches Tree witches, Glow Berry and Apple Followers (5%); then crafted (9 flowers + book)
+
+  REPLANT  (I-III)
+    Goes on ....... hoes
+    Does .......... a broken crop replants itself from your seeds (50% / 75% / always)
+    From .......... crafted (needs a Fertilizer book)
+
+  LEAP  (I-III)
+    Goes on ....... leggings
+    Does .......... you jump higher
+    From .......... crafted (froglights, frogspawn, mud), or the enchanting table
+
+  SLAM  (I-III)
+    Goes on ....... maces
+    Does .......... left click while falling to fall 15% / 30% / 60% faster
+    From .......... the enchanting table
+
+  RANDOM TIP
+    Goes on ....... bows, crossbows
+    Does .......... each arrow becomes one of 8 kinds at random
+    From .......... crafted (tipped arrows)
+
+  FIREBALL  (I-III)
+    Goes on ....... bows, crossbows
+    Does .......... shoots fire charges that explode without breaking blocks
+    From .......... Ghasts (1%, +1% per Looting level)
+
+  NO GRAVITY
+    Goes on ....... bows, crossbows
+    Does .......... arrows fly straight with no drop for 10 s
+    From .......... crafted; Pillagers (2%), Skeletons (0.5%)
+
+  SUPPORT
+    Goes on ....... chestplates
+    Does .......... you and players within 10 blocks get a golden heart, Regeneration I, 10% less damage
+    From .......... Glow Berry and Apple Followers (0.1%)
+
+  POISON
+    Goes on ....... shields
+    Does .......... blocking a melee hit gives the attacker Poison III for 3 s (10 s cooldown)
+    From .......... Witches (2%), Bogged (1%)
+
+  DEFLECTION
+    Goes on ....... chestplates
+    Does .......... projectiles bounce off you
+    From .......... Alexnoseder The Great, Illagossa
+
+  RESISTANCE
+    Goes on ....... armour
+    Does .......... +25% knockback resistance per piece
+    From .......... treasure: loot and villager trades
+
+  IMMUNITY
+    Goes on ....... armour
+    Does .......... harmful effects last 12.5% shorter per piece
+    From .......... The Withered (10%), The Illusioner (33%)
+
+  FEATHERWEIGHT
+    Goes on ....... boots
+    Does .......... you walk on powder snow
+    From .......... The Illusioner's Pupil, The Illusioner, the Illusioner's scout party evoker
+
+  FROSTSPARK  (I-III)
+    Goes on ....... boots
+    Does .......... Soul Speed on snow, powder snow and every kind of ice
+    From .......... The Illusioner's Pupil and The Illusioner (III); treasure: loot and villager trades
+
+  NATURE'S WRATH
+    Goes on ....... swords
+    Does .......... for 3 s after a hit, a target standing on nature is hurt and slowed
+    From .......... Glow Berry and Apple Followers (2%)
+
+--------------------------------------------------------------------------------
+  6b. VANILLA ENCHANTMENTS PAST THEIR MAX LEVEL
+--------------------------------------------------------------------------------
+    Protection V ............... Golem (1-2)
+    Fire Protection V .......... Pigticus (1-3)
+    Blast Protection V ......... Raverphalas (1-2)
+    Projectile Protection V .... two IV books on an anvil, or a level 30 enchanting table (rarely)
+    Feather Falling V .......... two IV books on an anvil, or a level 30 enchanting table (rarely)
+    Feather Falling VI ......... Illagossa (1)
+    Depth Strider IV ........... two III books on an anvil, once you have Olympic Swimmer
+    Depth Strider V ............ Going In For A Quick Dip advancement
+    Quick Charge IV ............ Pillagers riding a ravager (20%)
+    Quick Charge V ............. two IV books on an anvil
+    Thorns ..................... can now also go on shields
+
+
+================================================================================
+  7. CUSTOM POTIONS
+================================================================================
+
+--------------------------------------------------------------------------------
+  7a. BREWABLE POTIONS
+--------------------------------------------------------------------------------
+
+  COPPER CURE
+    Lasts ......... 0:15 / 0:45 / 2:00
+    Does .......... Degradation can't wear down your gear
+    Brewed ........ Awkward + raw copper  (+ copper ingot, + copper block for longer)
+
+  HEATED UP
+    Lasts ......... 0:15 / 0:45 / 2:00
+    Does .......... you can't freeze, snow melts round you, you light your way, gliding leaves fire
+    Brewed ........ Fire Resistance + magma cream  (+ blaze powder, + blaze rod for longer)
+
+  GOLDEN TOUCH
+    Lasts ......... 0:10 / 0:30 / 1:00
+    Does .......... your armour and tools turn to gold while it lasts
+    Brewed ........ Regeneration + gold nugget  (+ gold ingot, + gold block for longer)
+    Also from ..... Mineshaft mobs' hits (0:05)
+
+  ICE WALKER
+    Lasts ......... 2:00 / 4:00
+    Does .......... Frost Walker without the enchantment
+    Brewed ........ Mundane (water + redstone) + iceolite  (+ hardened iceolite for longer)
+
+  NEGOTIATOR
+    Lasts ......... 5:00
+    Does .......... villager trades 25% cheaper
+    From .......... Lancaster always sells it, other wandering traders sometimes
+
+  EVERLASTING SWIFTNESS
+    Lasts ......... until you die (milk doesn't clear it)
+    Does .......... Speed I
+    Brewed ........ long Swiftness + strong Swiftness, once you have Ultra Marathon
+
+  EVERLASTING SWIFTNESS II
+    Lasts ......... until you die
+    Does .......... Speed II
+    From .......... I COULD Walk 500 Miles gives one; then brewed: Everlasting Swiftness + sugar
+
+  ROWER
+    Lasts ......... until you die
+    Does .......... boats you row go 1.5x as fast
+    Brewed ........ strong Swiftness + water bucket, once you have Row Row Row Your Boat
+
+  ROWER II
+    Lasts ......... until you die
+    Does .......... boats you row go 5x as fast
+    From .......... Rowing Across The Channel gives one; then brewed: Rower + diamond shovel
+
+--------------------------------------------------------------------------------
+  7b. CHEST POTIONS  (can't be brewed)
+--------------------------------------------------------------------------------
+    The Potion Of Copperca ... Speed II, Strength II, Absorption II for 5:00 ........ Copper Temple chests
+    Speed .................... Speed IV, Weakness II for 0:30 ...................... Witches Tree
+    God ...................... Speed V, Strength V, Resistance IV for 0:15,
+                               but Glowing and Instant Damage VI ................... Witches Tree
+    Giants Strength .......... Strength V, Slowness III for 0:30 ................... Witches Tree
+    Obsidian ................. Fire Resistance IV, Resistance VI, Slowness III
+                               for 1:00 ............................................ Witches Tree
+
+
+================================================================================
+  8. OTHER CUSTOM ITEMS
+================================================================================
+
+--------------------------------------------------------------------------------
+  8a. ARMOUR AND TOOLS
+--------------------------------------------------------------------------------
+
+  COPPERCA'S ARMOUR  (leather chestplate, leggings, boots)
+    Does .......... Unbreaking X, Thorns V
+    From .......... Copperca, every kill
+
+  COPPER HELMET  (head)
+    Does .......... Thorns X, but no armour
+    From .......... a barrel in the Copper Temple
+
+  GLOW BERRY HELMET
+    Does .......... while worn: a glow berry crown, Health Boost I, Regeneration I
+    From .......... Glow Berry Followers (1%)
+
+  APPLE HELMET
+    Does .......... while worn: an apple crown, Strength I, hunger lasts twice as long
+    From .......... Apple Followers (1%)
+
+  INDIANA'S IRON  (iron pickaxe)
+    Does .......... Fortune V, Efficiency V, Curse of Vanishing
+    From .......... a chest in the Husks Hold
+
+  HAROLD'S HOE  (golden hoe)
+    Does .......... Efficiency V, Fortune V, Unbreaking III, Curse of Vanishing
+    From .......... Harold's trade in the Villager Compound: 10 gold blocks + 30 emerald blocks
+
+--------------------------------------------------------------------------------
+  8b. ADVANCEMENT REWARDS
+--------------------------------------------------------------------------------
+
+  ROCKET MAN'S ELYTRA
+    Does .......... unbreakable elytra with Rocketry II
+    From .......... Rocket Man advancement
+
+  BOOSTED CARROT
+    Does .......... feed it to a horse: +40% speed for good (once per horse)
+    From .......... Giddy Up advancement; then crafted (4 carrots, 4 sugar, diamond)
+
+  LONG ROAD CARROT
+    Does .......... feed it to a horse: 2x health and +60% speed for good (once per horse)
+    From .......... Taking The Long Road advancement
+
+  ENDERMAN PEARL
+    Does .......... never used up, thrown 1.5x as far, no fall damage or endermites
+    From .......... Teleporter advancement; then crafted (ender pearl, 4 eyes of ender, 2 end crystals, 2 obsidian)
+
+  PORTAL PEARL
+    Does .......... takes you to the next dimension: Overworld, Nether, End (sneak to go back), 5 s cooldown
+    From .......... Portal Gun advancement
+
+  INSOMNIAC  (food)
+    Does .......... no phantoms spawn on you until you die
+    From .......... Late Nights advancement; then crafted (bread in 8 phantom membranes)
+
+--------------------------------------------------------------------------------
+  8c. SMITHING TEMPLATES
+--------------------------------------------------------------------------------
+
+  ICEOLITE UPGRADE
+    Does .......... armour or elytra + hardened iceolite: +1 Armor Toughness
+    From .......... The Illusioner's Pupil, The Illusioner
+    Copied ........ 7 diamonds + hardened iceolite (makes 2)
+
+  CERAMI UPGRADE
+    Does .......... tool, sword or mace + cerami: +0.2 Attack Speed
+    From .......... Desert Ruins chests (4%)
+    Copied ........ 7 diamonds + cerami (makes 2)
+
+  CERAMI UPGRADE II
+    Does .......... another +0.2 Attack Speed on a Cerami Upgraded item
+    From .......... crafted: Cerami Upgrade + cerami in 7 diamond blocks
+
+  IRIDIUM UPGRADE
+    Does .......... sword, axe, mace or trident + iridium: +1 Life Steal (heals 10% of the damage dealt)
+    From .......... Nature's Followers houses' chests and barrels (rare)
+    Crafted ....... 2 iridium in 7 diamonds (makes 2)
+
+  IRIDIUM UPGRADE II
+    Does .......... another +1 Life Steal on an Iridium Upgraded item
+    From .......... crafted: 2 iridium in 7 diamond blocks
+
+--------------------------------------------------------------------------------
+  8d. BOOKS
+--------------------------------------------------------------------------------
+
+  LOCATOR BOOKS
+    Kinds ......... Copper Temple, Husks Hold, Mushroom House, Nether Cage, Illager Camp,
+                    Skeleton Skull, Villager Compound, Witches Tree, Ice Spire
+    Does .......... lists the nearest structures of its kind, with coordinates and distance
+    From .......... crafted; Lancaster sells two; Illagossa drops the Illager Camp one,
+                    the Illusioner's Pupil the Ice Spire one
+
+  BOOK OF STRUCTURES
+    Does .......... every structure, its biomes, loot and mobs
+    From .......... crafted: a book in 8 stone
+
+  BOOK OF UTILITY
+    Does .......... every recipe, brew, drop and special item
+    From .......... crafted: crafting table + book + brewing stand
+
+  BOOK OF FACTIONS
+    Does .......... the illager factions
+    From .......... crafted: a book + 4 wooden swords
+
+--------------------------------------------------------------------------------
+  8e. OTHER ITEMS, BLOCKS AND PLANTS
+--------------------------------------------------------------------------------
+
+  MUSIC DISCS
+    Thick Ice, Safety, Retreating Army, Marching Army  (no survival source found: creative menu)
+
+  NEW RECIPES FOR VANILLA ITEMS
+    Enchanted Golden Apple ... 4 gold blocks, 2 ancient debris, 2 gold ingots, apple
+    Totem of Undying ......... 4 gold blocks, 2 emerald blocks, 2 golden carrots, enchanted golden apple
+    Suspicious Stew .......... bowl + blue mycena + brown mycena
+
+  BLOCKS
+    Iceolite Block
+    Cerami Bricks (+ stairs, slab, wall)
+    Mosscerna wood set (log, wood, stripped, planks, stairs, slab, fence, gate, door, trapdoor, button)
+    Cracked stone brick stairs, slab, wall
+    Smooth stone stairs, wall
+    Sparse leaves for every tree
+
+  PLANTS  (many craft into dyes)
+    Grasses ...... Yellow Grass, Pink Grass, Thick Grass, Thick Dry Grass, Sword Grass,
+                   Yellow Bulb Grass, Blue Weeds, Orange Weeds
+    Flowers ...... Waratah, Lycoris, Bougainvillea, Water Lily, Eichhornia,
+                   Green / White / Pink Leptospermum
+    Water ........ Cattail, Sparganium, Lily Pad Bunch
+    Other ........ Ficinia, Lomandra, Dicksonia, Ball Bush, Spanish Moss, Moss Vines
+    Fungi ........ Brown / Yellow Anthracophyllum, Blue / Brown / Orange / Pink Mycena
