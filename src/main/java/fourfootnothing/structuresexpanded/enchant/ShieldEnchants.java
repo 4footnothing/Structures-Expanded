@@ -38,7 +38,7 @@ public class ShieldEnchants {
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             Object mob = context.get(LootContextParameters.THIS_ENTITY);
             float chance = mob instanceof WitchEntity ? WITCH_CHANCE : mob instanceof BoggedEntity ? BOGGED_CHANCE : 0;
-            if (context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && context.getRandom().nextFloat() < chance) {
+            if (context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && LootingDrops.roll(context, chance)) {
                 drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), POISON, 1));
             }
         });

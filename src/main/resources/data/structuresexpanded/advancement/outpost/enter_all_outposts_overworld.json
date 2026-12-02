@@ -93,6 +93,19 @@
           }
         ]
       }
+    },
+    "spider_tunnels": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "structures": "structuresexpanded:outpost/spider_tunnels"
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -113,6 +126,9 @@
     ],
     [
       "graveyard"
+    ],
+    [
+      "spider_tunnels"
     ]
   ]
 }

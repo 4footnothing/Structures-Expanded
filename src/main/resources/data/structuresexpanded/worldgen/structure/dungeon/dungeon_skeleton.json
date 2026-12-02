@@ -2,7 +2,6 @@
   "type": "structuresexpanded:enclosed_dungeon",
   "biomes": [
     "minecraft:pale_garden",
-    "minecraft:dark_forest",
     "structuresexpanded:stone_flats",
     "structuresexpanded:lava_pools"
   ],

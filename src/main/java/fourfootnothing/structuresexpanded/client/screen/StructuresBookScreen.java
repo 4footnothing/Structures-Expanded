@@ -119,7 +119,7 @@ public class StructuresBookScreen extends GuideBookScreen {
 
     private void page(DrawContext context, StructureBookEntries.Entry entry, int x, int y) {
         header(context, Text.literal(entry.name()), x, y);
-        context.drawItem(new ItemStack(entry.icon()), x + (TEXT_WIDTH - 16) / 2, y + 16);
+        drawItem(context, new ItemStack(entry.icon()), x + (TEXT_WIDTH - 16) / 2, y + 16);
         int at = field(context, "Biomes: ", biomes.get(entry.id()), x, y + 38);
         at = field(context, "Y Level: ", levels.get(entry.id()), x, at);
         at = field(context, "Loot: ", entry.loot(), x, at);
@@ -137,7 +137,7 @@ public class StructuresBookScreen extends GuideBookScreen {
             return "Unknown";
         }
         return (biomes.isJsonArray() ? biomes.getAsJsonArray().asList() : List.of(biomes)).stream().map(JsonElement::getAsString)
-                .map(StructuresBookScreen::biomeName).collect(Collectors.joining(", "));
+                .map(StructuresBookScreen::biomeName).distinct().collect(Collectors.joining(", ")); // the Lush Tops copies share one name
     }
 
     // start_height from the structure's file (a parade's balloons also spread by "vertical"). Without one it sits on the terrain, which sets

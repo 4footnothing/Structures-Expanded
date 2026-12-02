@@ -1,8 +1,8 @@
 {
   "type": "structuresexpanded:flat_land",
   "biomes": [
-    "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:forest",
+    "structuresexpanded:dense_forest"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

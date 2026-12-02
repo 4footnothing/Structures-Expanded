@@ -63,12 +63,6 @@
       "entries": [
         {"type":"minecraft:item","name":"minecraft:leather_helmet","functions":[{"function":"minecraft:set_components","components":{"minecraft:dyed_color":13117482,"minecraft:item_name":{"text":"Apple Helmet"},"minecraft:rarity":"rare","minecraft:custom_data":{"structuresexpanded:apple_helmet":true}}}]}
       ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {"type":"minecraft:item","name":"structuresexpanded:iridium","functions":[{"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":0,"max":1}}]}
-      ]
     }
   ]
 }

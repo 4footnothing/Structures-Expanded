@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.10.81 (kept up to date with every change)
+  Version 21.8-0.11.0 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -18,15 +18,17 @@
     7. Custom potions
          7a. Brewable potions
          7b. Chest potions
-    8. Other custom items
-         8a. Armour and tools
-         8b. Advancement rewards
-         8c. Smithing templates
-         8d. Books
-         8e. Other items, blocks and plants
+    8. Plants
+    9. Other custom items
+         9a. Armour and tools
+         9b. Advancement rewards
+         9c. Smithing templates
+         9d. Books
+         9e. Other items and blocks
 
   KEY
     *biome     one of our own biomes (others are vanilla)
+    *lush_tops the Lush Tops copy of that biome (see 3. Biomes)
     1.5x       compared with the vanilla mob it is based on
     Bosses     +10% max health per player (max +100%), +2% damage per player
 
@@ -36,7 +38,7 @@
 ================================================================================
 
   MONUMENTS
-    Copper Temple ............ jungle, bamboo_jungle  (ring placement, like strongholds)
+    Copper Temple ............ jungle, bamboo_jungle, *lush_tops  (ring placement, like strongholds)
     Ice Spire ................ ice_spikes  (ring placement)
 
   OUTPOSTS
@@ -46,13 +48,15 @@
     Mushroom House ........... dark_forest
     Graveyard ................ birch_forest, old_growth_birch_forest
     Lone Grave ............... birch_forest, old_growth_birch_forest
-    Witches Tree ............. swamp
+    Witches Tree ............. swamp, *lush_tops
+    Spider Tunnels ........... windswept_hills, windswept_gravelly_hills, windswept_forest,
+                               windswept_savanna  (underground, the top level with the ground)
     Nether Cage .............. nether_wastes  (Nether)
     Skeleton Skull ........... soul_sand_valley  (Nether)
 
   NATURE'S FOLLOWERS
-    Glow Berry House ......... jungle, *montane_jungle
-    Apple House .............. plains, sunflower_plains
+    Glow Berry House ......... jungle, *lush_tops, *montane_jungle
+    Apple House .............. forest, *dense_forest
 
   HOMES
     Cleric's Home ............ dark_forest
@@ -64,7 +68,7 @@
     Plains Tower ............. plains
     Snow Tower ............... snowy_taiga
     Docking Tower ............ windswept_hills, windswept_gravelly_hills, windswept_forest,
-                               windswept_savanna, *stone_flats
+                               windswept_savanna
     Nether Spire ............. nether_wastes  (Nether)
 
   WATCHTOWERS
@@ -77,14 +81,14 @@
     Cherry Tent .............. cherry_grove
     Desert Tent .............. desert
     Ice Tent ................. snowy_plains, snowy_slopes, snowy_taiga, grove, *alpine_taiga
-    Jungle Tent .............. jungle, sparse_jungle, *montane_jungle
+    Jungle Tent .............. jungle, sparse_jungle, *lush_tops, *montane_jungle
     Mesa Tent ................ badlands, wooded_badlands, eroded_badlands, *coloured_badlands
 
   RUINS
-    Copper Temple Ruins ...... jungle, bamboo_jungle
+    Copper Temple Ruins ...... jungle, bamboo_jungle, *lush_tops
     Beach Ruins .............. beach
     Desert Ruins ............. desert
-    Jungle Ruins ............. jungle, sparse_jungle, *montane_jungle
+    Jungle Ruins ............. jungle, sparse_jungle, *lush_tops, *montane_jungle
     Mesa Ruins ............... badlands, eroded_badlands, *coloured_badlands
     Plains Ruins ............. plains, forest, birch_forest, old_growth_birch_forest, *dense_forest
     Taiga Ruins .............. taiga, old_growth_pine_taiga, snowy_taiga, snowy_slopes,
@@ -92,7 +96,7 @@
 
   WELLS
     Plains Well .............. plains, sunflower_plains
-    Jungle Well .............. jungle, sparse_jungle, bamboo_jungle
+    Jungle Well .............. jungle, sparse_jungle, bamboo_jungle, *lush_tops
     Savannah Well ............ savanna, savanna_plateau, windswept_savanna, *savanna_grassland
     Snow Well ................ snowy_plains, snowy_taiga, ice_spikes
     Taiga Well ............... taiga, old_growth_pine_taiga, old_growth_spruce_taiga, *dense_taiga
@@ -108,13 +112,13 @@
     Trading Boats ............ every ocean
 
   UNDERGROUND DUNGEONS
-    Bogged Dungeon ........... mangrove_swamp
+    Bogged Dungeon ........... mangrove_swamp, *lush_tops
     Guardian Dungeon ......... every ocean
     Husk Dungeon ............. desert, badlands, wooded_badlands, eroded_badlands, *coloured_badlands
     Magma Cube Dungeon ....... every Nether biome
     Silverfish Dungeon ....... stony_peaks, stony_shore, windswept_gravelly_hills
-    Skeleton Dungeon ......... dark_forest, pale_garden, *stone_flats, *lava_pools
-    Slime Dungeon ............ swamp
+    Skeleton Dungeon ......... pale_garden, *stone_flats, *lava_pools
+    Slime Dungeon ............ swamp, *lush_tops
     Spider Dungeon ........... dripstone_caves, *webbed_caves, *stone_flats, *lava_pools
     Stray Dungeon ............ snowy_plains, snowy_slopes, snowy_taiga
 
@@ -122,7 +126,7 @@
     Birch Log ................ birch_forest, old_growth_birch_forest
     Cherry Log ............... cherry_grove
     Dark Oak Log ............. dark_forest
-    Jungle Log ............... jungle, sparse_jungle
+    Jungle Log ............... jungle, sparse_jungle, *lush_tops
     Oak Log .................. plains, forest, *dense_forest
     Savannah Log ............. savanna, savanna_plateau, *savanna_grassland
     Taiga Log ................ taiga, old_growth_spruce_taiga, *dense_taiga
@@ -141,7 +145,7 @@
     Stats ......... 800 HP
     Phases ........ 5  (75%: orb shield + trials, then rooftop; 50%: phase 4; 25%: copper guards)
     Structure ..... Copper Temple
-    Biomes ........ jungle, bamboo_jungle
+    Biomes ........ jungle, bamboo_jungle, *lush_tops
     Drops ......... The Bow Of Copperca
                     Copperca's Armour (chestplate, leggings, boots)
                     Normal skeleton drops
@@ -256,6 +260,20 @@
                     Immunity book (33%)
                     100 levels of XP
 
+  MOTHER SPIDER
+    Mob ........... Spider
+    Stats ......... 300 HP, 1.8x damage, 1.5x size
+    Phases ........ 2  (50%: 40% faster, invisible for 5 s of every 10)
+    Attacks ....... a web line at each player she can see every 3 s (2 s in phase 2), 5 damage;
+                    6 spiderlings every 20% of her health lost; every 3rd bite: Poison III for 1 s
+    Structure ..... Spider Tunnels (over the eggs at the bottom)
+    Biomes ........ windswept_hills, windswept_gravelly_hills, windswept_forest, windswept_savanna
+    Drops ......... Strong Legs book
+                    Bane of Arthropods V book
+                    2-8 string, 7-16 cobwebs
+                    3-6 spider eyes, 0-2 fermented spider eyes
+                    Splash potion of Poison
+
 --------------------------------------------------------------------------------
   2b. OTHER MOBS
 --------------------------------------------------------------------------------
@@ -293,16 +311,16 @@
   GLOW BERRY FOLLOWER  (zombie)
     Stats ......... 40 HP, glows
     Structure ..... Glow Berry House
-    Biomes ........ jungle, *montane_jungle
-    Drops ......... Moss, leaves, bone meal, 2-8 glow berries, 0-1 iridium
+    Biomes ........ jungle, *lush_tops, *montane_jungle
+    Drops ......... Moss, leaves, bone meal, 2-8 glow berries
                     Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
                     Follower's Sword (0.5%), Glow Berry Helmet (1%)
 
   APPLE FOLLOWER  (zombie)
     Stats ......... 48 HP, 0.8x speed, 1.3x damage
     Structure ..... Apple House
-    Biomes ........ plains, sunflower_plains
-    Drops ......... 3-5 apples, 0-1 golden apple, leaves, 0-1 iridium
+    Biomes ........ forest, *dense_forest
+    Drops ......... 3-5 apples, 0-1 golden apple, leaves
                     Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
                     Follower's Sword (0.5%), Apple Helmet (1%)
 
@@ -311,6 +329,15 @@
     Structure ..... Graveyard, Lone Grave
     Biomes ........ birch_forest, old_growth_birch_forest
     Drops ......... nothing (killing one opens its grave's chest)
+
+  SPIDER TUNNEL SPIDERS  (spider, from the tunnels' 17 spawners)
+    Stats ......... tougher the deeper the spawner: 16 HP / 2 damage near the top to 40 HP / 5 damage at the bottom
+    Structure ..... Spider Tunnels
+    Drops ......... normal spider drops
+
+  SPIDERLINGS  (spider at 0.4 size, normal stats)
+    Spawns ........ 6 at a time out of the Mother Spider (at most 12 about)
+    Drops ......... normal spider drops
 
   COPPER SKELETON  (skeleton)
     Spawns ........ summoned by Copperca
@@ -347,15 +374,15 @@
     Drops ......... 2-3 rotten flesh (the husk riding it: 0-1 rabbit feet)
 
 --------------------------------------------------------------------------------
-  2c. VANILLA MOBS WITH EXTRA DROPS  (killed by a player)
+  2c. VANILLA MOBS WITH EXTRA DROPS  (killed by a player; each Looting level adds the chance again)
 --------------------------------------------------------------------------------
     Pillager ...... No Gravity book (2%), Quick Charge IV book (20%, only when riding a ravager)
     Skeleton ...... No Gravity book (0.5%)
-    Witch ......... Poison book (2%), 1-3 Fertilizer I books (only in the Witches Tree)
+    Witch ......... Poison book (2%), 1-3 Fertilizer I books (only in the Witches Tree, +0-1 per Looting level)
     Bogged ........ Poison book (1%)
     Phantom ....... Takeoff book (5%)
-    Ghast ......... Fireball book (1%, +1% per Looting level)
-    Husk .......... 0-2 cerami
+    Ghast ......... Fireball book (1%)
+    Husk .......... 0-2 cerami (+0-1 per Looting level; any killer)
 
 
 ================================================================================
@@ -373,14 +400,14 @@
     Savanna Grassland ........ open savanna grass
     Oasis .................... sand and water in the desert
     Creek .................... creeks running downhill into rivers, lakes or the sea
+    Lush Tops ................ swamp, mangrove swamp, jungle, sparse jungle or bamboo jungle land over
+                               lush caves: looks like the biome it covers, with moss + azalea patches
+                               (/locate biome structuresexpanded:lush_tops finds any of them)
 
   CAVES
     Webbed Caves ............. caves full of cobwebs
     Desert Caves ............. caves under deserts (husks spawn here)
     Red Desert Caves ......... caves under badlands (red husks spawn here)
-
-  OTHER
-    Lush Tops ................ never generates: /locate biome finds the land over lush caves
 
 
 ================================================================================
@@ -405,10 +432,10 @@
     Used for ...... Cerami Upgrade, terracotta orange armour trim
 
   IRIDIUM ORE / DEEPSLATE IRIDIUM ORE
-    Spawns ........ jungles and mangrove swamps, y -30 to 30, clumps of 1-3
+    Spawns ........ jungles (Lush Tops too) and mangrove swamps, y -30 to 30, clumps of 1-3;
+                    montane jungle mountains up to y 260
     Mined ......... 1 Iridium (Fortune adds more), iron pickaxe or better
     Smelting ...... the ore -> 1 Iridium
-    Also from ..... Glow Berry and Apple Followers (0-1)
     Used for ...... Iridium Upgrade I-II, jade green armour trim
 
 
@@ -486,12 +513,13 @@
   TAKEOFF
     Goes on ....... elytra
     Does .......... using a rocket on the ground launches you into gliding
-    From .......... Phantoms (5%)
+    From .......... Phantoms (5%, +5% per Looting level)
 
   FERTILIZER  (I-IV)
     Goes on ....... boots
     Does .......... bone meals blocks you step on (I 50%, II always, III a + of 5 blocks, IV 3x3)
-    From .......... Witches Tree witches, Glow Berry and Apple Followers (5%); then crafted (9 flowers + book)
+    From .......... Witches Tree witches (1-3, +0-1 per Looting level), Glow Berry and Apple Followers (5%);
+                    then crafted (9 flowers + book)
 
   REPLANT  (I-III)
     Goes on ....... hoes
@@ -502,6 +530,11 @@
     Goes on ....... leggings
     Does .......... you jump higher
     From .......... crafted (froglights, frogspawn, mud), or the enchanting table
+
+  STRONG LEGS
+    Goes on ....... leggings
+    Does .......... nothing slows you down: soul sand, honey blocks, cobwebs, sweet berry bushes, powder snow
+    From .......... the Mother Spider, every kill
 
   SLAM  (I-III)
     Goes on ....... maces
@@ -521,7 +554,7 @@
   NO GRAVITY
     Goes on ....... bows, crossbows
     Does .......... arrows fly straight with no drop for 10 s
-    From .......... crafted; Pillagers (2%), Skeletons (0.5%)
+    From .......... crafted; Pillagers (2%), Skeletons (0.5%); each Looting level adds the chance again
 
   SUPPORT
     Goes on ....... chestplates
@@ -531,7 +564,7 @@
   POISON
     Goes on ....... shields
     Does .......... blocking a melee hit gives the attacker Poison III for 3 s (10 s cooldown)
-    From .......... Witches (2%), Bogged (1%)
+    From .......... Witches (2%), Bogged (1%); each Looting level adds the chance again
 
   DEFLECTION
     Goes on ....... chestplates
@@ -574,7 +607,7 @@
     Feather Falling VI ......... Illagossa (1)
     Depth Strider IV ........... two III books on an anvil, once you have Olympic Swimmer
     Depth Strider V ............ Going In For A Quick Dip advancement
-    Quick Charge IV ............ Pillagers riding a ravager (20%)
+    Quick Charge IV ............ Pillagers riding a ravager (20%, +20% per Looting level)
     Quick Charge V ............. two IV books on an anvil
     Thorns ..................... can now also go on shields
 
@@ -646,11 +679,65 @@
 
 
 ================================================================================
-  8. OTHER CUSTOM ITEMS
+  8. PLANTS
+================================================================================
+  ("Swamps" = swamp, mangrove swamp; "jungles" = jungle, sparse jungle, bamboo jungle, montane jungle;
+   Lush Tops copies of these grow the same plants)
+
+  GRASSES
+    Yellow Grass ............. swamps ........................................... 1 yellow dye
+    Pink Grass ............... plains, sunflower plains ......................... 1 pink dye
+    Thick Grass .............. big patches in plains; bone meal on tall grass .... nothing
+    Thick Dry Grass .......... big patches in deserts; bone meal on tall dry grass nothing
+    Sword Grass .............. river banks ...................................... nothing
+    Yellow Bulb Grass ........ birch forests .................................... 1 yellow dye
+    Lomandra ................. birch forests .................................... 2 yellow dye
+    Ficinia .................. swamps ........................................... 1 brown dye
+    Blue Weeds ............... snowy plains, snowy taiga, grove .................. 1 blue dye
+    Orange Weeds ............. birch forests .................................... 1 orange dye
+    Ball Bush ................ savanna (groups of 2-7) .......................... nothing
+
+  FLOWERS AND SHRUBS
+    Waratah .................. mangrove swamp (on the mud); can be potted ........ 1 red dye
+    Lycoris .................. river banks, with lily pads; bone meal on a lily pad 1 red dye
+    Green Leptospermum ....... taigas, snowy biomes, windswept forest ........... nothing
+    White Leptospermum ....... taigas, snowy biomes, windswept forest ........... 1 white dye
+    Pink Leptospermum ........ taigas, snowy biomes, windswept forest ........... 1 pink dye
+    Dicksonia ................ forest, dense forest, dark forest ................ nothing
+    Bougainvillea ............ mangrove swamp, lush caves, moss patches over
+                               lush caves (a climbing vine) ...................... 2 pink dye
+
+  WATER PLANTS
+    Cattail .................. swamps ........................................... nothing
+    Sparganium ............... swamps ........................................... nothing
+    Eichhornia ............... rivers, with lily pads; bone meal on a lily pad .. 1 purple dye
+    Water Lily ............... rivers, with lily pads; bone meal on a lily pad .. 1 white dye
+    Lily Pad Bunch ........... rivers, with lily pads ........................... nothing
+    Lily Pad Stem ............ under vanilla lily pads (not an item) ............ -
+
+  CAVES
+    Spanish Moss ............. hanging from cave ceilings, every overworld biome .. 2 gray dye
+    Moss Vines ............... lush caves ....................................... nothing
+    Brown Anthracophyllum .... caves, and on fallen logs ........................ nothing
+    Yellow Anthracophyllum ... caves, and on fallen logs ........................ nothing
+    Blue Mycena .............. caves, every overworld biome (glows) ............. 1 blue dye
+    Brown Mycena ............. caves, every overworld biome (glows) ............. 1 brown dye
+    Orange Mycena ............ caves, every overworld biome (glows) ............. 1 orange dye
+    Pink Mycena .............. caves, every overworld biome (glows) ............. 1 pink dye
+                               (blue + brown mycena + bowl: suspicious stew; bone meal sets a new
+                               mycena on free floor within 2 blocks)
+
+  OTHER
+    Sparse leaves ............ every tree has a sparse kind (gaps between the leaves); crafted from
+                               its leaves, and a leaf block placed on one turns it back into full leaves
+
+
+================================================================================
+  9. OTHER CUSTOM ITEMS
 ================================================================================
 
 --------------------------------------------------------------------------------
-  8a. ARMOUR AND TOOLS
+  9a. ARMOUR AND TOOLS
 --------------------------------------------------------------------------------
 
   COPPERCA'S ARMOUR  (leather chestplate, leggings, boots)
@@ -678,7 +765,7 @@
     From .......... Harold's trade in the Villager Compound: 10 gold blocks + 30 emerald blocks
 
 --------------------------------------------------------------------------------
-  8b. ADVANCEMENT REWARDS
+  9b. ADVANCEMENT REWARDS
 --------------------------------------------------------------------------------
 
   ROCKET MAN'S ELYTRA
@@ -706,7 +793,7 @@
     From .......... Late Nights advancement; then crafted (bread in 8 phantom membranes)
 
 --------------------------------------------------------------------------------
-  8c. SMITHING TEMPLATES
+  9c. SMITHING TEMPLATES
 --------------------------------------------------------------------------------
 
   ICEOLITE UPGRADE
@@ -733,7 +820,7 @@
     From .......... crafted: 2 iridium in 7 diamond blocks
 
 --------------------------------------------------------------------------------
-  8d. BOOKS
+  9d. BOOKS
 --------------------------------------------------------------------------------
 
   LOCATOR BOOKS
@@ -756,7 +843,7 @@
     From .......... crafted: a book + 4 wooden swords
 
 --------------------------------------------------------------------------------
-  8e. OTHER ITEMS, BLOCKS AND PLANTS
+  9e. OTHER ITEMS AND BLOCKS
 --------------------------------------------------------------------------------
 
   MUSIC DISCS
@@ -773,13 +860,3 @@
     Mosscerna wood set (log, wood, stripped, planks, stairs, slab, fence, gate, door, trapdoor, button)
     Cracked stone brick stairs, slab, wall
     Smooth stone stairs, wall
-    Sparse leaves for every tree
-
-  PLANTS  (many craft into dyes)
-    Grasses ...... Yellow Grass, Pink Grass, Thick Grass, Thick Dry Grass, Sword Grass,
-                   Yellow Bulb Grass, Blue Weeds, Orange Weeds
-    Flowers ...... Waratah, Lycoris, Bougainvillea, Water Lily, Eichhornia,
-                   Green / White / Pink Leptospermum
-    Water ........ Cattail, Sparganium, Lily Pad Bunch
-    Other ........ Ficinia, Lomandra, Dicksonia, Ball Bush, Spanish Moss, Moss Vines
-    Fungi ........ Brown / Yellow Anthracophyllum, Blue / Brown / Orange / Pink Mycena

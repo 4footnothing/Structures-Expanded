@@ -12,10 +12,12 @@ import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
+import fourfootnothing.structuresexpanded.enchant.StrongLegs;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.item.SnowPiercer;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
@@ -67,6 +69,9 @@ public class StructureBossDrops {
             "minecraft:item_model":"structuresexpanded:pigticus_axe",\
             "minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1},\
             "minecraft:custom_data":{"structuresexpanded:no_mending":true}}}""";
+    private static final String POISON_SPLASH = """
+            {"id":"minecraft:splash_potion","components":{"minecraft:potion_contents":{"potion":"minecraft:poison"}}}""";
+
     private static final String NO_MENDING = "structuresexpanded:no_mending"; // custom data: the anvil won't add Mending
 
     public static boolean refusesMending(ItemStack stack) {
@@ -107,7 +112,9 @@ public class StructureBossDrops {
                     new Drop(SmithingUpgrade.ICEOLITE.item, 1, 1)),
                     List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1), new Books(Enchantments.FROST_WALKER, 2, 1, 1),
                             new Books(Immunity.KEY, 1, 1, 1, 1 / 3F)),
-                    SnowPiercer.STACK)
+                    SnowPiercer.STACK),
+            MotherSpiderBoss.TAG, new Loot(List.of(new Drop(Items.STRING, 2, 8), new Drop(Items.COBWEB, 7, 16), new Drop(Items.SPIDER_EYE, 3, 6),
+                    new Drop(Items.FERMENTED_SPIDER_EYE, 0, 2)), List.of(new Books(StrongLegs.KEY, 1, 1, 1), new Books(Enchantments.BANE_OF_ARTHROPODS, 5, 1, 1)), POISON_SPLASH)
     );
 
     // Bosses that also drop a locator book: Illagossa the Illager Camp's, the Illusioner's Pupil the Ice Spire's (its recipe unlocks on

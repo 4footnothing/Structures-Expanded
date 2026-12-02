@@ -13,6 +13,7 @@ import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
+import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
@@ -105,8 +106,11 @@ public class UtilityBookScreen extends GuideBookScreen {
         }
     }
 
-    // An item (cycling through 'stacks') with a line of text beside it.
-    private record Row(List<ItemStack> stacks, Text text) {
+    // An item (cycling through 'stacks') with a line of text beside it; sideBySide: all of them in one row of slots, no text (an item's forms).
+    private record Row(List<ItemStack> stacks, Text text, boolean sideBySide) {
+        Row(List<ItemStack> stacks, Text text) {
+            this(stacks, text, false);
+        }
     }
 
     // advancement: shown on one line under the row (anvil levels that each need their own).
@@ -243,8 +247,15 @@ public class UtilityBookScreen extends GuideBookScreen {
             }
         }
         for (Row row : page.rows()) {
-            slot(context, cycle(row.stacks()), x, at, mouseX, mouseY);
-            line(context, row.text(), x + SLOT + 4, at + 6, TEXT_WIDTH - SLOT - 4, INK, SMALL);
+            if (row.sideBySide()) {
+                int rowX = x + (TEXT_WIDTH - row.stacks().size() * SLOT) / 2;
+                for (int i = 0; i < row.stacks().size(); i++) {
+                    slot(context, row.stacks().get(i), rowX + i * SLOT, at, mouseX, mouseY);
+                }
+            } else {
+                slot(context, cycle(row.stacks()), x, at, mouseX, mouseY);
+                line(context, row.text(), x + SLOT + 4, at + 6, TEXT_WIDTH - SLOT - 4, INK, SMALL);
+            }
             at += SLOT + 1;
         }
         at += 4;
@@ -273,6 +284,7 @@ public class UtilityBookScreen extends GuideBookScreen {
         context.fill(x, y, x + SLOT, y + SLOT, SLOT_DARK);
         context.fill(x + 1, y + 1, x + SLOT, y + SLOT, SLOT_LIGHT);
         context.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, SLOT_FILL);
+        reached(y + SLOT);
         if (stack.isEmpty()) {
             return;
         }
@@ -460,6 +472,8 @@ public class UtilityBookScreen extends GuideBookScreen {
                         List.of(new Row(List.of(potion(ModPotions.NEGOTIATOR)), Text.literal("Tradable from wandering trader."))), null, List.of()));
     }
 
+    private static final String LOOTING = " Each Looting level adds the chance again.", LOOTING_COUNT = " Looting: +0-1 a level.";
+
     private static List<Page> drops(RegistryWrapper.WrapperLookup registries) {
         List<Page> pages = new ArrayList<>(rowPages("Copperca", Stream.concat(bossRows(CoppercaLoot.shown()).stream(), lootRows(registries, "copperca").stream()).toList(),
                 "On top of a skeleton's drops, every kill."));
@@ -467,7 +481,7 @@ public class UtilityBookScreen extends GuideBookScreen {
                 new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 8%"))), "Summoned by Copperca, killed by a player."));
         for (String[] boss : new String[][]{{"Golem", GolemBoss.TAG}, {"Alexnoseder The Great", IllagerCampBosses.ALEXNOSEDER_TAG},
                 {"Raverphalas", IllagerCampBosses.RAVERPHALAS_TAG}, {"Pigticus", NetherCageBosses.PIGTICUS_TAG}, {"Illusioner's Pupil", PupilBoss.TAG},
-                {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}, {"The Withered", WitheredBoss.TAG}, {"The Illusioner", IllusionerBoss.TAG}}) {
+                {"Lancaster", LancasterBoss.TAG}, {"Illagossa", IllagossaBoss.TAG}, {"The Withered", WitheredBoss.TAG}, {"The Illusioner", IllusionerBoss.TAG}, {"Mother Spider", MotherSpiderBoss.TAG}}) {
             pages.addAll(rowPages(boss[0], bossRows(StructureBossDrops.shown(registries, boss[1])), "Dropped on every kill."));
         }
         pages.addAll(rowPages("Glow Berry Follower", lootRows(registries, "entities/natures_followers_glow_berry"), "The zombies of the glow berry house."));
@@ -484,20 +498,20 @@ public class UtilityBookScreen extends GuideBookScreen {
                 "Gold armoured skeletons in mineshafts. Armour drops like vanilla gear: 8.5% a piece. Their hits give Golden Touch."));
         pages.addAll(rowPages("Pillager", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 2%")),
                 new Row(List.of(book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED)), Text.literal("Quick Charge IV: 20%"))),
-                "Killed by a player. Quick Charge IV only from a pillager riding a ravager."));
+                "Killed by a player. Quick Charge IV only from a pillager riding a ravager." + LOOTING));
         pages.addAll(rowPages("Skeleton", List.of(new Row(List.of(book(registries, NoGravity.KEY, 1)), Text.literal("No Gravity: 0.5%"))),
-                "Killed by a player. Not strays, bogged or wither skeletons."));
+                "Killed by a player. Not strays, bogged or wither skeletons." + LOOTING));
         pages.addAll(rowPages("Witch", List.of(new Row(List.of(book(registries, Fertiliser.KEY, 1)), Text.literal("Fertilizer I: 1-3")),
                 new Row(List.of(book(registries, ShieldEnchants.POISON, 1)), Text.literal("Poison: 2%"))),
-                "Fertilizer: witches killed inside the Witches Tree. Poison: any witch killed by a player."));
+                "Fertilizer: witches killed inside the Witches Tree." + LOOTING_COUNT + " Poison: any witch killed by a player." + LOOTING));
         pages.addAll(rowPages("Bogged", List.of(new Row(List.of(book(registries, ShieldEnchants.POISON, 1)), Text.literal("Poison: 1%"))),
-                "Killed by a player."));
+                "Killed by a player." + LOOTING));
         pages.addAll(rowPages("Phantom", List.of(new Row(List.of(book(registries, Takeoff.KEY, 1)), Text.literal("Takeoff: 5%"))),
-                "Killed by a player."));
+                "Killed by a player." + LOOTING));
         pages.addAll(rowPages("Ghast", List.of(new Row(List.of(book(registries, Fireball.KEY, 1)), Text.literal("Fireball: 1%"))),
-                "Killed by a player."));
+                "Killed by a player." + LOOTING));
         pages.addAll(rowPages("Husk", List.of(new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami: 0-2"))),
-                "Any husk, red husks too."));
+                "Any husk, red husks too." + LOOTING_COUNT));
         pages.addAll(rowPages("Red Husk", Stream.concat(lootRows(registries, "entities/red_husk").stream(),
                 Stream.of(new Row(List.of(new ItemStack(ModBlocks.CERAMI)), Text.literal("Cerami: 0-2")))).toList(),
                 "Husks of the red desert caves, under the badlands."));
@@ -506,10 +520,10 @@ public class UtilityBookScreen extends GuideBookScreen {
         return pages;
     }
 
-    // A kind of Item Info: one page per item, its icon in a slot (hover for the tooltip), a set's pieces named beside theirs.
+    // A kind of Item Info: one page per item, its icon in a slot (hover for the tooltip), a set's pieces or an item's forms side by side.
     private static Kind infoKind(String name, List<UtilityBookInfo.Info> items) {
         return new Kind(name, items.stream().map(item -> new Page(Text.literal(item.name()), List.of(), ItemStack.EMPTY, List.of(),
-                item.icons().stream().map(icon -> new Row(List.of(icon), item.icons().size() > 1 ? icon.getName() : Text.empty())).toList(), item.does(), List.of(), facts(item))).toList());
+                List.of(new Row(item.icons(), Text.empty(), item.icons().size() > 1)), item.does(), List.of(), facts(item))).toList());
     }
 
     private static List<Text> facts(UtilityBookInfo.Info item) {
@@ -520,15 +534,23 @@ public class UtilityBookScreen extends GuideBookScreen {
         return Text.empty().append(Text.literal(label + ": ").formatted(Formatting.BOLD)).append(value);
     }
 
-    // Rows split over as many pages as they need, the note on the last.
+    // Rows split over as many pages as they need, the note on the last, which keeps only as many rows as leave room for it.
     private static List<Page> rowPages(String title, List<Row> rows, String note) {
+        int noteHeight = (int) Math.ceil(MinecraftClient.getInstance().textRenderer.wrapLines(Text.literal(note), (int) (TEXT_WIDTH / SMALL)).size() * 10 * SMALL);
+        int lastRows = Math.max(0, (TEXT_HEIGHT - 26 - noteHeight) / (SLOT + 1)); // rows start 22 down, 4 more before the note
         List<Page> pages = new ArrayList<>();
-        for (int from = 0; from < Math.max(1, rows.size()); from += ROWS_PER_PAGE) {
-            boolean last = from + ROWS_PER_PAGE >= rows.size();
-            pages.add(new Page(Text.literal(from == 0 ? title : title + " (2)"), List.of(), ItemStack.EMPTY, List.of(),
-                    rows.subList(from, Math.min(rows.size(), from + ROWS_PER_PAGE)), last ? note : null, List.of()));
+        int from = 0;
+        while (rows.size() - from > lastRows) {
+            int left = rows.size() - from, take = left <= ROWS_PER_PAGE + lastRows ? left - lastRows : ROWS_PER_PAGE;
+            pages.add(rowPage(title, pages.size(), rows.subList(from, from + take), null));
+            from += take;
         }
+        pages.add(rowPage(title, pages.size(), rows.subList(from, rows.size()), note));
         return pages;
+    }
+
+    private static Page rowPage(String title, int index, List<Row> rows, @Nullable String note) {
+        return new Page(Text.literal(index == 0 ? title : title + " (" + (index + 1) + ")"), List.of(), ItemStack.EMPTY, List.of(), rows, note, List.of());
     }
 
     private static List<Row> bossRows(List<StructureBossDrops.Shown> shown) {

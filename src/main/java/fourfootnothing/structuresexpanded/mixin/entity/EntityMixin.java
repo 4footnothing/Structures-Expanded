@@ -6,6 +6,11 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
+import fourfootnothing.structuresexpanded.enchant.StrongLegs;
+import net.minecraft.block.BlockState;
+import net.minecraft.util.math.Vec3d;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -20,6 +25,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+
+    @Shadow
+    protected Vec3d movementMultiplier;
+
+    // Strong Legs: cobwebs, sweet berry bushes and powder snow don't slow the wearer (still a landing: falls into a web stay harmless).
+    @Inject(method = "slowMovement", at = @At("TAIL"))
+    private void structuresexpanded$strongLegs(BlockState state, Vec3d multiplier, CallbackInfo ci) {
+        if (StrongLegs.isWorn((Entity) (Object) this)) {
+            movementMultiplier = Vec3d.ZERO;
+        }
+    }
 
     // Vanilla lets nothing ride a player (their entity type isn't saved); a helmet's crown may.
     @ModifyExpressionValue(method = "startRiding(Lnet/minecraft/entity/Entity;Z)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityType;isSaveable()Z"))

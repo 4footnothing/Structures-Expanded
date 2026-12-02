@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.client.screen;
 
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -11,14 +13,16 @@ import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 // Our guide books (Book of Factions, Book of Utility, Book of Structures), laid out like TerraFirmaCraft's field guide on vanilla book pages: two
 // pages of the written book texture (the left one mirrored, bindings meeting in the middle), small dark-brown text, clickable icon links.
 public abstract class GuideBookScreen extends Screen {
 
     protected static final int PAGE_U = 20, PAGE_WIDTH = 146, PAGE_HEIGHT = 182; // the page inside vanilla's book.png (binding on its left)
-    protected static final int MARGIN = 16, TEXT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
+    protected static final int MARGIN = 16, TEXT_WIDTH = PAGE_WIDTH - 2 * MARGIN, TEXT_HEIGHT = PAGE_HEIGHT - 2 * MARGIN;
     protected static final float SMALL = 0.75F; // body text scale
     protected static final int TITLE = 0xFF3B2412, INK = 0xFF4A3520, FAINT = 0xFF8C6E4A, HOVER = 0x22603A1A;
 
@@ -29,6 +33,9 @@ public abstract class GuideBookScreen extends Screen {
     }
 
     private final List<Link> links = new ArrayList<>();
+    private int lowest; // the lowest y anything on these pages reached this frame
+    private final List<String> headers = new ArrayList<>(); // this frame's page titles, for the overflow warning
+    private static final Set<String> WARNED = new HashSet<>(); // pages already reported running off the paper
 
     protected GuideBookScreen(Text title) {
         super(title);
@@ -68,7 +75,12 @@ public abstract class GuideBookScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         links.clear();
+        lowest = 0;
+        headers.clear();
         drawPages(context, left() + MARGIN, left() + PAGE_WIDTH + MARGIN, top() + MARGIN, mouseX, mouseY);
+        if (overflow() > 0 && FabricLoader.getInstance().isDevelopmentEnvironment() && WARNED.add(title.getString() + headers)) {
+            Structuresexpanded.LOGGER.warn("{} runs {}px off the page: {}", title.getString(), overflow(), headers); // shorten the text or split the page
+        }
     }
 
     // An icon + name row that runs 'action' when clicked (20 high, hover shade).
@@ -78,12 +90,29 @@ public abstract class GuideBookScreen extends Screen {
         if (link.contains(mouseX, mouseY)) {
             context.fill(link.x(), link.y(), link.x() + link.width(), link.y() + link.height(), HOVER);
         }
-        context.drawItem(icon, x, y);
+        drawItem(context, icon, x, y);
         line(context, name, x + 20, y + 4, TEXT_WIDTH - 20, colour);
+    }
+
+    // An item on the page (16 x 16).
+    protected void drawItem(DrawContext context, ItemStack stack, int x, int y) {
+        context.drawItem(stack, x, y);
+        reached(y + 16);
+    }
+
+    // Something the page drew reaches down to y.
+    protected void reached(int y) {
+        lowest = Math.max(lowest, y);
+    }
+
+    // How far the pages' content ran past the bottom of the paper (0: it fits); a dev client logs any page that does.
+    private int overflow() {
+        return Math.max(0, lowest - (top() + MARGIN + TEXT_HEIGHT));
     }
 
     // A page title, centred, with a thin rule under it.
     protected void header(DrawContext context, Text text, int x, int y) {
+        headers.add(text.getString());
         line(context, text, x + Math.max(0, TEXT_WIDTH - textRenderer.getWidth(text)) / 2, y, TEXT_WIDTH, TITLE);
         context.drawHorizontalLine(x + 8, x + TEXT_WIDTH - 8, y + 12, FAINT);
     }
@@ -98,6 +127,7 @@ public abstract class GuideBookScreen extends Screen {
             context.drawText(textRenderer, lines.get(i), 0, i * 10, colour, false);
         }
         context.getMatrices().popMatrix();
+        reached(y + (int) Math.ceil(lines.size() * 10 * SMALL));
         return y + (int) Math.ceil(lines.size() * 10 * SMALL);
     }
 
@@ -114,6 +144,7 @@ public abstract class GuideBookScreen extends Screen {
         context.getMatrices().scale(scale, scale);
         context.drawText(textRenderer, text, 0, 0, colour, false);
         context.getMatrices().popMatrix();
+        reached(y + (int) Math.ceil(9 * scale));
     }
 
     @Override

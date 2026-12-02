@@ -2,6 +2,7 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:jungle",
+    "structuresexpanded:lush_tops_jungle",
     "structuresexpanded:montane_jungle"
   ],
   "step": "surface_structures",

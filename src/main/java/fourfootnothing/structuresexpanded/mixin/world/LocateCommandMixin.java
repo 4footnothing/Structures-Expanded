@@ -19,7 +19,7 @@ public class LocateCommandMixin {
         cir.setReturnValue((float) Math.hypot((double) x2 - x1, (double) y2 - y1));
     }
 
-    // structuresexpanded:lush_tops never generates: its own search instead of vanilla's biome scan.
+    // structuresexpanded:lush_tops never generates: it stands for its five copies (LushCaveTops).
     @Inject(method = "executeLocateBiome", at = @At("HEAD"), cancellable = true)
     private static void structuresexpanded$lushTops(ServerCommandSource source, RegistryEntryPredicateArgumentType.EntryPredicate<Biome> predicate,
                                                     CallbackInfoReturnable<Integer> cir) {

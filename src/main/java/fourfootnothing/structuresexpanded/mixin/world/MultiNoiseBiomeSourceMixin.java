@@ -46,7 +46,7 @@ public abstract class MultiNoiseBiomeSourceMixin {
 
     @ModifyReturnValue(method = "getBiome", at = @At("RETURN"))
     private RegistryEntry<Biome> structuresexpanded$ownBiomes(RegistryEntry<Biome> biome, int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
-        return ModBiomes.replace(biome, x, y, z, noise, structuresexpanded$ours());
+        return ModBiomes.replace(biome, x, y, z, noise, structuresexpanded$ours(), point -> getBiomeEntries().get(point));
     }
 
     @ModifyReturnValue(method = "biomeStream", at = @At("RETURN"))

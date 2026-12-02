@@ -33,7 +33,7 @@ public class Takeoff {
     public static void register() {
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             if (context.get(LootContextParameters.THIS_ENTITY) instanceof PhantomEntity && context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity
-                    && context.getRandom().nextFloat() < PHANTOM_CHANCE) {
+                    && LootingDrops.roll(context, PHANTOM_CHANCE)) {
                 drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), KEY, 1));
             }
         });
