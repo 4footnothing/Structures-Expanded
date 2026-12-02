@@ -7,11 +7,11 @@
     "SSS"
   ],
   "key": {
-    "S": "minecraft:stone",
+    "S": "minecraft:dirt",
     "B": "minecraft:book"
   },
   "result": {
-    "id": "structuresexpanded:book_of_structures",
+    "id": "structuresexpanded:book_of_exploration",
     "count": 1
   }
 }

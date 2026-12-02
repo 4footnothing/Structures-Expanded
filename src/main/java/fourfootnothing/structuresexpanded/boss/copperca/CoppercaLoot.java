@@ -29,7 +29,7 @@ public class CoppercaLoot {
     private static final int PER_ENTITY = 8;   // split into small stacks so it sprays out
     private static final double SPREAD = 0.25;
 
-    // For the Book of Utility's Drops pages.
+    // For the Book of Exploration's boss pages.
     public static List<StructureBossDrops.Shown> shown() {
         return Arrays.stream(DROPS).map(drop -> new StructureBossDrops.Shown(new ItemStack(drop.item()), drop.min(), drop.max())).toList();
     }

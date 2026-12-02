@@ -4,8 +4,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 
 import java.util.List;
+import java.util.stream.Stream;
 
-// What the Book of Structures lists: name, icon, structure id (its biomes and Y levels are read from that structure's file), loot and mobs.
+// What the Book of Exploration's Structures chapter lists: name, icon, structure id (its biomes and Y levels are read from that structure's file), loot and mobs.
 // One entry per kind of structure: variants (balloons, rafts, boats) share one, tents get one per biome, fallen logs aren't listed.
 // Loot only says Chests, Barrels, Mob Drops, Trading or None, then any special items; mobs only the mob, plus (Boss) for a boss.
 class StructureBookEntries {
@@ -98,4 +99,7 @@ class StructureBookEntries {
     static final List<Entry> WATER = List.of(
             new Entry("Rafts", Items.OAK_PLANKS, "raft/raft", "Chests, Barrels, Trading", "Villagers, Bees"),
             new Entry("Trading Boats", Items.OAK_BOAT, "trading_boat/trading_boat", "Chests, Barrels, Trading", "Villagers"));
+
+    static final List<Entry> ALL = Stream.of(UNDERGROUND, MONUMENTS, OUTPOSTS, NATURES_FOLLOWERS, HOMES, TOWERS, WATCHTOWERS, TENTS, RUINS, WELLS, AIR, WATER)
+            .flatMap(List::stream).toList();
 }

@@ -1,0 +1,75 @@
+package fourfootnothing.structuresexpanded.client.screen;
+
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.client.screen.BookParts.Chapter;
+import fourfootnothing.structuresexpanded.client.screen.BookParts.Fact;
+import fourfootnothing.structuresexpanded.client.screen.BookParts.Topic;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
+
+// The Book of Exploration's Biomes: Ground and Underground, each biome of ours with what it is, the structures that generate in it (read
+// from every structure's file, so it can't fall behind), its mobs and anything else found there.
+final class ExplorationBookBiomes {
+
+    // ids: the biome and any copies of it (Lush Tops).
+    private record Biome(String name, Item icon, List<String> ids, String about, String mobs, @Nullable String found) {
+    }
+
+    private static final List<Biome> GROUND = List.of(
+            biome("Dense Forest", Items.OAK_LEAVES, "dense_forest", "A forest with its trees packed close.", "A forest's. Apple Followers in the Apple House.", "Dicksonia."),
+            biome("Dense Taiga", Items.SPRUCE_LEAVES, "dense_taiga", "A taiga with its trees packed close.", "A taiga's.", "Leptospermum."),
+            biome("Alpine Taiga", Items.SNOW_BLOCK, "alpine_taiga", "Taiga mountains, their tops under snow.", "A taiga's.", "Leptospermum."),
+            biome("Montane Jungle", Items.JUNGLE_LEAVES, "montane_jungle", "Jungle mountains rising out of jungle foothills.",
+                    "A jungle's. Glow Berry Followers in the Glow Berry House.", "Iridium ore, up to y 260 in the mountains."),
+            biome("Stone Flats", Items.STONE, "stone_flats", "Flat rocky land with hot springs, standing where windswept hills would be.", "A windswept hills'.", null),
+            biome("Lava Pools", Items.MAGMA_BLOCK, "lava_pools", "Stone flats with pools of lava.", "A windswept hills'.", null),
+            biome("Coloured Badlands", Items.ORANGE_TERRACOTTA, "coloured_badlands", "Badlands mounds banded in colour.", "The badlands'.", null),
+            biome("Savanna Grassland", Items.SHORT_GRASS, "savanna_grassland", "Open savanna grass with few trees.", "A savanna's.", null),
+            biome("Oasis", Items.SAND, "oasis", "Sand and water in the middle of a desert.", "A desert's.", null),
+            biome("Creek", Items.WATER_BUCKET, "creek", "Creeks that run downhill from low land into a river, lake or the sea.", "Those of the land round it.", null),
+            new Biome("Lush Tops", Items.MOSS_BLOCK, ids("lush_tops_swamp", "lush_tops_mangrove_swamp", "lush_tops_jungle", "lush_tops_sparse_jungle", "lush_tops_bamboo_jungle"),
+                    "Swamp, mangrove swamp or jungle land over lush caves. It looks like the biome it covers, with moss and azalea patches.",
+                    "Those of the biome it covers.", "Bougainvillea on the moss patches, and the plants and ores of the biome it covers."));
+
+    private static final List<Biome> UNDERGROUND = List.of(
+            biome("Webbed Caves", Items.COBWEB, "webbed_caves", "Caves full of cobwebs.", "A cave's.", null),
+            biome("Desert Caves", Items.SANDSTONE, "desert_caves", "Caves under deserts.", "Husks: here they spawn without seeing the sky.", null),
+            biome("Red Desert Caves", Items.RED_SANDSTONE, "red_desert_caves", "Caves under the badlands.", "Red Husks.", "Red husks drop cerami and redstone."));
+
+    private ExplorationBookBiomes() {
+    }
+
+    private static Biome biome(String name, Item icon, String id, String about, String mobs, @Nullable String found) {
+        return new Biome(name, icon, ids(id), about, mobs, found);
+    }
+
+    private static List<String> ids(String... paths) {
+        return java.util.Arrays.stream(paths).map(path -> Structuresexpanded.id(path).toString()).toList();
+    }
+
+    static Chapter chapter() {
+        return Chapter.of("Biomes", new ItemStack(Items.GRASS_BLOCK), "The biomes Structures Expanded adds, on the ground and under it: what each is "
+                + "like, and the structures, mobs and plants in it.", List.of(
+                Chapter.topics("Ground", new ItemStack(Items.GRASS_BLOCK), null, GROUND.stream().map(ExplorationBookBiomes::topic).toList()),
+                Chapter.topics("Underground", new ItemStack(Items.DRIPSTONE_BLOCK), null, UNDERGROUND.stream().map(ExplorationBookBiomes::topic).toList())));
+    }
+
+    private static Topic topic(Biome biome) {
+        String structures = StructureBookEntries.ALL.stream().filter(entry -> ExplorationBookStructures.biomeIds(entry.id()).stream().anyMatch(biome.ids()::contains))
+                .map(StructureBookEntries.Entry::name).distinct().collect(Collectors.joining(", "));
+        List<Fact> facts = new ArrayList<>(List.of(BookParts.text(biome.about()), fact("Structures", structures.isEmpty() ? "None of ours." : structures + "."),
+                fact("Mobs", biome.mobs())));
+        if (biome.found() != null) {
+            facts.add(fact("Also Found", biome.found()));
+        }
+        return BookParts.item(biome.name(), List.of(new ItemStack(biome.icon())), facts, null, List.of());
+    }
+}

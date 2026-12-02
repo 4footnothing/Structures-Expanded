@@ -33,20 +33,20 @@ import java.util.UUID;
 
 // The Mother Spider (spider, tag mother_spider): over the eggs at the bottom of the spider tunnels. 300 HP, 1.8x damage, 1.5x size
 // (StructureBosses.MOTHER_SPIDER), the structure bosses' immunities. Every 3 s she shoots a web line at each player she can see
-// (MotherSpiderWebs, every 2 s in phase 2). Every 20% of her health lost: a burst of 6 spiderlings (spiders at 0.4 size, normal stats,
+// (MotherSpiderWebs, every 2 s in phase 2), and every 4 s (2.5 s) she dashes off to one side of her target. Every 20% of her health lost: a burst of 6 spiderlings (spiders at 0.4 size, normal stats,
 // at most 12 about). Every 3rd bite on a player: Poison III for 1 s. Phase 2 (50%): angry, 40% faster, invisible for 5 s of every 10.
 public class MotherSpiderBoss {
 
     public static final String TAG = "mother_spider", SPIDERLING_TAG = "mother_spiderling";
-    private static final int WEB_INTERVAL = 60, RAGE_WEB_INTERVAL = 40, HIDE_CYCLE = 200, HIDE_TICKS = 100;
+    private static final int WEB_INTERVAL = 60, RAGE_WEB_INTERVAL = 40, DASH_INTERVAL = 80, RAGE_DASH_INTERVAL = 50, HIDE_CYCLE = 200, HIDE_TICKS = 100;
     private static final int SPIDERLINGS = 6, MAX_SPIDERLINGS = 12, BLASTS = 4, POISON_EVERY = 3, POISON_TICKS = 20, POISON_AMPLIFIER = 2;
     private static final float BLAST_STEP = 0.2F, PHASE_TWO = 0.5F;
-    private static final double SPIDERLING_SCALE = 0.4, RAGE_SPEED = 0.4, BURST_SPEED = 0.45;
+    private static final double SPIDERLING_SCALE = 0.4, RAGE_SPEED = 0.4, BURST_SPEED = 0.45, DASH_SPEED = 1.3, DASH_LIFT = 0.3;
     private static final Identifier RAGE_ID = Structuresexpanded.id("mother_spider_rage");
     private static final BlockStateParticleEffect SILK = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COBWEB.getDefaultState());
 
     private static final class Fight {
-        int web = WEB_INTERVAL / 2, hide, blasts = -1; // blasts -1: not seen yet (a loaded fight starts where her health is)
+        int web = WEB_INTERVAL / 2, dash = DASH_INTERVAL, hide, blasts = -1; // blasts -1: not seen yet (a loaded fight starts where her health is)
         boolean rage;
         final Map<UUID, Integer> bites = new HashMap<>();
     }
@@ -64,7 +64,7 @@ public class MotherSpiderBoss {
             return "";
         }
         int hide = fight.hide < HIDE_CYCLE - HIDE_TICKS ? HIDE_CYCLE - HIDE_TICKS - fight.hide : HIDE_CYCLE - fight.hide;
-        return BossTimers.of("web", fight.web, boss.isInvisible() ? "show" : "hide", BossTimers.when(fight.rage, hide));
+        return BossTimers.of("web", fight.web, "dash", fight.dash, boss.isInvisible() ? "show" : "hide", BossTimers.when(fight.rage, hide));
     }
 
     public static void register() {
@@ -135,6 +135,10 @@ public class MotherSpiderBoss {
         if (--fight.web <= 0) {
             fight.web = MotherSpiderWebs.shoot(world, boss, fighters) > 0 ? fight.rage ? RAGE_WEB_INTERVAL : WEB_INTERVAL : 10; // nobody in sight: look again soon
         }
+        if (--fight.dash <= 0 && boss.isOnGround()) {
+            fight.dash = fight.rage ? RAGE_DASH_INTERVAL : DASH_INTERVAL;
+            dash(boss, world, target);
+        }
     }
 
     @Nullable
@@ -147,6 +151,17 @@ public class MotherSpiderBoss {
             boss.setTarget(nearest);
         }
         return nearest;
+    }
+
+    // A leap 35-70 degrees off the line to her target, left or right at random: hard to keep in front of you.
+    private static void dash(MobEntity boss, ServerWorld world, ServerPlayerEntity target) {
+        Vec3d toward = target.getPos().subtract(boss.getPos()).multiply(1, 0, 1);
+        Vec3d dir = (toward.lengthSquared() < 1.0E-4 ? boss.getRotationVector().multiply(1, 0, 1) : toward).normalize()
+                .rotateY((world.getRandom().nextBoolean() ? 1 : -1) * MathHelper.RADIANS_PER_DEGREE * (35 + world.getRandom().nextInt(36)));
+        boss.setVelocity(dir.x * DASH_SPEED, DASH_LIFT, dir.z * DASH_SPEED);
+        boss.velocityModified = true;
+        CoppercaDisplays.particle(world, ParticleTypes.POOF, boss.getX(), boss.getY() + 0.2, boss.getZ(), 8, 0.6, 0.1, 0.6, 0.02);
+        CoppercaDisplays.playSound(world, boss.getPos(), "entity.spider.step", 1.5F, 1.4F);
     }
 
     // Phase 2: 40% faster (on top of her spec's speed).

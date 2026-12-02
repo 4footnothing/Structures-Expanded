@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.11.0 (kept up to date with every change)
+  Version 21.8-0.11.1 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -50,7 +50,8 @@
     Lone Grave ............... birch_forest, old_growth_birch_forest
     Witches Tree ............. swamp, *lush_tops
     Spider Tunnels ........... windswept_hills, windswept_gravelly_hills, windswept_forest,
-                               windswept_savanna  (underground, the top level with the ground)
+                               windswept_savanna  (underground, the top level with the ground;
+                               only spiders spawn inside)
     Nether Cage .............. nether_wastes  (Nether)
     Skeleton Skull ........... soul_sand_valley  (Nether)
 
@@ -122,7 +123,7 @@
     Spider Dungeon ........... dripstone_caves, *webbed_caves, *stone_flats, *lava_pools
     Stray Dungeon ............ snowy_plains, snowy_slopes, snowy_taiga
 
-  FALLEN LOGS  (not in the Book of Structures)
+  FALLEN LOGS  (not in the Book of Exploration)
     Birch Log ................ birch_forest, old_growth_birch_forest
     Cherry Log ............... cherry_grove
     Dark Oak Log ............. dark_forest
@@ -264,7 +265,8 @@
     Mob ........... Spider
     Stats ......... 300 HP, 1.8x damage, 1.5x size
     Phases ........ 2  (50%: 40% faster, invisible for 5 s of every 10)
-    Attacks ....... a web line at each player she can see every 3 s (2 s in phase 2), 5 damage;
+    Attacks ....... a cobweb shot at each player she can see every 3 s (2 s in phase 2), 5 damage;
+                    a sideways dash every 4 s (2.5 s in phase 2);
                     6 spiderlings every 20% of her health lost; every 3rd bite: Poison III for 1 s
     Structure ..... Spider Tunnels (over the eggs at the bottom)
     Biomes ........ windswept_hills, windswept_gravelly_hills, windswept_forest, windswept_savanna
@@ -330,8 +332,8 @@
     Biomes ........ birch_forest, old_growth_birch_forest
     Drops ......... nothing (killing one opens its grave's chest)
 
-  SPIDER TUNNEL SPIDERS  (spider, from the tunnels' 17 spawners)
-    Stats ......... tougher the deeper the spawner: 16 HP / 2 damage near the top to 40 HP / 5 damage at the bottom
+  SPIDER TUNNEL SPIDERS  (spider: 4 already inside, more from the tunnels' 17 spawners)
+    Stats ......... tougher the deeper: 16 HP / 2 damage near the top to 40 HP / 5 damage at the bottom
     Structure ..... Spider Tunnels
     Drops ......... normal spider drops
 
@@ -830,17 +832,11 @@
     From .......... crafted; Lancaster sells two; Illagossa drops the Illager Camp one,
                     the Illusioner's Pupil the Ice Spire one
 
-  BOOK OF STRUCTURES
-    Does .......... every structure, its biomes, loot and mobs
-    From .......... crafted: a book in 8 stone
-
-  BOOK OF UTILITY
-    Does .......... every recipe, brew, drop and special item
-    From .......... crafted: crafting table + book + brewing stand
-
-  BOOK OF FACTIONS
-    Does .......... the illager factions
-    From .......... crafted: a book + 4 wooden swords
+  BOOK OF EXPLORATION  (replaced the Books of Structures, Utility and Factions; old copies turn into it)
+    Does .......... chapters: Structures, Mobs (bosses, environmental mobs, factions), Items (ores, weapons
+                    and gear, enchantments, potions, blocks, locator books, special items), Flora, Biomes,
+                    Crafting (every recipe, brew and anvil combination)
+    From .......... crafted: a book in 8 dirt (no unlock needed); the Factions advancement gives one
 
 --------------------------------------------------------------------------------
   9e. OTHER ITEMS AND BLOCKS

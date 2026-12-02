@@ -17,7 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-// Our guide books (Book of Factions, Book of Utility, Book of Structures), laid out like TerraFirmaCraft's field guide on vanilla book pages: two
+// Our guide book (the Book of Exploration), laid out like TerraFirmaCraft's field guide on vanilla book pages: two
 // pages of the written book texture (the left one mirrored, bindings meeting in the middle), small dark-brown text, clickable icon links.
 public abstract class GuideBookScreen extends Screen {
 
@@ -92,6 +92,17 @@ public abstract class GuideBookScreen extends Screen {
         }
         drawItem(context, icon, x, y);
         line(context, name, x + 20, y + 4, TEXT_WIDTH - 20, colour);
+    }
+
+    // Small text that runs 'action' when clicked (darker on hover); outside the text area, so it never counts as overflow.
+    protected void textLink(DrawContext context, Text text, int x, int y, int mouseX, int mouseY, Runnable action) {
+        Link link = new Link(x - 1, y - 1, (int) (textRenderer.getWidth(text) * SMALL) + 2, 9, action);
+        links.add(link);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(x, y);
+        context.getMatrices().scale(SMALL, SMALL);
+        context.drawText(textRenderer, text, 0, 0, link.contains(mouseX, mouseY) ? TITLE : FAINT, false);
+        context.getMatrices().popMatrix();
     }
 
     // An item on the page (16 x 16).
