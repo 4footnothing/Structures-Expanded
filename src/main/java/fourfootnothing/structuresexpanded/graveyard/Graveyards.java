@@ -179,6 +179,7 @@ public class Graveyards {
 
     public static void register() {
         CoppercaDisplays.registerTag(GraveyardChests.TAG); // markers left by a crash are swept
+        GraveyardChests.register();
         ServerTickEvents.END_WORLD_TICK.register(Graveyards::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             YARDS.clear();

@@ -30,7 +30,7 @@ public class AdvancementLayout {
             "outpost/enter_villager_compound", "outpost/fortress",
             "outpost/enter_mushroom_house",
             "outpost/enter_husks_hold",
-            "outpost/dead_reborn", "outpost/no_room_for_the_dead",
+            "outpost/dead_reborn", "outpost/no_room_for_the_dead", "outpost/forgotten",
             "outpost/hiding_underground", "outpost/mothers_passing",
             "outpost/enter_all_outposts_overworld",
             "outpost/enter_outpost_nether",
@@ -63,7 +63,7 @@ public class AdvancementLayout {
             "explorer/going_in_for_a_quick_dip", "explorer/rocket_man", "explorer/portal_gun", "explorer/taking_the_long_road", "explorer/rowing_across_the_channel", "explorer/tourist", "explorer/cave_diver",
             "other/robber", "other/plundered", // over Enchanter and Explorer on the circle's left
             "outpost/obtain_locator_book_outpost",
-            "other/this_is_craftable", "other/e_gap", "other/unlock_totem_recipe",
+            "other/this_is_craftable", "other/e_gap", "other/unlock_totem_recipe", "other/seeking_it_all",
             "other/bucket_of_fish",
             "other/late_nights", "other/no_sleep_till_christmas");
 

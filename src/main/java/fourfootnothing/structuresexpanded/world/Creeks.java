@@ -24,7 +24,7 @@ public final class Creeks {
     private static final int CELL = 192, STEP = 6, STEPS = 40, BRANCH_STEPS = 17, CACHE_SIZE = 4096, SOURCE_TRIES = 3, INTO_WATER = 10;
     private static final int REAL_WATER = 58; // sampled block by block, the ground this low is under water (the real, smoothed terrain fills narrow channels a little)
     private static final double SOURCE_LOW = 64, SOURCE_HIGH = 69.5, WATER = 61.5, DEEP = 58, HIGHEST = 71;
-    private static final float CHANCE = 0.75F;
+    private static final float CHANCE = 0.75F, PLAIN = 0.5F; // PLAIN: the share of creeks with no mud, sugar cane or lily pads (a small river)
     private static final long SALT = 0xC2EE6L;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final Map<Long, List<Line>> NETWORKS = new ConcurrentHashMap<>();
@@ -51,9 +51,10 @@ public final class Creeks {
         }
     }
 
-    // The nearest creek to a column: blocks to its middle line and the water's half-width there (under 0.5: dry).
-    public record Hit(double distance, double halfWidth) {
-        static final Hit NONE = new Hit(Double.MAX_VALUE, 0);
+    // The nearest creek to a column: blocks to its middle line and the water's half-width there (under 0.5: dry); plain: a creek (with its
+    // side creeks) like a small vanilla river, without mud, sugar cane or lily pads.
+    public record Hit(double distance, double halfWidth, boolean plain) {
+        static final Hit NONE = new Hit(Double.MAX_VALUE, 0, false);
     }
 
     // One stretch of a creek, from its head to where it ends; along: 0 at a creek's head, 1 at its mouth.
@@ -92,6 +93,7 @@ public final class Creeks {
             return cache.hits[slot];
         }
         double best = REACH * REACH, along = 0;
+        boolean plain = false;
         int cellX = Math.floorDiv(x, CELL), cellZ = Math.floorDiv(z, CELL);
         for (int dx = -2; dx <= 2; dx++) { // a creek reaches at most 348 blocks past its cell, 384 with REACH
             for (int dz = -2; dz <= 2; dz++) {
@@ -106,16 +108,21 @@ public final class Creeks {
                         if (d < best) {
                             best = d;
                             along = MathHelper.lerp(u, line.along()[i], line.along()[i + 1]);
+                            plain = plain(land.seed(), cellX + dx, cellZ + dz);
                         }
                     }
                 }
             }
         }
         Hit hit = best >= REACH * REACH ? Hit.NONE
-                : new Hit(Math.sqrt(best), (0.5 + 1.5 * Math.sqrt(along)) * (0.88 + 0.12 * NOISE.sample(x / 40.0, z / 40.0)));
+                : new Hit(Math.sqrt(best), (0.5 + 1.5 * Math.sqrt(along)) * (0.88 + 0.12 * NOISE.sample(x / 40.0, z / 40.0)), plain);
         cache.keys[slot] = key;
         cache.hits[slot] = hit;
         return hit;
+    }
+
+    private static boolean plain(long seed, int cellX, int cellZ) {
+        return Random.create(seed ^ SALT * 31 ^ ((long) cellX << 32 ^ cellZ & 0xFFFFFFFFL) * 0x9E3779B97F4A7C15L).nextFloat() < PLAIN;
     }
 
     // A cell's creek and its side creeks (traced once, then kept).
