@@ -51,7 +51,7 @@ public class AdvancementLayout {
             "other/cave_crawler", "other/dungeon_diving", "other/pick_your_battles", "other/payback", "other/breaking_up_the_mining_union",
             "collection/gardener", "collection/florist", "collection/flower_power", "collection/poppy_plague", "collection/home_garden", "collection/fertiliser", "outpost/natures_gift_witches_tree",
             "collection/getting_wood", "collection/logger", "collection/wood_worker",
-            "combat/fighter", "combat/big_brutes", "combat/withered_away", "combat/no_more_protector", "combat/targeted_attacks", "combat/servant", "combat/squire", "combat/knight", "combat/unnoble_knight",
+            "combat/fighter", "combat/big_brutes", "combat/withered_away", "combat/slip_n_slime", "combat/no_more_protector", "combat/targeted_attacks", "combat/servant", "combat/squire", "combat/knight", "combat/unnoble_knight",
             "ore/ore_galore", "mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer", "ore/stone_mason", "ore/cold_to_the_touch", "ore/time_for_a_cold_approach", "ore/thick_ice", "ore/light_but_strong", "ore/lesson_in_ceramics", "ore/quick_to_attack",
             "ore/glowing_green", "ore/green_galore", "ore/green_medicine",
             "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/dumb_deal", "trade/expansive_network", "trade/multi_dimensional_business",

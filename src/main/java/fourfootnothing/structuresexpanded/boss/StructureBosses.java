@@ -5,6 +5,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMusicPayload;
 import fourfootnothing.structuresexpanded.boss.golem.GolemAnvil;
 import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.golem.GolemIronRing;
 import fourfootnothing.structuresexpanded.boss.golem.GolemVictoryMusic;
@@ -54,7 +55,7 @@ import java.util.UUID;
 // Structure bosses with their own tag: Golem (villager compound), Alexnoseder + Raverphalas (illager camp), the four nether cage piglins (NetherCageBosses),
 // the Illusioner's Pupil (snow tower, PupilBoss), Lancaster (large airship wandering trader, LancasterBoss), Illagossa (illager airship, IllagossaBoss),
 // The Withered (nether fortress after 50 wither skeleton kills, WitheredBoss), The Illusioner (ice spire, IllusionerBoss),
-// the Mother Spider (spider tunnels, MotherSpiderBoss).
+// the Mother Spider (spider tunnels, MotherSpiderBoss), the Slime King (a swamp after 50 slime kills, SlimeKingBoss).
 // Sets their HP and stat multipliers, shows their boss bar (45 blocks), never despawns or burns, and tracks
 // whether each is in a fight (engaged) so their attacks only run then.
 // Immunities: LivingEntityMixin; reach + loot: MobEntityMixin; attack speed: MeleeAttackGoalMixin.
@@ -88,7 +89,8 @@ public class StructureBosses {
     public static final Spec WITHERED = new Spec(WitheredBoss.TAG, 200, BossBar.Color.WHITE, 1, 1, 1, 1); // no black or grey bar exists
     public static final Spec ILLUSIONER = new Spec(IllusionerBoss.TAG, 1000, BossBar.Color.BLUE, 1, 1, 1, 1); // ice spire illusioner (IllusionerBoss)
     public static final Spec MOTHER_SPIDER = new Spec(MotherSpiderBoss.TAG, 300, BossBar.Color.PURPLE, 1, 1.8, 1, 1.5); // spider tunnels spider (MotherSpiderBoss)
-    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER, MOTHER_SPIDER);
+    public static final Spec SLIME_KING = new Spec(SlimeKingBoss.TAG, 1000, BossBar.Color.GREEN, 1, 1, 1, 2); // swamp slime, 2x a large slime (SlimeKingBoss)
+    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER, MOTHER_SPIDER, SLIME_KING);
 
     private record Tracked(ServerWorld world, Spec spec, ServerBossBar bar) {
     }
@@ -134,7 +136,7 @@ public class StructureBosses {
         for (UUID id : ENGAGED) {
             Tracked tracked = BOSSES.get(id);
             if (tracked == null || NetherCageBosses.isPiglin(tracked.spec()) // Pigstep instead (CoppercaMusic)
-                    || tracked.spec() == LANCASTER || tracked.spec() == WITHERED || tracked.spec() == MOTHER_SPIDER // no fight music
+                    || tracked.spec() == LANCASTER || tracked.spec() == WITHERED || tracked.spec() == MOTHER_SPIDER || tracked.spec() == SLIME_KING // no fight music
                     || tracked.world() != player.getWorld() || !(tracked.world().getEntity(id) instanceof MobEntity boss)
                     || player.squaredDistanceTo(boss) > nearest) {
                 continue;
@@ -211,6 +213,7 @@ public class StructureBosses {
         IllagossaBoss.register();
         WitheredBoss.register();
         MotherSpiderBoss.register();
+        SlimeKingBoss.register();
         BossArenas.register();
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> track(entity, world));
         ServerTickEvents.END_SERVER_TICK.register(StructureBosses::tick);
@@ -236,6 +239,7 @@ public class StructureBosses {
             IllagossaBoss.clear();
             WitheredBoss.clear();
             MotherSpiderBoss.clear();
+            SlimeKingBoss.clear();
             BossArenas.clear();
             BossProjectiles.clearAll();
             LancasterShip.clearAll();
@@ -302,6 +306,7 @@ public class StructureBosses {
         IllagossaBoss.end(id);
         WitheredBoss.end(id, world, boss == null);
         MotherSpiderBoss.end(id, boss);
+        SlimeKingBoss.end(id, boss, world);
     }
 
     private static void tick(MinecraftServer server) {
@@ -321,6 +326,7 @@ public class StructureBosses {
             IllagossaBoss.tickWorld(world);
             WitheredBoss.tickWorld(world);
             MotherSpiderBoss.tickWorld(world);
+            SlimeKingBoss.tickWorld(world);
         }
         Iterator<Map.Entry<UUID, Tracked>> it = BOSSES.entrySet().iterator();
         while (it.hasNext()) {
@@ -381,6 +387,8 @@ public class StructureBosses {
             WitheredBoss.tick(boss, world, engaged);
         } else if (tracked.spec() == MOTHER_SPIDER) {
             MotherSpiderBoss.tick(boss, world, engaged);
+        } else if (tracked.spec() == SLIME_KING) {
+            SlimeKingBoss.tick(boss, world, engaged);
         } else if (tracked.spec() == LANCASTER) {
             LancasterBoss.tick(boss, world);
             updateBar(boss, tracked, engaged); // a trader until someone attacks him

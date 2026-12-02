@@ -13,6 +13,7 @@ import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
@@ -81,40 +82,41 @@ public class StructureBossDrops {
     }
 
     // Porky, Piggy and Pigspeare keep their vanilla drops (no entry here).
-    private static final Map<String, Loot> LOOT = Map.of(
-            NetherCageBosses.PIGTICUS_TAG, new Loot(List.of(),
-                    List.of(new Books(Enchantments.FIRE_PROTECTION, LevelFiveBooks.LEVEL, 1, 3)), PIGTICUS_AXE),
-            GolemBoss.TAG, new Loot(List.of(
+    private static final Map<String, Loot> LOOT = Map.ofEntries(
+            Map.entry(NetherCageBosses.PIGTICUS_TAG, new Loot(List.of(),
+                    List.of(new Books(Enchantments.FIRE_PROTECTION, LevelFiveBooks.LEVEL, 1, 3)), PIGTICUS_AXE)),
+            Map.entry(GolemBoss.TAG, new Loot(List.of(
                     new Drop(Items.IRON_INGOT, 2, 16), new Drop(Items.IRON_NUGGET, 4, 20), new Drop(Items.IRON_BLOCK, 4, 4),
                     new Drop(Items.CARVED_PUMPKIN, 1, 1), new Drop(Items.POPPY, 1, 1)),
-                    List.of(new Books(Enchantments.PROTECTION, LevelFiveBooks.LEVEL, 1, 2)), null),
-            IllagerCampBosses.ALEXNOSEDER_TAG, new Loot(List.of(
+                    List.of(new Books(Enchantments.PROTECTION, LevelFiveBooks.LEVEL, 1, 2)), null)),
+            Map.entry(IllagerCampBosses.ALEXNOSEDER_TAG, new Loot(List.of(
                     new Drop(Items.TOTEM_OF_UNDYING, 1, 1), new Drop(Items.EMERALD, 6, 12), new Drop(Items.EMERALD_BLOCK, 2, 4)),
-                    List.of(new Books(Deflection.KEY, 1, 1, 2)), BLADE_OF_ALEXNOSEDER),
-            IllagerCampBosses.RAVERPHALAS_TAG, new Loot(List.of(
+                    List.of(new Books(Deflection.KEY, 1, 1, 2)), BLADE_OF_ALEXNOSEDER)),
+            Map.entry(IllagerCampBosses.RAVERPHALAS_TAG, new Loot(List.of(
                     new Drop(Items.SADDLE, 1, 1), new Drop(Items.LEATHER, 12, 24), new Drop(Items.IRON_INGOT, 5, 15)),
-                    List.of(new Books(Enchantments.BLAST_PROTECTION, LevelFiveBooks.LEVEL, 1, 2)), null),
-            PupilBoss.TAG, new Loot(List.of(
+                    List.of(new Books(Enchantments.BLAST_PROTECTION, LevelFiveBooks.LEVEL, 1, 2)), null)),
+            Map.entry(PupilBoss.TAG, new Loot(List.of(
                     new Drop(Items.ICE, 10, 32), new Drop(Items.PACKED_ICE, 10, 32), new Drop(Items.BLUE_ICE, 10, 32),
                     new Drop(Items.SNOW_BLOCK, 10, 32), new Drop(Items.DIAMOND, 5, 16), new Drop(ModBlocks.ICEOLITE, 8, 12), new Drop(SmithingUpgrade.ICEOLITE.item, 1, 1)),
-                    List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1)), ScoutParties.ILLUSIONER_BANNER),
-            LancasterBoss.TAG, new Loot(List.of(
+                    List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1)), ScoutParties.ILLUSIONER_BANNER)),
+            Map.entry(LancasterBoss.TAG, new Loot(List.of(
                     new Drop(Items.EXPERIENCE_BOTTLE, 20, 40), new Drop(Items.GOLD_INGOT, 3, 12), new Drop(Items.LAPIS_LAZULI, 8, 18)),
-                    List.of(), null),
-            IllagossaBoss.TAG, new Loot(List.of(new Drop(Items.TOTEM_OF_UNDYING, 1, 1), new Drop(Items.TNT, 6, 12),
+                    List.of(), null)),
+            Map.entry(IllagossaBoss.TAG, new Loot(List.of(new Drop(Items.TOTEM_OF_UNDYING, 1, 1), new Drop(Items.TNT, 6, 12),
                     new Drop(Items.TNT_MINECART, 1, 1), new Drop(Items.TNT_MINECART, 1, 1)), // minecarts don't stack: two drops
-                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null),
-            WitheredBoss.TAG, new Loot(List.of(new Drop(Items.NETHERITE_SCRAP, 0, 3), new Drop(Items.WITHER_SKELETON_SKULL, 1, 1),
-                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(new Books(Immunity.KEY, 1, 1, 1, 0.1F)), null), // + 10-20 levels of XP (WitheredBoss)
-            IllusionerBoss.TAG, new Loot(List.of( // + 100 levels of XP (IllusionerBoss)
+                    List.of(new Books(Deflection.KEY, 1, 1, 1), new Books(Enchantments.FEATHER_FALLING, LevelFiveBooks.FEATHER_FALLING_SIX, 1, 1)), null)),
+            Map.entry(WitheredBoss.TAG, new Loot(List.of(new Drop(Items.NETHERITE_SCRAP, 0, 3), new Drop(Items.WITHER_SKELETON_SKULL, 1, 1),
+                    new Drop(Items.COAL, 5, 15), new Drop(Items.BONE, 8, 12)), List.of(new Books(Immunity.KEY, 1, 1, 1, 0.1F)), null)), // + 10-20 levels of XP (WitheredBoss)
+            Map.entry(IllusionerBoss.TAG, new Loot(List.of( // + 100 levels of XP (IllusionerBoss)
                     new Drop(Items.ICE, 20, 64), new Drop(Items.PACKED_ICE, 20, 64), new Drop(Items.BLUE_ICE, 20, 64), new Drop(Items.SNOWBALL, 8, 16),
                     new Drop(Items.SNOW_BLOCK, 8, 16), new Drop(Items.LAPIS_LAZULI, 16, 32), new Drop(Items.DIAMOND, 8, 16), new Drop(ModBlocks.ICEOLITE, 12, 48),
                     new Drop(SmithingUpgrade.ICEOLITE.item, 1, 1)),
                     List.of(new Books(PupilBoss.FROSTSPARK, 3, 1, 1), new Books(Featherweight.KEY, 1, 1, 1), new Books(Enchantments.FROST_WALKER, 2, 1, 1),
                             new Books(Immunity.KEY, 1, 1, 1, 1 / 3F)),
-                    SnowPiercer.STACK),
-            MotherSpiderBoss.TAG, new Loot(List.of(new Drop(Items.STRING, 2, 8), new Drop(Items.COBWEB, 7, 16), new Drop(Items.SPIDER_EYE, 3, 6),
-                    new Drop(Items.FERMENTED_SPIDER_EYE, 0, 2)), List.of(new Books(StrongLegs.KEY, 1, 1, 1), new Books(Enchantments.BANE_OF_ARTHROPODS, 5, 1, 1)), POISON_SPLASH)
+                    SnowPiercer.STACK)),
+            Map.entry(MotherSpiderBoss.TAG, new Loot(List.of(new Drop(Items.STRING, 2, 8), new Drop(Items.COBWEB, 7, 16), new Drop(Items.SPIDER_EYE, 3, 6),
+                    new Drop(Items.FERMENTED_SPIDER_EYE, 0, 2)), List.of(new Books(StrongLegs.KEY, 1, 1, 1), new Books(Enchantments.BANE_OF_ARTHROPODS, 5, 1, 1)), POISON_SPLASH)),
+            Map.entry(SlimeKingBoss.TAG, new Loot(List.of(new Drop(Items.SLIME_BALL, 8, 32), new Drop(Items.SLIME_BLOCK, 12, 24), new Drop(Items.GOLD_INGOT, 8, 12)), List.of(), null))
     );
 
     // Bosses that also drop a locator book: Illagossa the Illager Camp's, the Illusioner's Pupil the Ice Spire's (its recipe unlocks on

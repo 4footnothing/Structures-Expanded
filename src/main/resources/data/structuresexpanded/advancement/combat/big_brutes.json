@@ -197,6 +197,20 @@
           }
         ]
       }
+    },
+    "slime_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"slime_king\"]}"
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -213,7 +227,8 @@
       "illagossa",
       "the_withered",
       "the_illusioner",
-      "mother_spider"
+      "mother_spider",
+      "slime_king"
     ]
   ]
 }
