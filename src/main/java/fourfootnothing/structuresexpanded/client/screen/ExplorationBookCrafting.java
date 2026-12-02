@@ -50,7 +50,7 @@ final class ExplorationBookCrafting {
             Map.entry("copper_temple_locator", "monument/enter_copper_temple"), Map.entry("witches_tree_locator", OUT_AND_ABOUT),
             Map.entry("husks_hold_locator", OUT_AND_ABOUT), Map.entry("villager_compound_locator", OUT_AND_ABOUT), Map.entry("mushroom_house_locator", OUT_AND_ABOUT),
             Map.entry("nether_cage_locator", OUT_AND_ABOUT), Map.entry("skeleton_skull_locator", OUT_AND_ABOUT), Map.entry("illager_camp_locator", "scout/defensive_win"),
-            Map.entry("ice_spire_locator", "monument/enter_ice_spire"), Map.entry("logger_book", "collection/logger"), Map.entry("hasty_book", "mining/miner"),
+            Map.entry("ice_spire_locator", "monument/enter_ice_spire"), Map.entry("graveyard_locator", OUT_AND_ABOUT), Map.entry("spider_tunnels_locator", OUT_AND_ABOUT), Map.entry("logger_book", "collection/logger"), Map.entry("hasty_book", "mining/miner"),
             Map.entry("heavy_blow_book", "combat/servant"), Map.entry("rocketry_book", "explorer/mile_high_club"), Map.entry("fertiliser_book", "outpost/natures_gift_witches_tree"),
             Map.entry("totem_of_undying", "other/unlock_totem_recipe"), Map.entry("enchanted_golden_apple", "other/e_gap"), Map.entry("boosted_carrot", "explorer/giddy_up"),
             Map.entry("enderman_pearl", "explorer/teleporter"), Map.entry("insomniac", "other/late_nights"));
@@ -132,19 +132,19 @@ final class ExplorationBookCrafting {
 
     static Map<String, List<Page>> enchantments(RegistryWrapper.WrapperLookup registries) {
         Map<String, List<Page>> books = new LinkedHashMap<>();
-        books.put("Logger", List.of(recipe(registries, "logger_book"), levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4,
+        books.put("Logger", then(recipe(registries, "logger_book"), levels(registries, "Logger II - IV", LoggerEnchant.KEY, 4,
                 List.of("collection/logging_co", "collection/deforestation", "collection/no_more_trees"))));
-        books.put("Hasty", List.of(recipe(registries, "hasty_book"), levels(registries, "Hasty II - IV", Hasty.KEY, 4,
+        books.put("Hasty", then(recipe(registries, "hasty_book"), levels(registries, "Hasty II - IV", Hasty.KEY, 4,
                 List.of("mining/drilling_machine", "mining/excavator", "mining/tunnel_borer"))));
-        books.put("Heavy Blow", List.of(recipe(registries, "heavy_blow_book"), levels(registries, "Heavy Blow II - IV", HeavyBlow.KEY, 4,
+        books.put("Heavy Blow", then(recipe(registries, "heavy_blow_book"), levels(registries, "Heavy Blow II - IV", HeavyBlow.KEY, 4,
                 List.of("combat/squire", "combat/knight", "combat/unnoble_knight"))));
-        books.put("Strip Miner", List.of(levels(registries, "Strip Miner II", StripMiner.KEY, 2, null)));
+        books.put("Strip Miner", levels(registries, "Strip Miner II", StripMiner.KEY, 2, null));
         books.put("Rocketry", List.of(recipe(registries, "rocketry_book")));
-        books.put("Fertilizer", List.of(recipe(registries, "fertiliser_book"), levels(registries, "Fertilizer II - IV", Fertiliser.KEY, 4, null)));
-        books.put("Replant", List.of(recipe(registries, "replant_book"), levels(registries, "Replant II - III", Replant.KEY, 3, null)));
-        books.put("Leap", List.of(recipe(registries, "leap_book"), levels(registries, "Leap II - III", Leap.KEY, 3, null)));
+        books.put("Fertilizer", then(recipe(registries, "fertiliser_book"), levels(registries, "Fertilizer II - IV", Fertiliser.KEY, 4, null)));
+        books.put("Replant", then(recipe(registries, "replant_book"), levels(registries, "Replant II - III", Replant.KEY, 3, null)));
+        books.put("Leap", then(recipe(registries, "leap_book"), levels(registries, "Leap II - III", Leap.KEY, 3, null)));
         books.put("Random Tip", List.of(recipe(registries, "random_tip_book")));
-        books.put("Fireball", List.of(levels(registries, "Fireball II - III", Fireball.KEY, 3, null)));
+        books.put("Fireball", levels(registries, "Fireball II - III", Fireball.KEY, 3, null));
         books.put("No Gravity", List.of(recipe(registries, "no_gravity_book")));
         books.put("Projectile Protection V", List.of(anvil(registries, "Projectile Protection V", Enchantments.PROJECTILE_PROTECTION, 4, LevelFiveBooks.LEVEL,
                 "Combine two Projectile Protection IV books on an anvil. A level 30 enchanting table sometimes gives V too.", null)));
@@ -157,6 +157,10 @@ final class ExplorationBookCrafting {
         return books;
     }
 
+    private static List<Page> then(Page first, List<Page> rest) {
+        return Stream.concat(Stream.of(first), rest.stream()).toList();
+    }
+
     private static Page anvil(RegistryWrapper.WrapperLookup registries, String title, RegistryKey<Enchantment> enchantment, int from, int to, String note, @Nullable String advancement) {
         ItemStack book = BookData.book(registries, enchantment, from);
         return new Page(Text.literal(title), List.of(new Step(book, book.copy(), BookData.book(registries, enchantment, to)), new Gap(4), BookParts.text(note),
@@ -164,27 +168,28 @@ final class ExplorationBookCrafting {
     }
 
     // A book's higher levels: two equal books make the next level on an anvil (each once its advancement is done, if 'advancements'
-    // is given: one per level from II up).
-    private static Page levels(RegistryWrapper.WrapperLookup registries, String title, RegistryKey<Enchantment> enchantment, int max, @Nullable List<String> advancements) {
-        List<Part> parts = new ArrayList<>();
+    // is given: one per level from II up), over as many pages as the advancement lines need.
+    private static List<Page> levels(RegistryWrapper.WrapperLookup registries, String title, RegistryKey<Enchantment> enchantment, int max, @Nullable List<String> advancements) {
+        List<Part> steps = new ArrayList<>();
         for (int level = 1; level < max; level++) {
-            parts.add(new Step(BookData.book(registries, enchantment, level), "+", BookData.book(registries, enchantment, level), BookData.book(registries, enchantment, level + 1),
+            steps.add(new Step(BookData.book(registries, enchantment, level), "+", BookData.book(registries, enchantment, level), BookData.book(registries, enchantment, level + 1),
                     advancements == null ? null : advancements.get(level - 1)));
         }
-        parts.add(new Gap(4));
-        parts.add(BookParts.text(advancements == null ? "Two books of the same level make the next on an anvil."
-                : "Two books of the same level make the next on an anvil, once you have the advancement under it."));
+        List<Part> tail = new ArrayList<>(List.of(new Gap(4), BookParts.text(advancements == null ? "Two books of the same level make the next on an anvil."
+                : "Two books of the same level make the next on an anvil, once you have the advancement under it.")));
         if (advancements == null) {
-            parts.add(new Unlock(List.of()));
+            tail.add(new Unlock(List.of()));
         }
-        return new Page(Text.literal(title), parts);
+        return BookParts.paged(title, List.of(), steps, tail);
     }
 
     // ---- the rest
 
+    static final List<String> LOCATORS = List.of("copper_temple", "witches_tree", "husks_hold", "villager_compound", "mushroom_house", "nether_cage",
+            "skeleton_skull", "illager_camp", "ice_spire", "graveyard", "spider_tunnels");
+
     static List<Page> locators(RegistryWrapper.WrapperLookup registries) {
-        return Stream.of("copper_temple", "witches_tree", "husks_hold", "villager_compound", "mushroom_house", "nether_cage", "skeleton_skull", "illager_camp", "ice_spire")
-                .map(name -> recipe(registries, name + "_locator")).toList();
+        return LOCATORS.stream().map(name -> recipe(registries, name + "_locator")).toList();
     }
 
     static Map<String, List<Page>> weapons(RegistryWrapper.WrapperLookup registries) {

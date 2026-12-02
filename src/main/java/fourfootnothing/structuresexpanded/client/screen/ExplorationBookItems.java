@@ -24,9 +24,9 @@ import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
 final class ExplorationBookItems {
 
     private static final Map<String, String> USED_IN = Map.of("Fertilizer", "Crafting the Replant book.");
-    private static final Map<String, String> LOCATED = Map.of("copper_temple", "Copper Temples", "witches_tree", "Witches Trees", "husks_hold", "Husks Holds",
-            "villager_compound", "Villager Compounds", "mushroom_house", "Mushroom Houses", "nether_cage", "Nether Cages (in the Nether)",
-            "skeleton_skull", "Skeleton Skulls (in the Nether)", "illager_camp", "Illager Camps", "ice_spire", "Ice Spires");
+    private static final Map<String, String> LOCATED = Map.ofEntries(Map.entry("copper_temple", "Copper Temples"), Map.entry("witches_tree", "Witches Trees"), Map.entry("husks_hold", "Husks Holds"), Map.entry("villager_compound", "Villager Compounds"),
+            Map.entry("mushroom_house", "Mushroom Houses"), Map.entry("nether_cage", "Nether Cages (in the Nether)"), Map.entry("skeleton_skull", "Skeleton Skulls (in the Nether)"), Map.entry("illager_camp", "Illager Camps"),
+            Map.entry("ice_spire", "Ice Spires"), Map.entry("graveyard", "Graveyards"), Map.entry("spider_tunnels", "Spider Tunnels"));
     private static final Map<String, String> LOCATOR_DROPS = Map.of("illager_camp", " Illagossa drops one.", "ice_spire", " The Illusioner's Pupil drops one.");
 
     private ExplorationBookItems() {
@@ -96,7 +96,7 @@ final class ExplorationBookItems {
 
     private static List<Topic> locators(RegistryWrapper.WrapperLookup registries) {
         List<Page> recipes = ExplorationBookCrafting.locators(registries);
-        List<String> kinds = List.of("copper_temple", "witches_tree", "husks_hold", "villager_compound", "mushroom_house", "nether_cage", "skeleton_skull", "illager_camp", "ice_spire");
+        List<String> kinds = ExplorationBookCrafting.LOCATORS;
         List<Topic> topics = new ArrayList<>();
         for (int i = 0; i < kinds.size(); i++) {
             String kind = kinds.get(i);

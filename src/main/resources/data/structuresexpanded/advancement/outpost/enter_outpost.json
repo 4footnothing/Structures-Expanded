@@ -37,7 +37,9 @@
       "structuresexpanded:villager_compound_locator",
       "structuresexpanded:mushroom_house_locator",
       "structuresexpanded:nether_cage_locator",
-      "structuresexpanded:skeleton_skull_locator"
+      "structuresexpanded:skeleton_skull_locator",
+      "structuresexpanded:graveyard_locator",
+      "structuresexpanded:spider_tunnels_locator"
     ]
   }
 }

@@ -8,8 +8,10 @@ import fourfootnothing.structuresexpanded.item.ExplorationBook;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -25,25 +27,25 @@ import static fourfootnothing.structuresexpanded.client.screen.BookParts.GAP;
 import static fourfootnothing.structuresexpanded.client.screen.BookParts.SLOT;
 
 // The Book of Exploration (layout from GuideBookScreen): chapters Structures, Mobs, Items, Flora, Biomes and Crafting, each a menu of
-// sub-chapters or topics (12 links a spread; a small chapter has its intro on the left, links on the right). A topic opens its pages, and
-// the arrows read on through the chapter's other topics; "< name" under the left page goes back up. Contents: ExplorationBook* builders.
+// sub-chapters or topics (6 links a page; a small chapter has its intro on the left, links on the right). A topic opens its own pages only;
+// turning back past its first, or the "< name" button under the book, goes back to the menu it came from. Contents: ExplorationBook* builders.
 public class ExplorationBookScreen extends GuideBookScreen {
 
     private static final int SLOT_DARK = 0xFF373737, SLOT_LIGHT = 0xFFFFFFFF, SLOT_FILL = 0xFF8B8B8B; // vanilla slot colours
-    private static final int LINKS = 6; // a page's links
+    private static final int LINK = 22; // a link row
     private static final String INTRO = "Everything Structures Expanded adds: where its structures stand, the mobs and bosses in them, "
             + "what they drop, its items, flora and biomes, and every recipe and brew. Choose a chapter.";
 
-    private record Place(Chapter chapter, boolean reading, int spread) {
+    private record Place(Chapter chapter, @Nullable Topic topic, int spread) {
     }
 
     private record Choice(String name, ItemStack icon, Runnable action) {
     }
 
     private Chapter root, chapter;
-    private boolean reading; // the chapter's topics' pages, not its menu
+    @Nullable
+    private Topic topic; // being read (null: the chapter's menu)
     private int spread;
-    private List<Page> pages = List.of();
     private final Deque<Place> up = new ArrayDeque<>(); // where "<" goes
     @Nullable
     private ItemStack hovered;
@@ -74,67 +76,73 @@ public class ExplorationBookScreen extends GuideBookScreen {
         if (root == null) {
             root = chapter = contents(client.world.getRegistryManager());
         }
-        Runnable back = spread > 0 ? () -> go(chapter, reading, spread - 1) : up.isEmpty() ? null : this::back;
-        boolean more = reading ? (spread + 1) * 2 < pages.size() : !hasIntro() && (spread + 1) * 2 * LINKS < choices().size();
-        arrows(back, more ? () -> go(chapter, reading, spread + 1) : null);
+        Runnable back = spread > 0 ? () -> go(chapter, topic, spread - 1) : up.isEmpty() ? null : this::back;
+        boolean more = topic != null ? (spread + 1) * 2 < topic.pages().size() : !hasIntro() && (spread + 1) * 2 * links() < choices().size();
+        arrows(back, more ? () -> go(chapter, topic, spread + 1) : null);
+        if (!up.isEmpty()) { // "< where it goes back to", under the book between the arrows
+            Place place = up.peek();
+            Text label = Text.literal("< " + (place.chapter() == root ? "Contents" : place.chapter().name()));
+            int buttonWidth = Math.min(textRenderer.getWidth(label) + 16, 2 * PAGE_WIDTH - 2 * MARGIN - 60);
+            addDrawableChild(ButtonWidget.builder(label, button -> back()).dimensions(width / 2 - buttonWidth / 2, top() + PAGE_HEIGHT + 4, buttonWidth, 20).build());
+        }
     }
 
     private void open(Chapter next) {
-        up.push(new Place(chapter, reading, spread));
-        go(next, false, 0);
+        up.push(new Place(chapter, topic, spread));
+        go(next, null, 0);
     }
 
-    private void read(int page) {
-        up.push(new Place(chapter, false, spread));
-        go(chapter, true, page / 2);
+    private void read(Topic next) {
+        up.push(new Place(chapter, topic, spread));
+        go(chapter, next, 0);
     }
 
     private void back() {
         Place place = up.pop();
-        go(place.chapter(), place.reading(), place.spread());
+        go(place.chapter(), place.topic(), place.spread());
     }
 
-    private void go(Chapter chapter, boolean reading, int spread) {
+    private void go(Chapter chapter, @Nullable Topic topic, int spread) {
         this.chapter = chapter;
-        this.reading = reading;
+        this.topic = topic;
         this.spread = Math.max(0, spread);
-        pages = reading ? chapter.topics().stream().flatMap(topic -> topic.pages().stream()).toList() : List.of();
         clearAndInit();
     }
 
-    // A chapter's menu: its sub-chapters, or its topics (each opening at its first page).
+    // A chapter's menu: its sub-chapters, or its topics.
     private List<Choice> choices() {
         List<Choice> choices = new ArrayList<>();
         for (Chapter part : chapter.parts()) {
             choices.add(new Choice(part.name(), part.icon(), () -> open(part)));
         }
-        int page = 0;
-        for (Topic topic : chapter.topics()) {
-            int first = page;
-            choices.add(new Choice(topic.name(), topic.icon(), () -> read(first)));
-            page += topic.pages().size();
+        for (Topic next : chapter.topics()) {
+            choices.add(new Choice(next.name(), next.icon(), () -> read(next)));
         }
         return choices;
     }
 
+    private Text menuTitle() {
+        return chapter == root ? title : Text.literal(chapter.name());
+    }
+
+    // Links a page holds under the menu's title (6 under a one-line one).
+    private int links() {
+        return (TEXT_HEIGHT - headerHeight(menuTitle()) - 2 - 16) / LINK + 1;
+    }
+
     private boolean hasIntro() {
-        return chapter.intro() != null && chapter.parts().size() + chapter.topics().size() <= LINKS;
+        return chapter.intro() != null && chapter.parts().size() + chapter.topics().size() <= links();
     }
 
     @Override
     protected void drawPages(DrawContext context, int leftPage, int rightPage, int y, int mouseX, int mouseY) {
         hovered = null;
-        if (reading) {
-            for (int side = 0; side < 2 && spread * 2 + side < pages.size(); side++) {
-                page(context, pages.get(spread * 2 + side), side == 0 ? leftPage : rightPage, y, mouseX, mouseY);
+        if (topic != null) {
+            for (int side = 0; side < 2 && spread * 2 + side < topic.pages().size(); side++) {
+                page(context, topic.pages().get(spread * 2 + side), side == 0 ? leftPage : rightPage, y, mouseX, mouseY);
             }
         } else {
             menu(context, leftPage, rightPage, y, mouseX, mouseY);
-        }
-        if (!up.isEmpty()) {
-            Place place = up.peek();
-            String to = place.chapter() == root ? "Contents" : place.chapter().name();
-            textLink(context, Text.literal("< " + to), leftPage, top() + PAGE_HEIGHT - MARGIN + 3, mouseX, mouseY, this::back);
         }
         if (hovered != null) {
             context.drawItemTooltip(textRenderer, hovered, mouseX, mouseY);
@@ -143,30 +151,27 @@ public class ExplorationBookScreen extends GuideBookScreen {
 
     private void menu(DrawContext context, int leftPage, int rightPage, int y, int mouseX, int mouseY) {
         List<Choice> choices = choices();
-        Text name = chapter == root ? title : Text.literal(chapter.name());
-        header(context, name, leftPage, y);
+        int top = y + header(context, menuTitle(), leftPage, y) + 2;
         if (hasIntro()) {
-            paragraph(context, Text.literal(chapter.intro()), leftPage, y + 24, INK);
-            header(context, Text.literal("Contents"), rightPage, y);
-            links(context, choices, rightPage, y + 24, mouseX, mouseY);
+            paragraph(context, Text.literal(chapter.intro()), leftPage, top, INK);
+            links(context, choices, rightPage, y + header(context, Text.literal("Contents"), rightPage, y) + 2, mouseX, mouseY);
             return;
         }
-        int from = spread * 2 * LINKS;
-        links(context, choices.subList(Math.min(from, choices.size()), Math.min(from + LINKS, choices.size())), leftPage, y + 24, mouseX, mouseY);
-        links(context, choices.subList(Math.min(from + LINKS, choices.size()), Math.min(from + 2 * LINKS, choices.size())), rightPage, y + 24, mouseX, mouseY);
+        int links = links(), from = spread * 2 * links;
+        links(context, choices.subList(Math.min(from, choices.size()), Math.min(from + links, choices.size())), leftPage, top, mouseX, mouseY);
+        links(context, choices.subList(Math.min(from + links, choices.size()), Math.min(from + 2 * links, choices.size())), rightPage, top, mouseX, mouseY);
     }
 
     private void links(DrawContext context, List<Choice> choices, int x, int y, int mouseX, int mouseY) {
         for (Choice choice : choices) {
             link(context, x, y, choice.icon(), Text.literal(choice.name()), TITLE, mouseX, mouseY, choice.action());
-            y += 22;
+            y += LINK;
         }
     }
 
     // A page's parts top to bottom, each BookParts.height high.
     private void page(DrawContext context, Page page, int x, int y, int mouseX, int mouseY) {
-        header(context, page.title(), x, y);
-        int at = y + 22;
+        int at = y + header(context, page.title(), x, y);
         for (Part part : page.parts()) {
             draw(context, part, x, at, mouseX, mouseY);
             at += BookParts.height(part);
@@ -191,8 +196,7 @@ public class ExplorationBookScreen extends GuideBookScreen {
                 sign(context, "->", stepX + 2 * SLOT + GAP, at);
                 slot(context, step.made(), stepX + 2 * (SLOT + GAP), at, mouseX, mouseY);
                 if (step.advancement() != null) {
-                    Text[] text = BookData.advancement(step.advancement());
-                    line(context, Text.empty().append(text[0].copy().formatted(Formatting.BOLD)).append(": ").append(text[1]), x, at + SLOT + 2, TEXT_WIDTH, INK, SMALL);
+                    paragraph(context, BookParts.stepAdvancement(step.advancement()), x, at + SLOT + 2, INK);
                 }
             }
             case BookParts.Icons icons -> {
@@ -204,11 +208,15 @@ public class ExplorationBookScreen extends GuideBookScreen {
             case BookParts.Fact fact -> paragraph(context, fact.text(), x, at, fact.colour());
             case BookParts.Row row -> {
                 slot(context, cycle(row.stacks()), x, at, mouseX, mouseY);
-                line(context, row.text(), x + SLOT + 4, at + 6, TEXT_WIDTH - SLOT - 4, INK, SMALL);
+                int lines = BookParts.lines(row.text(), BookParts.ROW_TEXT); // one line beside the slot's middle, more centred on it
+                paragraph(context, row.text(), x + SLOT + 4, lines == 1 ? at + 6 : at + Math.max(1, (SLOT - (int) Math.ceil(lines * 10 * SMALL)) / 2), BookParts.ROW_TEXT, INK);
             }
             case BookParts.Rank rank -> {
                 drawItem(context, rank.icon(), x, at);
-                line(context, rank.name().copy().formatted(Formatting.BOLD), x + 20, at + 4, TEXT_WIDTH - 20, rank.colour());
+                List<OrderedText> name = textRenderer.wrapLines(rank.name().copy().formatted(Formatting.BOLD), TEXT_WIDTH - 20);
+                for (int i = 0; i < Math.min(2, name.size()); i++) {
+                    context.drawText(textRenderer, name.get(i), x + 20, at + (name.size() == 1 ? 4 : i * 9), rank.colour(), false);
+                }
                 paragraph(context, rank.text(), x, at + 19, INK);
             }
             case BookParts.Unlock unlock -> {
