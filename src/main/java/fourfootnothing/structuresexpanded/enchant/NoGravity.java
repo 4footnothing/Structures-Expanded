@@ -19,7 +19,7 @@ import net.minecraft.registry.RegistryKeys;
 public class NoGravity {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("no_gravity"));
-    private static final String TAG = "no_gravity_arrow";
+    public static final String TAG = "no_gravity_arrow";
     private static final int FLIGHT_TICKS = 200;
     private static final float PILLAGER_CHANCE = 0.02F, SKELETON_CHANCE = 0.005F;
 

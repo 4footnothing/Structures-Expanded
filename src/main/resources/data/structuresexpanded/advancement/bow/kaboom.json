@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:bow/bow_bonanza",
+  "display": {
+    "icon": {
+      "id": "minecraft:gunpowder"
+    },
+    "title": {
+      "text": "Kaboom"
+    },
+    "description": {
+      "text": "Kill a creeper with a Fireball bow"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shot": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

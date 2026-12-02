@@ -1,0 +1,88 @@
+package fourfootnothing.structuresexpanded.boss.slimeking;
+
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
+// The Slime King walks on water: still water at the surface under him turns to slime blocks (as wide as he is), and he's lifted onto
+// them. They turn back to water 3 s after he's gone off them (all of them when the server stops).
+final class SlimeKingWater {
+
+    private static final int KEEP_TICKS = 60, SURFACE_SEARCH = 3;
+    private static final Map<ServerWorld, Map<BlockPos, Long>> SLIME = new HashMap<>(); // block -> game time it turns back
+
+    private SlimeKingWater() {
+    }
+
+    static void tick(SlimeEntity boss, ServerWorld world) {
+        Map<BlockPos, Long> slime = SLIME.computeIfAbsent(world, w -> new HashMap<>());
+        int reach = Math.max(0, MathHelper.ceil(boss.getWidth() / 2) - 1);
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int dx = -reach; dx <= reach; dx++) { // the ones he stands on stay
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (slime.containsKey(pos.set(boss.getBlockX() + dx, boss.getBlockY() - 1, boss.getBlockZ() + dz))) {
+                    slime.put(pos.toImmutable(), world.getTime() + KEEP_TICKS);
+                }
+            }
+        }
+        int surface = surface(world, boss);
+        if (surface == Integer.MIN_VALUE) {
+            return;
+        }
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                pos.set(boss.getBlockX() + dx, surface, boss.getBlockZ() + dz);
+                if (world.getBlockState(pos).isOf(Blocks.WATER) && world.getFluidState(pos).isStill()) {
+                    world.setBlockState(pos, Blocks.SLIME_BLOCK.getDefaultState());
+                    slime.put(pos.toImmutable(), world.getTime() + KEEP_TICKS);
+                }
+            }
+        }
+        if (boss.getY() < surface + 1) {
+            boss.setPosition(boss.getX(), surface + 1, boss.getZ()); // up out of the water onto them
+        }
+    }
+
+    // The water's top block under him (his feet in it, or just over it), or MIN_VALUE.
+    private static int surface(ServerWorld world, SlimeEntity boss) {
+        BlockPos.Mutable pos = new BlockPos.Mutable(boss.getBlockX(), boss.getBlockY() + SURFACE_SEARCH, boss.getBlockZ());
+        for (int i = 0; i < SURFACE_SEARCH * 2; i++, pos.move(0, -1, 0)) {
+            if (world.getBlockState(pos).isOf(Blocks.WATER) && !world.getBlockState(pos.up()).isOf(Blocks.WATER)) {
+                return pos.getY() >= boss.getBlockY() - 1 ? pos.getY() : Integer.MIN_VALUE;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    static void tickWorld(ServerWorld world) {
+        Map<BlockPos, Long> slime = SLIME.get(world);
+        if (slime == null) {
+            return;
+        }
+        Iterator<Map.Entry<BlockPos, Long>> it = slime.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<BlockPos, Long> entry = it.next();
+            if (world.getTime() >= entry.getValue() && world.isChunkLoaded(entry.getKey())) { // an unloaded one turns back once it's loaded again
+                melt(world, entry.getKey());
+                it.remove();
+            }
+        }
+    }
+
+    static void clear() {
+        SLIME.forEach((world, slime) -> slime.keySet().forEach(pos -> melt(world, pos)));
+        SLIME.clear();
+    }
+
+    private static void melt(ServerWorld world, BlockPos pos) {
+        if (world.getBlockState(pos).isOf(Blocks.SLIME_BLOCK)) {
+            world.setBlockState(pos, Blocks.WATER.getDefaultState());
+        }
+    }
+}

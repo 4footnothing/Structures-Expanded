@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:bow/bow_bonanza",
+  "display": {
+    "icon": {
+      "id": "minecraft:elytra"
+    },
+    "title": {
+      "text": "Attack From Above"
+    },
+    "description": {
+      "text": "Kill a mob with a bow while flying with an elytra"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shot": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

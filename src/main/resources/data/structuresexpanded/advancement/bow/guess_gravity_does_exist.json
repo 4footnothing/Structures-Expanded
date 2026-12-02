@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:bow/keep_clear",
+  "display": {
+    "icon": {
+      "id": "minecraft:bow"
+    },
+    "title": {
+      "text": "Guess Gravity Does Exist"
+    },
+    "description": {
+      "text": "Hit yourself with a No Gravity arrow once it has fallen back to earth"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hit": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:fishing/lets_go_fishing",
+  "display": {
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "text": "What Type Of Fish Is This?"
+    },
+    "description": {
+      "text": "Reel in a mob that isn't a fish"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hooked": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

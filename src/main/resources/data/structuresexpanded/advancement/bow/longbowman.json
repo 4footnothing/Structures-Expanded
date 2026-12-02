@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:bow/bow_bonanza",
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "text": "Longbowman"
+    },
+    "description": {
+      "text": "Kill a mob with an arrow from 100 blocks away"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shot": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

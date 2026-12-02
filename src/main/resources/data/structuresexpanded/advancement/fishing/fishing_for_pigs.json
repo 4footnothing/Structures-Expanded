@@ -1,0 +1,26 @@
+{
+  "parent": "structuresexpanded:fishing/lets_go_fishing",
+  "display": {
+    "icon": {
+      "id": "minecraft:carrot_on_a_stick"
+    },
+    "title": {
+      "text": "Fishing For Pigs"
+    },
+    "description": {
+      "text": "Craft a carrot on a stick"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "minecraft:carrot_on_a_stick"
+      }
+    }
+  }
+}

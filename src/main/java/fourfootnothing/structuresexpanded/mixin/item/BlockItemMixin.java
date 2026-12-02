@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.item;
 
+import fourfootnothing.structuresexpanded.advancement.PumpkinAdvancements;
 import fourfootnothing.structuresexpanded.boss.BossArenas;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemPlacementContext;
@@ -28,6 +29,14 @@ public abstract class BlockItemMixin {
             player.sendMessage(Text.literal("You can't build here while its boss is fighting").formatted(Formatting.RED), true);
             player.currentScreenHandler.syncState(); // the client already took the block from its stack
             cir.setReturnValue(ActionResult.FAIL);
+        }
+    }
+
+    // A carved pumpkin placed on Halloween (PumpkinAdvancements).
+    @Inject(method = "place(Lnet/minecraft/item/ItemPlacementContext;)Lnet/minecraft/util/ActionResult;", at = @At("RETURN"))
+    private void structuresexpanded$halloween(ItemPlacementContext context, CallbackInfoReturnable<ActionResult> cir) {
+        if (cir.getReturnValue().isAccepted() && context.getPlayer() instanceof ServerPlayerEntity player) {
+            PumpkinAdvancements.placed(player, ((BlockItem) (Object) this).getBlock());
         }
     }
 }

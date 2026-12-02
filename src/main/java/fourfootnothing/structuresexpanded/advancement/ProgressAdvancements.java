@@ -33,7 +33,7 @@ import java.util.stream.StreamSupport;
 // every second), so the tab shows x/10 progress (AdvancementWidgetMixin shows the real count instead). The counts are statistics:
 // our own (Statistics > General: blocks fertilised, trades with Lancaster, seconds frozen, chests looted, ender pearl distance, levels enchanted),
 // sums kept in one of ours (logs picked up, blocks mined, distance on foot, distance riding mobs) or vanilla's (swim, elytra, boat).
-// Distances are in cm, so their goals count in units of 100. Explorer and Enchanter come with the first of their children; Miner needs every
+// Distances are in cm and damage in tenths (vanilla's damage taken / blocked / dealt), so their goals count in units of 100 / 10. Explorer and Enchanter come with the first of their children; Miner needs every
 // vanilla ore mined once (stone and deepslate kinds count as one). Late Nights / No Sleep Till Christmas: vanilla's time since rest.
 public class ProgressAdvancements {
 
@@ -53,6 +53,10 @@ public class ProgressAdvancements {
     public static final Identifier LEVELS_ENCHANTED = Structuresexpanded.id("levels_enchanted"); // levels paid at the enchanting table
     public static final Identifier MOST_KILLED = Structuresexpanded.id("most_killed"); // kills of the mob type killed most
     public static final Identifier POPPIES_PLACED = Structuresexpanded.id("poppies_placed"); // vanilla's "used" count of poppies
+    public static final Identifier PUMPKINS_CARVED = Structuresexpanded.id("pumpkins_carved"); // PumpkinBlockMixin
+    public static final Identifier JUNK_FISHED = Structuresexpanded.id("junk_fished"); // FishingRodHookedCriterionMixin
+    public static final Identifier SHIELD_POISON = Structuresexpanded.id("shield_poison_damage"); // tenths, like vanilla's damage stats (ShieldEnchants)
+    private static final int TENTHS = 10;
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
     private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
 
@@ -80,7 +84,11 @@ public class ProgressAdvancements {
             new Goal("explorer/i_could_walk_500_miles", ON_FOOT, 804_672, CM), new Goal("explorer/going_in_for_a_quick_dip", Stats.SWIM_ONE_CM, 100_000, CM),
             new Goal("explorer/rocket_man", Stats.AVIATE_ONE_CM, 5_000_000, CM), new Goal("explorer/portal_gun", PEARL_DISTANCE, 300_000, CM),
             new Goal("explorer/taking_the_long_road", RIDING, 1_000_000, CM), new Goal("explorer/rowing_across_the_channel", Stats.BOAT_ONE_CM, 240_000, CM),
-            new Goal("enchanter/sir_enchantalot", LEVELS_ENCHANTED, 300), new Goal("enchanter/xp_throw_away", LEVELS_ENCHANTED, 1_000));
+            new Goal("enchanter/sir_enchantalot", LEVELS_ENCHANTED, 300), new Goal("enchanter/xp_throw_away", LEVELS_ENCHANTED, 1_000),
+            new Goal("combat/prone_to_injury", Stats.DAMAGE_TAKEN, 10_000, TENTHS), new Goal("combat/safety_measures", Stats.DAMAGE_BLOCKED_BY_SHIELD, 5_000, TENTHS),
+            new Goal("combat/brawler", Stats.DAMAGE_DEALT, 20_000, TENTHS), new Goal("combat/am_i_a_pufferfish", SHIELD_POISON, 500, TENTHS),
+            new Goal("collection/halloween_prep", PUMPKINS_CARVED, 1_000), new Goal("fishing/plenty_of_fish_in_the_sea", Stats.FISH_CAUGHT, 100),
+            new Goal("fishing/buy_a_net", Stats.FISH_CAUGHT, 1_000), new Goal("fishing/ocean_cleanup", JUNK_FISHED, 100));
     private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
     private static final String EXPLORER = "explorer/explorer", ENCHANTER = "enchanter/enchanter";
     private static final List<String> ENCHANTER_CHILDREN = List.of("enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/rare_perk");
@@ -121,10 +129,13 @@ public class ProgressAdvancements {
     }
 
     public static void register() {
-        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED, POPPIES_PLACED, MOST_KILLED)) {
+        for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED, POPPIES_PLACED, MOST_KILLED,
+                PUMPKINS_CARVED, JUNK_FISHED)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
+        Registry.register(Registries.CUSTOM_STAT, SHIELD_POISON, SHIELD_POISON);
+        Stats.CUSTOM.getOrCreateStat(SHIELD_POISON, StatFormatter.DIVIDE_BY_TEN);
         for (Identifier stat : List.of(PEARL_DISTANCE, ON_FOOT, RIDING)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DISTANCE);
@@ -164,6 +175,11 @@ public class ProgressAdvancements {
     // A player killed a mining mob (MiningMobs).
     public static void miningMobKilled(ServerPlayerEntity player) {
         player.increaseStat(MINING_MOBS, 1);
+    }
+
+    // Damage a Poison shield's poison did (ShieldEnchants).
+    public static void shieldPoison(ServerPlayerEntity player, float damage) {
+        player.increaseStat(SHIELD_POISON, Math.round(damage * TENTHS));
     }
 
     // An ender pearl took the player this far (EnderPearlEntityMixin).

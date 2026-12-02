@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.12.0 (kept up to date with every change)
+  Version 21.8-0.12.1 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -64,7 +64,7 @@
   HOMES
     Cleric's Home ............ dark_forest
     Farmer's Home ............ plains, sunflower_plains  (wheat fields grow round it)
-    Fisherman's Home ......... beach
+    Fisherman's Home ......... beach  (its whole outline on the beach)
     Weaponsmith's Home ....... forest, *dense_forest
 
   TOWERS
@@ -280,10 +280,12 @@
 
   SLIME KING  (mini boss)
     Mob ........... Slime
-    Stats ......... 1000 HP, 2x a large slime's size, a large slime's speed, 3x its damage (12)
+    Stats ......... 1000 HP, 2x a large slime's size, 1.2x a slime's speed, 3x a large slime's damage (12)
     Phases ........ 4  (250 HP each): each new one shrinks him (25%, then 50%, then 50%) and splits
                     off 4 large, 8 medium, then 12 small slimes; phase 4 1.5x faster
-    Attacks ....... every landing slams the ground in an 11x11 square (4 damage, thrown back);
+    Attacks ....... every 5th jump goes 3x as high and falls twice as fast; its landing slams the
+                    ground (11x11 at full size, smaller as he shrinks; 4 damage, thrown back);
+                    water under him turns to slime blocks (back to water once he's gone);
                     1-2 biting baby slimes every 2.5 s (2 damage, at most 10);
                     phase 2+: a ring of 16 slime balls every 13 s (2 damage, Slowness 1 s);
                     phase 3+: squishes, then a burst of 8 baby slimes every 8 s that burst on
@@ -406,7 +408,8 @@
     Bogged ........ Poison book (1%)
     Phantom ....... Takeoff book (5%)
     Ghast ......... Fireball book (1%)
-    Husk .......... 0-2 cerami (+0-1 per Looting level; any killer)
+    Husk .......... 0-2 cerami in desert biomes (desert, oasis, desert caves; +0-1 per Looting
+                    level; any killer)
 
 
 ================================================================================
@@ -424,7 +427,7 @@
     Savanna Grassland ........ open savanna grass
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
                                grass colour, no trees: oak bushes, alliums, pink and white
-                               tulips, leptospermum
+                               tulips, leptospermum, rare pumpkins
     Oasis .................... sand and water in the desert
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
                                banks, sugar cane and lily pads, half plain like a small river
@@ -459,7 +462,7 @@
     Mined ......... 1-3 Cerami (Fortune adds more), any pickaxe
     Smelting ...... the ore -> Cerami
     Crafting ...... Cerami Bricks (+ stairs, slab, wall)
-    Also from ..... every husk (0-2, red husks too), Desert and Mesa Ruins chests (0-3)
+    Also from ..... husks in desert biomes (0-2), red husks (0-2), Desert and Mesa Ruins chests (0-3)
     Used for ...... Cerami Upgrade, terracotta orange armour trim
 
   IRIDIUM ORE / DEEPSLATE IRIDIUM ORE
