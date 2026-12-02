@@ -55,6 +55,7 @@ import java.util.Optional;
 // keeps the ground under it). Raising the structure alone can't do that: the ground just follows it up.
 // search_radius: for structures placed once per ring slot (Copper Temple, ice spire): when the slot itself won't do, spots on a 16-block grid up to
 // this far away are tried, nearest first; the first in its biome and flat enough is used.
+// whole_biome: the outline's corners, edge middles and centre must all be in its biomes too, not just the start (the witches tree in swamps).
 public final class FlatLandStructure extends Structure {
 
     private static final int SMALL = 16;  // outlines up to this wide are checked at every block
@@ -80,13 +81,15 @@ public final class FlatLandStructure extends Structure {
     private final Optional<Integer> groundLayer;
     private final Optional<Integer> groundLevelDelta;
     private final int searchRadius;
+    private final boolean wholeBiome;
 
-    // ground_layer, ground_level_delta and search_radius share one entry (a codec group takes at most 16); the JSON keeps them as plain fields.
-    private record Extra(Optional<Integer> groundLayer, Optional<Integer> groundLevelDelta, int searchRadius) {
+    // ground_layer, ground_level_delta, search_radius and whole_biome share one entry (a codec group takes at most 16); the JSON keeps them as plain fields.
+    private record Extra(Optional<Integer> groundLayer, Optional<Integer> groundLevelDelta, int searchRadius, boolean wholeBiome) {
         static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.intRange(0, 64).optionalFieldOf("ground_layer").forGetter(Extra::groundLayer),
                 Codec.intRange(0, 16).optionalFieldOf("ground_level_delta").forGetter(Extra::groundLevelDelta),
-                Codec.intRange(0, 96).optionalFieldOf("search_radius", 0).forGetter(Extra::searchRadius)
+                Codec.intRange(0, 96).optionalFieldOf("search_radius", 0).forGetter(Extra::searchRadius),
+                Codec.BOOL.optionalFieldOf("whole_biome", false).forGetter(Extra::wholeBiome)
         ).apply(instance, Extra::new));
     }
 
@@ -106,7 +109,7 @@ public final class FlatLandStructure extends Structure {
                     Codec.list(GroundPieces.CODEC).optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
                     Codec.BOOL.optionalFieldOf("lush_surroundings", false).forGetter(s -> s.lushSurroundings),
                     Codec.BOOL.optionalFieldOf("grass_surroundings", false).forGetter(s -> s.grassSurroundings),
-                    Extra.CODEC.forGetter(s -> new Extra(s.groundLayer, s.groundLevelDelta, s.searchRadius))
+                    Extra.CODEC.forGetter(s -> new Extra(s.groundLayer, s.groundLevelDelta, s.searchRadius, s.wholeBiome))
             ).apply(instance, FlatLandStructure::new)
     );
 
@@ -132,6 +135,7 @@ public final class FlatLandStructure extends Structure {
         this.groundLayer = extra.groundLayer();
         this.groundLevelDelta = extra.groundLevelDelta();
         this.searchRadius = extra.searchRadius();
+        this.wholeBiome = extra.wholeBiome();
     }
 
     @Override
@@ -156,7 +160,7 @@ public final class FlatLandStructure extends Structure {
         Integer flat = null;
         for (BlockPos offset : offsets(this.searchRadius)) {
             BlockBox moved = laidOut.offset(offset.getX(), 0, offset.getZ());
-            if (this.searchRadius > 0 && !biomeAllows(context, moved.getCenter())) {
+            if (this.searchRadius > 0 && !biomeAllows(context, moved.getCenter()) || this.wholeBiome && !inBiomeEverywhere(context, moved)) {
                 continue;
             }
             flat = flatGround(context, moved);
@@ -227,6 +231,21 @@ public final class FlatLandStructure extends Structure {
         ChunkRandom random = new ChunkRandom(new CheckedRandom(0L));
         random.setCarverSeed(context.seed() + CROWDED_SALT, context.chunkPos().x, context.chunkPos().z);
         return random.nextFloat() < this.crowdedBiomeChance;
+    }
+
+    // The outline's corners, edge middles and centre all in the structure's biomes.
+    private static boolean inBiomeEverywhere(Structure.Context context, BlockBox box) {
+        int[] xs = {box.getMinX(), box.getCenter().getX(), box.getMaxX()}, zs = {box.getMinZ(), box.getCenter().getZ(), box.getMaxZ()};
+        for (int x : xs) {
+            for (int z : zs) {
+                int y = context.chunkGenerator().getHeightInGround(x, z, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+                if (!context.biomePredicate().test(context.biomeSource().getBiome(BiomeCoords.fromBlock(x), BiomeCoords.fromBlock(y), BiomeCoords.fromBlock(z),
+                        context.noiseConfig().getMultiNoiseSampler()))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     // Average top-block height under the outline, or null if any sample is water or the ground isn't flat enough.

@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
@@ -102,7 +103,11 @@ final class ExplorationBookMobs {
                         drops(registries, IllusionerBoss.TAG), everyKill + " Also 100 levels of XP."),
                 boss("Mother Spider", Items.SPIDER_SPAWN_EGG, "Spider Tunnels (windswept biomes), over the eggs at the bottom", health(StructureBosses.MOTHER_SPIDER),
                         "2 (50%: 40% faster, invisible 5 s of every 10)", drops(registries, MotherSpiderBoss.TAG),
-                        everyKill + " She shoots webs (5 damage), dashes about, lets out 6 spiderlings every 20% of her health, and every 3rd bite poisons."));
+                        everyKill + " She shoots webs (5 damage), dashes about, lets out 6 spiderlings every 20% of her health, and every 3rd bite poisons."),
+                boss("Slime King", Items.SLIME_BLOCK, "Any swamp, once players kill 50 slimes in it (once per swamp)", health(StructureBosses.SLIME_KING),
+                        "4 (250 health each: he shrinks and splits off 4 large, 8 medium, then 12 small slimes)", drops(registries, SlimeKingBoss.TAG),
+                        everyKill + " Every landing slams the ground (11x11); he throws biting baby slimes, then rings of slowing slime balls (phase 2), bursts of"
+                                + " bursting babies (Weakness II, phase 3), and drops 4 large slimes from the sky (phase 4, 1.5x faster)."));
     }
 
     private static String health(StructureBosses.Spec spec) {
@@ -159,6 +164,8 @@ final class ExplorationBookMobs {
                         "A zombie or skeleton rises from each grave, better armed each grave. Killing one opens its grave's chest."),
                 mob("Spider Tunnel Spider", Items.SPIDER_SPAWN_EGG, "Spider Tunnels (windswept biomes): 4 inside, 17 spawners", "16 near the top to 40 at the bottom",
                         List.of(), "Deeper ones bite harder too (2 to 5 damage). Only spiders spawn in the tunnels. A spider's drops."),
+                mob("King's Baby Slime", Items.SLIME_BALL, "Thrown by the Slime King, 1-2 every 2.5 s (at most 10)", "1", List.of(),
+                        "Small slimes that bite for 2 (others that size can't). A small slime's drops."),
                 mob("Spiderling", Items.SPIDER_SPAWN_EGG, "Let out by the Mother Spider, 6 at a time (at most 12)", "16", List.of(), "Spiders at 0.4 size with normal stats. A spider's drops."),
                 mob("Copper Skeleton", Items.SKELETON_SPAWN_EGG, "Summoned by Copperca", "20", List.of(new Row(List.of(DegradationArrows.arrow(10, 1)), Text.literal("Degradation Arrow (0:10): 1-2, 25%")),
                         new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 8%"))), "Killed by a player."),

@@ -1,0 +1,402 @@
+package fourfootnothing.structuresexpanded.boss.slimeking;
+
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossProjectiles;
+import fourfootnothing.structuresexpanded.boss.BossTimers;
+import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.golem.GolemBlast;
+import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ItemStackParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.WorldEvents;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+// The Slime King (slime, tag slime_king): rises in a swamp once players kill 50 slimes in it (SlimeKingSummoning). 1000 HP, a large slime
+// at 2x size (StructureBosses.SLIME_KING), a large slime's speed, 3x its damage (12). Four phases of 250 HP (a quarter each with player scaling); each new one shrinks him
+// (by 25%, then 50%, then 50%) and splits slimes off him (4 large, 8 medium, 12 small). All phases: every landing shakes the ground in an
+// 11x11 square (Raverphalas's slam), and every 2.5 s he throws baby slimes that bite (2 damage). Phase 2 on: every 13 s a ring of slime balls
+// (Slowness for 1 s). Phase 3 on: every 8 s he squishes and fires a burst of baby slimes that burst on impact (Weakness II, 2 s).
+// Phase 4: 1.5x faster; every 17 s four large slimes drop from the sky round him and burst on the ground (no splitting).
+public class SlimeKingBoss {
+
+    public static final String TAG = "slime_king";
+    static final String BABY_TAG = "slime_king_baby", BOMB_TAG = "slime_king_bomb", METEOR_TAG = "slime_king_meteor", SPLIT_TAG = "slime_king_split";
+    static final double DAMAGE = 12, BABY_DAMAGE = 2; // a large slime hits for 4
+    private static final int BABY_INTERVAL = 50, RING_INTERVAL = 260, BURST_INTERVAL = 160, METEOR_INTERVAL = 340;
+    private static final int MAX_BABIES = 10, RING_BALLS = 16, BURST_BOMBS = 8, BURST_GAP = 3, SQUISH_TICKS = 10, METEORS = 4, METEOR_HEIGHT = 22;
+    private static final int[] SPLITS = {0, 4, 8, 12}, SPLIT_SIZES = {0, 4, 2, 1};
+    private static final double[] SHRINK = {1, 0.75, 0.375, 0.1875}; // of his 2x: 25%, then 50%, then 50% off
+    private static final int SLAM_REACH = 5; // 11x11
+    private static final float SLAM_DAMAGE = 4, RING_DAMAGE = 2, METEOR_DAMAGE = 6;
+    private static final double SLAM_PUSH = 0.9, SLAM_LIFT = 0.45, RING_SPEED = 0.5, BOMB_SPEED = 0.9, METEOR_RADIUS = 3.5;
+    private static final Identifier SHRINK_ID = Structuresexpanded.id("slime_king_shrink"), SQUISH_ID = Structuresexpanded.id("slime_king_squish"),
+            RAGE_ID = Structuresexpanded.id("slime_king_rage");
+    private static final ItemStackParticleEffect GOO = new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.SLIME_BALL));
+
+    private static final class Fight {
+        int phase = -1; // -1: not seen yet (a loaded fight starts in the phase his health is in, nothing split off)
+        int baby = BABY_INTERVAL, ring = RING_INTERVAL / 2, burst = BURST_INTERVAL / 2, meteor = METEOR_INTERVAL / 2;
+        int bombsLeft, nextBomb, squish;
+        boolean airborne;
+        final List<UUID> bombs = new ArrayList<>(), meteors = new ArrayList<>();
+    }
+
+    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+
+    public static boolean isKing(Entity entity) {
+        return entity.getCommandTags().contains(TAG);
+    }
+
+    // Slimes of his fight (never counted for summoning, never split by the king's own death).
+    public static boolean isHisSlime(Entity entity) {
+        var tags = entity.getCommandTags();
+        return tags.contains(TAG) || tags.contains(BABY_TAG) || tags.contains(BOMB_TAG) || tags.contains(METEOR_TAG) || tags.contains(SPLIT_TAG);
+    }
+
+    // His baby slimes bite (SlimeEntityMixin), though small slimes otherwise can't.
+    public static boolean isBiter(SlimeEntity slime) {
+        return slime.getCommandTags().contains(BABY_TAG);
+    }
+
+    // Debug overlay.
+    public static String timers(MobEntity boss) {
+        Fight fight = FIGHTS.get(boss.getUuid());
+        return fight == null ? "" : BossTimers.of("phase", fight.phase, "baby", fight.baby, "ring", BossTimers.when(fight.phase >= 2, fight.ring),
+                "burst", BossTimers.when(fight.phase >= 3, fight.burst), "meteor", BossTimers.when(fight.phase >= 4, fight.meteor));
+    }
+
+    public static void register() {
+        SlimeKingSummoning.register();
+    }
+
+    public static void tickWorld(ServerWorld world) {
+        SlimeKingSummoning.tickWorld(world);
+    }
+
+    // SlimeEntityMixin, whenever setSize resets his base stats (spawn, every load): his own instead.
+    public static void baseStats(SlimeEntity slime) {
+        boolean king = isKing(slime), baby = slime.getCommandTags().contains(BABY_TAG);
+        if (king) {
+            set(slime, EntityAttributes.MAX_HEALTH, StructureBosses.SLIME_KING.health());
+        }
+        if (king || baby) {
+            set(slime, EntityAttributes.ATTACK_DAMAGE, king ? DAMAGE : BABY_DAMAGE);
+        }
+    }
+
+    private static void set(SlimeEntity slime, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attribute, double value) {
+        EntityAttributeInstance instance = slime.getAttributeInstance(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+
+    // Fight over or he's gone: his bombs and falling slimes go too.
+    public static void end(UUID id, @Nullable MobEntity boss, ServerWorld world) {
+        Fight fight = FIGHTS.get(id);
+        if (fight != null) {
+            fight.bombs.forEach(bomb -> discard(world, bomb));
+            fight.meteors.forEach(meteor -> discard(world, meteor));
+            fight.bombs.clear();
+            fight.meteors.clear();
+            fight.bombsLeft = 0;
+        }
+        if (boss == null) {
+            FIGHTS.remove(id);
+        }
+    }
+
+    public static void clear() {
+        FIGHTS.clear();
+        SlimeKingSummoning.clear();
+    }
+
+    // Every tick from StructureBosses.
+    public static void tick(MobEntity mob, ServerWorld world, boolean engaged) {
+        if (!(mob instanceof SlimeEntity boss)) {
+            return;
+        }
+        if (boss.getSize() != 4) { // /summon: made the large slime he is, at full health
+            boss.setSize(4, false);
+            boss.setHealth(boss.getMaxHealth());
+        }
+        Fight fight = FIGHTS.computeIfAbsent(boss.getUuid(), id -> new Fight());
+        int phase = phase(boss);
+        if (fight.phase < 0) {
+            fight.phase = phase;
+            shape(boss, phase);
+        }
+        tickThrown(boss, world, fight);
+        if (fight.squish > 0 && --fight.squish == 0) {
+            modifier(boss, EntityAttributes.SCALE, SQUISH_ID, 0);
+        }
+        List<ServerPlayerEntity> fighters = engaged ? StructureBosses.fighters(world, boss.getPos(), StructureBosses.FIGHT_RANGE) : List.of();
+        ServerPlayerEntity target = fighters.isEmpty() ? null : target(boss, world);
+        boolean landed = fight.airborne && boss.isOnGround();
+        fight.airborne = !boss.isOnGround();
+        if (target == null) {
+            return;
+        }
+        while (fight.phase < phase) { // a hit can take more than one phase at once
+            fight.phase++;
+            split(boss, world, fight.phase, target);
+            shape(boss, fight.phase);
+        }
+        if (landed) {
+            slam(boss, world);
+        }
+        if (--fight.baby <= 0) {
+            fight.baby = BABY_INTERVAL;
+            babies(boss, world, target);
+        }
+        if (fight.phase >= 2 && --fight.ring <= 0) {
+            fight.ring = RING_INTERVAL;
+            ring(boss, world);
+        }
+        if (fight.phase >= 3 && --fight.burst <= 0) {
+            fight.burst = BURST_INTERVAL;
+            fight.bombsLeft = BURST_BOMBS;
+            fight.nextBomb = SQUISH_TICKS;
+            fight.squish = SQUISH_TICKS;
+            modifier(boss, EntityAttributes.SCALE, SQUISH_ID, -0.2); // squashed down before the burst
+            CoppercaDisplays.playSound(world, boss.getPos(), "entity.slime.squish", 2F, 0.5F);
+        }
+        if (fight.bombsLeft > 0 && --fight.nextBomb <= 0) {
+            fight.bombsLeft--;
+            fight.nextBomb = BURST_GAP;
+            bomb(boss, world, fight, target);
+        }
+        if (fight.phase >= 4 && --fight.meteor <= 0) {
+            fight.meteor = METEOR_INTERVAL;
+            meteors(boss, world, fight);
+        }
+    }
+
+    private static int phase(SlimeEntity boss) {
+        return MathHelper.clamp(1 + (int) ((1 - boss.getHealth() / boss.getMaxHealth()) * 4), 1, 4); // quarters: 250 HP each, more with player scaling
+    }
+
+    // His size and speed for a phase (persistent modifiers: kept through a reload).
+    private static void shape(SlimeEntity boss, int phase) {
+        modifier(boss, EntityAttributes.SCALE, SHRINK_ID, SHRINK[phase - 1] - 1);
+        modifier(boss, EntityAttributes.MOVEMENT_SPEED, RAGE_ID, phase >= 4 ? 0.5 : 0);
+    }
+
+    private static void modifier(SlimeEntity boss, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attribute, Identifier id, double amount) {
+        EntityAttributeInstance instance = boss.getAttributeInstance(attribute);
+        if (instance == null) {
+            return;
+        }
+        if (amount == 0) {
+            instance.removeModifier(id);
+        } else {
+            instance.overwritePersistentModifier(new EntityAttributeModifier(id, amount, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    @Nullable
+    private static ServerPlayerEntity target(SlimeEntity boss, ServerWorld world) {
+        if (boss.getTarget() instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player)) {
+            return player;
+        }
+        ServerPlayerEntity nearest = StructureBosses.nearestFighter(world, boss.getPos(), StructureBosses.FIGHT_RANGE);
+        if (nearest != null) {
+            boss.setTarget(nearest);
+        }
+        return nearest;
+    }
+
+    // Landing: the ground in an 11x11 square jumps (as round Raverphalas), players on it are hurt and thrown.
+    static void slam(SlimeEntity boss, ServerWorld world) {
+        BlockPos base = boss.getBlockPos();
+        world.syncWorldEvent(WorldEvents.SMASH_ATTACK, boss.getSteppingPos(), 750);
+        for (int dx = -SLAM_REACH; dx <= SLAM_REACH; dx++) {
+            for (int dz = -SLAM_REACH; dz <= SLAM_REACH; dz++) {
+                if (world.getRandom().nextFloat() < 0.45F) {
+                    RaverphalasRoar.pop(world, base.add(dx, 0, dz), 1 + Math.max(Math.abs(dx), Math.abs(dz)));
+                }
+            }
+        }
+        CoppercaDisplays.playSound(world, boss.getPos(), "minecraft:item.mace.smash_ground_heavy", 1.5F, 0.8F);
+        CoppercaDisplays.playSound(world, boss.getPos(), "entity.slime.squish", 2F, 0.4F);
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, boss.getPos(), SLAM_REACH * 1.5)) {
+            if (Math.abs(player.getX() - boss.getX()) <= SLAM_REACH + 0.5 && Math.abs(player.getZ() - boss.getZ()) <= SLAM_REACH + 0.5
+                    && Math.abs(player.getY() - boss.getY()) < 2.5 && player.isOnGround()) {
+                player.damage(world, world.getDamageSources().mobAttack(boss), SLAM_DAMAGE);
+            }
+        }
+        GolemBlast.push(world, boss.getPos(), SLAM_REACH + 0.5, SLAM_PUSH, SLAM_LIFT);
+    }
+
+    // Baby slimes thrown at the target: they hop after players and bite for a little.
+    private static void babies(SlimeEntity boss, ServerWorld world, ServerPlayerEntity target) {
+        int alive = world.getEntitiesByClass(SlimeEntity.class, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), slime -> slime.getCommandTags().contains(BABY_TAG)).size();
+        for (int i = 0, count = Math.min(1 + world.getRandom().nextInt(2), MAX_BABIES - alive); i < count; i++) {
+            SlimeEntity baby = slime(world, boss, 1, BABY_TAG);
+            if (baby == null) {
+                continue;
+            }
+            Vec3d toward = target.getPos().subtract(boss.getPos()).multiply(1, 0, 1).normalize().rotateY((world.getRandom().nextFloat() - 0.5F) * 0.8F);
+            baby.setVelocity(toward.x * 0.7, 0.55, toward.z * 0.7);
+            baby.setTarget(target);
+            world.spawnEntity(baby);
+        }
+        CoppercaDisplays.playSound(world, boss.getPos(), "entity.slime.jump", 1.5F, 1.4F);
+    }
+
+    // A ring of slime balls rolling outwards along the ground: Slowness for 1 s.
+    private static void ring(SlimeEntity boss, ServerWorld world) {
+        Vec3d from = boss.getPos().add(0, 0.6, 0);
+        double start = world.getRandom().nextDouble() * MathHelper.TAU;
+        for (int i = 0; i < RING_BALLS; i++) {
+            double angle = start + MathHelper.TAU * i / RING_BALLS;
+            BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, new ItemStack(Items.SLIME_BALL), 0.6F), false, 0.6F, 0.4F, from,
+                    new Vec3d(Math.cos(angle) * RING_SPEED, 0.04, Math.sin(angle) * RING_SPEED), 0.004,
+                    (w, hit, impact) -> {
+                        hit.damage(w, w.getDamageSources().mobAttack(boss), RING_DAMAGE);
+                        hit.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 1), boss);
+                    },
+                    (w, impact) -> CoppercaDisplays.particle(w, GOO, impact.x, impact.y, impact.z, 6, 0.2, 0.2, 0.2, 0.05));
+        }
+        CoppercaDisplays.particle(world, GOO, from.x, from.y, from.z, 30, 1, 0.3, 1, 0.1);
+        CoppercaDisplays.playSound(world, from, "entity.slime.attack", 2F, 0.6F);
+    }
+
+    // One baby slime of the burst, fired at the target (a little spread); it bursts when it lands or touches a player.
+    private static void bomb(SlimeEntity boss, ServerWorld world, Fight fight, ServerPlayerEntity target) {
+        SlimeEntity bomb = slime(world, boss, 1, BOMB_TAG);
+        if (bomb == null) {
+            return;
+        }
+        Vec3d from = bomb.getPos(), to = target.getPos().add((world.getRandom().nextDouble() - 0.5) * 2.5, 0.5, (world.getRandom().nextDouble() - 0.5) * 2.5);
+        int ticks = BossProjectiles.flightTicks(from, to, BOMB_SPEED, 6, 30);
+        Vec3d velocity = BossProjectiles.aim(from, to, ticks, 0.08);
+        bomb.setVelocity(velocity);
+        bomb.setYaw((float) Math.toDegrees(Math.atan2(-velocity.x, velocity.z))); // its air control pushes along the throw, not off it
+        world.spawnEntity(bomb);
+        fight.bombs.add(bomb.getUuid());
+        CoppercaDisplays.playSound(world, from, "entity.slime.jump", 1.2F, 1.8F);
+    }
+
+    // Four large slimes high over the ground round him; they fall and burst where they land.
+    private static void meteors(SlimeEntity boss, ServerWorld world, Fight fight) {
+        double start = world.getRandom().nextDouble() * MathHelper.TAU;
+        for (int i = 0; i < METEORS; i++) {
+            double angle = start + MathHelper.TAU * i / METEORS, distance = 4 + world.getRandom().nextDouble() * 3;
+            SlimeEntity meteor = slime(world, boss, 4, METEOR_TAG);
+            if (meteor == null) {
+                continue;
+            }
+            meteor.refreshPositionAndAngles(boss.getX() + Math.cos(angle) * distance, boss.getY() + METEOR_HEIGHT, boss.getZ() + Math.sin(angle) * distance, 0, 0);
+            world.spawnEntity(meteor);
+            fight.meteors.add(meteor.getUuid());
+        }
+        CoppercaDisplays.playSound(world, boss.getPos().add(0, METEOR_HEIGHT, 0), "entity.slime.squish", 3F, 0.3F);
+    }
+
+    // Bombs and falling slimes: burst on landing (or on a player, for bombs).
+    private static void tickThrown(SlimeEntity boss, ServerWorld world, Fight fight) {
+        fight.bombs.removeIf(id -> {
+            if (!(world.getEntity(id) instanceof SlimeEntity bomb) || !bomb.isAlive()) {
+                return true;
+            }
+            boolean onPlayer = !world.getEntitiesByClass(ServerPlayerEntity.class, bomb.getBoundingBox().expand(0.3), CoppercaDisplays::isFighter).isEmpty();
+            if (!onPlayer && !(bomb.age > 2 && (bomb.isOnGround() || bomb.horizontalCollision)) && bomb.age < 100) {
+                return false;
+            }
+            Vec3d at = bomb.getPos();
+            CoppercaDisplays.particle(world, GOO, at.x, at.y + 0.3, at.z, 15, 0.4, 0.3, 0.4, 0.1);
+            CoppercaDisplays.particle(world, ParticleTypes.ITEM_SLIME, at.x, at.y + 0.3, at.z, 10, 0.5, 0.3, 0.5, 0.1);
+            CoppercaDisplays.playSound(world, at, "entity.slime.death_small", 1.5F, 0.7F);
+            for (ServerPlayerEntity player : StructureBosses.fighters(world, at, 1.8)) {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40, 1), boss);
+            }
+            bomb.discard();
+            return true;
+        });
+        fight.meteors.removeIf(id -> {
+            if (!(world.getEntity(id) instanceof SlimeEntity meteor) || !meteor.isAlive()) {
+                return true;
+            }
+            if (!meteor.isOnGround() && meteor.age < 120) {
+                return false;
+            }
+            Vec3d at = meteor.getPos();
+            world.syncWorldEvent(WorldEvents.SMASH_ATTACK, meteor.getSteppingPos(), 750);
+            RaverphalasRoar.popAround(world, meteor.getBlockPos(), 3);
+            CoppercaDisplays.particle(world, GOO, at.x, at.y + 0.5, at.z, 40, 1.2, 0.5, 1.2, 0.15);
+            CoppercaDisplays.playSound(world, at, "entity.slime.death", 2F, 0.5F);
+            for (ServerPlayerEntity player : StructureBosses.fighters(world, at, METEOR_RADIUS)) {
+                player.damage(world, world.getDamageSources().mobAttack(boss), METEOR_DAMAGE);
+            }
+            GolemBlast.push(world, at, METEOR_RADIUS, 0.7, 0.35);
+            meteor.discard(); // not a death: no smaller slimes
+            return true;
+        });
+    }
+
+    // New phase: slimes of this size burst out of him in a ring, each going for the nearest fighter.
+    private static void split(SlimeEntity boss, ServerWorld world, int phase, ServerPlayerEntity target) {
+        int count = SPLITS[phase - 1];
+        Vec3d at = boss.getPos().add(0, boss.getHeight() * 0.5, 0);
+        CoppercaDisplays.particle(world, GOO, at.x, at.y, at.z, 60, 1.2, 0.8, 1.2, 0.2);
+        CoppercaDisplays.particle(world, ParticleTypes.ITEM_SLIME, at.x, at.y, at.z, 40, 1, 0.6, 1, 0.1);
+        CoppercaDisplays.playSound(world, at, "entity.slime.death", 3F, 0.4F);
+        double start = world.getRandom().nextDouble() * MathHelper.TAU;
+        for (int i = 0; i < count; i++) {
+            SlimeEntity slime = slime(world, boss, SPLIT_SIZES[phase - 1], SPLIT_TAG);
+            if (slime == null) {
+                continue;
+            }
+            double angle = start + MathHelper.TAU * i / count;
+            slime.setVelocity(Math.cos(angle) * 0.6, 0.5, Math.sin(angle) * 0.6);
+            ServerPlayerEntity nearest = StructureBosses.nearestFighter(world, slime.getPos(), StructureBosses.FIGHT_RANGE);
+            slime.setTarget(nearest != null ? nearest : target);
+            world.spawnEntity(slime);
+        }
+    }
+
+    // A slime of this size at his middle, tagged (not yet spawned); not initialize(): no random size.
+    @Nullable
+    private static SlimeEntity slime(ServerWorld world, SlimeEntity boss, int size, String tag) {
+        SlimeEntity slime = EntityType.SLIME.create(world, SpawnReason.MOB_SUMMONED);
+        if (slime == null) {
+            return null;
+        }
+        slime.addCommandTag(tag);
+        slime.setSize(size, true);
+        slime.refreshPositionAndAngles(boss.getX(), boss.getY() + boss.getHeight() * 0.5, boss.getZ(), world.getRandom().nextFloat() * 360, 0);
+        return slime;
+    }
+
+    private static void discard(ServerWorld world, UUID id) {
+        if (world.getEntity(id) instanceof Entity entity) {
+            entity.discard();
+        }
+    }
+}

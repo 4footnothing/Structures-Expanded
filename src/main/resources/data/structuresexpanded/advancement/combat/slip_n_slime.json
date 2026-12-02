@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:combat/big_brutes",
+  "display": {
+    "icon": {
+      "id": "minecraft:slime_ball"
+    },
+    "title": {
+      "text": "Slip N Slime"
+    },
+    "description": {
+      "text": "Defeat the Slime King"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "slime_king": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
