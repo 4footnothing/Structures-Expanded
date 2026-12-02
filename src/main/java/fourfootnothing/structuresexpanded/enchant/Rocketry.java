@@ -25,7 +25,7 @@ public class Rocketry {
         return shooter != null && shooter.isGliding() ? BOOST[Math.min(EnchantLevels.level(shooter.getEquippedStack(EquipmentSlot.CHEST), KEY), BOOST.length - 1)] : 1;
     }
 
-    // Rocket Man's reward, as the Book of Utility shows it.
+    // Rocket Man's reward, as the Book of Exploration shows it.
     public static ItemStack rocketManElytra(RegistryWrapper.WrapperLookup registries) {
         ItemStack elytra = new ItemStack(Items.ELYTRA);
         elytra.set(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE);

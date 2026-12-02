@@ -23,8 +23,7 @@
   },
   "rewards": {
     "recipes": [
-      "structuresexpanded:book_of_utility",
-      "structuresexpanded:book_of_structures"
+      "structuresexpanded:book_of_exploration"
     ]
   }
 }

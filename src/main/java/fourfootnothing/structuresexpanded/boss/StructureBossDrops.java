@@ -121,7 +121,7 @@ public class StructureBossDrops {
     // finding an ice spire).
     private static final Map<String, String> LOCATORS = Map.of(IllagossaBoss.TAG, IllagossaBoss.LOCATOR, PupilBoss.TAG, "ice_spire_locator");
 
-    // One line of a boss's loot for the Book of Utility's Drops pages: the item and how many drop.
+    // One line of a boss's loot for the Book of Exploration's boss pages: the item and how many drop.
     public record Shown(ItemStack stack, int min, int max, float chance) {
         public Shown(ItemStack stack, int min, int max) {
             this(stack, min, max, 1);

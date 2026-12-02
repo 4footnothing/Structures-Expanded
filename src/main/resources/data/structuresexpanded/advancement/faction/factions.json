@@ -21,9 +21,6 @@
     }
   },
   "rewards": {
-    "recipes": [
-      "structuresexpanded:book_of_illagers"
-    ],
-    "loot": ["structuresexpanded:reward/book_of_factions"]
+    "loot": ["structuresexpanded:reward/book_of_exploration"]
   }
 }

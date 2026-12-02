@@ -12,47 +12,45 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-// The Mother Spider's web lines, shot the way Spider-Man shoots one: a thin white strand runs out of her at 3 blocks a tick, a cobweb
-// at its tip, straight at where the player was (or the first wall in the way). A player the strand touches when it lands takes 5 damage.
-// It stays stuck there a moment, then snaps back into her.
+// The Mother Spider's webs: a cobweb flies out of her at 3 blocks a tick with a thin trail of silk behind it, straight at where the player
+// was (or the first wall in the way). A player in its path when it lands takes 5 damage. It sticks there a moment, then falls apart.
 final class MotherSpiderWebs {
 
     static final String TAG = "mother_spider_web";
-    private static final double SPEED = 3, REACH = 24, HIT_MARGIN = 0.3;
-    private static final float WIDTH = 0.07F, DAMAGE = 5, TIP_SIZE = 0.7F;
-    private static final int HOLD = 6, RETRACT = 4;
+    private static final double SPEED = 3, REACH = 24, HIT_MARGIN = 0.3, TRAIL_SPACING = 0.6;
+    private static final float DAMAGE = 5, TIP_SIZE = 0.7F;
+    private static final int HOLD = 6;
     private static final BlockStateParticleEffect SILK = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COBWEB.getDefaultState());
 
     private static final class Web {
         final ServerWorld world;
-        final UUID mother, strand, tip;
+        final UUID mother, tip;
         final Vec3d from, to, dir;
-        final float length;
         final int travel;
         int age;
 
-        Web(ServerWorld world, UUID mother, UUID strand, UUID tip, Vec3d from, Vec3d to) {
+        Web(ServerWorld world, UUID mother, UUID tip, Vec3d from, Vec3d to) {
             this.world = world;
             this.mother = mother;
-            this.strand = strand;
             this.tip = tip;
             this.from = from;
             this.to = to;
             this.dir = to.subtract(from).normalize();
-            this.length = (float) from.distanceTo(to);
-            this.travel = Math.max(1, MathHelper.ceil(length / SPEED));
+            this.travel = Math.max(1, MathHelper.ceil(from.distanceTo(to) / SPEED));
+        }
+
+        // Where the tip is after 'ticks' of its flight.
+        Vec3d at(int ticks) {
+            return from.lerp(to, MathHelper.clamp((double) ticks / travel, 0, 1));
         }
     }
 
@@ -75,11 +73,9 @@ final class MotherSpiderWebs {
             if (from.squaredDistanceTo(to) < 1) {
                 continue;
             }
-            Vec3d dir = to.subtract(from).normalize();
-            UUID strand = CoppercaDisplays.summonBlock(world, from, Blocks.WHITE_WOOL.getDefaultState(), TAG, strand(dir, 0.01F), 1);
             UUID tip = CoppercaDisplays.summonItem(world, from, Items.COBWEB, TAG, TIP_SIZE);
             CoppercaDisplays.billboard(world, tip);
-            WEBS.add(new Web(world, mother.getUuid(), strand, tip, from, to));
+            WEBS.add(new Web(world, mother.getUuid(), tip, from, to));
             shot++;
         }
         if (shot > 0) {
@@ -98,18 +94,25 @@ final class MotherSpiderWebs {
             }
             web.age++;
             if (web.age == 1) { // spawned last tick: now it can glide out
-                CoppercaDisplays.animate(world, web.strand, strand(web.dir, web.length), web.travel);
                 teleportTip(world, web.tip, web.to, web.travel);
-            } else if (web.age == web.travel + 1) {
+            }
+            if (web.age <= web.travel + 1) {
+                trail(world, web);
+            }
+            if (web.age == web.travel + 1) {
                 land(world, web);
-            } else if (web.age == web.travel + 1 + HOLD) {
+            } else if (web.age >= web.travel + 1 + HOLD) {
+                CoppercaDisplays.particle(world, SILK, web.to.x, web.to.y, web.to.z, 8, 0.2, 0.2, 0.2, 0.03);
                 CoppercaDisplays.discard(world, web.tip);
-                CoppercaDisplays.animate(world, web.strand, strand(web.dir, 0.01F), RETRACT);
-                CoppercaDisplays.playSound(world, web.from, "block.wool.break", 0.8F, 1.6F);
-            } else if (web.age >= web.travel + 1 + HOLD + RETRACT) {
-                CoppercaDisplays.discard(world, web.strand);
                 it.remove();
             }
+        }
+    }
+
+    // Silk along the stretch the tip flew this tick (none before it leaves her).
+    private static void trail(ServerWorld world, Web web) {
+        if (web.age > 1) {
+            CoppercaDisplays.line(world, ParticleTypes.ITEM_COBWEB, web.at(web.age - 2), web.at(web.age - 1), TRAIL_SPACING);
         }
     }
 
@@ -131,20 +134,12 @@ final class MotherSpiderWebs {
         }
     }
 
-    // A thin box from the display's position along dir: rotated so its height runs along dir, its base centred on the position.
-    private static AffineTransformation strand(Vec3d dir, float length) {
-        Quaternionf rotation = new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z);
-        Vector3f offset = rotation.transform(new Vector3f(-WIDTH / 2, 0, -WIDTH / 2));
-        return new AffineTransformation(offset, rotation, new Vector3f(WIDTH, length, WIDTH), new Quaternionf());
-    }
-
     // Fight over or server stopping: every web of hers (all, for null) gone at once.
     static void clear(UUID mother) {
         Iterator<Web> it = WEBS.iterator();
         while (it.hasNext()) {
             Web web = it.next();
             if (mother == null || web.mother.equals(mother)) {
-                CoppercaDisplays.discard(web.world, web.strand);
                 CoppercaDisplays.discard(web.world, web.tip);
                 it.remove();
             }
