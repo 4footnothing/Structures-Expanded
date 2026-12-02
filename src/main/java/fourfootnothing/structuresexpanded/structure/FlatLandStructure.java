@@ -84,7 +84,7 @@ public final class FlatLandStructure extends Structure {
     // ground_layer, ground_level_delta and search_radius share one entry (a codec group takes at most 16); the JSON keeps them as plain fields.
     private record Extra(Optional<Integer> groundLayer, Optional<Integer> groundLevelDelta, int searchRadius) {
         static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codec.intRange(0, 16).optionalFieldOf("ground_layer").forGetter(Extra::groundLayer),
+                Codec.intRange(0, 64).optionalFieldOf("ground_layer").forGetter(Extra::groundLayer),
                 Codec.intRange(0, 16).optionalFieldOf("ground_level_delta").forGetter(Extra::groundLevelDelta),
                 Codec.intRange(0, 96).optionalFieldOf("search_radius", 0).forGetter(Extra::searchRadius)
         ).apply(instance, Extra::new));

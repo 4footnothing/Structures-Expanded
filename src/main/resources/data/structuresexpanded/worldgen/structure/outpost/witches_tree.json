@@ -1,7 +1,8 @@
 {
   "type": "structuresexpanded:flat_land",
   "biomes": [
-    "minecraft:swamp"
+    "minecraft:swamp",
+    "structuresexpanded:lush_tops_swamp"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

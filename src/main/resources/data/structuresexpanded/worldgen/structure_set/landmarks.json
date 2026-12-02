@@ -91,6 +91,10 @@
     {
       "structure": "structuresexpanded:outpost/graveyard",
       "weight": 40
+    },
+    {
+      "structure": "structuresexpanded:outpost/spider_tunnels",
+      "weight": 40
     }
   ],
   "placement": {

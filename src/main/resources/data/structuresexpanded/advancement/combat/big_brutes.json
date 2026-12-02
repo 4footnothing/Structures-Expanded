@@ -183,6 +183,20 @@
           }
         ]
       }
+    },
+    "mother_spider": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "nbt": "{Tags:[\"mother_spider\"]}"
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -198,7 +212,8 @@
       "lancaster",
       "illagossa",
       "the_withered",
-      "the_illusioner"
+      "the_illusioner",
+      "mother_spider"
     ]
   ]
 }

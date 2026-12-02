@@ -45,7 +45,7 @@ public class Fertiliser {
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> LAST.remove(entity.getUuid())); // mobs wearing them (NaturesFollowers)
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             if (context.get(LootContextParameters.THIS_ENTITY) instanceof WitchEntity witch && inWitchesTree(context.getWorld(), witch.getBlockPos())) {
-                for (int i = 1 + context.getRandom().nextInt(3); i > 0; i--) {
+                for (int i = 1 + context.getRandom().nextInt(3) + LootingDrops.extra(context); i > 0; i--) {
                     drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), KEY, 1));
                 }
             }

@@ -21,7 +21,7 @@ import net.minecraft.world.gen.structure.Structure;
 import java.util.List;
 
 // Bosses whose fight is built around their structure can only be /summon'ed inside that structure once it's cleared
-// (none of its bosses alive) (mixin/world/SummonCommandMixin). Golem, Alexnoseder, Raverphalas, The Withered and Lancaster can go anywhere
+// (none of its bosses alive) (mixin/world/SummonCommandMixin). Golem, Alexnoseder, Raverphalas, The Withered, the Mother Spider and Lancaster can go anywhere
 // (off his ship Lancaster finds no containers, so he just trades and fights).
 public class BossSummons {
 

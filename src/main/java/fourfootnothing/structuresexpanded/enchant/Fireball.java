@@ -3,7 +3,6 @@ package fourfootnothing.structuresexpanded.enchant;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.GhastEntity;
@@ -35,13 +34,12 @@ public class Fireball {
     private static final float POWER = 1; // a ghast fireball's
     private static final float DAMAGE_PER_LEVEL = 1.5F, RADIUS_PER_LEVEL = 1.2F;
     private static final float[] SLOWER = {0, 0.5F, 0.75F}, SLOWER_MULTISHOT = {0, 0.1F, 0.2F}; // extra share of a crossbow's base charge time, by level - 1
-    private static final float DROP_CHANCE = 0.01F, LOOTING_BONUS = 0.01F;
+    private static final float DROP_CHANCE = 0.01F;
 
     public static void register() {
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
-            if (context.get(LootContextParameters.THIS_ENTITY) instanceof GhastEntity && context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity player) {
-                int looting = EnchantmentHelper.getEquipmentLevel(context.getWorld().getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), player);
-                if (context.getRandom().nextFloat() < DROP_CHANCE + LOOTING_BONUS * looting) {
+            if (context.get(LootContextParameters.THIS_ENTITY) instanceof GhastEntity && context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity) {
+                if (LootingDrops.roll(context, DROP_CHANCE)) {
                     drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), KEY, 1));
                 }
             }

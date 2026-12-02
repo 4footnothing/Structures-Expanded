@@ -42,11 +42,12 @@ class StructureBookEntries {
             new Entry("Lone Grave", Items.ZOMBIE_HEAD, "grave/lone_grave", "Chest (opened by killing its dead)", "Zombie or Skeleton"),
             new Entry("Witches Tree", Items.CAULDRON, "outpost/witches_tree", "Chests, Barrels, Mob Drops, Speed, God, Giants Strength, Obsidian, Fertilizer Book", "Witches"),
             new Entry("Nether Cage", Items.NETHER_BRICKS, "outpost/nether_cage", "Chests, Mob Drops, Pigticus's Axe, Fire Protection V Book", "Porky (Boss), Piggy (Boss), Pigspeare (Boss), Pigticus (Boss), Blazes, Magma Cubes"),
-            new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"));
+            new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"),
+            new Entry("Spider Tunnels", Items.COBWEB, "outpost/spider_tunnels", "Chests, Mob Drops, Strong Legs Book, Bane of Arthropods V Book", "Mother Spider (Boss), Spiders, Spiderlings"));
 
     static final List<Entry> NATURES_FOLLOWERS = List.of(
-            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Iridium, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
-            new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Iridium, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
+            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
+            new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
 
     static final List<Entry> HOMES = List.of(
             new Entry("Cleric's Home", Items.BREWING_STAND, "home/clerics_home", "Chests, Barrels, Trading", "Swamp Clerics"),

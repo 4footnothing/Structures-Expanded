@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:montane_jungle"
+    "structuresexpanded:montane_jungle",
+    "structuresexpanded:lush_tops_bamboo_jungle",
+    "structuresexpanded:lush_tops_jungle",
+    "structuresexpanded:lush_tops_sparse_jungle"
   ]
 }

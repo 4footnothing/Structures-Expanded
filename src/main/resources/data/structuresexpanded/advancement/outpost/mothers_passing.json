@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:outpost/hiding_underground",
+  "display": {
+    "icon": {
+      "id": "minecraft:spider_eye"
+    },
+    "title": {
+      "text": "Mothers Passing"
+    },
+    "description": {
+      "text": "Defeat the Mother Spider"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mother_spider": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

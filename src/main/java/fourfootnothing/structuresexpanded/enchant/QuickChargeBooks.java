@@ -17,7 +17,7 @@ public class QuickChargeBooks {
     public static void register() {
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             if (context.get(LootContextParameters.THIS_ENTITY) instanceof PillagerEntity pillager && pillager.getVehicle() instanceof RavagerEntity
-                    && context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && context.getRandom().nextFloat() < DROP_CHANCE) {
+                    && context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && LootingDrops.roll(context, DROP_CHANCE)) {
                 drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), Enchantments.QUICK_CHARGE, DROPPED));
             }
         });

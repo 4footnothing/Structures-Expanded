@@ -126,7 +126,7 @@ public class BookOfIllagersScreen extends GuideBookScreen {
 
     private void ranks(DrawContext context, List<Rank> ranks, int x, int y) {
         for (Rank rank : ranks) {
-            context.drawItem(rank.icon(), x, y);
+            drawItem(context, rank.icon(), x, y);
             line(context, Text.literal(rank.name()).formatted(Formatting.BOLD), x + 20, y + 4, TEXT_WIDTH - 20, faction.colour());
             y = paragraph(context, Text.literal(rank.description()), x, y + 19, INK) + 7;
         }

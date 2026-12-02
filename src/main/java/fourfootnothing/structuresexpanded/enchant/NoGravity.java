@@ -27,7 +27,7 @@ public class NoGravity {
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             Object mob = context.get(LootContextParameters.THIS_ENTITY);
             float chance = mob instanceof PillagerEntity ? PILLAGER_CHANCE : mob instanceof SkeletonEntity ? SKELETON_CHANCE : 0;
-            if (context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && context.getRandom().nextFloat() < chance) {
+            if (context.get(LootContextParameters.ATTACKING_ENTITY) instanceof PlayerEntity && LootingDrops.roll(context, chance)) {
                 drops.add(LevelFiveBooks.book(context.getWorld().getRegistryManager(), KEY, 1));
             }
         });

@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
+import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -208,6 +209,9 @@ public class DebugOverlay {
         }
         if (WitheredBoss.isWithered(mob)) {
             return WitheredBoss.timers(mob);
+        }
+        if (MotherSpiderBoss.isMother(mob)) {
+            return MotherSpiderBoss.timers(mob);
         }
         if (NetherCageBosses.isPiglin(spec)) {
             return NetherCageBosses.timers(mob);

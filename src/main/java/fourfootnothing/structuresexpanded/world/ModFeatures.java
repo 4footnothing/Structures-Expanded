@@ -46,13 +46,13 @@ public class ModFeatures {
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
-    private static final List<RegistryKey<Biome>> SWAMPS = List.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
-    private static final List<RegistryKey<Biome>> JUNGLES = List.of(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE, ModBiomes.MONTANE_JUNGLE);
-    static final List<RegistryKey<Biome>> LUSH_BUSH_BIOMES = Stream.concat(SWAMPS.stream(), JUNGLES.stream()).toList(); // also LushCaveTops
+    private static final List<RegistryKey<Biome>> SWAMPS = withLushTops(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
+    private static final List<RegistryKey<Biome>> JUNGLES = withLushTops(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE, ModBiomes.MONTANE_JUNGLE);
+    private static final List<RegistryKey<Biome>> LUSH_BUSH_BIOMES = Stream.concat(SWAMPS.stream(), JUNGLES.stream()).toList();
     private static final List<RegistryKey<Biome>> PLAINS = List.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS);
     private static final List<RegistryKey<Biome>> BIRCH_FORESTS = List.of(BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST);
     private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, ModBiomes.DENSE_FOREST, BiomeKeys.DARK_FOREST);
-    private static final List<RegistryKey<Biome>> MANGROVES = List.of(BiomeKeys.MANGROVE_SWAMP);
+    private static final List<RegistryKey<Biome>> MANGROVES = withLushTops(BiomeKeys.MANGROVE_SWAMP);
     private static final List<RegistryKey<Biome>> SPRUCE_AND_SNOWY = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA,
             BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
     private static final List<RegistryKey<Biome>> DESERTS = List.of(BiomeKeys.DESERT);
@@ -60,6 +60,12 @@ public class ModFeatures {
     private static final List<RegistryKey<Biome>> SNOWY = List.of(BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE); // the ones with grass to grow on
     private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA);
     private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA, ModBiomes.SAVANNA_GRASSLAND);
+
+    // These biomes and the Lush Tops copies of any of them (same JSON, so the same features).
+    @SafeVarargs
+    private static List<RegistryKey<Biome>> withLushTops(RegistryKey<Biome>... biomes) {
+        return Stream.of(biomes).flatMap(biome -> Stream.concat(Stream.of(biome), Stream.ofNullable(ModBiomes.LUSH_TOPS.get(biome)))).toList();
+    }
 
     public static void register() {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "plant_clump"), PLANT_CLUMP);

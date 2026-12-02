@@ -31,6 +31,7 @@ public class AdvancementLayout {
             "outpost/enter_mushroom_house",
             "outpost/enter_husks_hold",
             "outpost/dead_reborn", "outpost/no_room_for_the_dead",
+            "outpost/hiding_underground", "outpost/mothers_passing",
             "outpost/enter_all_outposts_overworld",
             "outpost/enter_outpost_nether",
             "outpost/enter_nether_cage", "outpost/enter_skeleton_skull",

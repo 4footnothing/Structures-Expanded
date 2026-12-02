@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
+import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
@@ -14,7 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.Map;
 
-// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
+// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade, Breaking The Ice, Mothers Passing) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
 // Otherwise a group splitting the four piglins (or the camp pair) between players could never get them.
 public class BossKillCredit {
 
@@ -30,7 +31,8 @@ public class BossKillCredit {
             Map.entry(PupilBoss.TAG, "tower/class_dismissed"),
             Map.entry(IllagossaBoss.TAG, "scout/air_superiority"),
             Map.entry(LancasterBoss.TAG, "sky/bad_trade"),
-            Map.entry(IllusionerBoss.TAG, "ice_spire/breaking_the_ice"));
+            Map.entry(IllusionerBoss.TAG, "ice_spire/breaking_the_ice"),
+            Map.entry(MotherSpiderBoss.TAG, "outpost/mothers_passing"));
 
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
