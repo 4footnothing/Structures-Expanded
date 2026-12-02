@@ -1,0 +1,50 @@
+{
+  "parent": "structuresexpanded:fishing/plenty_of_fish_in_the_sea",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobweb"
+    },
+    "title": {
+      "text": "Buy A Net. You'd Catch More."
+    },
+    "description": {
+      "text": "Catch 1,000 fish"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_8": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_9": {
+      "trigger": "minecraft:impossible"
+    },
+    "step_10": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

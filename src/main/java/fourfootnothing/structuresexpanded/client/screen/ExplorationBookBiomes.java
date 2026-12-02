@@ -35,7 +35,7 @@ final class ExplorationBookBiomes {
             biome("Coloured Badlands", Items.ORANGE_TERRACOTTA, "coloured_badlands", "Badlands mounds banded in colour.", "The badlands'.", null),
             biome("Savanna Grassland", Items.SHORT_GRASS, "savanna_grassland", "Open savanna grass with few trees.", "A savanna's.", null),
             biome("Cold Plains", Items.ALLIUM, "cold_plains", "Plains in the cold, with a taiga's grass colour: no trees, only oak bushes (an oak log in leaves).",
-                    "A plains'.", "Alliums, pink and white tulips, and green, white and pink leptospermum."),
+                    "A plains'.", "Alliums, pink and white tulips, green, white and pink leptospermum, and now and then pumpkins."),
             biome("Oasis", Items.SAND, "oasis", "Sand and water in the middle of a desert.", "A desert's.", null),
             biome("Creek", Items.WATER_BUCKET, "creek", "Creeks that run downhill from low land into a river, lake or the sea.", "Those of the land round it.",
                     "Half have mud banks, sugar cane and lily pads; the others are plain, like a small river."),

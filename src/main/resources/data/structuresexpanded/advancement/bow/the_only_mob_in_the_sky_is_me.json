@@ -1,0 +1,56 @@
+{
+  "parent": "structuresexpanded:bow/bow_bonanza",
+  "display": {
+    "icon": {
+      "id": "minecraft:bow",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:bow_fully_drawn"
+      }
+    },
+    "title": {
+      "text": "The Only Mob In The Sky Is Me"
+    },
+    "description": {
+      "text": "Kill every flying mob with a bow"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "phantom": {
+      "trigger": "minecraft:impossible"
+    },
+    "ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "happy_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "blaze": {
+      "trigger": "minecraft:impossible"
+    },
+    "bat": {
+      "trigger": "minecraft:impossible"
+    },
+    "parrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "bee": {
+      "trigger": "minecraft:impossible"
+    },
+    "allay": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex": {
+      "trigger": "minecraft:impossible"
+    },
+    "wither": {
+      "trigger": "minecraft:impossible"
+    },
+    "ender_dragon": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:fishing/fishing_for_pigs",
+  "display": {
+    "icon": {
+      "id": "minecraft:carrot"
+    },
+    "title": {
+      "text": "Caught A Pig!"
+    },
+    "description": {
+      "text": "Lure a pig with a carrot on a stick"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "lured": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -55,7 +55,7 @@ final class ExplorationBookItems {
                 ore("Cerami", recipes, List.of(ModBlocks.CERAMI_ORE, ModBlocks.CERAMI),
                         fact("Biomes", "Deserts, in the sandstone under the sand; many more in the Desert Caves."), fact("Y Level", "In the desert's sandstone, clumps of 3-6."),
                         fact("Mined", "1-3 cerami with any pickaxe (Fortune adds more)."),
-                        fact("Dropped By", "Every husk, red husks too: 0-2 (+0-1 a Looting level). Desert and Mesa Ruins chests: 0-3."),
+                        fact("Dropped By", "Husks in desert biomes and red husks: 0-2 (+0-1 a Looting level). Desert and Mesa Ruins chests: 0-3."),
                         fact("Used For", "Cerami Bricks, the Cerami Upgrade, terracotta orange armour trims.")),
                 ore("Iridium", recipes, List.of(ModBlocks.IRIDIUM_ORE, ModBlocks.DEEPSLATE_IRIDIUM_ORE, ModBlocks.IRIDIUM),
                         fact("Biomes", "Jungles (Lush Tops too), Montane Jungle and mangrove swamps."),

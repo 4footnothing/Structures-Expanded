@@ -16,7 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.Map;
 
-// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade, Breaking The Ice, Mothers Passing, Slip N Slime) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
+// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade, Breaking The Ice, Mothers Passing, Slip and Slime) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
 // Otherwise a group splitting the four piglins (or the camp pair) between players could never get them.
 public class BossKillCredit {
 

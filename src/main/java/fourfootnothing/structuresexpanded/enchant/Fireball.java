@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 public class Fireball {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("fireball"));
-    private static final String TAG = "fireball_arrow";
+    public static final String TAG = "fireball_arrow";
     private static final int MAX_LEVEL = 3;
     private static final float POWER = 1; // a ghast fireball's
     private static final float DAMAGE_PER_LEVEL = 1.5F, RADIUS_PER_LEVEL = 1.2F;

@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/halloween_prep",
+  "display": {
+    "icon": {
+      "id": "minecraft:jack_o_lantern"
+    },
+    "title": {
+      "text": "Halloween!"
+    },
+    "description": {
+      "text": "Place a carved pumpkin on Halloween (31 October)"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

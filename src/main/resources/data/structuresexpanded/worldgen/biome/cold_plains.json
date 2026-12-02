@@ -75,7 +75,8 @@
       "minecraft:patch_bush",
       "structuresexpanded:oak_bush_cold_plains",
       "structuresexpanded:cold_plains_flowers",
-      "minecraft:patch_grass_plain"
+      "minecraft:patch_grass_plain",
+      "minecraft:patch_pumpkin"
     ],
     [
       "minecraft:freeze_top_layer"

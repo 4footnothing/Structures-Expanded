@@ -106,7 +106,8 @@ final class ExplorationBookMobs {
                         everyKill + " She shoots webs (5 damage), dashes about, lets out 6 spiderlings every 20% of her health, and every 3rd bite poisons."),
                 boss("Slime King", Items.SLIME_BLOCK, "Any swamp, once players kill 50 slimes in it (once per swamp)", health(StructureBosses.SLIME_KING),
                         "4 (250 health each: he shrinks and splits off 4 large, 8 medium, then 12 small slimes)", drops(registries, SlimeKingBoss.TAG),
-                        everyKill + " Every landing slams the ground (11x11); he throws biting baby slimes, then rings of slowing slime balls (phase 2), bursts of"
+                        everyKill + " 1.2x a slime's speed. Every 5th jump goes 3x as high, falls twice as fast and slams the ground (11x11, smaller as he shrinks);"
+                                + " water turns to slime blocks under him; he throws biting baby slimes, then rings of slowing slime balls (phase 2), bursts of"
                                 + " bursting babies (Weakness II, phase 3), and drops 4 large slimes from the sky (phase 4, 1.5x faster)."));
     }
 
@@ -188,7 +189,7 @@ final class ExplorationBookMobs {
                 mob("Bogged", Items.BOGGED_SPAWN_EGG, "Vanilla", "16", List.of(BookData.row(poison, "Poison: 1%")), "Killed by a player." + LOOTING),
                 mob("Phantom", Items.PHANTOM_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(BookData.book(registries, Takeoff.KEY, 1), "Takeoff: 5%")), "Killed by a player." + LOOTING),
                 mob("Ghast", Items.GHAST_SPAWN_EGG, "Vanilla", "10", List.of(BookData.row(BookData.book(registries, Fireball.KEY, 1), "Fireball: 1%")), "Killed by a player." + LOOTING),
-                mob("Husk", Items.HUSK_SPAWN_EGG, "Vanilla (red husks too)", "20", List.of(BookData.row(cerami, "Cerami: 0-2")), "Any killer." + LOOTING_COUNT)));
+                mob("Husk", Items.HUSK_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(cerami, "Cerami: 0-2")), "Only in desert biomes (desert, oasis, desert caves). Any killer." + LOOTING_COUNT)));
         return mobs;
     }
 

@@ -89,7 +89,7 @@ public class StructureBosses {
     public static final Spec WITHERED = new Spec(WitheredBoss.TAG, 200, BossBar.Color.WHITE, 1, 1, 1, 1); // no black or grey bar exists
     public static final Spec ILLUSIONER = new Spec(IllusionerBoss.TAG, 1000, BossBar.Color.BLUE, 1, 1, 1, 1); // ice spire illusioner (IllusionerBoss)
     public static final Spec MOTHER_SPIDER = new Spec(MotherSpiderBoss.TAG, 300, BossBar.Color.PURPLE, 1, 1.8, 1, 1.5); // spider tunnels spider (MotherSpiderBoss)
-    public static final Spec SLIME_KING = new Spec(SlimeKingBoss.TAG, 1000, BossBar.Color.GREEN, 1, 1, 1, 2); // swamp slime, 2x a large slime (SlimeKingBoss)
+    public static final Spec SLIME_KING = new Spec(SlimeKingBoss.TAG, 1000, BossBar.Color.GREEN, 1.2, 1, 1, 2); // swamp slime, 2x a large slime, 20% faster (SlimeKingBoss)
     private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER, MOTHER_SPIDER, SLIME_KING);
 
     private record Tracked(ServerWorld world, Spec spec, ServerBossBar bar) {

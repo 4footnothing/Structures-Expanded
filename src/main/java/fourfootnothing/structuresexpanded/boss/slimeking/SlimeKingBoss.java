@@ -37,9 +37,10 @@ import java.util.Map;
 import java.util.UUID;
 
 // The Slime King (slime, tag slime_king): rises in a swamp once players kill 50 slimes in it (SlimeKingSummoning). 1000 HP, a large slime
-// at 2x size (StructureBosses.SLIME_KING), a large slime's speed, 3x its damage (12). Four phases of 250 HP (a quarter each with player scaling); each new one shrinks him
-// (by 25%, then 50%, then 50%) and splits slimes off him (4 large, 8 medium, 12 small). All phases: every landing shakes the ground in an
-// 11x11 square (Raverphalas's slam), and every 2.5 s he throws baby slimes that bite (2 damage). Phase 2 on: every 13 s a ring of slime balls
+// at 2x size (StructureBosses.SLIME_KING), 1.2x a slime's speed, 3x a large slime's damage (12). Four phases of 250 HP (a quarter each with player scaling); each new one shrinks him
+// (by 25%, then 50%, then 50%) and splits slimes off him (4 large, 8 medium, 12 small). All phases: every 5th jump goes 3x as high and falls
+// twice as fast, and its landing shakes the ground (Raverphalas's slam, 11x11 at his full size, smaller as he shrinks); water under him
+// turns to slime blocks (SlimeKingWater); every 2.5 s he throws baby slimes that bite (2 damage). Phase 2 on: every 13 s a ring of slime balls
 // (Slowness for 1 s). Phase 3 on: every 8 s he squishes and fires a burst of baby slimes that burst on impact (Weakness II, 2 s).
 // Phase 4: 1.5x faster; every 17 s four large slimes drop from the sky round him and burst on the ground (no splitting).
 public class SlimeKingBoss {
@@ -51,7 +52,8 @@ public class SlimeKingBoss {
     private static final int MAX_BABIES = 10, RING_BALLS = 16, BURST_BOMBS = 8, BURST_GAP = 3, SQUISH_TICKS = 10, METEORS = 4, METEOR_HEIGHT = 22;
     private static final int[] SPLITS = {0, 4, 8, 12}, SPLIT_SIZES = {0, 4, 2, 1};
     private static final double[] SHRINK = {1, 0.75, 0.375, 0.1875}; // of his 2x: 25%, then 50%, then 50% off
-    private static final int SLAM_REACH = 5; // 11x11
+    private static final int SLAM_REACH = 5, BIG_JUMP_EVERY = 5; // 11x11 at his full 2x size
+    private static final double BIG_JUMP = 0.61, FALL_GRAVITY = 0.08; // ~2.4 blocks, 3x his 0.8 hops (0.73 measured 3.4); falls with twice a mob's gravity
     private static final float SLAM_DAMAGE = 4, RING_DAMAGE = 2, METEOR_DAMAGE = 6;
     private static final double SLAM_PUSH = 0.9, SLAM_LIFT = 0.45, RING_SPEED = 0.5, BOMB_SPEED = 0.9, METEOR_RADIUS = 3.5;
     private static final Identifier SHRINK_ID = Structuresexpanded.id("slime_king_shrink"), SQUISH_ID = Structuresexpanded.id("slime_king_squish"),
@@ -62,7 +64,8 @@ public class SlimeKingBoss {
         int phase = -1; // -1: not seen yet (a loaded fight starts in the phase his health is in, nothing split off)
         int baby = BABY_INTERVAL, ring = RING_INTERVAL / 2, burst = BURST_INTERVAL / 2, meteor = METEOR_INTERVAL / 2;
         int bombsLeft, nextBomb, squish;
-        boolean airborne;
+        boolean airborne, big;
+        int jumps;
         final List<UUID> bombs = new ArrayList<>(), meteors = new ArrayList<>();
     }
 
@@ -96,6 +99,7 @@ public class SlimeKingBoss {
 
     public static void tickWorld(ServerWorld world) {
         SlimeKingSummoning.tickWorld(world);
+        SlimeKingWater.tickWorld(world);
     }
 
     // SlimeEntityMixin, whenever setSize resets his base stats (spawn, every load): his own instead.
@@ -134,6 +138,7 @@ public class SlimeKingBoss {
     public static void clear() {
         FIGHTS.clear();
         SlimeKingSummoning.clear();
+        SlimeKingWater.clear();
     }
 
     // Every tick from StructureBosses.
@@ -149,16 +154,17 @@ public class SlimeKingBoss {
         int phase = phase(boss);
         if (fight.phase < 0) {
             fight.phase = phase;
+            fight.big = !boss.isOnGround(); // falling in from the sky: his landing slams
             shape(boss, phase);
         }
+        SlimeKingWater.tick(boss, world);
         tickThrown(boss, world, fight);
+        jumps(boss, world, fight);
         if (fight.squish > 0 && --fight.squish == 0) {
             modifier(boss, EntityAttributes.SCALE, SQUISH_ID, 0);
         }
         List<ServerPlayerEntity> fighters = engaged ? StructureBosses.fighters(world, boss.getPos(), StructureBosses.FIGHT_RANGE) : List.of();
         ServerPlayerEntity target = fighters.isEmpty() ? null : target(boss, world);
-        boolean landed = fight.airborne && boss.isOnGround();
-        fight.airborne = !boss.isOnGround();
         if (target == null) {
             return;
         }
@@ -166,9 +172,6 @@ public class SlimeKingBoss {
             fight.phase++;
             split(boss, world, fight.phase, target);
             shape(boss, fight.phase);
-        }
-        if (landed) {
-            slam(boss, world);
         }
         if (--fight.baby <= 0) {
             fight.baby = BABY_INTERVAL;
@@ -194,6 +197,26 @@ public class SlimeKingBoss {
         if (fight.phase >= 4 && --fight.meteor <= 0) {
             fight.meteor = METEOR_INTERVAL;
             meteors(boss, world, fight);
+        }
+    }
+
+    // Every 5th jump goes 3x as high; it comes down at double speed and its landing slams (fighting or not: with nobody near it does no harm).
+    private static void jumps(SlimeEntity boss, ServerWorld world, Fight fight) {
+        boolean onGround = boss.isOnGround();
+        Vec3d velocity = boss.getVelocity();
+        boolean landed = fight.airborne && onGround, jumped = !fight.airborne && !onGround && velocity.y > 0.1;
+        fight.airborne = !onGround;
+        if (jumped && ++fight.jumps % BIG_JUMP_EVERY == 0) {
+            fight.big = true;
+            boss.setVelocity(velocity.x, BIG_JUMP, velocity.z);
+            boss.velocityModified = true;
+            CoppercaDisplays.playSound(world, boss.getPos(), "entity.slime.jump", 2F, 0.5F);
+        } else if (fight.big && !onGround && velocity.y < 0) {
+            boss.setVelocity(velocity.x, velocity.y - FALL_GRAVITY, velocity.z);
+            boss.velocityModified = true;
+        } else if (landed && fight.big) {
+            fight.big = false;
+            slam(boss, world);
         }
     }
 
@@ -231,26 +254,26 @@ public class SlimeKingBoss {
         return nearest;
     }
 
-    // Landing: the ground in an 11x11 square jumps (as round Raverphalas), players on it are hurt and thrown.
+    // A big jump's landing: the ground in a square jumps (as round Raverphalas; 11x11 at his full size, shrinking with him), players on it are hurt and thrown.
     static void slam(SlimeEntity boss, ServerWorld world) {
         BlockPos base = boss.getBlockPos();
+        int reach = Math.max(1, (int) Math.round(SLAM_REACH * boss.getAttributeValue(EntityAttributes.SCALE) / StructureBosses.SLIME_KING.scale()));
         world.syncWorldEvent(WorldEvents.SMASH_ATTACK, boss.getSteppingPos(), 750);
-        for (int dx = -SLAM_REACH; dx <= SLAM_REACH; dx++) {
-            for (int dz = -SLAM_REACH; dz <= SLAM_REACH; dz++) {
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
                 if (world.getRandom().nextFloat() < 0.45F) {
                     RaverphalasRoar.pop(world, base.add(dx, 0, dz), 1 + Math.max(Math.abs(dx), Math.abs(dz)));
                 }
             }
         }
-        CoppercaDisplays.playSound(world, boss.getPos(), "minecraft:item.mace.smash_ground_heavy", 1.5F, 0.8F);
         CoppercaDisplays.playSound(world, boss.getPos(), "entity.slime.squish", 2F, 0.4F);
-        for (ServerPlayerEntity player : StructureBosses.fighters(world, boss.getPos(), SLAM_REACH * 1.5)) {
-            if (Math.abs(player.getX() - boss.getX()) <= SLAM_REACH + 0.5 && Math.abs(player.getZ() - boss.getZ()) <= SLAM_REACH + 0.5
+        for (ServerPlayerEntity player : StructureBosses.fighters(world, boss.getPos(), reach * 1.5)) {
+            if (Math.abs(player.getX() - boss.getX()) <= reach + 0.5 && Math.abs(player.getZ() - boss.getZ()) <= reach + 0.5
                     && Math.abs(player.getY() - boss.getY()) < 2.5 && player.isOnGround()) {
                 player.damage(world, world.getDamageSources().mobAttack(boss), SLAM_DAMAGE);
             }
         }
-        GolemBlast.push(world, boss.getPos(), SLAM_REACH + 0.5, SLAM_PUSH, SLAM_LIFT);
+        GolemBlast.push(world, boss.getPos(), reach + 0.5, SLAM_PUSH, SLAM_LIFT);
     }
 
     // Baby slimes thrown at the target: they hop after players and bite for a little.

@@ -1,6 +1,8 @@
 package fourfootnothing.structuresexpanded.enchant;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -18,23 +20,37 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 // Hits a shield blocks (LivingEntityMixin; melee only, same as a shield's vanilla knockback). A blocked hit never reaches post_attack,
 // so a shield's Thorns (vanilla's chance and damage, tag structuresexpanded:thorns_items) is run from here.
 // Poison (shields, I; data/structuresexpanded/enchantment/poison.json): a player's block gives the attacker 3 s of Poison III, then
 // 10 s cooldown (undead and bosses can't be poisoned, so they don't start it). Book: witches 2%, bogged 1%, player kills only.
+// The damage that poison does counts for the blocker's Am I A Pufferfish? (ProgressAdvancements).
 public class ShieldEnchants {
 
     public static final RegistryKey<Enchantment> POISON = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("poison"));
     private static final int POISON_TICKS = 60, POISON_AMPLIFIER = 2, POISON_COOLDOWN = 200;
     private static final float WITCH_CHANCE = 0.02F, BOGGED_CHANCE = 0.01F;
+    private record Poisoner(UUID player, long until) {
+    }
+
+    private static final Map<LivingEntity, Poisoner> POISONED = new WeakHashMap<>(); // attacker -> who poisoned it, until when
     private static final Map<LivingEntity, Long> POISON_READY = new WeakHashMap<>(); // blocker -> game time Poison works again. shortcut: per player, not per shield, store it on the stack if shields should cool down apart
 
     public static void register() {
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            Poisoner poisoner = source.isOf(DamageTypes.MAGIC) ? POISONED.get(entity) : null;
+            if (poisoner != null && entity.getWorld() instanceof ServerWorld world && world.getTime() <= poisoner.until()
+                    && world.getServer().getPlayerManager().getPlayer(poisoner.player()) instanceof ServerPlayerEntity player) {
+                ProgressAdvancements.shieldPoison(player, damage);
+            }
+        });
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
             Object mob = context.get(LootContextParameters.THIS_ENTITY);
             float chance = mob instanceof WitchEntity ? WITCH_CHANCE : mob instanceof BoggedEntity ? BOGGED_CHANCE : 0;
@@ -54,6 +70,7 @@ public class ShieldEnchants {
         if (blocker instanceof PlayerEntity && EnchantLevels.level(shield, POISON) > 0 && world.getTime() >= POISON_READY.getOrDefault(blocker, 0L)
                 && attacker.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, POISON_TICKS, POISON_AMPLIFIER), blocker)) {
             POISON_READY.put(blocker, world.getTime() + POISON_COOLDOWN);
+            POISONED.put(attacker, new Poisoner(blocker.getUuid(), world.getTime() + POISON_TICKS));
         }
     }
 }
