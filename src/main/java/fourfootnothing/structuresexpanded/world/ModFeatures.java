@@ -34,6 +34,7 @@ public class ModFeatures {
     public static final CavePatchFeature CAVE_PATCH = new CavePatchFeature();
     public static final OreClumpFeature ORE_CLUMP = new OreClumpFeature();
     public static final WheatFieldFeature WHEAT_FIELD = new WheatFieldFeature();
+    public static final IcePeaksFeature ICE_PEAKS = new IcePeaksFeature();
     public static final MountainRockFeature MOUNTAIN_ROCK = new MountainRockFeature();
     public static final OasisFeature OASIS = new OasisFeature();
     public static final LavaPoolsFeature LAVA_POOLS = new LavaPoolsFeature();
@@ -81,6 +82,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "cave_patch"), CAVE_PATCH); // mycena groups
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ore_clump"), ORE_CLUMP); // cerami
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "wheat_field"), WHEAT_FIELD);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "ice_peaks"), ICE_PEAKS);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "oasis"), OASIS); // in the oasis JSON
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lava_pools"), LAVA_POOLS); // in the lava pools JSON
@@ -111,12 +113,13 @@ public class ModFeatures {
         add("river_bed", RIVERS, GenerationStep.Feature.UNDERGROUND_ORES);
         BiomeModifications.addFeature(BiomeSelectors.tag(ConventionalBiomeTags.IS_SNOWY), GenerationStep.Feature.UNDERGROUND_ORES, // iceolite in every snowy biome, y 0-30, veins of about 3-7
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "iceolite_ore"))); // with vanilla's sand/clay disks, before seagrass
+        add("ice_peaks", List.of(BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_PLAINS, BiomeKeys.SNOWY_TAIGA), GenerationStep.Feature.LOCAL_MODIFICATIONS); // round the ice spire, where icebergs go in the sea
         add("frozen_river_ice", List.of(BiomeKeys.FROZEN_RIVER), GenerationStep.Feature.TOP_LAYER_MODIFICATION); // after vanilla freezes the water
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Feature.TOP_LAYER_MODIFICATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
         // creeks: in every chunk, not only the creek biome's, so their valleys (up to 40 blocks out) never stop at a chunk edge
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(ModBiomes.DENSE_FOREST, ModBiomes.DENSE_TAIGA,
-                ModBiomes.OASIS, ModBiomes.WEBBED_CAVES, ModBiomes.DESERT_CAVES, ModBiomes.RED_DESERT_CAVES, ModBiomes.SAVANNA_GRASSLAND)), GenerationStep.Feature.RAW_GENERATION,
+                ModBiomes.OASIS, ModBiomes.WEBBED_CAVES, ModBiomes.DESERT_CAVES, ModBiomes.RED_DESERT_CAVES, ModBiomes.SAVANNA_GRASSLAND, ModBiomes.COLD_PLAINS)), GenerationStep.Feature.RAW_GENERATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "creek")));
         add("cerami_ore", DESERTS, GenerationStep.Feature.UNDERGROUND_ORES); // clumps of 3-6 in the sandstone under the sand
         for (String iridium : List.of("iridium_ore", "deepslate_iridium_ore")) { // clumps of 1-3, y -30..30, in the warm biomes lush caves form under
@@ -134,9 +137,10 @@ public class ModFeatures {
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
         }
-        add("green_leptospermum_patch", SPRUCE_AND_SNOWY); // clumps like the grass patches, green commonest
-        add("white_leptospermum_patch", SPRUCE_AND_SNOWY);
-        add("pink_leptospermum_patch", SPRUCE_AND_SNOWY);
+        List<RegistryKey<Biome>> leptospermum = Stream.concat(SPRUCE_AND_SNOWY.stream(), Stream.of(ModBiomes.COLD_PLAINS)).toList();
+        add("green_leptospermum_patch", leptospermum); // clumps like the grass patches, green commonest
+        add("white_leptospermum_patch", leptospermum);
+        add("pink_leptospermum_patch", leptospermum);
         // Wild crop patches: 4-16 crops of one kind at random growth stages, each kind in 1 of 80 chunks of its biomes.
         add("carrot_patch", PLAINS);
         add("potato_patch", Stream.concat(PLAINS.stream(), BIRCH_FORESTS.stream()).toList());

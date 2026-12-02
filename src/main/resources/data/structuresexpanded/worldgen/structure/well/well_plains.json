@@ -2,6 +2,7 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:plains",
+    "structuresexpanded:cold_plains",
     "minecraft:sunflower_plains"
   ],
   "step": "surface_structures",

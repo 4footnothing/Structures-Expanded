@@ -17,7 +17,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Rarity;
 
 // Insomniac: bread in 8 phantom membranes (locked recipe). Eating it gives Insomniac until death: no phantoms spawn on you.
-// Late Nights (10 days without sleep) gives one and unlocks the recipe. Model: the phantom membrane's for now.
+// Late Nights (10 days without sleep) gives one and unlocks the recipe. Texture: bread wrapped in membrane (claude-notes/gen_insomniac_dec2.js).
 public class Insomniac {
 
     public static final RegistryKey<Item> KEY = RegistryKey.of(RegistryKeys.ITEM, Structuresexpanded.id("insomniac"));

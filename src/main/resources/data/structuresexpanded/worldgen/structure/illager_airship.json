@@ -2,8 +2,9 @@
   "type": "minecraft:jigsaw",
   "biomes": [
     "minecraft:dark_forest",
-    "minecraft:plains"
-    ],
+    "minecraft:plains",
+    "structuresexpanded:cold_plains"
+  ],
   "step": "surface_structures",
   "terrain_adaptation": "none",
   "spawn_overrides": {},

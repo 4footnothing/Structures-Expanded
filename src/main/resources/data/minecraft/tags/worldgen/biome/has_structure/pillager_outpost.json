@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "structuresexpanded:dense_taiga",
-    "structuresexpanded:savanna_grassland"
+    "structuresexpanded:savanna_grassland",
+    "structuresexpanded:cold_plains"
   ]
 }

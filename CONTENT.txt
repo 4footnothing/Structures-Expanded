@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.11.4 (kept up to date with every change)
+  Version 21.8-0.11.5 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -39,7 +39,8 @@
 
   MONUMENTS
     Copper Temple ............ jungle, bamboo_jungle, *lush_tops  (ring placement, like strongholds)
-    Ice Spire ................ ice_spikes  (ring placement)
+    Ice Spire ................ ice_spikes  (ring placement; jagged ice peaks, like frozen
+                               oceans' icebergs, stand 42-140 blocks round it)
 
   OUTPOSTS
     Illager Camp ............. dark_forest, plains
@@ -397,10 +398,13 @@
     Dense Taiga .............. thicker taiga
     Alpine Taiga ............. taiga mountains with snowy tops
     Montane Jungle ........... jungle mountains with jungle foothills
-    Stone Flats .............. flat rocky land, hot springs
+    Stone Flats .............. flat rocky land, hot springs; only grass and bushes, no flowers
     Lava Pools ............... stone flats with lava pools
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass
+    Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
+                               grass colour, no trees: oak bushes, alliums, pink and white
+                               tulips, leptospermum
     Oasis .................... sand and water in the desert
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
                                banks, sugar cane and lily pads, half plain like a small river
@@ -707,9 +711,9 @@
   FLOWERS AND SHRUBS
     Waratah .................. mangrove swamp (on the mud); can be potted ........ 1 red dye
     Lycoris .................. river banks, with lily pads; bone meal on a lily pad 1 red dye
-    Green Leptospermum ....... taigas, snowy biomes, windswept forest ........... nothing
-    White Leptospermum ....... taigas, snowy biomes, windswept forest ........... 1 white dye
-    Pink Leptospermum ........ taigas, snowy biomes, windswept forest ........... 1 pink dye
+    Green Leptospermum ....... taigas, snowy, windswept forest, cold plains ..... nothing
+    White Leptospermum ....... taigas, snowy, windswept forest, cold plains ..... 1 white dye
+    Pink Leptospermum ........ taigas, snowy, windswept forest, cold plains ..... 1 pink dye
     Dicksonia ................ forest, dense forest, dark forest ................ nothing
     Bougainvillea ............ mangrove swamp, lush caves, moss patches over
                                lush caves (a climbing vine) ...................... 2 pink dye

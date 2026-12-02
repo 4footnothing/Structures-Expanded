@@ -2,6 +2,7 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:plains",
+    "structuresexpanded:cold_plains",
     "minecraft:forest",
     "structuresexpanded:dense_forest"
   ],

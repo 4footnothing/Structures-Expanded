@@ -8,7 +8,7 @@
       "text": "Tourist"
     },
     "description": {
-      "text": "Visit the Dense Forest, Dense Taiga, Montane Jungle, Alpine Taiga, Snowy Alpine Taiga, Stone Flats, Lava Pools, Coloured Badlands, Savanna Grassland, a Creek and an Oasis"
+      "text": "Visit the Dense Forest, Dense Taiga, Montane Jungle, Alpine Taiga, Snowy Alpine Taiga, Stone Flats, Lava Pools, Coloured Badlands, Savanna Grassland, Cold Plains, a Creek and an Oasis"
     },
     "frame": "goal",
     "show_toast": true,
@@ -170,6 +170,22 @@
             "predicate": {
               "location": {
                 "biomes": "structuresexpanded:lava_pools"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cold_plains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:cold_plains"
               }
             }
           }

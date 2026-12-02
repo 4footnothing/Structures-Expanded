@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "structuresexpanded:savanna_grassland"
+    "structuresexpanded:savanna_grassland",
+    "structuresexpanded:cold_plains"
   ]
 }
