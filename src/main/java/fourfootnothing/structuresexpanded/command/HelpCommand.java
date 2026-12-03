@@ -19,9 +19,10 @@ public class HelpCommand {
             new Entry("/structuresexpanded help", "/structuresexpanded help", "this list"),
             new Entry("/structuresexpanded map <mod|vanilla|all|group|structure> [size]", "/structuresexpanded map ",
                     "map where structures generate as a web page: mod = Structures Expanded only, vanilla = Minecraft only, all = both (size x size blocks, default 50000)"),
+            new Entry("/structuresexpanded biomemap [size]", "/structuresexpanded biomemap ", "map of the biomes around you as a web page: surface, underground and deep layers (size x size blocks, default 20000)"),
             new Entry("/structuresexpanded locator [1|2|3]", "/structuresexpanded locator ", "how many nearest structures locator books list (default 3)"),
             new Entry("/structuresexpanded scout <alexnoseder|illusioner>", "/structuresexpanded scout ", "spawn a scout party in front of you"),
-            new Entry("/structuresexpanded bossphase <boss> <phase>", "/structuresexpanded bossphase ", "put the nearest boss (within 45 blocks) in that phase, for testing"),
+            new Entry("/structuresexpanded bossphase <boss> <phase>", "/structuresexpanded bossphase ", "put the nearest boss (within 45 blocks) in that phase, for testing: copperca, golem, alexnoseder, raverphalas, nether_cage, pupil, lancaster, illagossa, illusioner, withered, mother_spider, slime_king (5 = the true king)"),
             new Entry("/structuresexpanded debug [on|off]", "/structuresexpanded debug ", "show how many ms commands and searches take, with live server tick time, chunk generation and boss phase + HP (default off, resets on restart)"));
 
     public static void register() {

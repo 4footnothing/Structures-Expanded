@@ -208,7 +208,7 @@ public class WitheredBoss {
         }
     }
 
-    static int phase(MobEntity boss) {
+    public static int phase(MobEntity boss) {
         float health = boss.getHealth() / boss.getMaxHealth();
         return health > PHASE_TWO ? 1 : health > PHASE_THREE ? 2 : 3;
     }

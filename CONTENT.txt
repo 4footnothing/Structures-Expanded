@@ -279,22 +279,31 @@
                     Splash potion of Poison
 
   SLIME KING  (mini boss)
-    Mob ........... Slime
-    Stats ......... 1000 HP, 2x a large slime's size, 1.2x a slime's speed, 3x a large slime's damage (12)
-    Phases ........ 4  (250 HP each): each new one shrinks him (25%, then 50%, then 50%) and splits
-                    off 4 large, 8 medium, then 12 small slimes; phase 4 1.5x faster
-    Attacks ....... every 5th jump goes 3x as high and falls twice as fast; its landing slams the
-                    ground (11x11 at full size, smaller as he shrinks; 4 damage, thrown back);
-                    water under him turns to slime blocks (back to water once he's gone);
+    Mob ........... Slime (small, size 1) riding the Slime King's Guard (slime, large at 2x; no name,
+                    its boss bar reads "Slime King")
+    Stats ......... King: 10 HP, 16 damage, can't be hurt while on his guard; bar "True Slime King"
+                    once the guard dies. Guard: 1000 HP, 1.2x a slime's speed, 12 damage (3x a large slime)
+    Phases ........ 5: the guard's 4 (250 HP each): each new one shrinks it (25%, then 50%, then 50%)
+                    and splits off 4 large, 8 medium, then 12 small slimes; phase 4 1.5x faster;
+                    then the king alone
+    Attacks ....... projectiles do the guard no harm: it swallows them (seen inside for 15 s);
+                    slime blocks neither bounce nor slow either of them;
+                    the king: every 24 s every slime within 10 blocks is enraged (30% faster, 20% more
+                    damage, for good);
+                    the guard: every 5th jump goes 3x as high and falls twice as fast; its landing slams
+                    the ground (11x11 at full size, smaller as it shrinks; 4 damage, thrown back);
+                    water under it turns to slime blocks (back to water once it's gone; broken ones
+                    turn to water and drop nothing);
                     1-2 biting baby slimes every 2.5 s (2 damage, at most 10);
                     phase 2+: a ring of 16 slime balls every 13 s (2 damage, Slowness 1 s);
                     phase 3+: squishes, then a burst of 8 baby slimes every 8 s that burst on
                     impact (Weakness II 2 s);
                     phase 4: 4 large slimes fall from the sky round him every 17 s and burst
                     where they land (6 damage, no splitting)
-    Summoned ...... once per swamp, when players have killed 50 slimes in it: he drops out of the sky
+    Summoned ...... once per swamp, when players have killed 50 slimes in it: the guard drops out of
+                    the sky with him on top
     Biomes ........ swamp, mangrove_swamp, *lush_tops (their swamp copies)
-    Drops ......... 8-32 slime balls, 12-24 slime blocks, 8-12 gold ingots
+    Drops ......... 8-32 slime balls, 12-24 slime blocks, 8-12 gold ingots (when the king dies)
 
 --------------------------------------------------------------------------------
   2b. OTHER MOBS

@@ -214,7 +214,7 @@ public class DebugOverlay {
         if (MotherSpiderBoss.isMother(mob)) {
             return MotherSpiderBoss.timers(mob);
         }
-        if (SlimeKingBoss.isKing(mob)) {
+        if (SlimeKingBoss.isGuard(mob) || SlimeKingBoss.isKing(mob)) {
             return SlimeKingBoss.timers(mob);
         }
         if (NetherCageBosses.isPiglin(spec)) {
@@ -241,8 +241,14 @@ public class DebugOverlay {
         if (IllagossaBoss.isIllagossa(mob)) {
             return IllagossaBoss.phase(mob) + 1;
         }
+        if (WitheredBoss.isWithered(mob)) {
+            return WitheredBoss.phase(mob);
+        }
+        if (SlimeKingBoss.phase(mob) > 0) {
+            return SlimeKingBoss.phase(mob);
+        }
         StructureBosses.Spec spec = StructureBosses.spec(mob);
-        boolean halfway = spec == StructureBosses.GOLEM || spec == StructureBosses.ALEXNOSEDER || spec == StructureBosses.RAVERPHALAS;
+        boolean halfway = spec == StructureBosses.GOLEM || spec == StructureBosses.ALEXNOSEDER || spec == StructureBosses.RAVERPHALAS || spec == StructureBosses.MOTHER_SPIDER;
         return !halfway ? -1 : StructureBosses.isHalfHealth(mob) ? 2 : 1;
     }
 }
