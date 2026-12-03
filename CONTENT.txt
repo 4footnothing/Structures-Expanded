@@ -533,6 +533,16 @@
     Does .......... breaking a log also breaks 2 / 4 / 8 more, or the whole tree at IV
     From .......... Logger advancements; I is crafted (3 axes, logs, leaves, book)
 
+  AXE THROW
+    Goes on ....... axes
+    Does .......... use (right click) throws the axe end over end: it hits the first mob or block in
+                    its way for a full swing's damage (its enchantments too, 2 durability), disables a
+                    shield as the axe would, then flies back through anything; back at once after 15 s,
+                    50 blocks off, in another world or unloaded. The slot keeps it greyed (can't be
+                    dropped or moved, nothing in the hand) until it's back, then a full swing's cooldown.
+                    Dying while it flies breaks it.
+    From .......... a level 30 enchanting table; master librarians (24-40 emeralds + a book)
+
   HASTY  (I-IV)
     Goes on ....... pickaxes
     Does .......... the pickaxe gains a level of Efficiency every 7,500 / 6,500 / 5,000 / 3,000 blocks

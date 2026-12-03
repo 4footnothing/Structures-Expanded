@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:other/this_is_craftable",
   "display": {
     "icon": {
       "id": "minecraft:writable_book"

@@ -178,6 +178,8 @@ final class ExplorationBookInfo {
         return List.of(
                 ours(registries, "Logger", "logger", "Logger advancements. I can be crafted.", "Axes.",
                         "Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
+                ours(registries, "Axe Throw", "axe_throw", "A level 30 enchanting table. Master librarians.", "Axes.",
+                        "Right click throws the axe: a full swing's damage to what it hits (it disables shields too), then it flies back. Its slot stays greyed until then, and dying while it flies breaks it."),
                 ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
                         "Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
                 ours(registries, "Heavy Blow", "heavy_blow", "Sword for Hire, Squire, Knight and Unnoble Knight. I can be crafted.", "Swords.",

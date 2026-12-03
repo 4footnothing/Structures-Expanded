@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/getting_wood",
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_axe"
+    },
+    "title": {
+      "text": "Axe Throwing"
+    },
+    "description": {
+      "text": "Throw an axe"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "thrown": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

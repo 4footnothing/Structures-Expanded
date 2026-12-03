@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// The Slime King: his own base stats whenever setSize resets them (spawn, every load); he doesn't split into slimes when he dies.
+// The Slime King and his guard: their own base stats whenever setSize resets them (spawn, every load); neither splits into slimes when it dies.
 // His baby slimes bite, though small slimes otherwise can't.
 @Mixin(SlimeEntity.class)
 public abstract class SlimeEntityMixin {
@@ -21,7 +21,7 @@ public abstract class SlimeEntityMixin {
 
     @ModifyExpressionValue(method = "remove", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/mob/SlimeEntity;getSize()I", ordinal = 0))
     private int structuresexpanded$kingDoesNotSplit(int size) {
-        return SlimeKingBoss.isKing((SlimeEntity) (Object) this) ? 1 : size;
+        return SlimeKingBoss.isGuardOrKing((SlimeEntity) (Object) this) ? 1 : size; // guard or king
     }
 
     @ModifyReturnValue(method = "canAttack", at = @At("RETURN"))

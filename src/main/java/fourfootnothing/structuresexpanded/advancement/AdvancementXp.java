@@ -7,8 +7,11 @@ import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 // Levels for finishing one of ours (PlayerAdvancementTrackerMixin, where vanilla hands out rewards): 2^(ring - 1) for its ring round the
-// root (AdvancementLayout: 1, 2, 4, 8, 16), times 1 / 2 / 4 for a task / goal / challenge. The root and hidden triggers give none.
+// root (AdvancementLayout: 1, 2, 4, 8, 16), times 1 / 2 / 4 for a task / goal / challenge, then 25% off (rounded, at least 1).
+// The root and hidden triggers give none.
 public final class AdvancementXp {
+
+    private static final float REWARD = 0.75F; // Dec 3 2026: 25% less than before
 
     private AdvancementXp() {
     }
@@ -33,6 +36,6 @@ public final class AdvancementXp {
             case GOAL -> 2;
             case CHALLENGE -> 4;
         };
-        return (1 << Math.min(ring - 1, 20)) * frame;
+        return Math.max(1, Math.round((1 << Math.min(ring - 1, 20)) * frame * REWARD));
     }
 }

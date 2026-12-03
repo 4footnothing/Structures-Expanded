@@ -1,0 +1,47 @@
+{
+  "parent": "structuresexpanded:armour/getting_bulky",
+  "display": {
+    "icon": {
+      "id": "minecraft:turtle_helmet"
+    },
+    "title": {
+      "text": "For All Environments"
+    },
+    "description": {
+      "text": "Wear a turtle helmet, an elytra, golden leggings and leather boots"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "minecraft:turtle_helmet"
+                },
+                "chest": {
+                  "items": "minecraft:elytra"
+                },
+                "legs": {
+                  "items": "minecraft:golden_leggings"
+                },
+                "feet": {
+                  "items": "minecraft:leather_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

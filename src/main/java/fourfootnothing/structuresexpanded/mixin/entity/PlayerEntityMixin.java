@@ -10,6 +10,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import org.spongepowered.asm.mixin.Mixin;
+import fourfootnothing.structuresexpanded.enchant.AxeThrow;
+import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -25,6 +27,14 @@ public abstract class PlayerEntityMixin {
         PlayerEntity player = (PlayerEntity) (Object) this;
         if (player.getWorld() instanceof ServerWorld world && CoppercaOrbitEvents.handlePlayerAttack(player, target, world)) {
             ci.cancel();
+        }
+    }
+
+    // Dying: axes in the air break (before the inventory drops, or stays with keepInventory).
+    @Inject(method = "dropInventory", at = @At("HEAD"))
+    private void structuresexpanded$thrownAxesBreak(ServerWorld world, CallbackInfo ci) {
+        if ((Object) this instanceof ServerPlayerEntity player) {
+            AxeThrow.onDeath(player);
         }
     }
 

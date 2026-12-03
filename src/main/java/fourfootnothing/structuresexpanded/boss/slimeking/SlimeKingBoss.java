@@ -95,8 +95,8 @@ public class SlimeKingBoss {
         return king.getVehicle() != null && isGuard(king.getVehicle()) && king.getVehicle().isAlive();
     }
 
-    // Slime blocks don't bounce or slow them (EntityMixin).
-    public static boolean ignoresSlimeBlocks(Entity entity) {
+    // Slime blocks don't bounce or slow them (EntityMixin), they don't split on death (SlimeEntityMixin).
+    public static boolean isGuardOrKing(Entity entity) {
         return isGuard(entity) || isKing(entity);
     }
 
@@ -148,6 +148,7 @@ public class SlimeKingBoss {
         });
         SlimeKingSummoning.tickWorld(world);
         SlimeKingWater.tickWorld(world);
+        SlimeKingEnrage.tickWorld(world);
     }
 
     // SlimeEntityMixin, whenever setSize resets their base stats (spawn, every load): the guard's and the king's own instead.

@@ -96,7 +96,11 @@
 		"world.StructurePlacementCalculatorMixin",
 		"entity.VillagerEntityMixin",
 		"world.WorldMixin",
-		"entity.ZombieEntityMixin"
+		"entity.ZombieEntityMixin",
+		"entity.PlayerInventoryMixin",
+		"screen.ScreenHandlerMixin",
+		"item.AxeItemMixin",
+		"block.TargetBlockInvoker"
 	],
 	"client": [
 		"client.AbstractClientPlayerEntityMixin",

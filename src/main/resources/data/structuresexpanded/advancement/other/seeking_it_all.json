@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:other/this_is_craftable",
+  "parent": "structuresexpanded:outpost/obtain_locator_book_outpost",
   "display": {
     "icon": {
       "id": "minecraft:compass"
