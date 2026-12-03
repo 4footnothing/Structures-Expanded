@@ -536,7 +536,7 @@
   AXE THROW
     Goes on ....... axes
     Does .......... use (right click) throws the axe end over end: it hits the first mob or block in
-                    its way for a full swing's damage (its enchantments too, 2 durability), disables a
+                    its way for a full swing's damage (its enchantments too; 1 durability, none on a miss), disables a
                     shield as the axe would, then flies back through anything; back at once after 15 s,
                     50 blocks off, in another world or unloaded. The slot keeps it greyed (can't be
                     dropped or moved, nothing in the hand) until it's back, then a full swing's cooldown.

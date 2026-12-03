@@ -1,0 +1,38 @@
+{
+  "parent": "structuresexpanded:bow/is_this_a_better_bow",
+  "display": {
+    "icon": {
+      "id": "minecraft:fire_charge"
+    },
+    "title": {
+      "text": "Cluster Bomb"
+    },
+    "description": {
+      "text": "Shoot a crossbow with Multishot and Fireball"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shot": {
+      "trigger": "minecraft:shot_crossbow",
+      "conditions": {
+        "item": {
+          "items": "minecraft:crossbow",
+          "predicates": {
+            "minecraft:enchantments": [
+              {
+                "enchantments": "minecraft:multishot"
+              },
+              {
+                "enchantments": "structuresexpanded:fireball"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

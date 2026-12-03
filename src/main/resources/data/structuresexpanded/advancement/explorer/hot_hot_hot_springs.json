@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:explorer/tourist",
+  "display": {
+    "icon": {
+      "id": "minecraft:lava_bucket"
+    },
+    "title": {
+      "text": "Hot Hot Hot Springs"
+    },
+    "description": {
+      "text": "Die in a lava pool's springs"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "burnt": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

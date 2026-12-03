@@ -1,0 +1,43 @@
+{
+  "parent": "structuresexpanded:bow/is_this_a_better_bow",
+  "display": {
+    "icon": {
+      "id": "minecraft:crossbow",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:crossbow_pulling_0"
+      }
+    },
+    "title": {
+      "text": "Quick Charge"
+    },
+    "description": {
+      "text": "Get a crossbow with Quick Charge IV"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enchanted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:crossbow",
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:quick_charge",
+                  "levels": {
+                    "min": 4
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

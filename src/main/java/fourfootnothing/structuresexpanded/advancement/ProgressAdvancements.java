@@ -91,10 +91,11 @@ public class ProgressAdvancements {
             new Goal("combat/brawler", Stats.DAMAGE_DEALT, 20_000, TENTHS), new Goal("combat/am_i_a_pufferfish", SHIELD_POISON, 500, TENTHS),
             new Goal("collection/halloween_prep", PUMPKINS_CARVED, 1_000), new Goal("fishing/plenty_of_fish_in_the_sea", Stats.FISH_CAUGHT, 100),
             new Goal("fishing/buy_a_net", Stats.FISH_CAUGHT, 1_000), new Goal("fishing/ocean_cleanup", JUNK_FISHED, 100),
-            new Goal("collection/bark_off", LOGS_STRIPPED, 100), new Goal("other/half_the_name_of_the_game", ITEMS_CRAFTED, 10_000));
+            new Goal("collection/bark_off", LOGS_STRIPPED, 100), new Goal("other/half_the_name_of_the_game", ITEMS_CRAFTED, 10_000),
+            new Goal("enchanter/losing_lapis", Stats.ENCHANT_ITEM, 100));
     private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
     private static final String EXPLORER = "explorer/explorer", ENCHANTER = "enchanter/enchanter";
-    private static final List<String> ENCHANTER_CHILDREN = List.of("enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/rare_perk");
+    private static final List<String> ENCHANTER_CHILDREN = List.of("enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/rare_perk", "enchanter/losing_lapis");
 
     // Our stats that are sums of others, worked out again every second.
     private static final Map<Identifier, ToLongFunction<StatHandler>> SUMS = Map.of(

@@ -1,0 +1,53 @@
+{
+  "parent": "structuresexpanded:bow/is_this_a_better_bow",
+  "display": {
+    "icon": {
+      "id": "minecraft:crossbow",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:crossbow_firework"
+      }
+    },
+    "title": {
+      "text": "Devastator"
+    },
+    "description": {
+      "text": "Shoot a crossbow with Quick Charge V, Multishot, Fireball III and No Gravity"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shot": {
+      "trigger": "minecraft:shot_crossbow",
+      "conditions": {
+        "item": {
+          "items": "minecraft:crossbow",
+          "predicates": {
+            "minecraft:enchantments": [
+              {
+                "enchantments": "minecraft:quick_charge",
+                "levels": {
+                  "min": 5
+                }
+              },
+              {
+                "enchantments": "minecraft:multishot"
+              },
+              {
+                "enchantments": "structuresexpanded:fireball",
+                "levels": {
+                  "min": 3
+                }
+              },
+              {
+                "enchantments": "structuresexpanded:no_gravity"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

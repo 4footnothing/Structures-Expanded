@@ -23,6 +23,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +37,8 @@ import java.util.UUID;
 // Axes in the air (AxeThrow): an item display spinning end over end like the bosses' axes (BossProjectiles.axeTransform). Out: gravity,
 // hits the first mob or block in its way. Back (homing, through blocks) once it hit something, its thrower is 50 blocks off, or 15 s
 // passed. Unloaded, a thrower in another world or gone: it's back at once. A hit does what a full swing of that axe does (its enchantments
-// too, Sharpness, Fire Aspect...), costs its durability, and disables a shield as long as the axe would (LivingEntityMixin -> shieldHit).
+// too, Sharpness, Fire Aspect...) and disables a shield as long as the axe would (LivingEntityMixin -> shieldHit). Hitting a mob or block
+// costs 1 durability, a miss none. The display turns to face its flight every tick, so it spins in the plane it flies in.
 public final class ThrownAxes {
 
     private static final double SPEED = 1.6, GRAVITY = 0.03, BACK_SPEED = 1.4, REACH = 50, CATCH = 1.6, HIT_MARGIN = 0.3;
@@ -47,7 +49,7 @@ public final class ThrownAxes {
         final UUID id, player, display;
         final ServerWorld world;
         final float damage, disableSeconds;
-        final int cooldown, itemDamage;
+        final int cooldown;
         ItemStack axe;
         Vec3d pos, velocity;
         boolean back;
@@ -62,7 +64,6 @@ public final class ThrownAxes {
             this.axe = axe;
             this.damage = damage;
             this.cooldown = cooldown;
-            this.itemDamage = weapon == null ? 1 : Math.max(1, weapon.itemDamagePerAttack());
             this.disableSeconds = weapon == null ? 0 : weapon.disableBlockingForSeconds();
             this.pos = pos;
             this.velocity = velocity;
@@ -78,6 +79,9 @@ public final class ThrownAxes {
     static void launch(ServerPlayerEntity player, ServerWorld world, UUID id, ItemStack axe, float damage, int cooldown, @Nullable WeaponComponent weapon) {
         Vec3d look = player.getRotationVec(1.0F), from = player.getEyePos().add(look.multiply(0.5)).add(0, -0.2, 0);
         UUID display = BossProjectiles.summonAxe(world, from, axe.copyWithCount(1), SIZE);
+        if (world.getEntity(display) instanceof Entity entity) {
+            entity.setYaw(player.getYaw()); // its spin plane faces the way it's thrown
+        }
         FLIGHTS.add(new Flight(id, player.getUuid(), display, world, axe, damage, cooldown, weapon, from, look.multiply(SPEED)));
     }
 
@@ -109,6 +113,10 @@ public final class ThrownAxes {
                 finish(flight, player);
                 it.remove();
                 continue;
+            }
+            Vec3d moved = flight.pos.subtract(display.getPos());
+            if (moved.horizontalLengthSquared() > 1.0E-4) {
+                display.setYaw((float) (MathHelper.atan2(-moved.x, moved.z) * MathHelper.DEGREES_PER_RADIAN));
             }
             display.setPosition(flight.pos.x, flight.pos.y, flight.pos.z);
             if (flight.age % 2 == 0) {
@@ -186,13 +194,18 @@ public final class ThrownAxes {
         if (hurt) {
             EnchantmentHelper.onTargetDamaged(world, target, source, flight.axe);
         }
-        flight.axe.damage(flight.itemDamage, world, player, item -> flight.axe = ItemStack.EMPTY);
+        wear(flight, player);
+    }
+
+    private static void wear(Flight flight, ServerPlayerEntity player) {
+        flight.axe.damage(1, flight.world, player, item -> flight.axe = ItemStack.EMPTY);
     }
 
     private static void hitBlock(Flight flight, ServerPlayerEntity player, BlockHitResult hit) {
         ServerWorld world = flight.world;
         BlockState state = world.getBlockState(hit.getBlockPos());
         world.playSound(null, hit.getPos().x, hit.getPos().y, hit.getPos().z, SoundEvents.ITEM_TRIDENT_HIT_GROUND, SoundCategory.PLAYERS, 1.0F, 1.1F);
+        wear(flight, player);
         if (state.isOf(Blocks.TARGET) && world.getEntity(flight.display) instanceof Entity display
                 && TargetBlockInvoker.structuresexpanded$trigger(world, state, hit, display) >= 15) {
             ProgressAdvancements.grant(player, "collection/on_target", "bullseye");
@@ -210,9 +223,14 @@ public final class ThrownAxes {
     // Back in its slot (the cooldown of a full swing starts) and the display gone.
     private static void finish(Flight flight, ServerPlayerEntity player) {
         CoppercaDisplays.discard(flight.world, flight.display);
-        if (AxeThrow.giveBack(player, flight.id, flight.axe, flight.cooldown)) {
-            player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
-                    flight.axe.isEmpty() ? SoundEvents.ENTITY_ITEM_BREAK.value() : SoundEvents.ITEM_TRIDENT_RETURN, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        if (!AxeThrow.giveBack(player, flight.id, flight.axe, flight.cooldown)) {
+            return;
+        }
+        if (flight.axe.isEmpty()) {
+            player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_ITEM_BREAK.value(), SoundCategory.PLAYERS, 1.0F, 1.0F);
+        } else { // caught: a heavy clink
+            player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_ARMOR_EQUIP_IRON.value(), SoundCategory.PLAYERS, 1.0F, 0.8F);
+            player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6F, 0.6F);
         }
     }
 

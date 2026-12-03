@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.world;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -98,6 +99,24 @@ public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
             }
         }
         return changed;
+    }
+
+    // A column in one of the springs' lava (Hot Hot Hot Springs: dying in a real spring, not in lava a player poured).
+    public static boolean inPool(ServerWorld world, int x, int z) {
+        MultiNoiseUtil.MultiNoiseSampler sampler = world.getChunkManager().getNoiseConfig().getMultiNoiseSampler();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                ModBiomes.Blob blob = ModBiomes.lavaPools(x + dx * ModBiomes.LAVA_CELL, z + dz * ModBiomes.LAVA_CELL, sampler);
+                List<double[]> pools = blob == null ? List.of() : pools(blob);
+                for (int i = 0; i < pools.size(); i++) {
+                    double[] pool = pools.get(i);
+                    if (Math.hypot(x - pool[0], z - pool[1]) < pool[2] * (1 + 0.12 * NOISE.sample(x / 7.0 + i * 40, z / 7.0))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     // The springs of this chunk's 64-block cell and the cells round it (they line up with chunks) that reach into the chunk.
