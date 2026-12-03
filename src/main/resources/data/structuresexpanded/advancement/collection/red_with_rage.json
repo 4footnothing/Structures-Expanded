@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/colours",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_dye"
+    },
+    "title": {
+      "text": "Red With Rage"
+    },
+    "description": {
+      "text": "Ride a strider on lava in redstone trimmed red leather armour, with redstone in both hands and a mooshroom on a lead"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

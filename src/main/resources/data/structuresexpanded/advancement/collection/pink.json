@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:collection/gardener",
+  "parent": "structuresexpanded:collection/colours",
   "display": {
     "icon": {
       "id": "minecraft:pink_tulip"
@@ -8,7 +8,7 @@
       "text": "PINK!"
     },
     "description": {
-      "text": "Wear pink leather armour with pink tulips in both hands, standing on pink petals in a cherry grove"
+      "text": "Ride a pig standing on pink petals in a cherry grove, wearing pink leather armour with pink tulips in both hands"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -57,9 +57,14 @@
                 }
               },
               "location": {
-                "biomes": "minecraft:cherry_grove",
-                "block": {
-                  "blocks": "minecraft:pink_petals"
+                "biomes": "minecraft:cherry_grove"
+              },
+              "vehicle": {
+                "type": "minecraft:pig",
+                "location": {
+                  "block": {
+                    "blocks": "minecraft:pink_petals"
+                  }
                 }
               }
             }

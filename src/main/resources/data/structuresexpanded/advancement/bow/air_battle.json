@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:bow/attack_from_above",
+  "display": {
+    "icon": {
+      "id": "minecraft:wind_charge"
+    },
+    "title": {
+      "text": "Air Battle"
+    },
+    "description": {
+      "text": "Kill a flying mob with a bow while flying with an elytra"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shot": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

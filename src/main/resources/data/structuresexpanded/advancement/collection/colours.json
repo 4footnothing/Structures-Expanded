@@ -1,0 +1,47 @@
+{
+  "parent": "structuresexpanded:collection/gardener",
+  "display": {
+    "icon": {
+      "id": "minecraft:magenta_dye"
+    },
+    "title": {
+      "text": "Colours!"
+    },
+    "description": {
+      "text": "Obtain a dye"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:white_dye",
+              "minecraft:orange_dye",
+              "minecraft:magenta_dye",
+              "minecraft:light_blue_dye",
+              "minecraft:yellow_dye",
+              "minecraft:lime_dye",
+              "minecraft:pink_dye",
+              "minecraft:gray_dye",
+              "minecraft:light_gray_dye",
+              "minecraft:cyan_dye",
+              "minecraft:purple_dye",
+              "minecraft:blue_dye",
+              "minecraft:brown_dye",
+              "minecraft:green_dye",
+              "minecraft:red_dye",
+              "minecraft:black_dye"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

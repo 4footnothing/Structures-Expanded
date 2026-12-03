@@ -1,0 +1,86 @@
+{
+  "parent": "structuresexpanded:music/making_a_beat",
+  "display": {
+    "icon": {
+      "id": "minecraft:note_block"
+    },
+    "title": {
+      "text": "Sampling All Beats"
+    },
+    "description": {
+      "text": "Play every sound a note block can make, mob heads included"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "harp": {
+      "trigger": "minecraft:impossible"
+    },
+    "basedrum": {
+      "trigger": "minecraft:impossible"
+    },
+    "snare": {
+      "trigger": "minecraft:impossible"
+    },
+    "hat": {
+      "trigger": "minecraft:impossible"
+    },
+    "bass": {
+      "trigger": "minecraft:impossible"
+    },
+    "flute": {
+      "trigger": "minecraft:impossible"
+    },
+    "bell": {
+      "trigger": "minecraft:impossible"
+    },
+    "guitar": {
+      "trigger": "minecraft:impossible"
+    },
+    "chime": {
+      "trigger": "minecraft:impossible"
+    },
+    "xylophone": {
+      "trigger": "minecraft:impossible"
+    },
+    "iron_xylophone": {
+      "trigger": "minecraft:impossible"
+    },
+    "cow_bell": {
+      "trigger": "minecraft:impossible"
+    },
+    "didgeridoo": {
+      "trigger": "minecraft:impossible"
+    },
+    "bit": {
+      "trigger": "minecraft:impossible"
+    },
+    "banjo": {
+      "trigger": "minecraft:impossible"
+    },
+    "pling": {
+      "trigger": "minecraft:impossible"
+    },
+    "zombie": {
+      "trigger": "minecraft:impossible"
+    },
+    "skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "creeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "wither_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "piglin": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

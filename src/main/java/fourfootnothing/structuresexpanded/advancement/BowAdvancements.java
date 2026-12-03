@@ -16,7 +16,7 @@ import java.util.Map;
 
 // The Bow Bonanza branch's kills and hits (the advancements' criteria are "impossible", granted here):
 // The Only Mob In The Sky Is Me (each flying mob killed by an arrow from a bow, our bows too), Longbowman (an arrow kill 100+ blocks from the
-// shooter), Attack From Above (a bow kill while gliding), Kaboom (a creeper killed by a Fireball arrow or its blast), Keep Clear (your own
+// shooter), Attack From Above (a bow kill while gliding), Air Battle (a flying mob's), Kaboom (a creeper killed by a Fireball arrow or its blast), Keep Clear (your own
 // arrow hits you), Guess Gravity Does Exist (your own No Gravity arrow hits you after its gravity came back).
 public final class BowAdvancements {
 
@@ -50,6 +50,9 @@ public final class BowAdvancements {
             }
             if (bow && entity instanceof MobEntity && player.isGliding()) {
                 ProgressAdvancements.grant(player, "bow/attack_from_above", "shot");
+                if (flying != null) {
+                    ProgressAdvancements.grant(player, "bow/air_battle", "shot");
+                }
             }
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {

@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/colours",
+  "display": {
+    "icon": {
+      "id": "minecraft:green_dye"
+    },
+    "title": {
+      "text": "Just Look At The Greenery"
+    },
+    "description": {
+      "text": "Stand on a melon in a turtle shell and emerald trimmed green leather armour, with bamboo in both hands and a green parrot on your shoulder"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
