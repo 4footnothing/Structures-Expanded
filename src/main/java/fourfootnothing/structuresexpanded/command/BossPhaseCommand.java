@@ -12,6 +12,9 @@ import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SkeletonEntity;
@@ -29,6 +32,7 @@ import java.util.List;
 // Each boss goes through its own code, so it gets there as in a real fight: Copperca, a Pupil and The Illusioner going back restart their fight,
 // the others just get the health that phase starts at (their attacks follow their health once a survival player fights them).
 // Nether cage: the phases are its four piglins, the next fight starts from that one. Lancaster has no phases (1 heals him).
+// Slime King: 1-4 are his guard's quarters, 5 kills the guard (the true king alone).
 public class BossPhaseCommand {
 
     private interface Setter {
@@ -61,7 +65,16 @@ public class BossPhaseCommand {
             new Boss("illusioner", 5, (world, boss, phase) -> {
                 IllusionerBoss.setPhase(boss, phase);
                 return true;
-            }, List.of(IllusionerBoss.TAG)));
+            }, List.of(IllusionerBoss.TAG)),
+            new Boss("withered", 3, byHealth(0.6F, 0.3F), List.of(WitheredBoss.TAG)),
+            new Boss("mother_spider", 2, HALVES, List.of(MotherSpiderBoss.TAG)),
+            new Boss("slime_king", 5, (world, boss, phase) -> {
+                if (phase == 5) {
+                    boss.kill(world);
+                    return true;
+                }
+                return QUARTERS.set(world, boss, phase);
+            }, List.of(SlimeKingBoss.GUARD_TAG)));
 
     // Phase 1 = full health, then each phase starts just under its fraction (the phase checks are > / <=).
     private static Setter byHealth(float... fractions) {

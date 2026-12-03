@@ -55,7 +55,7 @@ import java.util.UUID;
 // Structure bosses with their own tag: Golem (villager compound), Alexnoseder + Raverphalas (illager camp), the four nether cage piglins (NetherCageBosses),
 // the Illusioner's Pupil (snow tower, PupilBoss), Lancaster (large airship wandering trader, LancasterBoss), Illagossa (illager airship, IllagossaBoss),
 // The Withered (nether fortress after 50 wither skeleton kills, WitheredBoss), The Illusioner (ice spire, IllusionerBoss),
-// the Mother Spider (spider tunnels, MotherSpiderBoss), the Slime King (a swamp after 50 slime kills, SlimeKingBoss).
+// the Mother Spider (spider tunnels, MotherSpiderBoss), the Slime King and his guard (a swamp after 50 slime kills, SlimeKingBoss).
 // Sets their HP and stat multipliers, shows their boss bar (45 blocks), never despawns or burns, and tracks
 // whether each is in a fight (engaged) so their attacks only run then.
 // Immunities: LivingEntityMixin; reach + loot: MobEntityMixin; attack speed: MeleeAttackGoalMixin.
@@ -89,8 +89,10 @@ public class StructureBosses {
     public static final Spec WITHERED = new Spec(WitheredBoss.TAG, 200, BossBar.Color.WHITE, 1, 1, 1, 1); // no black or grey bar exists
     public static final Spec ILLUSIONER = new Spec(IllusionerBoss.TAG, 1000, BossBar.Color.BLUE, 1, 1, 1, 1); // ice spire illusioner (IllusionerBoss)
     public static final Spec MOTHER_SPIDER = new Spec(MotherSpiderBoss.TAG, 300, BossBar.Color.PURPLE, 1, 1.8, 1, 1.5); // spider tunnels spider (MotherSpiderBoss)
-    public static final Spec SLIME_KING = new Spec(SlimeKingBoss.TAG, 1000, BossBar.Color.GREEN, 1.2, 1, 1, 2); // swamp slime, 2x a large slime, 20% faster (SlimeKingBoss)
-    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER, MOTHER_SPIDER, SLIME_KING);
+    public static final Spec SLIME_GUARD = new Spec(SlimeKingBoss.GUARD_TAG, 1000, BossBar.Color.GREEN, 1.2, 1, 1, 2); // swamp slime, 2x a large slime, 20% faster (SlimeKingBoss)
+    public static final Spec SLIME_KING = new Spec(SlimeKingBoss.TAG, 10, BossBar.Color.GREEN, 1, 1, 1, 1); // the small slime riding the guard
+    private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER, MOTHER_SPIDER,
+            SLIME_GUARD, SLIME_KING);
 
     private record Tracked(ServerWorld world, Spec spec, ServerBossBar bar) {
     }
@@ -136,7 +138,7 @@ public class StructureBosses {
         for (UUID id : ENGAGED) {
             Tracked tracked = BOSSES.get(id);
             if (tracked == null || NetherCageBosses.isPiglin(tracked.spec()) // Pigstep instead (CoppercaMusic)
-                    || tracked.spec() == LANCASTER || tracked.spec() == WITHERED || tracked.spec() == MOTHER_SPIDER || tracked.spec() == SLIME_KING // no fight music
+                    || tracked.spec() == LANCASTER || tracked.spec() == WITHERED || tracked.spec() == MOTHER_SPIDER || tracked.spec() == SLIME_GUARD || tracked.spec() == SLIME_KING // no fight music
                     || tracked.world() != player.getWorld() || !(tracked.world().getEntity(id) instanceof MobEntity boss)
                     || player.squaredDistanceTo(boss) > nearest) {
                 continue;
@@ -387,8 +389,12 @@ public class StructureBosses {
             WitheredBoss.tick(boss, world, engaged);
         } else if (tracked.spec() == MOTHER_SPIDER) {
             MotherSpiderBoss.tick(boss, world, engaged);
-        } else if (tracked.spec() == SLIME_KING) {
+        } else if (tracked.spec() == SLIME_GUARD) {
             SlimeKingBoss.tick(boss, world, engaged);
+        } else if (tracked.spec() == SLIME_KING) {
+            SlimeKingBoss.tickKing(boss, world, engaged);
+            updateBar(boss, tracked, !SlimeKingBoss.onGuard(boss)); // the guard's bar until it dies, then his own, full
+            return;
         } else if (tracked.spec() == LANCASTER) {
             LancasterBoss.tick(boss, world);
             updateBar(boss, tracked, engaged); // a trader until someone attacks him
@@ -416,7 +422,7 @@ public class StructureBosses {
     private static void updateBar(MobEntity boss, Tracked tracked, boolean shown, double range) {
         ServerWorld world = tracked.world();
         ServerBossBar bar = tracked.bar();
-        Text name = boss.getDisplayName();
+        Text name = SlimeKingBoss.barName(boss);
         if (!name.equals(bar.getName())) {
             bar.setName(name);
         }

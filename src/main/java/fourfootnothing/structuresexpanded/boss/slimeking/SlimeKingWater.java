@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.slimeking;
 
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -11,13 +12,25 @@ import java.util.Iterator;
 import java.util.Map;
 
 // The Slime King walks on water: still water at the surface under him turns to slime blocks (as wide as he is), and he's lifted onto
-// them. They turn back to water 3 s after he's gone off them (all of them when the server stops).
+// them. They turn back to water 3 s after he's gone off them (all of them when the server stops), or at once when a player breaks one (no drop).
 final class SlimeKingWater {
 
     private static final int KEEP_TICKS = 60, SURFACE_SEARCH = 3;
     private static final Map<ServerWorld, Map<BlockPos, Long>> SLIME = new HashMap<>(); // block -> game time it turns back
 
     private SlimeKingWater() {
+    }
+
+    // Broken by a player: water again, nothing dropped.
+    static void register() {
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+            if (!(world instanceof ServerWorld server) || !SLIME.getOrDefault(server, Map.of()).containsKey(pos)) {
+                return true;
+            }
+            SLIME.get(server).remove(pos);
+            melt(server, pos);
+            return false;
+        });
     }
 
     static void tick(SlimeEntity boss, ServerWorld world) {

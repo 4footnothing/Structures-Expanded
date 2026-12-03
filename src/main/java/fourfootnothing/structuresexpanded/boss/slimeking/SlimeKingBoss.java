@@ -7,12 +7,14 @@ import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBlast;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
@@ -23,6 +25,8 @@ import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -36,8 +40,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-// The Slime King (slime, tag slime_king): rises in a swamp once players kill 50 slimes in it (SlimeKingSummoning). 1000 HP, a large slime
-// at 2x size (StructureBosses.SLIME_KING), 1.2x a slime's speed, 3x a large slime's damage (12). Four phases of 250 HP (a quarter each with player scaling); each new one shrinks him
+// The Slime King's Guard (slime, tag slime_king_guard, no name, its bar reads "Slime King"): rises in a swamp once players kill 50 slimes in it
+// (SlimeKingSummoning), the true Slime King (a small slime, tag slime_king, 10 HP, 16 damage, immortal while he rides it) on top. Its death
+// leaves him alone with a full "True Slime King" bar; his death drops the loot. Neither bounces on slime blocks (EntityMixin); projectiles
+// sink into the guard (SlimeKingBelly); every 24 s he enrages the slimes near him (SlimeKingEnrage).
+// The guard: 1000 HP, a large slime at 2x size (StructureBosses.SLIME_GUARD), 1.2x a slime's speed, 3x a large slime's damage (12). Four phases of 250 HP (a quarter each with player scaling); each new one shrinks him
 // (by 25%, then 50%, then 50%) and splits slimes off him (4 large, 8 medium, 12 small). All phases: every 5th jump goes 3x as high and falls
 // twice as fast, and its landing shakes the ground (Raverphalas's slam, 11x11 at his full size, smaller as he shrinks); water under him
 // turns to slime blocks (SlimeKingWater); every 2.5 s he throws baby slimes that bite (2 damage). Phase 2 on: every 13 s a ring of slime balls
@@ -45,9 +52,11 @@ import java.util.UUID;
 // Phase 4: 1.5x faster; every 17 s four large slimes drop from the sky round him and burst on the ground (no splitting).
 public class SlimeKingBoss {
 
-    public static final String TAG = "slime_king";
+    public static final String TAG = "slime_king", GUARD_TAG = "slime_king_guard";
     static final String BABY_TAG = "slime_king_baby", BOMB_TAG = "slime_king_bomb", METEOR_TAG = "slime_king_meteor", SPLIT_TAG = "slime_king_split";
-    static final double DAMAGE = 12, BABY_DAMAGE = 2; // a large slime hits for 4
+    static final double DAMAGE = 12, KING_DAMAGE = 16, BABY_DAMAGE = 2; // a large slime hits for 4
+    private static final Text GUARD_BAR = Text.literal("Slime King").formatted(Formatting.GREEN, Formatting.BOLD),
+            KING_BAR = Text.literal("True Slime King").formatted(Formatting.GREEN, Formatting.BOLD);
     private static final int BABY_INTERVAL = 50, RING_INTERVAL = 260, BURST_INTERVAL = 160, METEOR_INTERVAL = 340;
     private static final int MAX_BABIES = 10, RING_BALLS = 16, BURST_BOMBS = 8, BURST_GAP = 3, SQUISH_TICKS = 10, METEORS = 4, METEOR_HEIGHT = 22;
     private static final int[] SPLITS = {0, 4, 8, 12}, SPLIT_SIZES = {0, 4, 2, 1};
@@ -70,24 +79,53 @@ public class SlimeKingBoss {
     }
 
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final List<UUID> CROWNS = new ArrayList<>();
 
+    // The true Slime King (the small slime).
     public static boolean isKing(Entity entity) {
         return entity.getCommandTags().contains(TAG);
     }
 
-    // Slimes of his fight (never counted for summoning, never split by the king's own death).
-    public static boolean isHisSlime(Entity entity) {
-        var tags = entity.getCommandTags();
-        return tags.contains(TAG) || tags.contains(BABY_TAG) || tags.contains(BOMB_TAG) || tags.contains(METEOR_TAG) || tags.contains(SPLIT_TAG);
+    public static boolean isGuard(Entity entity) {
+        return entity.getCommandTags().contains(GUARD_TAG);
     }
 
-    // His baby slimes bite (SlimeEntityMixin), though small slimes otherwise can't.
+    // Still riding his guard: immortal, no bar of his own.
+    public static boolean onGuard(Entity king) {
+        return king.getVehicle() != null && isGuard(king.getVehicle()) && king.getVehicle().isAlive();
+    }
+
+    // Slime blocks don't bounce or slow them (EntityMixin).
+    public static boolean ignoresSlimeBlocks(Entity entity) {
+        return isGuard(entity) || isKing(entity);
+    }
+
+    // StructureBosses: the guard's bar is the Slime King's, then his own.
+    public static Text barName(MobEntity boss) {
+        return isGuard(boss) ? GUARD_BAR : isKing(boss) ? KING_BAR : boss.getDisplayName();
+    }
+
+    // Slimes of his fight (never counted for summoning).
+    public static boolean isHisSlime(Entity entity) {
+        var tags = entity.getCommandTags();
+        return tags.contains(TAG) || tags.contains(GUARD_TAG) || tags.contains(BABY_TAG) || tags.contains(BOMB_TAG) || tags.contains(METEOR_TAG) || tags.contains(SPLIT_TAG);
+    }
+
+    // His baby slimes and the small true king bite (SlimeEntityMixin), though small slimes otherwise can't.
     public static boolean isBiter(SlimeEntity slime) {
-        return slime.getCommandTags().contains(BABY_TAG);
+        return slime.getCommandTags().contains(BABY_TAG) || isKing(slime);
+    }
+
+    // Debug overlay: the guard's phase (1-4), 5 once only the true king is left; 0 if neither.
+    public static int phase(MobEntity boss) {
+        return isGuard(boss) ? healthPhase((SlimeEntity) boss) : isKing(boss) && !onGuard(boss) ? 5 : 0;
     }
 
     // Debug overlay.
     public static String timers(MobEntity boss) {
+        if (isKing(boss)) {
+            return SlimeKingEnrage.timers(boss);
+        }
         Fight fight = FIGHTS.get(boss.getUuid());
         return fight == null ? "" : BossTimers.of("phase", fight.phase, "baby", fight.baby, "ring", BossTimers.when(fight.phase >= 2, fight.ring),
                 "burst", BossTimers.when(fight.phase >= 3, fight.burst), "meteor", BossTimers.when(fight.phase >= 4, fight.meteor));
@@ -95,21 +133,31 @@ public class SlimeKingBoss {
 
     public static void register() {
         SlimeKingSummoning.register();
+        SlimeKingBelly.register();
+        SlimeKingWater.register();
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(isKing(entity) && onGuard(entity) && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY))); // immortal on his guard (not /kill)
     }
 
     public static void tickWorld(ServerWorld world) {
+        CROWNS.removeIf(id -> {
+            if (world.getEntity(id) instanceof SlimeEntity guard) {
+                SlimeKingSummoning.crown(guard, world);
+                return true;
+            }
+            return false;
+        });
         SlimeKingSummoning.tickWorld(world);
         SlimeKingWater.tickWorld(world);
     }
 
-    // SlimeEntityMixin, whenever setSize resets his base stats (spawn, every load): his own instead.
+    // SlimeEntityMixin, whenever setSize resets their base stats (spawn, every load): the guard's and the king's own instead.
     public static void baseStats(SlimeEntity slime) {
-        boolean king = isKing(slime), baby = slime.getCommandTags().contains(BABY_TAG);
-        if (king) {
-            set(slime, EntityAttributes.MAX_HEALTH, StructureBosses.SLIME_KING.health());
+        boolean guard = isGuard(slime), king = isKing(slime), baby = slime.getCommandTags().contains(BABY_TAG);
+        if (guard || king) {
+            set(slime, EntityAttributes.MAX_HEALTH, (guard ? StructureBosses.SLIME_GUARD : StructureBosses.SLIME_KING).health());
         }
-        if (king || baby) {
-            set(slime, EntityAttributes.ATTACK_DAMAGE, king ? DAMAGE : BABY_DAMAGE);
+        if (guard || king || baby) {
+            set(slime, EntityAttributes.ATTACK_DAMAGE, guard ? DAMAGE : king ? KING_DAMAGE : BABY_DAMAGE);
         }
     }
 
@@ -132,32 +180,56 @@ public class SlimeKingBoss {
         }
         if (boss == null) {
             FIGHTS.remove(id);
+            SlimeKingBelly.end(id, world);
+            SlimeKingEnrage.end(id);
         }
     }
 
     public static void clear() {
         FIGHTS.clear();
+        CROWNS.clear();
+        SlimeKingBelly.clear();
+        SlimeKingEnrage.clear();
         SlimeKingSummoning.clear();
         SlimeKingWater.clear();
     }
 
-    // Every tick from StructureBosses.
+    // The true king, every tick from StructureBosses: a small slime; enrages the slimes near him while he or his guard fights.
+    public static void tickKing(MobEntity mob, ServerWorld world, boolean engaged) {
+        if (!(mob instanceof SlimeEntity king)) {
+            return;
+        }
+        if (king.getSize() != 1) { // /summon
+            king.setSize(1, false);
+            king.setHealth(king.getMaxHealth());
+        }
+        SlimeKingEnrage.tick(king, world, engaged || (onGuard(king) && StructureBosses.isEngaged(king.getVehicle())));
+    }
+
+    // The guard, every tick from StructureBosses.
     public static void tick(MobEntity mob, ServerWorld world, boolean engaged) {
         if (!(mob instanceof SlimeEntity boss)) {
             return;
         }
-        if (boss.getSize() != 4) { // /summon: made the large slime he is, at full health
+        if (boss.getSize() != 4) { // /summon: made the large slime it is, at full health
             boss.setSize(4, false);
             boss.setHealth(boss.getMaxHealth());
         }
         Fight fight = FIGHTS.computeIfAbsent(boss.getUuid(), id -> new Fight());
-        int phase = phase(boss);
+        int phase = healthPhase(boss);
         if (fight.phase < 0) {
             fight.phase = phase;
             fight.big = !boss.isOnGround(); // falling in from the sky: his landing slams
             shape(boss, phase);
+            if (!boss.hasPassengers()) {
+                CROWNS.add(boss.getUuid()); // /summon'ed: the king climbs on (next tickWorld: spawning him here would add a boss mid-loop)
+            }
+        } else if (phase < fight.phase) { // healed (/structuresexpanded bossphase): back to that phase's size
+            fight.phase = phase;
+            shape(boss, phase);
         }
         SlimeKingWater.tick(boss, world);
+        SlimeKingBelly.tick(boss, world);
         tickThrown(boss, world, fight);
         jumps(boss, world, fight);
         if (fight.squish > 0 && --fight.squish == 0) {
@@ -220,7 +292,7 @@ public class SlimeKingBoss {
         }
     }
 
-    private static int phase(SlimeEntity boss) {
+    private static int healthPhase(SlimeEntity boss) {
         return MathHelper.clamp(1 + (int) ((1 - boss.getHealth() / boss.getMaxHealth()) * 4), 1, 4); // quarters: 250 HP each, more with player scaling
     }
 
@@ -257,7 +329,7 @@ public class SlimeKingBoss {
     // A big jump's landing: the ground in a square jumps (as round Raverphalas; 11x11 at his full size, shrinking with him), players on it are hurt and thrown.
     static void slam(SlimeEntity boss, ServerWorld world) {
         BlockPos base = boss.getBlockPos();
-        int reach = Math.max(1, (int) Math.round(SLAM_REACH * boss.getAttributeValue(EntityAttributes.SCALE) / StructureBosses.SLIME_KING.scale()));
+        int reach = Math.max(1, (int) Math.round(SLAM_REACH * boss.getAttributeValue(EntityAttributes.SCALE) / StructureBosses.SLIME_GUARD.scale()));
         world.syncWorldEvent(WorldEvents.SMASH_ATTACK, boss.getSteppingPos(), 750);
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {

@@ -27,8 +27,9 @@ import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
 
-// Players kill 50 slimes in one swamp (SwampRegions: the whole swamp biome, counted per swamp and saved with the world) and the Slime King
-// drops out of the sky there, once per swamp: a shadow of slime gathers over the last kill, then he falls and his landing slams the ground.
+// Players kill 50 slimes in one swamp (SwampRegions: the whole swamp biome, counted per swamp and saved with the world) and the Slime King's
+// Guard drops out of the sky there with the Slime King on top, once per swamp: a shadow of slime gathers over the last kill, then it falls
+// and its landing slams the ground.
 public class SlimeKingSummoning {
 
     static final int KILLS = 50;
@@ -116,25 +117,47 @@ public class SlimeKingSummoning {
         });
     }
 
-    // He appears high over the spot and falls (his landing slams, SlimeKingBoss), going for whoever called him.
+    // The guard appears high over the spot with the king on it and falls (its landing slams, SlimeKingBoss), going for whoever called them.
     private static void spawn(Arrival arrival) {
         ServerWorld world = arrival.world();
-        SlimeEntity king = EntityType.SLIME.create(world, SpawnReason.EVENT);
-        if (king == null) {
+        SlimeEntity guard = slime(world, SlimeKingBoss.GUARD_TAG, 4); // no name: its bar reads "Slime King" (SlimeKingBoss.barName)
+        if (guard == null) {
             return;
         }
-        king.addCommandTag(SlimeKingBoss.TAG); // before setSize: his own base stats (SlimeEntityMixin); StructureBosses adds the rest when he loads
-        king.setSize(4, false);
-        king.setHealth(king.getMaxHealth());
         BlockPos ground = arrival.ground();
-        king.refreshPositionAndAngles(ground.getX() + 0.5, ground.getY() + DROP_HEIGHT, ground.getZ() + 0.5, world.getRandom().nextFloat() * 360, 0);
-        king.setCustomName(NAME);
-        king.setCustomNameVisible(true);
-        king.setPersistent();
+        guard.refreshPositionAndAngles(ground.getX() + 0.5, ground.getY() + DROP_HEIGHT, ground.getZ() + 0.5, world.getRandom().nextFloat() * 360, 0);
         if (world.getPlayerByUuid(arrival.killer()) instanceof ServerPlayerEntity killer && CoppercaDisplays.isFighter(killer)) {
-            king.setTarget(killer);
+            guard.setTarget(killer);
         }
-        world.spawnEntity(king);
-        CoppercaDisplays.playSound(world, king.getPos(), "entity.slime.jump", 3F, 0.3F);
+        world.spawnEntity(guard);
+        crown(guard, world);
+        CoppercaDisplays.playSound(world, guard.getPos(), "entity.slime.jump", 3F, 0.3F);
+    }
+
+    // The true Slime King climbs onto his guard: a loose one close by, else a new one.
+    static void crown(SlimeEntity guard, ServerWorld world) {
+        SlimeEntity king = world.getEntitiesByClass(SlimeEntity.class, guard.getBoundingBox().expand(8), slime -> SlimeKingBoss.isKing(slime) && !slime.hasVehicle())
+                .stream().findFirst().orElse(null);
+        if (king == null && (king = slime(world, SlimeKingBoss.TAG, 1)) != null) {
+            king.refreshPositionAndAngles(guard.getX(), guard.getY() + guard.getHeight(), guard.getZ(), guard.getYaw(), 0);
+            king.setCustomName(NAME);
+            king.setCustomNameVisible(true);
+            world.spawnEntity(king);
+        }
+        if (king != null) {
+            king.startRiding(guard, true);
+        }
+    }
+
+    // A boss slime of this size at full health (tag before setSize: its own base stats, SlimeEntityMixin; StructureBosses adds the rest when it loads).
+    private static SlimeEntity slime(ServerWorld world, String tag, int size) {
+        SlimeEntity slime = EntityType.SLIME.create(world, SpawnReason.EVENT);
+        if (slime != null) {
+            slime.addCommandTag(tag);
+            slime.setSize(size, false);
+            slime.setHealth(slime.getMaxHealth());
+            slime.setPersistent();
+        }
+        return slime;
     }
 }

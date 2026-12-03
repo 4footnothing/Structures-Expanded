@@ -1,10 +1,13 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBelly;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.StrongLegs;
 import net.minecraft.block.BlockState;
@@ -14,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -37,18 +41,32 @@ public abstract class EntityMixin {
         }
     }
 
+    // Slime blocks neither bounce nor slow the Slime King and his guard (as if sneaking).
+    @ModifyReturnValue(method = "bypassesLandingEffects", at = @At("RETURN"))
+    private boolean structuresexpanded$kingLands(boolean bypass) {
+        return bypass || SlimeKingBoss.ignoresSlimeBlocks((Entity) (Object) this);
+    }
+
+    @ModifyReturnValue(method = "bypassesSteppingEffects", at = @At("RETURN"))
+    private boolean structuresexpanded$kingSteps(boolean bypass) {
+        return bypass || SlimeKingBoss.ignoresSlimeBlocks((Entity) (Object) this);
+    }
+
     // Vanilla lets nothing ride a player (their entity type isn't saved); a helmet's crown may.
     @ModifyExpressionValue(method = "startRiding(Lnet/minecraft/entity/Entity;Z)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityType;isSaveable()Z"))
     private boolean structuresexpanded$crownRidesPlayer(boolean saveable) {
         return saveable || ((Entity) (Object) this).getCommandTags().contains(NaturesFollowers.CROWN_TAG);
     }
 
-    // Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang, Alexnoseder, Lancaster and Deflection wearers behind a totem
-    // (not Copperca's arrows).
+    // The Slime King's Guard swallows projectiles (SlimeKingBelly). Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang,
+    // Alexnoseder, Lancaster and Deflection wearers behind a totem (not Copperca's arrows).
     @Inject(method = "getProjectileDeflection", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$bossDeflects(ProjectileEntity projectile, CallbackInfoReturnable<ProjectileDeflection> cir) {
         Entity entity = (Entity) (Object) this;
-        if (StructureBosses.deflectsProjectiles(entity)) {
+        if (entity instanceof SlimeEntity guard && SlimeKingBoss.isGuard(guard) && guard.getWorld() instanceof ServerWorld world) {
+            SlimeKingBelly.swallow(world, guard, projectile); // gone into his belly: nothing left to hit or bounce
+            cir.setReturnValue(ProjectileDeflection.SIMPLE);
+        } else if (StructureBosses.deflectsProjectiles(entity)) {
             if (entity.getWorld() instanceof ServerWorld world) {
                 if (StructureBosses.hasTotemShield(entity)) {
                     AlexnosederTotemShield.block(world, entity, projectile);
