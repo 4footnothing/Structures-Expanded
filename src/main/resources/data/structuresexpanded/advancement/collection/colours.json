@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:collection/gardener",
   "display": {
     "icon": {
-      "id": "minecraft:magenta_dye"
+      "id": "minecraft:white_dye"
     },
     "title": {
       "text": "Colours!"

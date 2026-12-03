@@ -17,6 +17,7 @@ import net.minecraft.stat.StatHandler;
 import net.minecraft.stat.Stats;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,11 +27,12 @@ import java.util.stream.StreamSupport;
 // Wood Worker and Stone Mason: one criterion per kind of block, granted once the player has crafted any item of that kind (Stats.CRAFTED
 // counts the crafting table, stonecutter and smithing table), so dark oak stairs or stone stairs are "stairs" for good. Wood kinds come
 // from the item tags; stone kinds are what the stonecutter makes, sorted by name. Checked every second; worked out again after /reload.
+// Keep On Carving: the same wood kinds (not chest / crafting table: any planks make them) for each wood (a planks item's name), "oak_stairs".
 public final class CraftingAdvancements {
 
-    private static final String WOOD_WORKER = "collection/wood_worker", STONE_MASON = "ore/stone_mason";
+    private static final String WOOD_WORKER = "collection/wood_worker", STONE_MASON = "ore/stone_mason", KEEP_ON_CARVING = "collection/keep_on_carving";
     private static final int INTERVAL = 20;
-    private static Map<String, List<Item>> wood, stone; // null until the server's tags and recipes are in
+    private static Map<String, List<Item>> wood, stone, carving; // null until the server's tags and recipes are in
 
     private CraftingAdvancements() {
     }
@@ -49,6 +51,7 @@ public final class CraftingAdvancements {
         StatHandler stats = player.getStatHandler();
         grant(player, WOOD_WORKER, wood, stats);
         grant(player, STONE_MASON, stone, stats);
+        grant(player, KEEP_ON_CARVING, carving, stats);
     }
 
     private static void grant(ServerPlayerEntity player, String path, Map<String, List<Item>> kinds, StatHandler stats) {
@@ -94,8 +97,18 @@ public final class CraftingAdvancements {
                 }
             }
         }
+        List<String> woodNames = items(ItemTags.PLANKS).map(item -> Registries.ITEM.getId(item).getPath()).filter(path -> path.endsWith("_planks"))
+                .map(path -> path.substring(0, path.length() - "_planks".length())).toList();
+        Map<String, List<Item>> carved = new LinkedHashMap<>();
+        woods.forEach((kind, items) -> items.forEach(item -> {
+            String path = Registries.ITEM.getId(item).getPath().replaceFirst("^stripped_", "");
+            woodNames.stream().filter(name -> path.startsWith(name + "_")).max(Comparator.comparingInt(String::length)) // dark_oak, not oak
+                    .ifPresent(name -> carved.computeIfAbsent(name + "_" + kind, k -> new ArrayList<>()).add(item));
+        }));
         wood = woods;
         stone = stones;
+        carving = carved;
+        ProgressAdvancements.checkCriteria(server, KEEP_ON_CARVING, carved.keySet());
     }
 
     // The stonecutter's block kinds (the criteria of ore/stone_mason), by the item's name: shape first, then the finish.
