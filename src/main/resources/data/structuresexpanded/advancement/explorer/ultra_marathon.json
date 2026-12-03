@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:explorer/explorer",
   "display": {
     "icon": {
-      "id": "minecraft:leather_boots"
+      "id": "minecraft:iron_boots"
     },
     "title": {
       "text": "Ultra Marathon"
@@ -48,6 +48,8 @@
     }
   },
   "rewards": {
-    "loot": ["structuresexpanded:reward/everlasting_speed"]
+    "loot": [
+      "structuresexpanded:reward/everlasting_speed"
+    ]
   }
 }

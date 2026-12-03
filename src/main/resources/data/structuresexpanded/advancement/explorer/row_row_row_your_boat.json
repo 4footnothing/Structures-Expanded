@@ -48,6 +48,8 @@
     }
   },
   "rewards": {
-    "loot": ["structuresexpanded:reward/rower"]
+    "loot": [
+      "structuresexpanded:reward/rower"
+    ]
   }
 }

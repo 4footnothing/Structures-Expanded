@@ -1,0 +1,43 @@
+{
+  "parent": "structuresexpanded:bow/quick_charge",
+  "display": {
+    "icon": {
+      "id": "minecraft:crossbow",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:crossbow_pulling_2"
+      }
+    },
+    "title": {
+      "text": "Rapid Fire"
+    },
+    "description": {
+      "text": "Get a crossbow with Quick Charge V"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enchanted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:crossbow",
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:quick_charge",
+                  "levels": {
+                    "min": 5
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

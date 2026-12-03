@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:explorer/ultra_marathon",
   "display": {
     "icon": {
-      "id": "minecraft:netherite_boots"
+      "id": "minecraft:diamond_boots"
     },
     "title": {
       "text": "I COULD Walk 500 Miles"

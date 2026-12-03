@@ -1,0 +1,26 @@
+{
+  "parent": "structuresexpanded:bow/bow_bonanza",
+  "display": {
+    "icon": {
+      "id": "minecraft:crossbow"
+    },
+    "title": {
+      "text": "Is This A Better Bow?"
+    },
+    "description": {
+      "text": "Craft a crossbow"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "minecraft:crossbow"
+      }
+    }
+  }
+}

@@ -43,6 +43,8 @@ public abstract class AdvancementTabMixin {
     private int maxPanX;
     @Shadow
     private int maxPanY;
+    @Shadow
+    private boolean initialized;
     @Unique
     private double structuresexpanded$scrollX, structuresexpanded$scrollY; // our background's scroll, page pixels: drags only, so zooming never moves it
 
@@ -103,6 +105,10 @@ public abstract class AdvancementTabMixin {
     // pans a tree bigger than the page and stops at its edges, which left a zoomed-out tree stuck off centre).
     @Inject(method = "move", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$move(double offsetX, double offsetY, CallbackInfo ci) {
+        ci.cancel();
+        if (!initialized) { // a key held while opening (walking with W): the first render centres the tree anyway, the background must stay with it
+            return;
+        }
         float zoom = AdvancementView.zoom();
         double halfWidth = AdvancementView.pageWidth() / (2.0 * zoom), halfHeight = AdvancementView.pageHeight() / (2.0 * zoom), oldX = originX, oldY = originY;
         originX = MathHelper.clamp(originX + offsetX / zoom, halfWidth - maxPanX, halfWidth - minPanX);
@@ -111,7 +117,6 @@ public abstract class AdvancementTabMixin {
             structuresexpanded$scrollX += (originX - oldX) * zoom; // as far as the tree moved on screen
             structuresexpanded$scrollY += (originY - oldY) * zoom;
         }
-        ci.cancel();
     }
 
     @Redirect(method = "drawWidgetTooltip", at = @At(value = "INVOKE",

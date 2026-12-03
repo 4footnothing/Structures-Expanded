@@ -1,0 +1,37 @@
+{
+  "parent": "structuresexpanded:armour/getting_bulky",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "text": "An Archer's Nemesis"
+    },
+    "description": {
+      "text": "Get a chestplate enchanted with Deflection"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enchanted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:chest_armor",
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "structuresexpanded:deflection"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:armour/getting_bulky",
   "display": {
     "icon": {
-      "id": "minecraft:enchanted_book"
+      "id": "minecraft:cracked_stone_bricks"
     },
     "title": {
       "text": "Pretty Solid"

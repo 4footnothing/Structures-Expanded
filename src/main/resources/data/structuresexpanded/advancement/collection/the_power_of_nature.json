@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:collection/gardener",
+  "display": {
+    "icon": {
+      "id": "minecraft:grass_block"
+    },
+    "title": {
+      "text": "The Power Of Nature"
+    },
+    "description": {
+      "text": "Get an item enchanted with Nature's Wrath"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enchanted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "structuresexpanded:natures_wrath"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

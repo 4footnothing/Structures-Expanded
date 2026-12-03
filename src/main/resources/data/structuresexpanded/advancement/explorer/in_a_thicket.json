@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:explorer/tourist",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:thick_grass"
+    },
+    "title": {
+      "text": "In A Thicket"
+    },
+    "description": {
+      "text": "Enter a savanna grassland"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "visited": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:savanna_grassland"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
