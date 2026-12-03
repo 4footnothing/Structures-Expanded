@@ -44,12 +44,12 @@ public abstract class EntityMixin {
     // Slime blocks neither bounce nor slow the Slime King and his guard (as if sneaking).
     @ModifyReturnValue(method = "bypassesLandingEffects", at = @At("RETURN"))
     private boolean structuresexpanded$kingLands(boolean bypass) {
-        return bypass || SlimeKingBoss.ignoresSlimeBlocks((Entity) (Object) this);
+        return bypass || SlimeKingBoss.isGuardOrKing((Entity) (Object) this);
     }
 
     @ModifyReturnValue(method = "bypassesSteppingEffects", at = @At("RETURN"))
     private boolean structuresexpanded$kingSteps(boolean bypass) {
-        return bypass || SlimeKingBoss.ignoresSlimeBlocks((Entity) (Object) this);
+        return bypass || SlimeKingBoss.isGuardOrKing((Entity) (Object) this);
     }
 
     // Vanilla lets nothing ride a player (their entity type isn't saved); a helmet's crown may.

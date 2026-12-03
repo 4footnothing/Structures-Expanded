@@ -21,6 +21,7 @@ import fourfootnothing.structuresexpanded.effect.ModEffects;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
+import fourfootnothing.structuresexpanded.enchant.ThrownAxes;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Support;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
@@ -175,11 +176,13 @@ public abstract class LivingEntityMixin {
         return Support.damage((LivingEntity) (Object) this, amount);
     }
 
-    // A shield with Thorns or Poison hits back (only when it really blocked: from behind this is 0, though vanilla's knockback still runs).
+    // A shield with Thorns or Poison hits back (only when it really blocked: from behind this is 0, though vanilla's knockback still runs);
+    // a thrown axe disables it (ThrownAxes).
     @ModifyExpressionValue(method = "getDamageBlockedAmount", at = @At(value = "INVOKE", target = "Lnet/minecraft/component/type/BlocksAttacksComponent;getDamageReductionAmount(Lnet/minecraft/entity/damage/DamageSource;FD)F"))
     private float structuresexpanded$shieldEnchants(float blocked, @Local(argsOnly = true) ServerWorld world, @Local(argsOnly = true) DamageSource source, @Local ItemStack shield) {
         if (blocked > 0) {
             ShieldEnchants.blocked(world, (LivingEntity) (Object) this, shield, source);
+            ThrownAxes.shieldHit(world, (LivingEntity) (Object) this, shield);
         }
         return blocked;
     }

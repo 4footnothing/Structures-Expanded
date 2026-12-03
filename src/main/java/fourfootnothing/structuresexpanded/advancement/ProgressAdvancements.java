@@ -56,6 +56,8 @@ public class ProgressAdvancements {
     public static final Identifier PUMPKINS_CARVED = Structuresexpanded.id("pumpkins_carved"); // PumpkinBlockMixin
     public static final Identifier JUNK_FISHED = Structuresexpanded.id("junk_fished"); // FishingRodHookedCriterionMixin
     public static final Identifier SHIELD_POISON = Structuresexpanded.id("shield_poison_damage"); // tenths, like vanilla's damage stats (ShieldEnchants)
+    public static final Identifier LOGS_STRIPPED = Structuresexpanded.id("logs_stripped"); // AxeItemMixin
+    public static final Identifier ITEMS_CRAFTED = Structuresexpanded.id("items_crafted"); // vanilla's crafted counts, every item
     private static final int TENTHS = 10;
     private static final int STEPS = 10, INTERVAL = 20, CM = 100;
     private static final int DAY = 24_000, LATE_NIGHTS = 10 * DAY, NO_SLEEP_TILL_CHRISTMAS = 364 * DAY; // ticks since a bed (or death)
@@ -88,13 +90,15 @@ public class ProgressAdvancements {
             new Goal("combat/prone_to_injury", Stats.DAMAGE_TAKEN, 10_000, TENTHS), new Goal("combat/safety_measures", Stats.DAMAGE_BLOCKED_BY_SHIELD, 5_000, TENTHS),
             new Goal("combat/brawler", Stats.DAMAGE_DEALT, 20_000, TENTHS), new Goal("combat/am_i_a_pufferfish", SHIELD_POISON, 500, TENTHS),
             new Goal("collection/halloween_prep", PUMPKINS_CARVED, 1_000), new Goal("fishing/plenty_of_fish_in_the_sea", Stats.FISH_CAUGHT, 100),
-            new Goal("fishing/buy_a_net", Stats.FISH_CAUGHT, 1_000), new Goal("fishing/ocean_cleanup", JUNK_FISHED, 100));
+            new Goal("fishing/buy_a_net", Stats.FISH_CAUGHT, 1_000), new Goal("fishing/ocean_cleanup", JUNK_FISHED, 100),
+            new Goal("collection/bark_off", LOGS_STRIPPED, 100), new Goal("other/half_the_name_of_the_game", ITEMS_CRAFTED, 10_000));
     private static final Map<Identifier, Goal> GOALS = ALL.stream().collect(Collectors.toMap(goal -> Structuresexpanded.id(goal.advancement()), goal -> goal));
     private static final String EXPLORER = "explorer/explorer", ENCHANTER = "enchanter/enchanter";
     private static final List<String> ENCHANTER_CHILDREN = List.of("enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/rare_perk");
 
     // Our stats that are sums of others, worked out again every second.
     private static final Map<Identifier, ToLongFunction<StatHandler>> SUMS = Map.of(
+            ITEMS_CRAFTED, stats -> sum(Registries.ITEM.stream(), item -> stats.getStat(Stats.CRAFTED, item)),
             POPPIES_PLACED, stats -> stats.getStat(Stats.USED, Items.POPPY),
             MOST_KILLED, stats -> Registries.ENTITY_TYPE.stream().mapToLong(type -> stats.getStat(Stats.KILLED, type)).max().orElse(0),
             LOGS, stats -> sum(StreamSupport.stream(Registries.ITEM.iterateEntries(ItemTags.LOGS).spliterator(), false).map(RegistryEntry::value),
@@ -130,7 +134,7 @@ public class ProgressAdvancements {
 
     public static void register() {
         for (Identifier stat : List.of(FERTILIZED, LOGS, LANCASTER_TRADES, TIME_FROZEN, BLOCKS_MINED, CHESTS_LOOTED, SUPPORT_TIME, MINING_MOBS, GOLDEN_TOUCH_TIME, WATER_FROZEN, LEVELS_ENCHANTED, POPPIES_PLACED, MOST_KILLED,
-                PUMPKINS_CARVED, JUNK_FISHED)) {
+                PUMPKINS_CARVED, JUNK_FISHED, LOGS_STRIPPED, ITEMS_CRAFTED)) {
             Registry.register(Registries.CUSTOM_STAT, stat, stat);
             Stats.CUSTOM.getOrCreateStat(stat, StatFormatter.DEFAULT);
         }
@@ -175,6 +179,11 @@ public class ProgressAdvancements {
     // A player killed a mining mob (MiningMobs).
     public static void miningMobKilled(ServerPlayerEntity player) {
         player.increaseStat(MINING_MOBS, 1);
+    }
+
+    // A log (wood, stem, bamboo block) stripped with an axe (AxeItemMixin).
+    public static void stripped(ServerPlayerEntity player) {
+        player.increaseStat(LOGS_STRIPPED, 1);
     }
 
     // Damage a Poison shield's poison did (ShieldEnchants).

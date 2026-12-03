@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/axe_throwing",
+  "display": {
+    "icon": {
+      "id": "minecraft:target"
+    },
+    "title": {
+      "text": "On Target"
+    },
+    "description": {
+      "text": "Hit a target block's bullseye with a thrown axe"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bullseye": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

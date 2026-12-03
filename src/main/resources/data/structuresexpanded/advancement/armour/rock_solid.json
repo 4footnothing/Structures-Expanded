@@ -1,0 +1,75 @@
+{
+  "parent": "structuresexpanded:armour/pretty_solid",
+  "display": {
+    "icon": {
+      "id": "minecraft:stone"
+    },
+    "title": {
+      "text": "Rock Solid"
+    },
+    "description": {
+      "text": "Wear netherite armour that all has Resistance"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "minecraft:netherite_helmet",
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                },
+                "chest": {
+                  "items": "minecraft:netherite_chestplate",
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                },
+                "legs": {
+                  "items": "minecraft:netherite_leggings",
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                },
+                "feet": {
+                  "items": "minecraft:netherite_boots",
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

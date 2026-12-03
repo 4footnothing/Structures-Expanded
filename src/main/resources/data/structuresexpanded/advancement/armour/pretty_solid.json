@@ -1,0 +1,71 @@
+{
+  "parent": "structuresexpanded:armour/getting_bulky",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "text": "Pretty Solid"
+    },
+    "description": {
+      "text": "Wear armour that all has Resistance"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                },
+                "chest": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                },
+                "legs": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                },
+                "feet": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "structuresexpanded:resistance"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

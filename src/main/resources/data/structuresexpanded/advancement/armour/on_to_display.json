@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:armour/getting_bulky",
+  "display": {
+    "icon": {
+      "id": "minecraft:armor_stand"
+    },
+    "title": {
+      "text": "On To Display"
+    },
+    "description": {
+      "text": "Put a full set of armour on an armour stand"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "displayed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

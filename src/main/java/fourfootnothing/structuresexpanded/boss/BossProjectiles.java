@@ -186,7 +186,7 @@ public class BossProjectiles {
     }
 
     // An axe item turned edge-on to its flight (item displays are drawn turned half round: -90 degrees puts the blade in front), spun end over end.
-    private static AffineTransformation axeTransform(float size, float angle) {
+    public static AffineTransformation axeTransform(float size, float angle) {
         return new AffineTransformation(new Vector3f(), new Quaternionf().rotateX(angle).rotateY(-MathHelper.HALF_PI), new Vector3f(size), new Quaternionf());
     }
 
