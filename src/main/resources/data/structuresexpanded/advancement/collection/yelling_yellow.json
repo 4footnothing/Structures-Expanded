@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/colours",
+  "display": {
+    "icon": {
+      "id": "minecraft:yellow_dye"
+    },
+    "title": {
+      "text": "Yelling Yellow"
+    },
+    "description": {
+      "text": "Ride a camel standing on a honey block in a sunflower field, in gold armour with dandelions in both hands, a golden apple eaten and a bee on a lead"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

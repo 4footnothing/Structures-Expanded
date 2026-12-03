@@ -4,6 +4,10 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"entity.AbstractBoatEntityMixin",
+		"entity.EggEntityMixin",
+		"block.JukeboxManagerMixin",
+		"block.JukeboxPlayableComponentMixin",
+		"block.NoteBlockMixin",
 		"entity.AbstractSkeletonEntityMixin",
 		"entity.ArrowEntityMixin",
 		"entity.CamelEntityMixin",

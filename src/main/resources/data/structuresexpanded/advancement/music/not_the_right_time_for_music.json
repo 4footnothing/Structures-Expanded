@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:music/spread_the_music",
+  "display": {
+    "icon": {
+      "id": "minecraft:music_disc_lava_chicken"
+    },
+    "title": {
+      "text": "Not The Right Time For Music"
+    },
+    "description": {
+      "text": "Play Lava Chicken near a chicken burning in lava"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

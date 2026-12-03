@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/colours",
+  "display": {
+    "icon": {
+      "id": "minecraft:blue_dye"
+    },
+    "title": {
+      "text": "Feeling A Bit Blue"
+    },
+    "description": {
+      "text": "Get hit by a blue egg in a frozen ocean, in diamond armour with blue candles in both hands and a blue parrot on your shoulder"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

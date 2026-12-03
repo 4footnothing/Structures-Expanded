@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/colours",
+  "display": {
+    "icon": {
+      "id": "minecraft:brown_dye"
+    },
+    "title": {
+      "text": "Bit of Brown"
+    },
+    "description": {
+      "text": "Ride a brown llama in a dark oak boat on coarse dirt in an old growth taiga, with a brown mooshroom aboard, in leather armour with cocoa beans in both hands"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

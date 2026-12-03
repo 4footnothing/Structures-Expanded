@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:music/to_the_tune_of_music",
+  "display": {
+    "icon": {
+      "id": "minecraft:note_block"
+    },
+    "title": {
+      "text": "Making A Beat"
+    },
+    "description": {
+      "text": "Play a note block"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "played": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

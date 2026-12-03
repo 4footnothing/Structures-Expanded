@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:music/spread_the_music",
+  "display": {
+    "icon": {
+      "id": "minecraft:music_disc_chirp"
+    },
+    "title": {
+      "text": "Parrot Party"
+    },
+    "description": {
+      "text": "Make a parrot dance to Chirp"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

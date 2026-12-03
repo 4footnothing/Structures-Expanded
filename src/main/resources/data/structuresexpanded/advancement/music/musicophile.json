@@ -1,0 +1,83 @@
+{
+  "parent": "structuresexpanded:music/disc_diving",
+  "display": {
+    "icon": {
+      "id": "minecraft:jukebox"
+    },
+    "title": {
+      "text": "Musicophile"
+    },
+    "description": {
+      "text": "Listen to every vanilla music disc in full"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "5": {
+      "trigger": "minecraft:impossible"
+    },
+    "11": {
+      "trigger": "minecraft:impossible"
+    },
+    "13": {
+      "trigger": "minecraft:impossible"
+    },
+    "cat": {
+      "trigger": "minecraft:impossible"
+    },
+    "blocks": {
+      "trigger": "minecraft:impossible"
+    },
+    "chirp": {
+      "trigger": "minecraft:impossible"
+    },
+    "far": {
+      "trigger": "minecraft:impossible"
+    },
+    "mall": {
+      "trigger": "minecraft:impossible"
+    },
+    "mellohi": {
+      "trigger": "minecraft:impossible"
+    },
+    "stal": {
+      "trigger": "minecraft:impossible"
+    },
+    "strad": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward": {
+      "trigger": "minecraft:impossible"
+    },
+    "wait": {
+      "trigger": "minecraft:impossible"
+    },
+    "pigstep": {
+      "trigger": "minecraft:impossible"
+    },
+    "otherside": {
+      "trigger": "minecraft:impossible"
+    },
+    "relic": {
+      "trigger": "minecraft:impossible"
+    },
+    "precipice": {
+      "trigger": "minecraft:impossible"
+    },
+    "creator": {
+      "trigger": "minecraft:impossible"
+    },
+    "creator_music_box": {
+      "trigger": "minecraft:impossible"
+    },
+    "tears": {
+      "trigger": "minecraft:impossible"
+    },
+    "lava_chicken": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
