@@ -1,0 +1,46 @@
+{
+  "parent": "structuresexpanded:combat/heads_off_to_you",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "text": "Mama Dragon"
+    },
+    "description": {
+      "text": "Sit on the dragon egg wearing a dragon head and an elytra"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sat": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "minecraft:dragon_head"
+                },
+                "chest": {
+                  "items": "minecraft:elytra"
+                }
+              },
+              "stepping_on": {
+                "block": {
+                  "blocks": "minecraft:dragon_egg"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

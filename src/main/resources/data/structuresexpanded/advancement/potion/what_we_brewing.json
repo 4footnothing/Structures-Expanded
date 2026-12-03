@@ -1,0 +1,119 @@
+{
+  "parent": "structuresexpanded:potion/potion_work",
+  "display": {
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "text": "What We Brewing"
+    },
+    "description": {
+      "text": "Brew with every brewing ingredient"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobweb": {
+      "trigger": "minecraft:impossible"
+    },
+    "redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "slime_block": {
+      "trigger": "minecraft:impossible"
+    },
+    "gunpowder": {
+      "trigger": "minecraft:impossible"
+    },
+    "glowstone_dust": {
+      "trigger": "minecraft:impossible"
+    },
+    "sugar": {
+      "trigger": "minecraft:impossible"
+    },
+    "ghast_tear": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_wart": {
+      "trigger": "minecraft:impossible"
+    },
+    "spider_eye": {
+      "trigger": "minecraft:impossible"
+    },
+    "fermented_spider_eye": {
+      "trigger": "minecraft:impossible"
+    },
+    "blaze_powder": {
+      "trigger": "minecraft:impossible"
+    },
+    "magma_cream": {
+      "trigger": "minecraft:impossible"
+    },
+    "glistering_melon_slice": {
+      "trigger": "minecraft:impossible"
+    },
+    "breeze_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "rabbit_foot": {
+      "trigger": "minecraft:impossible"
+    },
+    "iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "dragon_breath": {
+      "trigger": "minecraft:impossible"
+    },
+    "phantom_membrane": {
+      "trigger": "minecraft:impossible"
+    },
+    "turtle_helmet": {
+      "trigger": "minecraft:impossible"
+    },
+    "raw_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "pufferfish": {
+      "trigger": "minecraft:impossible"
+    },
+    "golden_carrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "hardened_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "copper_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold_nugget": {
+      "trigger": "minecraft:impossible"
+    },
+    "copper_block": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_bucket": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold_ingot": {
+      "trigger": "minecraft:impossible"
+    },
+    "diamond_shovel": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold_block": {
+      "trigger": "minecraft:impossible"
+    },
+    "blaze_rod": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

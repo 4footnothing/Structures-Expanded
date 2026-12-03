@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:collection/colours",
   "display": {
     "icon": {
-      "id": "minecraft:pink_tulip"
+      "id": "minecraft:pink_dye"
     },
     "title": {
       "text": "PINK!"

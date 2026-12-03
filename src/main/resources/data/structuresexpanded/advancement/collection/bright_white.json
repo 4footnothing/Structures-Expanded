@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/colours",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_harness"
+    },
+    "title": {
+      "text": "Bright White"
+    },
+    "description": {
+      "text": "Ride a happy ghast with a white harness in snowy slopes, in white leather armour with snowballs in both hands and a snow golem on a lead"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

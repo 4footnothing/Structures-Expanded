@@ -1,0 +1,536 @@
+{
+  "parent": "structuresexpanded:collection/wood_worker",
+  "display": {
+    "icon": {
+      "id": "minecraft:mangrove_stairs"
+    },
+    "title": {
+      "text": "Keep On Carving"
+    },
+    "description": {
+      "text": "Craft every type of wood item from every type of wood"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "oak_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_planks": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_wood": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_fence": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_fence_gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_door": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_trapdoor": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosscerna_button": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_pressure_plate": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped_hanging_sign": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "oak_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "spruce_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "birch_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "jungle_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "acacia_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_oak_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "mangrove_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "cherry_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "pale_oak_chest_boat": {
+      "trigger": "minecraft:impossible"
+    },
+    "bamboo_chest_boat": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

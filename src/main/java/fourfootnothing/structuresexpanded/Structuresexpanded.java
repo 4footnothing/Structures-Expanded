@@ -55,6 +55,7 @@ import fourfootnothing.structuresexpanded.item.ThrownAxe;
 import fourfootnothing.structuresexpanded.advancement.ArmourAdvancements;
 import fourfootnothing.structuresexpanded.advancement.HotSprings;
 import fourfootnothing.structuresexpanded.advancement.ColourAdvancements;
+import fourfootnothing.structuresexpanded.advancement.BrewingAdvancements;
 import fourfootnothing.structuresexpanded.advancement.MusicAdvancements;
 import fourfootnothing.structuresexpanded.enchant.Replant;
 import fourfootnothing.structuresexpanded.item.ExplorationBook;
@@ -117,6 +118,7 @@ public class Structuresexpanded implements ModInitializer {
 		ArmourAdvancements.register();
 		HotSprings.register();
 		ColourAdvancements.register();
+		BrewingAdvancements.register();
 		MusicAdvancements.register();
 		Hasty.register();
 		HeavyBlow.register();

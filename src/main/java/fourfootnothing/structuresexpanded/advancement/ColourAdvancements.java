@@ -11,7 +11,13 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.entity.passive.BeeEntity;
+import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.CatVariants;
+import net.minecraft.entity.passive.HappyGhastEntity;
+import net.minecraft.entity.passive.HorseColor;
+import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.passive.MooshroomEntity;
 import net.minecraft.entity.passive.ParrotEntity;
@@ -27,19 +33,23 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.gen.structure.StructureKeys;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-// The Colours! branch's outfits (PINK! is plain JSON), checked every quarter second. Feeling A Bit Blue is checked when a blue egg
+// The Colours! branch's outfits (PINK! and Gloomy Grey are plain JSON), checked every quarter second. Feeling A Bit Blue is checked when a blue egg
 // hits (EggEntityMixin), before vanilla drops the shoulder parrots.
 public final class ColourAdvancements {
 
     private static final int INTERVAL = 5, LEASH_REACH = 16;
-    private static final int GREEN = 0x5E7C16, RED = 0xB02E26; // one dye on undyed leather
+    private static final int GREEN = 0x5E7C16, RED = 0xB02E26, WHITE = 0xF9FFFE; // one dye on undyed leather
     private static final List<EquipmentSlot> ARMOUR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static final List<Item> LEATHER = List.of(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
 
@@ -66,6 +76,12 @@ public final class ColourAdvancements {
         }
         if (red(player)) {
             grant(player, "red_with_rage");
+        }
+        if (black(player)) {
+            grant(player, "in_the_blackest_nights");
+        }
+        if (white(player)) {
+            grant(player, "bright_white");
         }
     }
 
@@ -106,17 +122,31 @@ public final class ColourAdvancements {
                 && leashed(player, MooshroomEntity.class);
     }
 
+    private static boolean black(ServerPlayerEntity player) {
+        return wearing(player, Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS) && holding(player, Items.INK_SAC)
+                && player.getVehicle() instanceof HorseEntity horse && horse.getHorseColor() == HorseColor.BLACK && under(horse).isOf(Blocks.DRAGON_EGG)
+                && leashed(player, CatEntity.class, cat -> cat.getVariant().matchesKey(CatVariants.ALL_BLACK) || cat.getVariant().matchesKey(CatVariants.BLACK))
+                && player.getWorld() instanceof ServerWorld world
+                && world.getStructureAccessor().getStructureContaining(player.getBlockPos(), entry -> entry.matchesKey(StructureKeys.BASTION_REMNANT)).hasChildren();
+    }
+
+    private static boolean white(ServerPlayerEntity player) {
+        return holding(player, Items.SNOWBALL) && ARMOUR.stream().allMatch(slot -> leather(player, slot, WHITE, null))
+                && player.getVehicle() instanceof HappyGhastEntity ghast && ghast.getEquippedStack(EquipmentSlot.BODY).isOf(Items.WHITE_HARNESS)
+                && in(player, BiomeKeys.SNOWY_SLOPES) && leashed(player, SnowGolemEntity.class);
+    }
+
     private static boolean wearing(ServerPlayerEntity player, Item head, Item chest, Item legs, Item feet) {
         return player.getEquippedStack(EquipmentSlot.HEAD).isOf(head) && player.getEquippedStack(EquipmentSlot.CHEST).isOf(chest)
                 && player.getEquippedStack(EquipmentSlot.LEGS).isOf(legs) && player.getEquippedStack(EquipmentSlot.FEET).isOf(feet);
     }
 
-    // The slot's leather piece, dyed this colour, with this trim material.
-    private static boolean leather(ServerPlayerEntity player, EquipmentSlot slot, int colour, RegistryKey<ArmorTrimMaterial> material) {
+    // The slot's leather piece, dyed this colour, with this trim material (null: any or none).
+    private static boolean leather(ServerPlayerEntity player, EquipmentSlot slot, int colour, @Nullable RegistryKey<ArmorTrimMaterial> material) {
         ItemStack stack = player.getEquippedStack(slot);
         DyedColorComponent dyed = stack.get(DataComponentTypes.DYED_COLOR);
         ArmorTrim trim = stack.get(DataComponentTypes.TRIM);
-        return stack.isOf(LEATHER.get(ARMOUR.indexOf(slot))) && dyed != null && dyed.rgb() == colour && trim != null && trim.material().matchesKey(material);
+        return stack.isOf(LEATHER.get(ARMOUR.indexOf(slot))) && dyed != null && dyed.rgb() == colour && (material == null || trim != null && trim.material().matchesKey(material));
     }
 
     private static boolean holding(ServerPlayerEntity player, Item item) {
@@ -136,7 +166,11 @@ public final class ColourAdvancements {
 
     // A mob of this kind on the player's lead.
     private static boolean leashed(ServerPlayerEntity player, Class<? extends MobEntity> type) {
-        return !player.getWorld().getEntitiesByClass(type, player.getBoundingBox().expand(LEASH_REACH), mob -> mob.getLeashHolder() == player).isEmpty();
+        return leashed(player, type, mob -> true);
+    }
+
+    private static <T extends MobEntity> boolean leashed(ServerPlayerEntity player, Class<T> type, Predicate<T> which) {
+        return !player.getWorld().getEntitiesByClass(type, player.getBoundingBox().expand(LEASH_REACH), mob -> mob.getLeashHolder() == player && which.test(mob)).isEmpty();
     }
 
     private static boolean parrot(ServerPlayerEntity player, ParrotEntity.Variant variant) {

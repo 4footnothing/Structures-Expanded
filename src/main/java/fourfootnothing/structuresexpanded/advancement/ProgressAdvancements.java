@@ -15,6 +15,8 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.advancement.criterion.CriterionProgress;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.StatFormatter;
 import net.minecraft.stat.StatHandler;
@@ -22,8 +24,11 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -258,8 +263,18 @@ public class ProgressAdvancements {
 
     public static void grant(ServerPlayerEntity player, String path, String criterion) {
         AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(Structuresexpanded.id(path));
-        if (advancement != null && !player.getAdvancementTracker().getProgress(advancement).getCriterionProgress(criterion).isObtained()) {
+        CriterionProgress progress = advancement == null ? null : player.getAdvancementTracker().getProgress(advancement).getCriterionProgress(criterion);
+        if (progress != null && !progress.isObtained()) { // null: not one of its criteria
             player.getAdvancementTracker().grantCriterion(advancement, criterion);
+        }
+    }
+
+    // Logs when the criteria code grants aren't the ones the advancement's JSON lists (a new wood or potion the JSON doesn't have yet).
+    public static void checkCriteria(MinecraftServer server, String path, Collection<String> granted) {
+        AdvancementEntry advancement = server.getAdvancementLoader().get(Structuresexpanded.id(path));
+        Set<String> listed = advancement == null ? Set.of() : advancement.value().criteria().keySet();
+        if (!listed.equals(new HashSet<>(granted))) {
+            Structuresexpanded.LOGGER.warn("Advancement {}: code grants {}, the JSON lists {}", path, String.join(",", granted), String.join(",", listed));
         }
     }
 

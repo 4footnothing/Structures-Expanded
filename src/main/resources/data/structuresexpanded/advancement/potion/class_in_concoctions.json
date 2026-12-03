@@ -1,0 +1,557 @@
+{
+  "parent": "structuresexpanded:potion/what_we_brewing",
+  "display": {
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "text": "Class In Concoctions"
+    },
+    "description": {
+      "text": "Brew every potion, splash potion and lingering potion"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "potion/mundane": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/water": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/thick": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/awkward": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/weakness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/mundane": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/ice_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/thick": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/awkward": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/weakness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/water": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/infested": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/weaving": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/oozing": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/slow_falling": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/water_breathing": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/fire_resistance": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/healing": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/wind_charged": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/night_vision": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_weakness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/mundane": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/ice_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_ice_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/thick": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/infested": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/weaving": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/oozing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/slow_falling": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/water_breathing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/fire_resistance": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/healing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/wind_charged": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/night_vision": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/awkward": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_weakness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/weakness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_slow_falling": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_water_breathing": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/harming": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_fire_resistance": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_healing": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_night_vision": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/invisibility": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/ice_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_ice_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/infested": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/weaving": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/oozing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_slow_falling": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/slow_falling": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_water_breathing": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/water_breathing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/harming": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_fire_resistance": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/fire_resistance": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_healing": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/healing": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/wind_charged": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_night_vision": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/invisibility": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/night_vision": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_weakness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/longer_copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/everlasting_speed": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/rower": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/strong_harming": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/long_invisibility": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_ice_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_slow_falling": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_turtle_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/longer_copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_water_breathing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/everlasting_speed": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/rower": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_swiftness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_regeneration": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/strong_harming": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_poison": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/harming": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_fire_resistance": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_healing": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/long_invisibility": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_night_vision": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/invisibility": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_leaping": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/everlasting_speed_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/rower_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/longer_golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion/longer_heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/longer_copper_cure": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/everlasting_speed": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/everlasting_speed_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/rower_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/rower": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_slowness": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/longer_golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/strong_harming": {
+      "trigger": "minecraft:impossible"
+    },
+    "splash_potion/longer_heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_heated_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/long_invisibility": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/everlasting_speed_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/rower_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/longer_golden_touch": {
+      "trigger": "minecraft:impossible"
+    },
+    "lingering_potion/longer_heated_up": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
