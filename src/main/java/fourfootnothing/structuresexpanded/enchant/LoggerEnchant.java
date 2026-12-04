@@ -72,12 +72,21 @@ public class LoggerEnchant {
         targets.sort(Comparator.comparingDouble(target -> target.getSquaredDistance(pos)));
         int limit = level == WHOLE_TREE ? targets.size() : EXTRA[level];
         for (BlockPos target : targets.subList(0, Math.min(limit, targets.size()))) {
+            if (!mayBreak(world, player, target)) {
+                continue;
+            }
             if (axe.isEmpty() || !world.breakBlock(target, true, player)) {
                 break;
             }
             player.incrementStat(Stats.MINED.getOrCreateStat(log));
             axe.damage(1, player, EquipmentSlot.MAINHAND);
         }
+    }
+
+    // Only logs the player could break by hand: spawn protection, adventure mode, guarded boss structures and cages (their break events).
+    private static boolean mayBreak(ServerWorld world, ServerPlayerEntity player, BlockPos pos) {
+        return world.canEntityModifyAt(player, pos) && !player.isBlockBreakingRestricted(world, pos, player.interactionManager.getGameMode())
+                && PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, world.getBlockState(pos), world.getBlockEntity(pos));
     }
 
     private static boolean isTree(ServerWorld world, BlockPos start, Block log, Map<BlockPos, Boolean> isTree) {

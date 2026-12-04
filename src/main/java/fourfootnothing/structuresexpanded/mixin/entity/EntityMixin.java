@@ -21,6 +21,7 @@ import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.server.world.ServerWorld;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -56,6 +57,14 @@ public abstract class EntityMixin {
     @ModifyExpressionValue(method = "startRiding(Lnet/minecraft/entity/Entity;Z)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityType;isSaveable()Z"))
     private boolean structuresexpanded$crownRidesPlayer(boolean saveable) {
         return saveable || ((Entity) (Object) this).getCommandTags().contains(NaturesFollowers.CROWN_TAG);
+    }
+
+    // Bosses can't be pushed into a boat or minecart (vanilla picks up any mob that fits).
+    @Inject(method = "canStartRiding", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$noBossVehicles(Entity vehicle, CallbackInfoReturnable<Boolean> cir) {
+        if (vehicle instanceof VehicleEntity && StructureBosses.isAnyBoss((Entity) (Object) this)) {
+            cir.setReturnValue(false);
+        }
     }
 
     // The Slime King's Guard swallows projectiles (SlimeKingBelly). Projectiles bounce off (like a breeze): Golem and half-health Raverphalas with a clang,

@@ -16,6 +16,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -63,7 +64,8 @@ public final class AxeThrow {
         });
         // Item frames, allays and decorated pots would take the stand-in out of the inventory.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) ->
-                ThrownAxe.isOne(player.getStackInHand(hand)) && (entity instanceof ItemFrameEntity || entity instanceof AllayEntity) ? ActionResult.FAIL : ActionResult.PASS);
+                ThrownAxe.isOne(player.getStackInHand(hand)) && (entity instanceof ItemFrameEntity || entity instanceof AllayEntity || entity instanceof ArmorStandEntity)
+                        ? ActionResult.FAIL : ActionResult.PASS);
         UseBlockCallback.EVENT.register((player, world, hand, hit) ->
                 ThrownAxe.isOne(player.getStackInHand(hand)) && world.getBlockState(hit.getBlockPos()).getBlock() instanceof DecoratedPotBlock ? ActionResult.FAIL : ActionResult.PASS);
         TradeOfferHelper.registerVillagerOffers(VillagerProfession.LIBRARIAN, 5, factories -> factories.add((entity, random) -> {
