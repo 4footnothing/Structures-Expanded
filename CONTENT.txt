@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.12.18 (kept up to date with every change)
+  Version 21.8-0.12.19 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -946,9 +946,9 @@
   9e. OTHER ITEMS AND BLOCKS
 --------------------------------------------------------------------------------
 
-  BOTTLE O SAFETY
+  BOTTLE O' SAFETY
     Does .......... die with it in your inventory (not in a bundle / shulker box): it keeps ALL
-                    your experience and none drops; it becomes a Bottle O Safety (Used) showing the
+                    your experience and none drops; it becomes a Bottle o' Safety (Used) showing the
                     levels it holds. Throw that to get every point back (it breaks). A used one
                     saves no more. Nothing happens with keepInventory
     From .......... crafted: a glass bottle in 8 bottles o' enchanting

@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.18 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.19 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -204,8 +204,9 @@
 --------------------------------------------------------------------------------
 [ ] Bow of Copperca, Blade of Alexnoseder, Pigticus's Axe, Snow Piercer (freezes 1 s, half damage meanwhile), Mushroom Mover,
     Nature's Sword, Freezing Arrow, Degradation Arrows
-[ ] NEW: Bottle O Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
+[ ] NEW: Bottle o' Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
     every level back; a used one saves nothing more (vanilla drop then); one inside a bundle / shulker does nothing
+    NEW: named Bottle o' Safety (like Bottle o' Enchanting), both yellow names
 [ ] Copperca's Armour, Copper Helmet (Thorns X, no armour), Glow Berry / Apple Helmet effects and crowns
 [ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
 [ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
@@ -288,7 +289,7 @@
     progress shown), Prized Possession (one tool / armour piece / book through 100 jobs); Could Hack Through Bedrock (Pigticus's Axe,
     off Four Little Piggies), Own The Blade, Own The Army (the Blade of Alexnoseder, off Illager Prep)
     NEW: Bypassed now = put Limitless on an item; Prized Possession text says the very same item; Stay Clear From The Throwing Range
-    (thrown axe kill from 30+ blocks); Safety Measures / Your XP Is Safe / Could've Lost A Lot (Bottle O Safety: craft, save, save 1000+
+    (thrown axe kill from 30+ blocks); Safety Measures / Your XP Is Safe / Could've Lost A Lot (Bottle o' Safety: craft, save, save 1000+
     levels); A Symbol Of War (all 6 vanilla swords + Mushroom Mover + Nature's Sword); Delicious Deal (pay 1 where a trade asks more,
     Dumb Deal now under it); Might Just Settle In (sleep in a home); Here Piggy Piggy Piggy needs the 4 cage piglins too; Food For
     Thought (Food Fortune hoe); Home Garden = plant every crop, Time For Harvest = harvest every grown crop; Wrong Environment (plant
@@ -301,7 +302,7 @@
     under Lets Be Fashionable, Musicophile under To The Tune Of Music; Done A Lot Of Reading (a book of all 68 enchantments)
     NEW: Timber! needs Pigticus's Axe too, A Symbol Of War the Blade of Alexnoseder; Let's Get Colourful! now under Express Yourself;
     Buffs & Debuffs (comes with any of its children): Bottle Top Bill (72: all 61 survival potions, the 5 chest potions, honey, dragon's
-    breath, bottle o' enchanting, ominous bottle, both Bottles O Safety), Encased In Glass (204: those + splash and lingering of every
+    breath, bottle o' enchanting, ominous bottle, both Bottles o' Safety), Encased In Glass (204: those + splash and lingering of every
     potion), Tip Top (66 tipped arrows, chest potions' included); luck counts nowhere
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable

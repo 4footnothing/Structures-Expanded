@@ -10,7 +10,7 @@ import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// A thrown Bottle O Safety (Used) splashes its stored experience back into its thrower instead of a bottle's few orbs (orbs if they're gone).
+// A thrown Bottle o' Safety (Used) splashes its stored experience back into its thrower instead of a bottle's few orbs (orbs if they're gone).
 @Mixin(ExperienceBottleEntity.class)
 public abstract class ExperienceBottleEntityMixin {
 
