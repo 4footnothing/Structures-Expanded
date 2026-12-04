@@ -82,6 +82,8 @@ import fourfootnothing.structuresexpanded.settings.StructureSettings;
 import fourfootnothing.structuresexpanded.structure.ModStructureTypes;
 import fourfootnothing.structuresexpanded.world.ModBiomes;
 import fourfootnothing.structuresexpanded.world.ModFeatures;
+import fourfootnothing.structuresexpanded.item.UniqueWeapons;
+import fourfootnothing.structuresexpanded.boss.nethercage.PigticusGold;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -171,6 +173,8 @@ public class Structuresexpanded implements ModInitializer {
 		LongRoadCarrot.register();
 		PortalPearl.register();
 		Insomniac.register();
+		UniqueWeapons.register();
+		PigticusGold.register();
 		MusicDiscs.register();
 		HelpCommand.register();
 		BossPhaseCommand.register();

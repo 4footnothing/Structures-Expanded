@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
-// and land over the stone flats' top is cut or pulled down (Mountain.shave).
+// and land over the stony flats' top is cut or pulled down (Mountain.shave).
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 // estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the shaving.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
@@ -68,10 +68,18 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
         return height > y && !mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? Math.min(1, (height - y) / 8) : density;
     }
 
-    // Solid ground over the stone flats is cut or pulled down (Mountain.shave).
+    // Solid ground over the stony flats is cut or pulled down (Mountain.shave).
     private double shaved(double density, NoisePos pos, int y) {
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
         return mountain == null ? density : mountain.shave(density, pos.blockX(), y, pos.blockZ(), estimate ? ESTIMATE_DROP : 0);
+    }
+
+    // The highest water table vanilla's aquifers may set at this aquifer point: the stony flats' top where they reshape the land, else no
+    // limit. A block takes the table of its nearest point, up to an aquifer cell (16 blocks) away.
+    public static int waterTop(int blockX, int blockZ) {
+        MountainDensity density = of(ModBiomes.seed());
+        Mountains.Mountain mountain = density == null ? null : density.at(blockX, blockZ);
+        return mountain != null && mountain.shaves(blockX, blockZ, 16) ? mountain.top() : Integer.MAX_VALUE;
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {

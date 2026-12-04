@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.mixin.block.TargetBlockInvoker;
+import fourfootnothing.structuresexpanded.boss.nethercage.PigticusGold;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.type.BlocksAttacksComponent;
@@ -193,6 +194,9 @@ public final class ThrownAxes {
         world.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ITEM_TRIDENT_HIT, SoundCategory.PLAYERS, 1.0F, 0.9F);
         if (hurt) {
             EnchantmentHelper.onTargetDamaged(world, target, source, flight.axe);
+            if (target.isDead()) {
+                PigticusGold.drop(target, flight.axe);
+            }
         }
         wear(flight, player);
     }

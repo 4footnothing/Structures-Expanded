@@ -47,8 +47,8 @@ class StructureBookEntries {
             new Entry("Spiders Nest", Items.COBWEB, "outpost/spider_tunnels", "Chests, Mob Drops, Strong Legs Book, Bane of Arthropods V Book", "Mother Spider (Boss), Spiders, Spiderlings"));
 
     static final List<Entry> NATURES_FOLLOWERS = List.of(
-            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
-            new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Follower's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
+            new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Nature's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
+            new Entry("Apple House", Items.APPLE, "natures_followers/natures_followers_apple", "Barrels, Mob Drops, Enchanted Golden Apple, Apple Helmet, Nature's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Apple Followers"));
 
     static final List<Entry> HOMES = List.of(
             new Entry("Cleric's Home", Items.BREWING_STAND, "home/clerics_home", "Chests, Barrels, Trading", "Swamp Clerics"),

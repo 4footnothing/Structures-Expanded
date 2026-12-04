@@ -1,7 +1,7 @@
 {
   "parent": "structuresexpanded:outpost/enter_mushroom_house",
   "display": {
-    "icon": { "id": "minecraft:wooden_sword" },
+    "icon": { "id": "structuresexpanded:mushroom_mover" },
     "title": { "text": "Outta The Way!" },
     "description": { "text": "Obtain the Mushroom Mover" },
     "frame": "task",
@@ -15,7 +15,7 @@
       "conditions": {
         "items": [
           {
-            "items": ["minecraft:wooden_sword"],
+            "items": ["minecraft:wooden_sword", "structuresexpanded:mushroom_mover"],
             "components": {
               "minecraft:custom_name": [
                 "",
