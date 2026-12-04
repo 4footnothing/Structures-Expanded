@@ -27,6 +27,7 @@
 		"screen.EnchantmentScreenHandlerMixin",
 		"item.BlockItemMixin",
 		"item.CrossbowItemMixin",
+		"item.DecorationItemMixin",
 		"item.FireworkRocketItemMixin",
 		"item.ItemStackMixin",
 		"item.ItemGroupAccessor",

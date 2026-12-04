@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bookshelf"
+    },
+    "title": {
+      "text": "Collector"
+    },
+    "description": {
+      "text": "Complete a collection"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "collected": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

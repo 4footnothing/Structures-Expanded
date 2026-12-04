@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collector/collector",
+  "display": {
+    "icon": {
+      "id": "minecraft:dirt"
+    },
+    "title": {
+      "text": "Flora And Fauna"
+    },
+    "description": {
+      "text": "Complete a flora and fauna collection"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "collected": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

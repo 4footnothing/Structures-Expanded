@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.15 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.16 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -293,6 +293,12 @@
     Dumb Deal now under it); Might Just Settle In (sleep in a home); Here Piggy Piggy Piggy needs the 4 cage piglins too; Food For
     Thought (Food Fortune hoe); Home Garden = plant every crop, Time For Harvest = harvest every grown crop; Wrong Environment (plant
     a crop in the Nether), Not The Wrong Environment? (harvest a grown one there, hydrated farmland icon)
+[ ] NEW: Collector branch off the root: Collector / Tools / Flora And Fauna / For A Museum / Express Yourself come within a second of any
+    advancement under them (also ones done before the update); First Part Of The Game (7 pickaxes, Indiana's Iron too), Timber! (6 axes),
+    A Symbol Of War now under Tools; Let's Get Colourful! (16 dyes); Flower Power (+ Botanist) under Flora And Fauna, Gotta Catch Them
+    All (37 kinds held on your lead); In The Bucket You Go (10 filled buckets); Art Collection (hang all 47 paintings), Clay Making (23
+    sherds); Flying The Flag (10 patterns), Never Wear The Same Piece Twice and Disc Diving under Express Yourself; Tried On Everything
+    under Lets Be Fashionable, Musicophile under To The Tune Of Music; Done A Lot Of Reading (a book of all 68 enchantments)
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 [ ] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,
