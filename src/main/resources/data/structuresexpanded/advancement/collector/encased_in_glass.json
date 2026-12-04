@@ -1,0 +1,2989 @@
+{
+  "parent": "structuresexpanded:collector/bottle_top_bill",
+  "display": {
+    "icon": {
+      "id": "minecraft:lingering_potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:regeneration"
+        }
+      }
+    },
+    "title": {
+      "text": "Encased In Glass"
+    },
+    "description": {
+      "text": "Collect everything for Bottle Top Bill, and every potion as a splash and a lingering potion too"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "water": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:water"
+            }
+          }
+        ]
+      }
+    },
+    "mundane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:mundane"
+            }
+          }
+        ]
+      }
+    },
+    "thick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:thick"
+            }
+          }
+        ]
+      }
+    },
+    "awkward": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:awkward"
+            }
+          }
+        ]
+      }
+    },
+    "night_vision": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:night_vision"
+            }
+          }
+        ]
+      }
+    },
+    "long_night_vision": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_night_vision"
+            }
+          }
+        ]
+      }
+    },
+    "invisibility": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:invisibility"
+            }
+          }
+        ]
+      }
+    },
+    "long_invisibility": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_invisibility"
+            }
+          }
+        ]
+      }
+    },
+    "leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:leaping"
+            }
+          }
+        ]
+      }
+    },
+    "long_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_leaping"
+            }
+          }
+        ]
+      }
+    },
+    "strong_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_leaping"
+            }
+          }
+        ]
+      }
+    },
+    "fire_resistance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:fire_resistance"
+            }
+          }
+        ]
+      }
+    },
+    "long_fire_resistance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_fire_resistance"
+            }
+          }
+        ]
+      }
+    },
+    "swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "long_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "strong_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:slowness"
+            }
+          }
+        ]
+      }
+    },
+    "long_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_slowness"
+            }
+          }
+        ]
+      }
+    },
+    "strong_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_slowness"
+            }
+          }
+        ]
+      }
+    },
+    "turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "long_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "strong_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "water_breathing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:water_breathing"
+            }
+          }
+        ]
+      }
+    },
+    "long_water_breathing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_water_breathing"
+            }
+          }
+        ]
+      }
+    },
+    "healing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:healing"
+            }
+          }
+        ]
+      }
+    },
+    "strong_healing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_healing"
+            }
+          }
+        ]
+      }
+    },
+    "harming": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:harming"
+            }
+          }
+        ]
+      }
+    },
+    "strong_harming": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_harming"
+            }
+          }
+        ]
+      }
+    },
+    "poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:poison"
+            }
+          }
+        ]
+      }
+    },
+    "long_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_poison"
+            }
+          }
+        ]
+      }
+    },
+    "strong_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_poison"
+            }
+          }
+        ]
+      }
+    },
+    "regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "long_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "strong_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strength"
+            }
+          }
+        ]
+      }
+    },
+    "long_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_strength"
+            }
+          }
+        ]
+      }
+    },
+    "strong_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_strength"
+            }
+          }
+        ]
+      }
+    },
+    "weakness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:weakness"
+            }
+          }
+        ]
+      }
+    },
+    "long_weakness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_weakness"
+            }
+          }
+        ]
+      }
+    },
+    "slow_falling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:slow_falling"
+            }
+          }
+        ]
+      }
+    },
+    "long_slow_falling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_slow_falling"
+            }
+          }
+        ]
+      }
+    },
+    "wind_charged": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:wind_charged"
+            }
+          }
+        ]
+      }
+    },
+    "weaving": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:weaving"
+            }
+          }
+        ]
+      }
+    },
+    "oozing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:oozing"
+            }
+          }
+        ]
+      }
+    },
+    "infested": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:infested"
+            }
+          }
+        ]
+      }
+    },
+    "copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "long_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "longer_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "long_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "longer_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "long_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "longer_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "negotiator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:negotiator"
+            }
+          }
+        ]
+      }
+    },
+    "ice_walker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:ice_walker"
+            }
+          }
+        ]
+      }
+    },
+    "long_ice_walker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_ice_walker"
+            }
+          }
+        ]
+      }
+    },
+    "everlasting_speed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:everlasting_speed"
+            }
+          }
+        ]
+      }
+    },
+    "rower": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:rower"
+            }
+          }
+        ]
+      }
+    },
+    "everlasting_speed_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:everlasting_speed_2"
+            }
+          }
+        ]
+      }
+    },
+    "rower_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:rower_2"
+            }
+          }
+        ]
+      }
+    },
+    "chest_copperca": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 6403972,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:absorption",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "chest_speed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 13303754,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 3,
+                    "duration": 600,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:weakness",
+                    "amplifier": 1,
+                    "duration": 600,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "chest_god": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 16693821,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 4,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 4,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:glowing",
+                    "amplifier": 1,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:resistance",
+                    "amplifier": 3,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:instant_damage",
+                    "amplifier": 5,
+                    "duration": 60,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "chest_giants_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 16711485,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 4,
+                    "duration": 600,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:slowness",
+                    "amplifier": 2,
+                    "duration": 600,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "chest_obsidian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 1908001,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:fire_resistance",
+                    "amplifier": 3,
+                    "duration": 1200,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:resistance",
+                    "amplifier": 5,
+                    "duration": 1200,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:slowness",
+                    "amplifier": 2,
+                    "duration": 1200,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "honey_bottle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:honey_bottle"
+          }
+        ]
+      }
+    },
+    "dragon_breath": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:dragon_breath"
+          }
+        ]
+      }
+    },
+    "experience_bottle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:experience_bottle"
+          }
+        ]
+      }
+    },
+    "ominous_bottle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ominous_bottle"
+          }
+        ]
+      }
+    },
+    "bottle_o_safety": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:bottle_o_safety"
+          }
+        ]
+      }
+    },
+    "bottle_o_safety_used": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:bottle_o_safety_used"
+          }
+        ]
+      }
+    },
+    "splash_water": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:water"
+            }
+          }
+        ]
+      }
+    },
+    "splash_mundane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:mundane"
+            }
+          }
+        ]
+      }
+    },
+    "splash_thick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:thick"
+            }
+          }
+        ]
+      }
+    },
+    "splash_awkward": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:awkward"
+            }
+          }
+        ]
+      }
+    },
+    "splash_night_vision": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:night_vision"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_night_vision": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_night_vision"
+            }
+          }
+        ]
+      }
+    },
+    "splash_invisibility": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:invisibility"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_invisibility": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_invisibility"
+            }
+          }
+        ]
+      }
+    },
+    "splash_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:leaping"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_leaping"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_leaping"
+            }
+          }
+        ]
+      }
+    },
+    "splash_fire_resistance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:fire_resistance"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_fire_resistance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_fire_resistance"
+            }
+          }
+        ]
+      }
+    },
+    "splash_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:slowness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_slowness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_slowness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "splash_water_breathing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:water_breathing"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_water_breathing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_water_breathing"
+            }
+          }
+        ]
+      }
+    },
+    "splash_healing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:healing"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_healing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_healing"
+            }
+          }
+        ]
+      }
+    },
+    "splash_harming": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:harming"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_harming": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_harming"
+            }
+          }
+        ]
+      }
+    },
+    "splash_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:poison"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_poison"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_poison"
+            }
+          }
+        ]
+      }
+    },
+    "splash_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strength"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_strength"
+            }
+          }
+        ]
+      }
+    },
+    "splash_strong_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_strength"
+            }
+          }
+        ]
+      }
+    },
+    "splash_weakness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:weakness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_weakness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_weakness"
+            }
+          }
+        ]
+      }
+    },
+    "splash_slow_falling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:slow_falling"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_slow_falling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_slow_falling"
+            }
+          }
+        ]
+      }
+    },
+    "splash_wind_charged": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:wind_charged"
+            }
+          }
+        ]
+      }
+    },
+    "splash_weaving": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:weaving"
+            }
+          }
+        ]
+      }
+    },
+    "splash_oozing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:oozing"
+            }
+          }
+        ]
+      }
+    },
+    "splash_infested": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:infested"
+            }
+          }
+        ]
+      }
+    },
+    "splash_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "splash_longer_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "splash_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "splash_longer_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "splash_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "splash_longer_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "splash_negotiator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:negotiator"
+            }
+          }
+        ]
+      }
+    },
+    "splash_ice_walker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:ice_walker"
+            }
+          }
+        ]
+      }
+    },
+    "splash_long_ice_walker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_ice_walker"
+            }
+          }
+        ]
+      }
+    },
+    "splash_everlasting_speed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:everlasting_speed"
+            }
+          }
+        ]
+      }
+    },
+    "splash_rower": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:rower"
+            }
+          }
+        ]
+      }
+    },
+    "splash_everlasting_speed_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:everlasting_speed_2"
+            }
+          }
+        ]
+      }
+    },
+    "splash_rower_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:rower_2"
+            }
+          }
+        ]
+      }
+    },
+    "splash_chest_copperca": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 6403972,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:absorption",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "splash_chest_speed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 13303754,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 3,
+                    "duration": 600,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:weakness",
+                    "amplifier": 1,
+                    "duration": 600,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "splash_chest_god": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 16693821,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 4,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 4,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:glowing",
+                    "amplifier": 1,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:resistance",
+                    "amplifier": 3,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:instant_damage",
+                    "amplifier": 5,
+                    "duration": 60,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "splash_chest_giants_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 16711485,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 4,
+                    "duration": 600,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:slowness",
+                    "amplifier": 2,
+                    "duration": 600,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "splash_chest_obsidian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:splash_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 1908001,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:fire_resistance",
+                    "amplifier": 3,
+                    "duration": 1200,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:resistance",
+                    "amplifier": 5,
+                    "duration": 1200,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:slowness",
+                    "amplifier": 2,
+                    "duration": 1200,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lingering_water": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:water"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_mundane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:mundane"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_thick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:thick"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_awkward": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:awkward"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_night_vision": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:night_vision"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_night_vision": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_night_vision"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_invisibility": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:invisibility"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_invisibility": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_invisibility"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:leaping"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_leaping"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_leaping": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_leaping"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_fire_resistance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:fire_resistance"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_fire_resistance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_fire_resistance"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_swiftness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:slowness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_slowness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_slowness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_slowness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_turtle_master": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_turtle_master"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_water_breathing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:water_breathing"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_water_breathing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_water_breathing"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_healing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:healing"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_healing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_healing"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_harming": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:harming"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_harming": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_harming"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:poison"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_poison"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_poison": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_poison"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_regeneration": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_regeneration"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strength"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_strength"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_strong_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:strong_strength"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_weakness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:weakness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_weakness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_weakness"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_slow_falling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:slow_falling"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_slow_falling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:long_slow_falling"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_wind_charged": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:wind_charged"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_weaving": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:weaving"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_oozing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:oozing"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_infested": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "minecraft:infested"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_longer_copper_cure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_copper_cure"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_longer_heated_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_heated_up"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_longer_golden_touch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:longer_golden_touch"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_negotiator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:negotiator"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_ice_walker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:ice_walker"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_long_ice_walker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:long_ice_walker"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_everlasting_speed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:everlasting_speed"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_rower": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:rower"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_everlasting_speed_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:everlasting_speed_2"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_rower_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "predicates": {
+              "minecraft:potion_contents": "structuresexpanded:rower_2"
+            }
+          }
+        ]
+      }
+    },
+    "lingering_chest_copperca": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 6403972,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:absorption",
+                    "amplifier": 1,
+                    "duration": 6000,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lingering_chest_speed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 13303754,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 3,
+                    "duration": 600,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:weakness",
+                    "amplifier": 1,
+                    "duration": 600,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lingering_chest_god": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 16693821,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:speed",
+                    "amplifier": 4,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 4,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:glowing",
+                    "amplifier": 1,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:resistance",
+                    "amplifier": 3,
+                    "duration": 300,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:instant_damage",
+                    "amplifier": 5,
+                    "duration": 60,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lingering_chest_giants_strength": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 16711485,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:strength",
+                    "amplifier": 4,
+                    "duration": 600,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:slowness",
+                    "amplifier": 2,
+                    "duration": 600,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "lingering_chest_obsidian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lingering_potion",
+            "components": {
+              "minecraft:potion_contents": {
+                "custom_color": 1908001,
+                "custom_effects": [
+                  {
+                    "id": "minecraft:fire_resistance",
+                    "amplifier": 3,
+                    "duration": 1200,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:resistance",
+                    "amplifier": 5,
+                    "duration": 1200,
+                    "show_icon": true
+                  },
+                  {
+                    "id": "minecraft:slowness",
+                    "amplifier": 2,
+                    "duration": 1200,
+                    "show_icon": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

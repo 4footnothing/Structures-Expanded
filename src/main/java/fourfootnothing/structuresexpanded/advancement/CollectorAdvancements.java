@@ -11,13 +11,13 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.List;
 
-// The Collector branch (claude-notes/gen_collector_dec5.js writes it). Collector, Tools, Flora And Fauna, For A Museum and Express Yourself
+// The Collector branch (claude-notes/gen_collector_dec5.js writes it). Collector, Tools, Flora And Fauna, For A Museum, Express Yourself and Buffs & Debuffs
 // come with the first advancement done anywhere under them (checked every second, so ones done before count too). Gotta Catch Them All:
 // each mob type held on the player's lead (every second). Art Collection: each painting kind the player hangs (DecorationItemMixin; a broken
 // painting always drops as a plain one, so the kinds can't be collected as items).
 public final class CollectorAdvancements {
 
-    private static final List<String> GROUPS = List.of("collector/tools", "collector/flora_and_fauna", "collector/for_a_museum", "collector/express_yourself", "collector/collector");
+    private static final List<String> GROUPS = List.of("collector/tools", "collector/flora_and_fauna", "collector/for_a_museum", "collector/express_yourself", "collector/buffs_and_debuffs", "collector/collector");
     private static final int INTERVAL = 20;
     private static final double LEAD = 16; // blocks: past any lead's snapping distance
 
