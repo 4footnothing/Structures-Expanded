@@ -11,16 +11,23 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.SnowGolemEntity;
+import net.minecraft.entity.mob.ShulkerEntity;
+import net.minecraft.entity.passive.AxolotlEntity;
 import net.minecraft.entity.passive.BeeEntity;
 import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.CatVariants;
+import net.minecraft.entity.passive.FoxEntity;
+import net.minecraft.entity.passive.FrogEntity;
+import net.minecraft.entity.passive.FrogVariants;
 import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.HorseColor;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.passive.MooshroomEntity;
 import net.minecraft.entity.passive.ParrotEntity;
+import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.passive.PolarBearEntity;
+import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.entity.passive.StriderEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.item.Item;
@@ -31,6 +38,7 @@ import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -44,12 +52,13 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-// The Colours! branch's outfits (PINK! and Gloomy Grey are plain JSON), checked every quarter second. Feeling A Bit Blue is checked when a blue egg
+// The Colours! branch's outfits (Gloomy Grey is plain JSON), checked every quarter second. Feeling A Bit Blue is checked when a blue egg
 // hits (EggEntityMixin), before vanilla drops the shoulder parrots.
 public final class ColourAdvancements {
 
     private static final int INTERVAL = 5, LEASH_REACH = 16;
-    private static final int GREEN = 0x5E7C16, RED = 0xB02E26, WHITE = 0xF9FFFE; // one dye on undyed leather
+    private static final int GEODE_REACH = 6, GEODE_BLOCKS = 16; // amethyst blocks within reach that make a geode
+    private static final int GREEN = 0x5E7C16, RED = 0xB02E26, WHITE = 0xF9FFFE, PINK = 0xF38BAA, ORANGE = 0xF9801D, PURPLE = 0x8932B8; // one dye on undyed leather
     private static final List<EquipmentSlot> ARMOUR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static final List<Item> LEATHER = List.of(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
 
@@ -65,6 +74,15 @@ public final class ColourAdvancements {
     }
 
     private static void check(ServerPlayerEntity player) {
+        if (pink(player)) {
+            grant(player, "pink");
+        }
+        if (orange(player)) {
+            grant(player, "orange_you_glad");
+        }
+        if (purple(player)) {
+            grant(player, "the_purple_perp");
+        }
         if (yellow(player)) {
             grant(player, "yelling_yellow");
         }
@@ -90,6 +108,28 @@ public final class ColourAdvancements {
                 && in(player, BiomeKeys.FROZEN_OCEAN, BiomeKeys.DEEP_FROZEN_OCEAN) && parrot(player, ParrotEntity.Variant.BLUE)) {
             grant(player, "feeling_a_bit_blue");
         }
+    }
+
+    private static boolean pink(ServerPlayerEntity player) {
+        return holding(player, Items.PINK_TULIP) && ARMOUR.stream().allMatch(slot -> leather(player, slot, PINK, null)) && in(player, BiomeKeys.CHERRY_GROVE)
+                && player.getVehicle() instanceof PigEntity pig && pig.getBlockStateAtPos().isOf(Blocks.PINK_PETALS)
+                && leashed(player, AxolotlEntity.class, axolotl -> axolotl.getVariant() == AxolotlEntity.Variant.LUCY);
+    }
+
+    private static boolean orange(ServerPlayerEntity player) {
+        return player.getEquippedStack(EquipmentSlot.HEAD).isOf(Items.CARVED_PUMPKIN) && holding(player, Items.RESIN_CLUMP)
+                && ARMOUR.stream().skip(1).allMatch(slot -> leather(player, slot, ORANGE, null))
+                && player.getVehicle() instanceof AbstractBoatEntity boat && boat.getType() == EntityType.ACACIA_BOAT
+                && player.getWorld().getBiome(player.getBlockPos()).isIn(BiomeTags.IS_SAVANNA)
+                && leashed(player, FrogEntity.class, frog -> frog.getVariant().matchesKey(FrogVariants.TEMPERATE))
+                && leashed(player, FoxEntity.class, fox -> fox.getVariant() == FoxEntity.Variant.RED && fox.getMainHandStack().isOf(Items.CARROT));
+    }
+
+    private static boolean purple(ServerPlayerEntity player) {
+        return holding(player, Items.POPPED_CHORUS_FRUIT) && ARMOUR.stream().allMatch(slot -> leather(player, slot, PURPLE, ArmorTrimMaterials.AMETHYST))
+                && !player.getWorld().getEntitiesByClass(ShulkerEntity.class, player.getBoundingBox().offset(0, -0.5, 0),
+                        shulker -> Math.abs(shulker.getBoundingBox().maxY - player.getY()) < 0.1).isEmpty()
+                && geode(player);
     }
 
     // Absorption I: a golden apple's (an enchanted one gives IV, a totem II).
@@ -133,7 +173,8 @@ public final class ColourAdvancements {
     private static boolean white(ServerPlayerEntity player) {
         return holding(player, Items.SNOWBALL) && ARMOUR.stream().allMatch(slot -> leather(player, slot, WHITE, null))
                 && player.getVehicle() instanceof HappyGhastEntity ghast && ghast.getEquippedStack(EquipmentSlot.BODY).isOf(Items.WHITE_HARNESS)
-                && in(player, BiomeKeys.SNOWY_SLOPES) && leashed(player, SnowGolemEntity.class);
+                && in(player, BiomeKeys.SNOWY_SLOPES) && leashed(player, SnowGolemEntity.class) && leashed(player, PolarBearEntity.class)
+                && leashed(player, FoxEntity.class, fox -> fox.getVariant() == FoxEntity.Variant.SNOW);
     }
 
     private static boolean wearing(ServerPlayerEntity player, Item head, Item chest, Item legs, Item feet) {
@@ -157,6 +198,18 @@ public final class ColourAdvancements {
     private static boolean in(ServerPlayerEntity player, RegistryKey<Biome>... biomes) {
         RegistryEntry<Biome> biome = player.getWorld().getBiome(player.getBlockPos());
         return Stream.of(biomes).anyMatch(biome::matchesKey);
+    }
+
+    // Enough amethyst (blocks or budding) round the player: geodes are a feature, not a structure.
+    private static boolean geode(ServerPlayerEntity player) {
+        int found = 0;
+        for (BlockPos pos : BlockPos.iterateOutwards(player.getBlockPos(), GEODE_REACH, GEODE_REACH, GEODE_REACH)) {
+            BlockState state = player.getWorld().getBlockState(pos);
+            if ((state.isOf(Blocks.AMETHYST_BLOCK) || state.isOf(Blocks.BUDDING_AMETHYST)) && ++found >= GEODE_BLOCKS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // The block an entity stands on (a honey block's top is under a full block's).

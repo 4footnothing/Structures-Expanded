@@ -11,6 +11,7 @@
       "type": "minecraft:uniform",
       "min_inclusive": 3,
       "max_inclusive": 6
-    }
+    },
+    "near_lava": 8
   }
 }

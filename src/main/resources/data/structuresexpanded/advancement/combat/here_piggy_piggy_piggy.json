@@ -1,0 +1,293 @@
+{
+  "parent": "structuresexpanded:combat/fighter",
+  "display": {
+    "icon": {
+      "id": "minecraft:porkchop"
+    },
+    "title": {
+      "text": "Here Piggy Piggy Piggy"
+    },
+    "description": {
+      "text": "Kill every kind of pig, adult and baby: pigs of each variant, piglins, zombified piglins, piglin brutes, hoglins and zoglins"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "temperate_pig": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:pig",
+              "flags": {
+                "is_baby": false
+              },
+              "components": {
+                "minecraft:pig/variant": "minecraft:temperate"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_temperate_pig": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:pig",
+              "flags": {
+                "is_baby": true
+              },
+              "components": {
+                "minecraft:pig/variant": "minecraft:temperate"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "warm_pig": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:pig",
+              "flags": {
+                "is_baby": false
+              },
+              "components": {
+                "minecraft:pig/variant": "minecraft:warm"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_warm_pig": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:pig",
+              "flags": {
+                "is_baby": true
+              },
+              "components": {
+                "minecraft:pig/variant": "minecraft:warm"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cold_pig": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:pig",
+              "flags": {
+                "is_baby": false
+              },
+              "components": {
+                "minecraft:pig/variant": "minecraft:cold"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_cold_pig": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:pig",
+              "flags": {
+                "is_baby": true
+              },
+              "components": {
+                "minecraft:pig/variant": "minecraft:cold"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "piglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin",
+              "flags": {
+                "is_baby": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_piglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin",
+              "flags": {
+                "is_baby": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "zombified_piglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombified_piglin",
+              "flags": {
+                "is_baby": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_zombified_piglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zombified_piglin",
+              "flags": {
+                "is_baby": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hoglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:hoglin",
+              "flags": {
+                "is_baby": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_hoglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:hoglin",
+              "flags": {
+                "is_baby": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "zoglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zoglin",
+              "flags": {
+                "is_baby": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "baby_zoglin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:zoglin",
+              "flags": {
+                "is_baby": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "piglin_brute": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "flags": {
+                "is_baby": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

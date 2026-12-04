@@ -429,9 +429,11 @@
     Dense Forest ............. thicker forest
     Dense Taiga .............. thicker taiga
     Alpine Taiga ............. taiga mountains with snowy tops
-    Montane Jungle ........... jungle mountains with jungle foothills
-    Stone Flats .............. flat rocky land, hot springs; only grass and bushes, no flowers
-    Lava Pools ............... stone flats with lava pools
+    Montane Jungle ........... jungle mountains with jungle foothills; emerald ore over y 150
+    Stone Flats .............. flat rocky land, hot springs; only grass and bushes, no flowers;
+                               ores mostly coal, iron, copper (extra veins), no emeralds;
+                               hills round it cut back into slopes down to it
+    Lava Pools ............... stone flats with lava pools; orange mycena beside the lava
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
@@ -775,7 +777,7 @@
     Yellow Anthracophyllum ... caves, and on fallen logs ........................ nothing
     Blue Mycena .............. caves, every overworld biome (glows) ............. 1 blue dye
     Brown Mycena ............. caves, every overworld biome (glows) ............. 1 brown dye
-    Orange Mycena ............ caves, every overworld biome (glows) ............. 1 orange dye
+    Orange Mycena ............ caves beside lava, lava pools (glows) ............ 1 orange dye
     Pink Mycena .............. caves, every overworld biome (glows) ............. 1 pink dye
                                (blue + brown mycena + bowl: suspicious stew; bone meal sets a new
                                mycena on free floor within 2 blocks)

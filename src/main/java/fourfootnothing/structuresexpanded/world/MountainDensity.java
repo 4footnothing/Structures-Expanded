@@ -1,7 +1,6 @@
 package fourfootnothing.structuresexpanded.world;
 
 import net.minecraft.util.dynamic.CodecHolder;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 import java.util.Map;
@@ -69,19 +68,11 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
         return height > y && !mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? Math.min(1, (height - y) / 8) : density;
     }
 
-    // Solid ground over the stone flats' top, inside their rim, turns to air (part way where the shaving fades out).
+    // Solid ground over the stone flats' cap (their top, rising towards the rim) turns to air.
     private double shaved(double density, NoisePos pos, int y) {
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
-        double shave = mountain == null ? 0 : mountain.shave(pos.blockX(), pos.blockZ());
-        if (shave <= 0) {
-            return density;
-        }
-        if (estimate) {
-            double guess = mountain.height(pos.blockX(), pos.blockZ()) - ESTIMATE_DROP;
-            return y > guess ? Math.min(density, (guess - y) / 8) : density; // all the way down, even where the shaving fades out
-        }
-        double height = mountain.height(pos.blockX(), pos.blockZ());
-        return y > height ? MathHelper.lerp(shave, density, Math.min(density, (height - y) / 8)) : density;
+        double cap = mountain == null ? Double.MAX_VALUE : mountain.cap(pos.blockX(), pos.blockZ()) - (estimate ? ESTIMATE_DROP : 0);
+        return y > cap ? Math.min(density, (cap - y) / 8) : density;
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {
