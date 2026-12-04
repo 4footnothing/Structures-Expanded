@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:root",
+  "parent": "structuresexpanded:explorer/explorer",
   "display": {
     "icon": {
       "id": "minecraft:chest"

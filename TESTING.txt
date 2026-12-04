@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.10 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.11 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -16,6 +16,7 @@
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
 [ ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
+[ ] NEW: a new world gets past 0% within a few seconds (the Copper Temple / ice spire ring search used to take ~29 s)
 [ ] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
 [ ] The advancement criteria self-check at start logs no problems
 [ ] Save and quit mid boss fight, rejoin: no leftover displays / orbs / boss bars; the boss is there at full or kept health
@@ -33,11 +34,12 @@
 [ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
 [ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
 [ ] Stone Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
+    NEW: those slopes start gentle at the flats and steepen outwards, not one even ramp; some flats stand higher (up to y 84);
     no still water in stone shells over the flats
 [ ] Stone Flats ores: mostly coal, iron, copper; no emerald ore
-[ ] Lava Pools: lava pools in the flats, orange mycena beside the lava
+[ ] Lava Pools: lava pools in the flats, NO orange mycena round them (vanilla lava lakes neither, above y 0)
 [ ] Coloured Badlands: mounds with coloured bands
-[ ] Oasis: sand and water in the desert
+[ ] Oasis: sand and water in the desert, NEW: no magma blocks in its ponds
 [ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns
 [ ] Webbed caves: cobwebs only under ceilings, in floor corners or under other webs; spiders spawn there
 [ ] Desert caves: husks spawn in them (no sky needed); red desert caves: red husks
@@ -51,11 +53,11 @@
   For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
   chests have loot, no trees growing through it, mobs inside as built.
 [ ] Monuments: Copper Temple, Ice Spire (ice peaks 42-140 blocks round it)
-[ ] Outposts: Illager Camp, Villager Compound, Husks Hold, Mushroom House, Graveyard, Lone Grave, Witches Tree, Spider Tunnels,
+[ ] Outposts: Illager Camp, Villager Compound, Husks Hold, Mushroom House, Graveyard, Lone Grave, Witches Tree, Spiders Nest,
     Nether Cage, Skeleton Skull
 [ ] Nature's Followers: Glow Berry House, Apple House (their zombies in follower gear)
 [ ] Homes: Cleric's, Farmer's (wheat fields round it), Fisherman's (on the beach), Weaponsmith's
-[ ] Towers: Plains, Snow, Docking, Nether Spire
+[ ] Towers: Plains, Snow, Docking, Nether Spire (NEW: every third piglin has a shield + gold sword, used like the graveyard's)
 [ ] Watchtowers: Oak, Spruce
 [ ] Tents: Plains, Cherry, Desert, Ice, Jungle, Mesa
 [ ] Ruins: Copper Temple, Beach, Desert, Jungle, Mesa, Plains (birch leaves in birch forests), Taiga
@@ -66,7 +68,8 @@
 [ ] Fallen logs: Birch, Cherry, Dark Oak, Jungle, Oak, Savannah, Taiga
 [ ] Neighbouring spots of a biome-specific set don't give the same structure twice in a row
 [ ] Graveyard: one undead rises at a time while you're inside; killing it fills and marks its grave chest; unfilled chests won't open;
-    all 18 = No Room for the Dead; a lone grave's dead rises when you come within 6 blocks
+    all 18 = No Room for the Dead; NEW: zombies of graves 6, 9, 12, 15 raise a shield when you are close, lower it to swing,
+    an axe hit knocks it down for 5 s (break sound), a fist doesn't; a lone grave's dead rises when you come within 6 blocks
 [ ] Settings "entity amount" lower: fewer plain structure mobs, but bosses / named / tagged mobs are never removed
 
 --------------------------------------------------------------------------------
@@ -140,7 +143,7 @@
 [ ] Phase 5 copies under the arms; broken hands float outside the rim throwing ice; music layers add per phase
 [ ] Melee only, projectiles caught in ice; Tears plays in the spire after; drops Snow Piercer
 [ ] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
-  MOTHER SPIDER (Spider Tunnels, 300 HP)
+  MOTHER SPIDER (Spiders Nest, 300 HP)
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)
@@ -169,9 +172,12 @@
   6. OTHER MOBS
 --------------------------------------------------------------------------------
 [ ] Miner Zombies (5 pickaxe kinds, headlamp), TNT Miner Zombie, Mineshaft Zombie / Skeleton (Golden Touch hits)
+[ ] NEW: seal yourself in stone near a miner zombie: it digs to you a block at a time (cracks shown, stone ~0.4 s with iron),
+    stairs up / down when you are higher / lower; not with mobGriefing off, not in a guarded boss structure; its pickaxe never wears
+[ ] NEW: mineshaft zombie / skeleton are gold with glowing gold eyes; TNT miner has a red shirt, strap, soot, red lamp; new eggs
 [ ] Red Husk (badlands / red desert caves), husks in desert caves
 [ ] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
-[ ] Spider tunnel spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
+[ ] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
 [ ] Copper skeletons / guards, Lancaster's golems
 [ ] Scout parties: /structuresexpanded scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
 [ ] Vanilla mobs with extra drops (CONTENT.txt 2c)
@@ -224,19 +230,23 @@
 --------------------------------------------------------------------------------
 [ ] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
 [ ] Bone meal: tall grass -> thick grass, lily pad -> lycoris / eichhornia / water lily; refused where there's no room
-[ ] Orange mycena only beside lava; mycena glow; Spanish moss hangs from cave ceilings
+[ ] Orange mycena only beside lava, never above y 0 (40% fewer); pink mycena 25% rarer; only blue mycena in the deep dark; mycena glow; Spanish moss hangs from cave ceilings
 [ ] Settings "Custom Plants" off: none generate (new chunks)
 [ ] Botanist / Florist / Logger advancements count the new plants and logs
 
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
 --------------------------------------------------------------------------------
-[ ] Our tab opens: circle layout, no icons overlapping, background steady while zooming, pan keys work
+[ ] Our tab opens: circle layout (NEW: compact, ring 1 near the root, rings packed), no icons overlapping, every line clearly from its parent, background steady while zooming, pan keys work
 [ ] XP reward per advancement (ring round the root, x1 / x2 / x4 for task / goal / challenge, then 25% off)
 [ ] Recent ones grant correctly and NOT before every condition is met:
     Orange You Glad, The Purple Perp, PINK! (pink axolotl on a lead), Bright White (polar bear + snow fox on leads),
     Come Here (pull a mob with a rod), Flying Fish (pull a flying mob), Faster Farming (Replant hoe),
     Here Piggy Piggy Piggy (every pig kind + piglin family), I Did This Once (now off I'm Here To Fight)
+    NEW: Can't Cut Anymore (every stonecutter output, off Stone Mason), Lets Be Fashionable (a trim template), Never Wear The
+    Same Piece Twice (all 18), Tried On Everything (each pattern in each of 14 materials, worn), Matching Outfits (full set
+    matching your horse's armour), It's Not As Hot As You Think (30 s in a Lava Pools spring, resets on leaving / dying),
+    Bright White needs the snow golem sheared, Robber now under Explorer
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 

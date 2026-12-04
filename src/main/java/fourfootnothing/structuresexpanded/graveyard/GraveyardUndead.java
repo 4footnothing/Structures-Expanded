@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.graveyard;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
+import fourfootnothing.structuresexpanded.shield.MobShields;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.Enchantment;
@@ -115,6 +116,10 @@ class GraveyardUndead {
             enchant(world, held, Enchantments.SHARPNESS, 2); // the last two
         }
         mob.equipStack(EquipmentSlot.MAINHAND, held);
+        if (!skeleton && wave >= 6 && wave % 3 == 0) { // graves 6, 9, 12, 15: a shield, used like a player's (MobShields)
+            mob.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            mob.addCommandTag(MobShields.TAG);
+        }
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             mob.setEquipmentDropChance(slot, 0);
         }

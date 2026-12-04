@@ -8,6 +8,8 @@ import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
+import fourfootnothing.structuresexpanded.shield.MobShields;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
@@ -42,6 +44,12 @@ public abstract class MobEntityMixin {
     @WrapOperation(method = "tryAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;takeKnockback(DDD)V"))
     private void structuresexpanded$bossAttackKnockback(LivingEntity target, double strength, double x, double z, Operation<Void> original) {
         Resistance.knockback((MobEntity) (Object) this, () -> original.call(target, strength, x, z));
+    }
+
+    // A shield mob lowers its shield to swing (MobShields).
+    @Inject(method = "tryAttack", at = @At("HEAD"))
+    private void structuresexpanded$lowerShield(ServerWorld world, Entity target, CallbackInfoReturnable<Boolean> cir) {
+        MobShields.swing((MobEntity) (Object) this);
     }
 
     // No lead on a boss (of them only the Golem, an iron golem, takes one in vanilla).

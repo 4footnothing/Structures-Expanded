@@ -26,6 +26,7 @@ import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Support;
 import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
+import fourfootnothing.structuresexpanded.shield.MobShields;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -72,6 +73,12 @@ public abstract class LivingEntityMixin {
         if ((effect.getEffectType() == ModEffects.FREEZE || effect.getEffectType() == ModEffects.NATURES_WRATH) && HeatedUp.isHeatedUp((LivingEntity) (Object) this)) {
             cir.setReturnValue(false);
         }
+    }
+
+    // A shield mob's shield is knocked down by an axe like a player's (MobShields).
+    @Inject(method = "takeShieldHit", at = @At("TAIL"))
+    private void structuresexpanded$mobShieldHit(ServerWorld world, LivingEntity attacker, CallbackInfo ci) {
+        MobShields.shieldHit(world, (LivingEntity) (Object) this, attacker);
     }
 
     // Bosses never go through a portal (it would take them out of their fight and structure).

@@ -130,7 +130,6 @@ public class ModFeatures {
         for (String ore : List.of("stone_flats_coal", "stone_flats_iron", "stone_flats_copper")) { // the flats' ores are mostly these: extra veins over vanilla's, y -16..80
             add(ore, List.of(ModBiomes.STONE_FLATS, ModBiomes.LAVA_POOLS), GenerationStep.Feature.UNDERGROUND_ORES);
         }
-        add("orange_mycena_lava_pools", List.of(ModBiomes.LAVA_POOLS)); // beside the lava pools' lava, like orange mycena beside cave lava
         add("thick_grass_patch", PLAINS); // big patches with thick grass in the middle, only in some areas (foliage noise); off with Natural Grass
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
@@ -142,6 +141,7 @@ public class ModFeatures {
             BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.DEEP_DARK, BiomeKeys.LUSH_CAVES)), GenerationStep.Feature.VEGETAL_DECORATION,
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
         }
+        add("blue_mycena_caves", List.of(BiomeKeys.DEEP_DARK)); // the deep dark's only mycena
         List<RegistryKey<Biome>> leptospermum = Stream.concat(SPRUCE_AND_SNOWY.stream(), Stream.of(ModBiomes.COLD_PLAINS)).toList();
         add("green_leptospermum_patch", leptospermum); // clumps like the grass patches, green commonest
         add("white_leptospermum_patch", leptospermum);

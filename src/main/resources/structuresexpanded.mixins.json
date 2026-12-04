@@ -107,6 +107,7 @@
 		"entity.PlayerInventoryMixin",
 		"screen.ScreenHandlerMixin",
 		"item.AxeItemMixin",
+		"item.BlocksAttacksComponentMixin",
 		"block.TargetBlockInvoker"
 	],
 	"client": [
@@ -119,7 +120,9 @@
 		"client.LavaFluidMixin",
 		"client.StatusEffectsDisplayMixin",
 		"client.VideoOptionsScreenMixin",
+		"client.render.AbstractZombieModelMixin",
 		"client.render.ArmorFeatureRendererMixin",
+		"client.render.BipedEntityRendererMixin",
 		"client.render.IllagerEntityRenderStateMixin",
 		"client.render.IllagerEntityRendererMixin",
 		"client.render.LivingEntityRendererInvoker",

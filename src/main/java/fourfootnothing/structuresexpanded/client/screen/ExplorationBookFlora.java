@@ -24,7 +24,7 @@ import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
 final class ExplorationBookFlora {
 
     private static final String SPARSE_NOTE = "Place one on a sparse block of the same kind to turn it back into full leaves.";
-    private static final String MYCENA = "Caves under every overworld biome. It glows. Bone meal sets a new one on free floor within 2 blocks.";
+    private static final String MYCENA = "Caves under every overworld biome but the deep dark and lush caves. It glows. Bone meal sets a new one on free floor within 2 blocks.";
     private static final String LILY_PADS = "Rivers, round lily pads. Bone meal on a lily pad grows one.";
     private static final String LEPTOSPERMUM = "Taigas, snowy biomes, windswept forests and cold plains.";
 
@@ -61,9 +61,9 @@ final class ExplorationBookFlora {
                     new Plant("Water Lily", ModBlocks.WATER_LILY, LILY_PADS, "white_dye_from_water_lily"),
                     new Plant("Lily Pad Bunch", ModBlocks.LILY_PAD_BUNCH, "Rivers, round lily pads."))),
             new Kind("Mushrooms", ModBlocks.BLUE_MYCENA, List.of(
-                    new Plant("Blue Mycena", ModBlocks.BLUE_MYCENA, MYCENA, "blue_dye_from_blue_mycena", "suspicious_stew_from_mycena"),
+                    new Plant("Blue Mycena", ModBlocks.BLUE_MYCENA, "Caves under every overworld biome but lush caves; the only mycena in the deep dark. It glows. Bone meal sets a new one on free floor within 2 blocks.", "blue_dye_from_blue_mycena", "suspicious_stew_from_mycena"),
                     new Plant("Brown Mycena", ModBlocks.BROWN_MYCENA, MYCENA, "brown_dye_from_brown_mycena", "suspicious_stew_from_mycena"),
-                    new Plant("Orange Mycena", ModBlocks.ORANGE_MYCENA, "Caves, only beside lava, and beside the Lava Pools' lava. It glows. Bone meal sets a new one on free floor within 2 blocks.",
+                    new Plant("Orange Mycena", ModBlocks.ORANGE_MYCENA, "Caves below y 0, only beside lava. It glows. Bone meal sets a new one on free floor within 2 blocks.",
                             "orange_dye_from_orange_mycena"),
                     new Plant("Pink Mycena", ModBlocks.PINK_MYCENA, MYCENA, "pink_dye_from_pink_mycena"),
                     new Plant("Brown Anthracophyllum", ModBlocks.BROWN_ANTHRACOPHYLLUM, "Caves, and on fallen logs."),

@@ -57,7 +57,7 @@ import java.util.UUID;
 // Structure bosses with their own tag: Golem (villager compound), Alexnoseder + Raverphalas (illager camp), the four nether cage piglins (NetherCageBosses),
 // the Illusioner's Pupil (snow tower, PupilBoss), Lancaster (large airship wandering trader, LancasterBoss), Illagossa (illager airship, IllagossaBoss),
 // The Withered (nether fortress after 50 wither skeleton kills, WitheredBoss), The Illusioner (ice spire, IllusionerBoss),
-// the Mother Spider (spider tunnels, MotherSpiderBoss), the Slime King and his guard (a swamp after 50 slime kills, SlimeKingBoss).
+// the Mother Spider (spiders nest, MotherSpiderBoss), the Slime King and his guard (a swamp after 50 slime kills, SlimeKingBoss).
 // Sets their HP and stat multipliers, shows their boss bar (45 blocks), never despawns or burns, and tracks
 // whether each is in a fight (engaged) so their attacks only run then.
 // Immunities: LivingEntityMixin; reach + loot: MobEntityMixin; attack speed: MeleeAttackGoalMixin.
@@ -90,7 +90,7 @@ public class StructureBosses {
     public static final Spec ILLAGOSSA = new Spec(IllagossaBoss.TAG, 400, BossBar.Color.RED, 1.1, 1.3, 1, 1); // illager airship vindicator (IllagossaBoss)
     public static final Spec WITHERED = new Spec(WitheredBoss.TAG, 200, BossBar.Color.WHITE, 1, 1, 1, 1); // no black or grey bar exists
     public static final Spec ILLUSIONER = new Spec(IllusionerBoss.TAG, 1000, BossBar.Color.BLUE, 1, 1, 1, 1); // ice spire illusioner (IllusionerBoss)
-    public static final Spec MOTHER_SPIDER = new Spec(MotherSpiderBoss.TAG, 300, BossBar.Color.PURPLE, 1, 1.8, 1, 1.5); // spider tunnels spider (MotherSpiderBoss)
+    public static final Spec MOTHER_SPIDER = new Spec(MotherSpiderBoss.TAG, 300, BossBar.Color.PURPLE, 1, 1.8, 1, 1.5); // spiders nest spider (MotherSpiderBoss)
     public static final Spec SLIME_GUARD = new Spec(SlimeKingBoss.GUARD_TAG, 1000, BossBar.Color.GREEN, 1.2, 1, 1, 2); // swamp slime, 2x a large slime, 20% faster (SlimeKingBoss)
     public static final Spec SLIME_KING = new Spec(SlimeKingBoss.TAG, 10, BossBar.Color.GREEN, 1, 1, 1, 1); // the small slime riding the guard
     private static final List<Spec> SPECS = List.of(GOLEM, ALEXNOSEDER, RAVERPHALAS, PORKY, PIGGY, PIGSPEARE, PIGTICUS, PUPIL, LANCASTER, ILLAGOSSA, WITHERED, ILLUSIONER, MOTHER_SPIDER,

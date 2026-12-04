@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:armour/getting_bulky",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_horse_armor"
+    },
+    "title": {
+      "text": "Matching Outfits"
+    },
+    "description": {
+      "text": "Ride a horse in the same armour as yours (a full set)"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "matched": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

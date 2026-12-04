@@ -39,12 +39,12 @@ class StructureBookEntries {
             new Entry("Villager Compound", Items.IRON_BLOCK, "outpost/villager_compound", "Chests, Barrels, Mob Drops, Trading, Harold's Hoe, Protection V Book", "Golem (Boss), Harold, Villagers, Pigs, Horses"),
             new Entry("Husks Hold", Items.SANDSTONE, "outpost/husks_hold", "Chests, Indiana's Iron", "Husks"),
             new Entry("Mushroom House", Items.RED_MUSHROOM_BLOCK, "outpost/mushroom_house", "Chests, Barrels, Mushroom Mover", "Mushroom Movers"),
-            new Entry("Graveyard", Items.SKELETON_SKULL, "outpost/graveyard", "Chests (one per grave, opened by killing its dead)", "Zombies, Skeletons"),
+            new Entry("Graveyard", Items.SKELETON_SKULL, "outpost/graveyard", "Chests (one per grave, opened by killing its dead)", "Zombies (some with shields), Skeletons"),
             new Entry("Lone Grave", Items.ZOMBIE_HEAD, "grave/lone_grave", "Chest (opened by killing its dead)", "Zombie or Skeleton"),
             new Entry("Witches Tree", Items.CAULDRON, "outpost/witches_tree", "Chests, Barrels, Mob Drops, Speed, God, Giants Strength, Obsidian, Fertilizer Book", "Witches"),
             new Entry("Nether Cage", Items.NETHER_BRICKS, "outpost/nether_cage", "Chests, Mob Drops, Pigticus's Axe, Fire Protection V Book", "Porky (Boss), Piggy (Boss), Pigspeare (Boss), Pigticus (Boss), Blazes, Magma Cubes"),
             new Entry("Skeleton Skull", Items.SKELETON_SKULL, "outpost/skeleton_skull", NONE, "Skeletons"),
-            new Entry("Spider Tunnels", Items.COBWEB, "outpost/spider_tunnels", "Chests, Mob Drops, Strong Legs Book, Bane of Arthropods V Book", "Mother Spider (Boss), Spiders, Spiderlings"));
+            new Entry("Spiders Nest", Items.COBWEB, "outpost/spider_tunnels", "Chests, Mob Drops, Strong Legs Book, Bane of Arthropods V Book", "Mother Spider (Boss), Spiders, Spiderlings"));
 
     static final List<Entry> NATURES_FOLLOWERS = List.of(
             new Entry("Glow Berry House", Items.GLOW_BERRIES, "natures_followers/natures_followers_glow_berry", "Chests, Barrels, Mob Drops, Glow Berry Helmet, Follower's Sword, Iridium Upgrade, Fertilizer Book, Nature's Wrath Book, Support Book", "Glow Berry Followers"),
@@ -60,7 +60,7 @@ class StructureBookEntries {
             new Entry("Plains Tower", Items.STONE_BRICKS, "tower/plains_tower", BOTH, NONE),
             new Entry("Snow Tower", Items.SNOW_BLOCK, "tower/snow_tower", "Barrels, Mob Drops, Iceolite, Iceolite Upgrade, Ice Spire Locator, Frostspark III Book, Featherweight Book", "The Illusioner's Pupil (Boss)"),
             new Entry("Docking Tower", Items.ANVIL, "tower/docking_tower", BARRELS, NONE),
-            new Entry("Nether Spire", Items.NETHER_BRICKS, "tower/nether_spire", CHESTS, "Piglins, Piglin Brutes"));
+            new Entry("Nether Spire", Items.NETHER_BRICKS, "tower/nether_spire", CHESTS, "Piglins (some with shields), Piglin Brutes"));
 
     static final List<Entry> WATCHTOWERS = List.of(
             new Entry("Oak Watchtower", Items.OAK_LOG, "watchtower/watchtower_oak", CHESTS, NONE),
