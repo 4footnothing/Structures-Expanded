@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:fishing/come_here",
+  "parent": "structuresexpanded:fishing/what_type_of_fish_is_this",
   "display": {
     "icon": {
       "id": "minecraft:fishing_rod"

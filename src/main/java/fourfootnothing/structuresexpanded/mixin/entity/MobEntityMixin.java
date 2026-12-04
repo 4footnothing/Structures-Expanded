@@ -7,6 +7,7 @@ import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
+import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederBlade;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import fourfootnothing.structuresexpanded.shield.MobShields;
 import net.minecraft.entity.Entity;
@@ -60,10 +61,10 @@ public abstract class MobEntityMixin {
         }
     }
 
-    // A scout party (members, wolves, strays) never goes after itself.
+    // A scout party (members, wolves, strays) never goes after itself; Alexnoseder's army spares a player carrying his blade.
     @Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$scoutPeace(LivingEntity target, CallbackInfo ci) {
-        if (ScoutParties.sameParty((MobEntity) (Object) this, target)) {
+        if (ScoutParties.sameParty((MobEntity) (Object) this, target) || AlexnosederBlade.spares((MobEntity) (Object) this, target)) {
             ci.cancel();
         }
     }

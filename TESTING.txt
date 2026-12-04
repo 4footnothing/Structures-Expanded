@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.11 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.12 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -28,13 +28,15 @@
   1. WORLD GENERATION AND BIOMES
 --------------------------------------------------------------------------------
 [ ] /structuresexpanded biomemap opens a web page with surface, underground and deep layers
+[ ] NEW: biome map: picking a biome outlines it (dark + white edge, same width at any zoom) and only slightly fades the rest
 [ ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stone Flats, Lava Pools,
     Coloured Badlands, Savanna Grassland, Cold Plains, Oasis, Creek, the five Lush Tops
+[ ] NEW: Savanna Grassland patches about 40% smaller than before (biome map, surface layer)
 [ ] Every cave biome appears: Webbed Caves, Desert Caves, Red Desert Caves
 [ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
 [ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
 [ ] Stone Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
-    NEW: those slopes start gentle at the flats and steepen outwards, not one even ramp; some flats stand higher (up to y 84);
+    NEW: hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
     no still water in stone shells over the flats
 [ ] Stone Flats ores: mostly coal, iron, copper; no emerald ore
 [ ] Lava Pools: lava pools in the flats, NO orange mycena round them (vanilla lava lakes neither, above y 0)
@@ -174,7 +176,8 @@
 [ ] Miner Zombies (5 pickaxe kinds, headlamp), TNT Miner Zombie, Mineshaft Zombie / Skeleton (Golden Touch hits)
 [ ] NEW: seal yourself in stone near a miner zombie: it digs to you a block at a time (cracks shown, stone ~0.4 s with iron),
     stairs up / down when you are higher / lower; not with mobGriefing off, not in a guarded boss structure; its pickaxe never wears
-[ ] NEW: mineshaft zombie / skeleton are gold with glowing gold eyes; TNT miner has a red shirt, strap, soot, red lamp; new eggs
+[ ] Mineshaft zombie / skeleton are gold with glowing gold eyes; NEW: their eggs are vanilla's zombie / skeleton eggs in gold ingot and
+    raw gold colours; the TNT miner zombie has its old texture back, its egg no white / black strip
 [ ] Red Husk (badlands / red desert caves), husks in desert caves
 [ ] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
 [ ] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
@@ -204,6 +207,12 @@
 [ ] Iceolite / Cerami / Iridium upgrades (smithing): stats added, II stacks on I, copies craft
 [ ] Music discs play; new recipes: enchanted golden apple, totem, suspicious stew
 [ ] Sparse leaves for every tree kind
+[ ] NEW: Pigticus's Axe has Axe Throw (new drops)
+[ ] NEW: carrying the Blade of Alexnoseder (anywhere in the inventory): illagers of a NEW illager camp, Alexnoseder scout parties, his revenge
+    raids and the illager airship crew don't go after you; hit one and that one fights; in a camp / airship whose boss lives they attack;
+    Illusioner scouts / raids and vanilla illagers (pillager outposts, raids) attack as usual
+[ ] NEW: creative inventory: Structures Expanded tab (copper ingot) beside Spawn Eggs on the first page (on page 2 while the Operator
+    Utilities tab shows): every item of ours, our enchantments' books, our potions, the boss weapons and other component-made items
 
 --------------------------------------------------------------------------------
   9. ENCHANTMENTS
@@ -215,6 +224,8 @@
 [ ] Each comes from where CONTENT.txt 6a says (table, trades, drops, advancements, crafting)
 [ ] Vanilla past max: Protection V, Fire / Blast / Projectile Protection V, Feather Falling V-VI, Depth Strider IV-V,
     Quick Charge IV-V, Thorns on shields; anvils combine them as listed
+[ ] NEW: Limitless (master librarians, rare): an item or book with it never gets Too Expensive, costs keep climbing (the cost shows instead of
+    Too Expensive); putting it on costs 40 levels, also on an item that's already Too Expensive; a plain item still says Too Expensive
 
 --------------------------------------------------------------------------------
   10. POTIONS AND EFFECTS
@@ -237,16 +248,20 @@
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
 --------------------------------------------------------------------------------
-[ ] Our tab opens: circle layout (NEW: compact, ring 1 near the root, rings packed), no icons overlapping, every line clearly from its parent, background steady while zooming, pan keys work
+[ ] Our tab opens: circle layout (NEW: back to the original circle, not the compact one), no icons overlapping, every line clearly from its parent, background steady while zooming, pan keys work
 [ ] XP reward per advancement (ring round the root, x1 / x2 / x4 for task / goal / challenge, then 25% off)
 [ ] Recent ones grant correctly and NOT before every condition is met:
     Orange You Glad, The Purple Perp, PINK! (pink axolotl on a lead), Bright White (polar bear + snow fox on leads),
-    Come Here (pull a mob with a rod), Flying Fish (pull a flying mob), Faster Farming (Replant hoe),
+    Flying Fish (pull a flying mob; NEW: now under What Type Of Fish Is This?, Come Here is gone), Faster Farming (Replant hoe),
     Here Piggy Piggy Piggy (every pig kind + piglin family), I Did This Once (now off I'm Here To Fight)
     NEW: Can't Cut Anymore (every stonecutter output, off Stone Mason), Lets Be Fashionable (a trim template), Never Wear The
     Same Piece Twice (all 18), Tried On Everything (each pattern in each of 14 materials, worn), Matching Outfits (full set
     matching your horse's armour), It's Not As Hot As You Think (30 s in a Lava Pools spring, resets on leaving / dying),
     Bright White needs the snow golem sheared, Robber now under Explorer
+    NEW: Tinkerer branch: Tinkerer (get an anvil), Used Up (an anvil breaks as you use it), Denied (Too Expensive), Bypassed (a Limitless
+    book worked past Too Expensive), Expensive Work (100 levels on one job), Keep On Banging Away (100 anvil jobs, anvil hammer icon,
+    progress shown), Prized Possession (one tool / armour piece / book through 100 jobs); Could Hack Through Bedrock (Pigticus's Axe,
+    off Four Little Piggies), Own The Blade, Own The Army (the Blade of Alexnoseder, off Illager Prep)
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 

@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:outpost/enter_illager_camp",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:alexnoseder_sword"
+      }
+    },
+    "title": {
+      "text": "Own The Blade, Own The Army"
+    },
+    "description": {
+      "text": "Get The Blade of Alexnoseder: his army won't go after you while you carry it"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_sword",
+            "components": {
+              "minecraft:item_model": "structuresexpanded:alexnoseder_sword"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

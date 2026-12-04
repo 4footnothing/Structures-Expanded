@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:tinkerer/tinkerer",
+  "display": {
+    "icon": {
+      "id": "minecraft:damaged_anvil"
+    },
+    "title": {
+      "text": "Used Up"
+    },
+    "description": {
+      "text": "Use an anvil until it breaks"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "broke": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

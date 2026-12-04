@@ -1,6 +1,8 @@
 package fourfootnothing.structuresexpanded.mixin.screen;
 
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.ForgingScreenHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -10,4 +12,10 @@ public interface ForgingScreenHandlerAccessor {
 
     @Accessor("player")
     PlayerEntity structuresexpanded$getPlayer();
+
+    @Accessor("input")
+    Inventory structuresexpanded$getInput();
+
+    @Accessor("context")
+    ScreenHandlerContext structuresexpanded$getContext();
 }

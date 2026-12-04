@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:tinkerer/used_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": {
+      "text": "Expensive Work"
+    },
+    "description": {
+      "text": "Spend 100 levels on one anvil job"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "paid": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
