@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.14 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.15 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -204,6 +204,8 @@
 --------------------------------------------------------------------------------
 [ ] Bow of Copperca, Blade of Alexnoseder, Pigticus's Axe, Snow Piercer (freezes 1 s, half damage meanwhile), Mushroom Mover,
     Nature's Sword, Freezing Arrow, Degradation Arrows
+[ ] NEW: Bottle O Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
+    every level back; a used one saves nothing more (vanilla drop then); one inside a bundle / shulker does nothing
 [ ] Copperca's Armour, Copper Helmet (Thorns X, no armour), Glow Berry / Apple Helmet effects and crowns
 [ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
 [ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
@@ -243,6 +245,12 @@
     Quick Charge IV-V, Thorns on shields; anvils combine them as listed
 [ ] NEW: Limitless (master librarians, rare): an item or book with it never gets Too Expensive, costs keep climbing (the cost shows instead of
     Too Expensive); putting it on costs 40 levels, also on an item that's already Too Expensive; a plain item still says Too Expensive
+[ ] NEW: Reset: books only, alone (table never pairs it, anvil won't merge it with another); I bare table / II ~6 shelves / III full;
+    IV journeyman librarian (rare); on an anvil with a worked item: 100 / 95 / 85 / 70 / 50 levels, item's work cost back to 0, book gone,
+    no Reset on the item, shown even past 40; I+I 5, II+II 6, III+III 9, IV+IV 14 levels
+[ ] NEW: Food Fortune I-III on hoes: grown crops drop 2x / 3x / 5x (seeds too, with Fortune on top); not with Replant (either way);
+    master farmer trade (rare, I); Harold's Hoe has III (new compounds only)
+[ ] NEW: /enchant takes levels past the max (Protection V, Reset V, Food Fortune III on a hoe); ours show in its list
 
 --------------------------------------------------------------------------------
   10. POTIONS AND EFFECTS
@@ -279,6 +287,12 @@
     book worked past Too Expensive), Expensive Work (100 levels on one job), Keep On Banging Away (100 anvil jobs, anvil hammer icon,
     progress shown), Prized Possession (one tool / armour piece / book through 100 jobs); Could Hack Through Bedrock (Pigticus's Axe,
     off Four Little Piggies), Own The Blade, Own The Army (the Blade of Alexnoseder, off Illager Prep)
+    NEW: Bypassed now = put Limitless on an item; Prized Possession text says the very same item; Stay Clear From The Throwing Range
+    (thrown axe kill from 30+ blocks); Safety Measures / Your XP Is Safe / Could've Lost A Lot (Bottle O Safety: craft, save, save 1000+
+    levels); A Symbol Of War (all 6 vanilla swords + Mushroom Mover + Nature's Sword); Delicious Deal (pay 1 where a trade asks more,
+    Dumb Deal now under it); Might Just Settle In (sleep in a home); Here Piggy Piggy Piggy needs the 4 cage piglins too; Food For
+    Thought (Food Fortune hoe); Home Garden = plant every crop, Time For Harvest = harvest every grown crop; Wrong Environment (plant
+    a crop in the Nether), Not The Wrong Environment? (harvest a grown one there, hydrated farmland icon)
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 [ ] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,

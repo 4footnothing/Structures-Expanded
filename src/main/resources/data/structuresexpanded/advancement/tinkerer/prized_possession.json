@@ -8,7 +8,7 @@
       "text": "Prized Possession"
     },
     "description": {
-      "text": "Put one item through an anvil 100 times"
+      "text": "Put the very same item through an anvil 100 times (each item counts its own: another diamond sword starts again at 0)"
     },
     "frame": "challenge",
     "show_toast": true,

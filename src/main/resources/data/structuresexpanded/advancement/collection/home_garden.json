@@ -8,7 +8,7 @@
       "text": "Home Garden"
     },
     "description": {
-      "text": "Grow every type of crop"
+      "text": "Plant every type of crop"
     },
     "frame": "goal",
     "show_toast": true,
@@ -17,37 +17,125 @@
   },
   "criteria": {
     "wheat": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:wheat"
+          }
+        ]
+      }
     },
     "carrots": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:carrots"
+          }
+        ]
+      }
     },
     "potatoes": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:potatoes"
+          }
+        ]
+      }
     },
     "beetroots": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:beetroots"
+          }
+        ]
+      }
     },
     "melon": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:melon_stem"
+          }
+        ]
+      }
     },
     "pumpkin": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:pumpkin_stem"
+          }
+        ]
+      }
     },
     "nether_wart": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:nether_wart"
+          }
+        ]
+      }
     },
     "cocoa": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:cocoa"
+          }
+        ]
+      }
     },
     "torchflower": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:torchflower_crop"
+          }
+        ]
+      }
     },
     "pitcher": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:pitcher_crop"
+          }
+        ]
+      }
     },
     "sweet_berries": {
-      "trigger": "minecraft:impossible"
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "minecraft:sweet_berry_bush"
+          }
+        ]
+      }
     }
   }
 }

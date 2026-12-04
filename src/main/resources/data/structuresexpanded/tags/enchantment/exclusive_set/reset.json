@@ -1,0 +1,31 @@
+{
+  "values": [
+    "#minecraft:non_treasure",
+    "#minecraft:treasure",
+    "structuresexpanded:axe_throw",
+    "structuresexpanded:deflection",
+    "structuresexpanded:featherweight",
+    "structuresexpanded:fertiliser",
+    "structuresexpanded:fireball",
+    "structuresexpanded:food_fortune",
+    "structuresexpanded:frostspark",
+    "structuresexpanded:hasty",
+    "structuresexpanded:heavy_blow",
+    "structuresexpanded:immunity",
+    "structuresexpanded:leap",
+    "structuresexpanded:limitless",
+    "structuresexpanded:logger",
+    "structuresexpanded:natures_wrath",
+    "structuresexpanded:no_gravity",
+    "structuresexpanded:poison",
+    "structuresexpanded:random_tip",
+    "structuresexpanded:replant",
+    "structuresexpanded:resistance",
+    "structuresexpanded:rocketry",
+    "structuresexpanded:slam",
+    "structuresexpanded:strip_miner",
+    "structuresexpanded:strong_legs",
+    "structuresexpanded:support",
+    "structuresexpanded:takeoff"
+  ]
+}

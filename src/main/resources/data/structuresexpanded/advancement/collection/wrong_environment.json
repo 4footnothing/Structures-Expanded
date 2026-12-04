@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:collection/gardener",
+  "display": {
+    "icon": {
+      "id": "minecraft:farmland"
+    },
+    "title": {
+      "text": "Wrong Environment"
+    },
+    "description": {
+      "text": "Plant a crop in the Nether"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "planted": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "dimension": "minecraft:the_nether",
+              "block": {
+                "blocks": "#structuresexpanded:overworld_crops"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

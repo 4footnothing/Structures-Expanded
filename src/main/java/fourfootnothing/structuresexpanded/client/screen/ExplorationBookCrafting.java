@@ -205,6 +205,7 @@ final class ExplorationBookCrafting {
         items.put("Long Road Carrot", List.of(recipe(registries, "long_road_carrot")));
         items.put("Portal Pearl", List.of(recipe(registries, "portal_pearl")));
         items.put("Insomniac", List.of(recipe(registries, "insomniac")));
+        items.put("Bottle O Safety", List.of(recipe(registries, "bottle_o_safety")));
         items.put("Iceolite Upgrade", List.of(recipe(registries, "iceolite_upgrade_smithing_template"), smithing("Iceolite Upgrade", SmithingUpgrade.ICEOLITE.item,
                 List.of(new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.LEATHER_BOOTS),
                         new ItemStack(Items.ELYTRA)), "Any armour piece or elytra", ModBlocks.HARDENED_ICEOLITE,

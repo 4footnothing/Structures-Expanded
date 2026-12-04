@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.12.14 (kept up to date with every change)
+  Version 21.8-0.12.15 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -568,6 +568,17 @@
                     flat, even on an item that's already Too Expensive
     From .......... master librarians, rarely (about 1 in 19; 48-64 emeralds + a book, 1 use)
 
+  RESET  (I-V)
+    Goes on ....... nothing: always alone on its book (no other enchantment shares it)
+    Does .......... on an anvil with an enchanted item that has a work cost, clears that cost (the
+                    item is cheap to work again); the book is used up, the item never gets Reset.
+                    Costs 100 / 95 / 85 / 70 / 50 levels (I-V), never Too Expensive. Two books of one
+                    level make the next: I+I 5, II+II 6, III+III 9, IV+IV 14 levels. A grindstone
+                    still refunds only vanilla's amount (from the enchantments, not the levels spent)
+    From .......... enchanting table, on books: I at a bare table, II from about 6 bookshelves,
+                    III at 15 (rare: weight 2); IV: journeyman librarians, rarely (1 in 20 picks,
+                    32-48 emeralds + a book, 1 use); V: two IV books on an anvil
+
   HASTY  (I-IV)
     Goes on ....... pickaxes
     Does .......... the pickaxe gains a level of Efficiency every 7,500 / 6,500 / 5,000 / 3,000 blocks
@@ -603,6 +614,14 @@
     Goes on ....... hoes
     Does .......... a broken crop replants itself from your seeds (50% / 75% / always)
     From .......... crafted (needs a Fertilizer book)
+    Not with ...... Food Fortune
+
+  FOOD FORTUNE  (I-III)
+    Goes on ....... hoes (not with Replant)
+    Does .......... a fully grown crop broken with the hoe drops 2x / 3x / 5x (crops and seeds,
+                    on top of Fortune)
+    From .......... master farmers, rarely (I; 1 in 20 picks, 24-40 emeralds + a book, 1 use);
+                    II and III only by merging two books of the level below. Harold's Hoe has III
 
   LEAP  (I-III)
     Goes on ....... leggings
@@ -689,6 +708,7 @@
     Quick Charge IV ............ Pillagers riding a ravager (20%, +20% per Looting level)
     Quick Charge V ............. two IV books on an anvil
     Thorns ..................... can now also go on shields
+    /enchant ................... takes any level up to 255 (ours too), not just the max
 
 
 ================================================================================
@@ -842,7 +862,7 @@
     From .......... a chest in the Husks Hold
 
   HAROLD'S HOE  (golden hoe)
-    Does .......... Efficiency V, Fortune V, Unbreaking III, Curse of Vanishing
+    Does .......... Efficiency V, Fortune V, Food Fortune III, Unbreaking III, Curse of Vanishing
     From .......... Harold's trade in the Villager Compound: 10 gold blocks + 30 emerald blocks
 
 --------------------------------------------------------------------------------
@@ -925,6 +945,13 @@
 --------------------------------------------------------------------------------
   9e. OTHER ITEMS AND BLOCKS
 --------------------------------------------------------------------------------
+
+  BOTTLE O SAFETY
+    Does .......... die with it in your inventory (not in a bundle / shulker box): it keeps ALL
+                    your experience and none drops; it becomes a Bottle O Safety (Used) showing the
+                    levels it holds. Throw that to get every point back (it breaks). A used one
+                    saves no more. Nothing happens with keepInventory
+    From .......... crafted: a glass bottle in 8 bottles o' enchanting
 
   MUSIC DISCS
     Thick Ice, Safety, Retreating Army, Marching Army  (no survival source found: creative menu)

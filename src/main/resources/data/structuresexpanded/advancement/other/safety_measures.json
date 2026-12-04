@@ -1,0 +1,26 @@
+{
+  "parent": "structuresexpanded:other/this_is_craftable",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:bottle_o_safety"
+    },
+    "title": {
+      "text": "Safety Measures"
+    },
+    "description": {
+      "text": "Craft a Bottle O Safety"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "structuresexpanded:bottle_o_safety"
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fourfootnothing.structuresexpanded.advancement.AnvilAdvancements;
 import fourfootnothing.structuresexpanded.enchant.Limitless;
+import fourfootnothing.structuresexpanded.enchant.Reset;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.screen.AnvilScreenHandler;
@@ -29,7 +30,7 @@ public class AnvilLimitlessMixin {
     @WrapOperation(method = "updateResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;isInCreativeMode()Z", ordinal = 1))
     private boolean structuresexpanded$limitless(PlayerEntity player, Operation<Boolean> original) {
         Inventory input = ((ForgingScreenHandlerAccessor) this).structuresexpanded$getInput();
-        if (original.call(player) || Limitless.uncapped(input.getStack(0), input.getStack(1))) {
+        if (original.call(player) || Limitless.uncapped(input.getStack(0), input.getStack(1)) || Reset.job(input.getStack(0), input.getStack(1)) != null) {
             return true;
         }
         AnvilAdvancements.denied(player);

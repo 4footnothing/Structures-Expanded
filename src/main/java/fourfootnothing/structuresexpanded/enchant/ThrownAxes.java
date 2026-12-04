@@ -13,6 +13,7 @@ import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
@@ -44,6 +45,7 @@ public final class ThrownAxes {
 
     private static final double SPEED = 1.6, GRAVITY = 0.03, BACK_SPEED = 1.4, REACH = 50, CATCH = 1.6, HIT_MARGIN = 0.3;
     private static final int OUT_TICKS = 300, BACK_TICKS = 200;
+    private static final int FAR = 30; // blocks: a kill from this far is Stay Clear From The Throwing Range
     private static final float SIZE = 0.9F, SPIN = 0.7F;
 
     private static final class Flight {
@@ -196,6 +198,9 @@ public final class ThrownAxes {
             EnchantmentHelper.onTargetDamaged(world, target, source, flight.axe);
             if (target.isDead()) {
                 PigticusGold.drop(target, flight.axe);
+                if (target instanceof MobEntity && player.squaredDistanceTo(target) >= FAR * FAR) {
+                    ProgressAdvancements.grant(player, "collection/stay_clear_from_the_throwing_range", "kill");
+                }
             }
         }
         wear(flight, player);

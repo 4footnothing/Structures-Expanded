@@ -3,6 +3,7 @@
   "values": [
     "structuresexpanded:leap",
     "structuresexpanded:slam",
-    "structuresexpanded:axe_throw"
+    "structuresexpanded:axe_throw",
+    "structuresexpanded:reset"
   ]
 }

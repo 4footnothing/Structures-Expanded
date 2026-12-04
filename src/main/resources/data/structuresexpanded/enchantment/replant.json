@@ -2,6 +2,7 @@
   "description": {
     "translate": "enchantment.structuresexpanded.replant"
   },
+  "exclusive_set": "structuresexpanded:food_fortune",
   "supported_items": "#minecraft:hoes",
   "weight": 1,
   "max_level": 3,

@@ -1,0 +1,53 @@
+{
+  "parent": "structuresexpanded:collection/home_garden",
+  "display": {
+    "icon": {
+      "id": "minecraft:beetroot"
+    },
+    "title": {
+      "text": "Time For Harvest"
+    },
+    "description": {
+      "text": "Harvest every kind of fully grown crop"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wheat": {
+      "trigger": "minecraft:impossible"
+    },
+    "carrots": {
+      "trigger": "minecraft:impossible"
+    },
+    "potatoes": {
+      "trigger": "minecraft:impossible"
+    },
+    "beetroots": {
+      "trigger": "minecraft:impossible"
+    },
+    "melon": {
+      "trigger": "minecraft:impossible"
+    },
+    "pumpkin": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_wart": {
+      "trigger": "minecraft:impossible"
+    },
+    "cocoa": {
+      "trigger": "minecraft:impossible"
+    },
+    "torchflower": {
+      "trigger": "minecraft:impossible"
+    },
+    "pitcher": {
+      "trigger": "minecraft:impossible"
+    },
+    "sweet_berries": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

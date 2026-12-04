@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:other/safety_measures",
+  "display": {
+    "icon": {
+      "id": "structuresexpanded:bottle_o_safety_used"
+    },
+    "title": {
+      "text": "Your XP Is Safe"
+    },
+    "description": {
+      "text": "Die with a Bottle O Safety in your inventory and let it save your experience"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "saved": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

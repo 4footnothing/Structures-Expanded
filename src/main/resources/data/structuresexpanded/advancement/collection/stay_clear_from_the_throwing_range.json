@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collection/axe_throwing",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "text": "Stay Clear From The Throwing Range"
+    },
+    "description": {
+      "text": "Kill a mob with a thrown axe from 30 or more blocks away"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
