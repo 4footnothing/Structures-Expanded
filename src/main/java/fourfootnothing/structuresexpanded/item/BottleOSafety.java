@@ -24,14 +24,14 @@ import net.minecraft.world.GameRules;
 
 import java.util.function.Consumer;
 
-// Bottle O Safety (crafted: a glass bottle in 8 bottles o' enchanting, one per stack): dying with one in the inventory itself (not inside a
+// Bottle o' Safety (crafted: a glass bottle in 8 bottles o' enchanting, one per stack): dying with one in the inventory itself (not inside a
 // bundle or shulker box) saves every point of experience in it and nothing drops as orbs (PlayerEntityMixin.dropInventory); it becomes a
-// Bottle O Safety (Used) holding them, its tooltip showing the levels. Thrown, that one gives them all to its thrower (ExperienceBottleEntityMixin)
+// Bottle o' Safety (Used) holding them, its tooltip showing the levels. Thrown, that one gives them all to its thrower (ExperienceBottleEntityMixin)
 // and is gone. A used one saves no more. With keepInventory experience is kept anyway: no bottle fills.
 public final class BottleOSafety {
 
     private static final RegistryKey<Item> KEY = key("bottle_o_safety"), USED_KEY = key("bottle_o_safety_used");
-    public static final Item BOTTLE = new Item(new Item.Settings().registryKey(KEY).maxCount(1));
+    public static final Item BOTTLE = new Item(new Item.Settings().registryKey(KEY).maxCount(1).rarity(Rarity.UNCOMMON)); // yellow, like a bottle o' enchanting
     public static final Item USED = new ExperienceBottleItem(new Item.Settings().registryKey(USED_KEY).maxCount(1).rarity(Rarity.UNCOMMON)
             .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)) {
         @Override

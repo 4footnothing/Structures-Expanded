@@ -31,7 +31,7 @@ public abstract class PlayerEntityMixin {
         }
     }
 
-    // Dying: axes in the air break (before the inventory drops, or stays with keepInventory); a Bottle O Safety takes the experience.
+    // Dying: axes in the air break (before the inventory drops, or stays with keepInventory); a Bottle o' Safety takes the experience.
     @Inject(method = "dropInventory", at = @At("HEAD"))
     private void structuresexpanded$thrownAxesBreak(ServerWorld world, CallbackInfo ci) {
         if ((Object) this instanceof ServerPlayerEntity player) {
