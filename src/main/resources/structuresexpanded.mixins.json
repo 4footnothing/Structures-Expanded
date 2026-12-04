@@ -60,6 +60,8 @@
 		"entity.MerchantEntityMixin",
 		"block.FireBlockMixin",
 		"block.HopperBlockEntityMixin",
+		"block.PistonBlockMixin",
+		"block.PistonHandlerMixin",
 		"block.LockableContainerBlockEntityMixin",
 		"entity.MobEntityAccessor",
 		"entity.MobEntityMixin",

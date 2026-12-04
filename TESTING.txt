@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.9 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.10 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -85,6 +85,8 @@
 [ ] NEW: doesn't go through a nether or end portal (lure it into one)
 [ ] NEW: fire lit on its structure burns out without taking blocks (flint and steel on wood / wool)
 [ ] NEW: a hopper or hopper minecart under one of its chests pulls nothing until it dies
+[ ] NEW: pistons can't push its blocks, pull them out, push blocks into it or crush anything in it (the piston just stays put);
+    once the boss is dead, the same piston works again on its next redstone change
 [ ] Ordinary mobs of the same kind still ride boats, take leads, use portals (the guards only touch bosses)
 
 --------------------------------------------------------------------------------
@@ -111,6 +113,7 @@
 [ ] Force field; Pigstep plays near the fight
 [ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [ ] NEW: a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
+[ ] NEW: pistons can't move the cage's blocks (or the 2 round it) until all four die
 [ ] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
 [ ] Reach ring lifts you up; ice circle arena; roof taken down and rebuilt afterwards
@@ -136,7 +139,7 @@
 [ ] Giant cubes, orbiting cubes, fang rings, 10 giant arms; phase 4 hand slams 5 vindicators every 15 s
 [ ] Phase 5 copies under the arms; broken hands float outside the rim throwing ice; music layers add per phase
 [ ] Melee only, projectiles caught in ice; Tears plays in the spire after; drops Snow Piercer
-[ ] The spire's own pistons / redstone still work after the fight
+[ ] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
   MOTHER SPIDER (Spider Tunnels, 300 HP)
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
@@ -278,8 +281,6 @@
 --------------------------------------------------------------------------------
   - Peaceful difficulty removes hostile mobs, bosses included (vanilla rule): that structure loses its boss (an op can /summon
     a new one inside it).
-  - Pistons can still move arena blocks: the ice spire has its own pistons, so a piston guard would break them while the boss lives.
-    Chests stay safe (hopper, opening and break locks).
   - Water / lava buckets can wash away torches and other non-solid blocks inside arenas.
   - Fight state (phase, shield, trials) lives in memory: a server restart mid-fight starts that fight again.
   - Portal Pearl's Nether ledge (only when nowhere safe within 24 blocks) clears a 3x3x3 space at y 70.
