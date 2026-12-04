@@ -39,7 +39,7 @@ public class AdvancementLayout {
             "outpost/enter_all_outposts",
             "tower/enter_tower",
             "tower/enter_tower_plains", "tower/enter_tower_snow", "tower/enter_tower_dock", "tower/enter_tower_nether", "tower/enter_all_towers",
-            "home/home_sweet_home", "home/home_intruder",
+            "home/home_sweet_home", "home/might_just_settle_in", "home/home_intruder",
             "monument/enter_monument",
             "faction/factions",
             "scout/scout_party",
@@ -49,10 +49,10 @@ public class AdvancementLayout {
             "waterborne/out_on_the_water", "waterborne/lost_at_sea", "waterborne/merchant_vessel", "waterborne/tied_to_the_sea",
             "sky/up_in_the_clouds", "other/balloon_parade", "sky/cloud_conqueror", "sky/scout_shootdown", "sky/bad_trade", "sky/fly_high",
             "other/cave_crawler", "other/dungeon_diving", "other/pick_your_battles", "other/payback", "other/breaking_up_the_mining_union",
-            "collection/gardener", "collection/faster_farming", "collection/halloween_prep", "collection/halloween", "collection/florist", "collection/flower_power", "collection/poppy_plague", "collection/home_garden", "collection/fertiliser", "outpost/natures_gift_witches_tree", "collection/the_power_of_nature",
+            "collection/gardener", "collection/faster_farming", "collection/halloween_prep", "collection/halloween", "collection/florist", "collection/flower_power", "collection/poppy_plague", "collection/food_for_thought", "collection/wrong_environment", "collection/not_the_wrong_environment", "collection/home_garden", "collection/time_for_harvest", "collection/fertiliser", "outpost/natures_gift_witches_tree", "collection/the_power_of_nature",
             "collection/colours", "collection/red_with_rage", "collection/orange_you_glad", "collection/yelling_yellow", "collection/just_look_at_the_greenery", "collection/feeling_a_bit_blue", "collection/the_purple_perp", "collection/pink", "collection/bit_of_brown", "collection/in_the_blackest_nights", "collection/gloomy_grey", "collection/bright_white",
-            "collection/getting_wood", "collection/logger", "collection/wood_worker", "collection/keep_on_carving", "collection/bark_off", "collection/axe_throwing", "collection/on_target",
-            "combat/fighter", "combat/here_piggy_piggy_piggy", "other/bucket_of_fish", "combat/big_brutes", "combat/withered_away", "combat/slip_n_slime", "combat/prone_to_injury", "combat/safety_measures", "combat/am_i_a_pufferfish", "combat/brawler", "combat/no_more_protector", "combat/targeted_attacks", "combat/servant", "combat/squire", "combat/knight", "combat/unnoble_knight", "combat/heads_off_to_you", "combat/head_hunter", "combat/friendly_fire", "combat/look_in_the_mirror", "combat/mama_dragon",
+            "collection/getting_wood", "collection/logger", "collection/wood_worker", "collection/keep_on_carving", "collection/bark_off", "collection/axe_throwing", "collection/on_target", "collection/stay_clear_from_the_throwing_range",
+            "combat/fighter", "combat/here_piggy_piggy_piggy", "combat/a_symbol_of_war", "other/bucket_of_fish", "combat/big_brutes", "combat/withered_away", "combat/slip_n_slime", "combat/prone_to_injury", "combat/safety_measures", "combat/am_i_a_pufferfish", "combat/brawler", "combat/no_more_protector", "combat/targeted_attacks", "combat/servant", "combat/squire", "combat/knight", "combat/unnoble_knight", "combat/heads_off_to_you", "combat/head_hunter", "combat/friendly_fire", "combat/look_in_the_mirror", "combat/mama_dragon",
             "ore/ore_galore", "mining/miner", "mining/drilling_machine", "mining/excavator", "mining/tunnel_borer", "ore/stone_mason", "ore/cant_cut_anymore", "ore/cold_to_the_touch", "ore/time_for_a_cold_approach", "ore/thick_ice", "ore/light_but_strong", "ore/lesson_in_ceramics", "ore/quick_to_attack",
             "ore/glowing_green", "ore/green_galore", "ore/green_medicine",
             // next to the tool branches (hoe, axe, sword, pickaxe above)
@@ -63,7 +63,7 @@ public class AdvancementLayout {
             "fishing/ocean_cleanup", "fishing/what_type_of_fish_is_this", "fishing/flying_fish", "fishing/fishing_for_pigs", "fishing/caught_a_pig",
             "music/to_the_tune_of_music", "music/disc_diving", "music/musicophile", "music/making_a_beat", "music/sampling_all_beats", "music/spread_the_music",
             "music/parrot_party", "music/piglin_performance", "music/weary_of_the_warden", "music/cat_craving", "music/not_the_right_time_for_music",
-            "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/dumb_deal", "trade/expansive_network", "trade/multi_dimensional_business",
+            "trade/trader", "potion/what_a_bargain", "potion/what_a_steal", "potion/practically_free", "trade/delicious_deal", "trade/dumb_deal", "trade/expansive_network", "trade/multi_dimensional_business",
             "trade/lancasters_trader", "trade/lancasters_partner", "trade/lancasters_friend", "trade/bulk_buy", "trade/no_deal",
             "potion/potion_work", "potion/what_we_brewing", "potion/class_in_concoctions", "potion/hot_n_sweaty", "potion/light_it_up", "potion/the_phoenix", "potion/cleansing_copper", "potion/they_wont_forget", "potion/freeze_dont_move", "potion/frostbite", "potion/equilibrium", "potion/enhanced_abilities", "potion/ultra_enhanced_abilities", "potion/frog_legs", "potion/support_role", "potion/a_hint_of_gold", "potion/water_to_ice",
             "enchanter/enchanter", "enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/xp_throw_away", "enchanter/losing_lapis", "enchanter/rare_perk",
@@ -72,7 +72,7 @@ public class AdvancementLayout {
             "explorer/row_row_row_your_boat", "explorer/giddy_up", "explorer/teleporter", "explorer/i_could_walk_500_miles",
             "explorer/going_in_for_a_quick_dip", "explorer/rocket_man", "explorer/portal_gun", "explorer/taking_the_long_road", "explorer/rowing_across_the_channel", "explorer/tourist", "explorer/not_a_mirage", "explorer/in_a_thicket", "explorer/hot_hot_hot_springs", "explorer/its_not_as_hot_as_you_think", "explorer/cave_diver",
             "other/robber", "other/plundered",
-            "other/this_is_craftable", "other/e_gap", "other/unlock_totem_recipe", "outpost/obtain_locator_book_outpost", "other/seeking_it_all", "other/half_the_name_of_the_game",
+            "other/this_is_craftable", "other/safety_measures", "other/your_xp_is_safe", "other/couldve_lost_a_lot", "other/e_gap", "other/unlock_totem_recipe", "outpost/obtain_locator_book_outpost", "other/seeking_it_all", "other/half_the_name_of_the_game",
             "other/late_nights", "other/no_sleep_till_christmas");
 
     public static void arrange(PlacedAdvancement root) {

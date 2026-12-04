@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import org.spongepowered.asm.mixin.Mixin;
 import fourfootnothing.structuresexpanded.enchant.AxeThrow;
+import fourfootnothing.structuresexpanded.item.BottleOSafety;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,11 +31,12 @@ public abstract class PlayerEntityMixin {
         }
     }
 
-    // Dying: axes in the air break (before the inventory drops, or stays with keepInventory).
+    // Dying: axes in the air break (before the inventory drops, or stays with keepInventory); a Bottle O Safety takes the experience.
     @Inject(method = "dropInventory", at = @At("HEAD"))
     private void structuresexpanded$thrownAxesBreak(ServerWorld world, CallbackInfo ci) {
         if ((Object) this instanceof ServerPlayerEntity player) {
             AxeThrow.onDeath(player);
+            BottleOSafety.onDeath(player);
         }
     }
 

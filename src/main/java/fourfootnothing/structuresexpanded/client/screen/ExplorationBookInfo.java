@@ -9,6 +9,7 @@ import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.item.BoostedCarrot;
+import fourfootnothing.structuresexpanded.item.BottleOSafety;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.item.ExplorationBook;
 import fourfootnothing.structuresexpanded.item.FreezingArrow;
@@ -65,7 +66,7 @@ public final class ExplorationBookInfo {
     private static final String HAROLDS_HOE = """
             {"id":"minecraft:golden_hoe","components":{"minecraft:custom_name":{"text":"Harold's Hoe","italic":false,"color":"gold"},"minecraft:rarity":"epic",\
             "minecraft:lore":[{"text":"Passed down 15 generations of farmers.","italic":false},{"text":"Grants more fruitful harvests.","italic":false}],\
-            "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:efficiency":5,"minecraft:fortune":5,"minecraft:unbreaking":3}}}""";
+            "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:efficiency":5,"minecraft:fortune":5,"minecraft:unbreaking":3,"structuresexpanded:food_fortune":3}}}""";
 
     private static final String FOLLOWER = "entities/natures_followers_glow_berry";
     private static final String APPLE_FOLLOWER = "entities/natures_followers_apple";
@@ -100,7 +101,7 @@ public final class ExplorationBookInfo {
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",
                         "A wooden sword's stats, Knockback X and Unbreaking V. Curse of Vanishing."),
                 new Info("Harold's Hoe", BookData.json(registries, HAROLDS_HOE), "Harold's trade in the Villager Compound: 10 gold blocks and 30 emerald blocks.",
-                        "Efficiency V, Fortune V and Unbreaking III. Curse of Vanishing."),
+                        "Efficiency V, Fortune V, Food Fortune III and Unbreaking III. Curse of Vanishing."),
                 new Info("Glow Berry Helmet", BookData.lootItem(registries, FOLLOWER, "minecraft:leather_helmet"), "Glow Berry Followers: 1%.",
                         "While worn: a glow berry crown, Health Boost I and Regeneration I."),
                 new Info("Apple Helmet", BookData.lootItem(registries, APPLE_FOLLOWER, "minecraft:leather_helmet"), "Apple Followers: 1%.",
@@ -125,6 +126,8 @@ public final class ExplorationBookInfo {
                         "Use it to go to the next dimension: Overworld, Nether, End (sneak to go back). You land on the nearest safe spot. Never used up, 5 s cooldown."),
                 new Info("Insomniac", new ItemStack(Insomniac.ITEM), "The Late Nights advancement gives one and unlocks its recipe.",
                         "Eat it: no phantoms spawn on you until you die. Milk doesn't clear it."),
+                new Info("Bottle O Safety", new ItemStack(BottleOSafety.BOTTLE), "Crafted: a glass bottle in 8 bottles o' enchanting.",
+                        "Die with it in your inventory (not in a bundle or shulker box) and it keeps all your experience; none drops. It turns into a Bottle O Safety (Used), showing the levels it holds: throw that to get them all back. A used one saves no more."),
                 new Info("Iceolite Upgrade", new ItemStack(SmithingUpgrade.ICEOLITE.item), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and a hardened iceolite (makes 2).",
                         "A smithing template. With any armour piece or elytra and a hardened iceolite: +1 Armor Toughness, once per piece. Kept when diamond is upgraded to netherite."),
                 new Info("Cerami Upgrade", new ItemStack(SmithingUpgrade.CERAMI.item), "Desert Ruins chests: 4%. Copied with 7 diamonds and a cerami (makes 2).",
@@ -187,6 +190,8 @@ public final class ExplorationBookInfo {
                         "Right click throws the axe: a full swing's damage to what it hits (it disables shields too), then it flies back. Its slot stays greyed until then, and dying while it flies breaks it."),
                 ours(registries, "Limitless", "limitless", "Master librarians, rarely (about 1 in 19).", "Anything that can be enchanted.",
                         "The anvil never says Too Expensive for it: keep merging as long as you like, costs still climbing as usual. Putting it on always costs 40 levels, even on an item that's already Too Expensive."),
+                ours(registries, "Reset", "reset", "The enchanting table, on books: I at a bare table, II from about 6 bookshelves, III at 15. IV: journeyman librarians, rarely. V: two IV books on an anvil.", "Nothing: it stays alone on its book.",
+                        "On an anvil with an enchanted item it clears the item's work cost, so it is cheap to work again; the book is used up and never goes onto the item. Costs 100 / 95 / 85 / 70 / 50 levels (I-V), never Too Expensive. Two books of a level make the next for 5 / 6 / 9 / 14 levels."),
                 ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
                         "Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
                 ours(registries, "Heavy Blow", "heavy_blow", "Sword for Hire, Squire, Knight and Unnoble Knight. I can be crafted.", "Swords.",
@@ -198,7 +203,9 @@ public final class ExplorationBookInfo {
                 ours(registries, "Takeoff", "takeoff", "Phantoms you kill: 5%, +5% per Looting level.", "Elytra.", "Use a firework rocket standing on the ground to launch the way you look and start gliding."),
                 ours(registries, "Fertilizer", "fertiliser", "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.", "Boots.",
                         "Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
-                ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always."),
+                ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always. Not with Food Fortune."),
+                ours(registries, "Food Fortune", "food_fortune", "Master farmers, rarely (I). II and III: two books of the level below on an anvil. Harold's Hoe has III.", "Hoes.",
+                        "A fully grown crop broken with the hoe drops 2x / 3x / 5x (I-III), crops and seeds alike, on top of Fortune. Not with Replant."),
                 ours(registries, "Leap", "leap", "Crafted, or the enchanting table.", "Leggings.", "You jump higher."),
                 ours(registries, "Slam", "slam", "The enchanting table.", "Maces.", "Left click while falling to fall 15% / 30% / 60% faster. Once per fall."),
                 ours(registries, "Random Tip", "random_tip", "Crafted.", bows, "Each arrow becomes one of 8 kinds at random."),

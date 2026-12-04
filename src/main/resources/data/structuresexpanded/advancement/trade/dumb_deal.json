@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:trade/trader",
+  "parent": "structuresexpanded:trade/delicious_deal",
   "display": {
     "icon": {
       "id": "minecraft:charcoal"

@@ -28,21 +28,25 @@ public class AnvilAdvancementsMixin {
     @Unique
     private ItemStack structuresexpanded$left = ItemStack.EMPTY;
     @Unique
+    private ItemStack structuresexpanded$right = ItemStack.EMPTY;
+    @Unique
     private boolean structuresexpanded$anvil;
 
     @Inject(method = "onTakeOutput", at = @At("HEAD"))
     private void structuresexpanded$beforeTake(PlayerEntity player, ItemStack stack, CallbackInfo ci) {
         structuresexpanded$cost = levelCost.get();
         structuresexpanded$left = ((ForgingScreenHandlerAccessor) this).structuresexpanded$getInput().getStack(0).copy();
+        structuresexpanded$right = ((ForgingScreenHandlerAccessor) this).structuresexpanded$getInput().getStack(1).copy();
         structuresexpanded$anvil = anvil();
     }
 
     @Inject(method = "onTakeOutput", at = @At("TAIL"))
     private void structuresexpanded$afterTake(PlayerEntity player, ItemStack stack, CallbackInfo ci) {
         if (player instanceof ServerPlayerEntity serverPlayer) {
-            AnvilAdvancements.taken(serverPlayer, structuresexpanded$left, stack, structuresexpanded$cost, structuresexpanded$anvil && !anvil());
+            AnvilAdvancements.taken(serverPlayer, structuresexpanded$left, structuresexpanded$right, stack, structuresexpanded$cost, structuresexpanded$anvil && !anvil());
         }
         structuresexpanded$left = ItemStack.EMPTY;
+        structuresexpanded$right = ItemStack.EMPTY;
     }
 
     @Unique

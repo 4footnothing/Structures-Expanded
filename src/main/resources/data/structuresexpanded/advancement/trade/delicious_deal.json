@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:trade/trader",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": {
+      "text": "Delicious Deal"
+    },
+    "description": {
+      "text": "Pay the lowest price a trade can possibly ask: a single item, where it asks more before discounts"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trade": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -8,7 +8,7 @@
       "text": "Here Piggy Piggy Piggy"
     },
     "description": {
-      "text": "Kill every kind of pig, adult and baby: pigs of each variant, piglins, zombified piglins, piglin brutes, hoglins and zoglins"
+      "text": "Kill every kind of pig, adult and baby: pigs of each variant, piglins, zombified piglins, piglin brutes, hoglins and zoglins, and the four nether cage piglins (Porky, Piggy, Pigspeare, Pigticus)"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -284,6 +284,66 @@
               "flags": {
                 "is_baby": false
               }
+            }
+          }
+        ]
+      }
+    },
+    "porky": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"porky\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "piggy": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"piggy\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "pigspeare": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"pigspeare\"]}"
+            }
+          }
+        ]
+      }
+    },
+    "pigticus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:piglin_brute",
+              "nbt": "{Tags:[\"pigticus\"]}"
             }
           }
         ]

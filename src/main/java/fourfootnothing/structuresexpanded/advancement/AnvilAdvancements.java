@@ -24,8 +24,8 @@ public final class AnvilAdvancements {
         }
     }
 
-    // left: the first slot before the job; output: what the player took; broke: the anvil is gone.
-    public static void taken(ServerPlayerEntity player, ItemStack left, ItemStack output, int cost, boolean broke) {
+    // left / right: the slots before the job; output: what the player took; broke: the anvil is gone.
+    public static void taken(ServerPlayerEntity player, ItemStack left, ItemStack right, ItemStack output, int cost, boolean broke) {
         player.increaseStat(ProgressAdvancements.ANVIL_USES, 1);
         if (broke) {
             ProgressAdvancements.grant(player, "tinkerer/used_up", "broke");
@@ -33,10 +33,10 @@ public final class AnvilAdvancements {
         if (!player.isInCreativeMode() && cost >= EXPENSIVE) {
             ProgressAdvancements.grant(player, "tinkerer/expensive_work", "paid");
         }
-        if (!player.isInCreativeMode() && cost >= Limitless.APPLY_COST && left.isOf(Items.ENCHANTED_BOOK) && Limitless.has(left)) {
+        if (Limitless.applying(left, right) && !left.isOf(Items.ENCHANTED_BOOK)) { // Limitless put on an item
             ProgressAdvancements.grant(player, "tinkerer/bypassed", "bypassed");
         }
-        if (output.getMaxCount() == 1) { // a counter on stackable items would stop them stacking
+        if (output.getMaxCount() == 1) { // a counter on this very item (another of its kind has its own); on stackable items it would stop them stacking
             int worked = output.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt().getInt(WORKED, 0) + 1;
             output.apply(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT, data -> data.apply(nbt -> nbt.putInt(WORKED, worked)));
             if (worked >= PRIZED) {

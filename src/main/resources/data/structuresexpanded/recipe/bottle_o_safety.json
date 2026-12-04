@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX",
+    "XBX",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:experience_bottle",
+    "B": "minecraft:glass_bottle"
+  },
+  "result": {
+    "id": "structuresexpanded:bottle_o_safety",
+    "count": 1
+  }
+}

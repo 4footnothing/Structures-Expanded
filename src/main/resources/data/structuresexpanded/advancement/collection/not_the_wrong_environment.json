@@ -1,0 +1,26 @@
+{
+  "parent": "structuresexpanded:collection/wrong_environment",
+  "display": {
+    "icon": {
+      "id": "minecraft:farmland",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:hydrated_farmland"
+      }
+    },
+    "title": {
+      "text": "Not The Wrong Environment?"
+    },
+    "description": {
+      "text": "Harvest a fully grown crop in the Nether (not nether wart)"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "harvest": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
