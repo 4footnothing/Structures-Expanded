@@ -5,23 +5,20 @@ import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.StreamSupport;
 
 // Our advancement tab as a circle (AdvancementPositionerMixin, server side, so the positions reach every client): the root in the
-// middle, each step out from it a band of rings round it. Each advancement first gets the middle of a slice of its parent's angle sized
-// by how many end points it has (the root's branches with a gap between them); then each band takes only as many rings as its icons
-// need (they zigzag across its rings in tree order, so neighbours are a ring apart) and its icons are pushed apart, as little as
-// possible, to SPACING; last every parent is turned to the middle of its children. Siblings follow ORDER (others after, by id) so
-// related advancements stay together. The client draws straight lines between them (AdvancementWidgetMixin).
+// middle, each branch going straight out from it like a spoke, one ring further out per step. Every advancement gets a slice of
+// its parent's angle sized by how many end points it has, and the root's branches have a gap between them. Each ring is only as
+// far out as it must be for its icons not to touch (so the tab stays small enough to move around easily). Siblings follow
+// ORDER (others after, by id) so related advancements stay together. The client draws straight lines between them (AdvancementWidgetMixin).
 public class AdvancementLayout {
 
     public static final Identifier ROOT = Structuresexpanded.id("root");
-    private static final double FIRST = 130;        // pixels from the root to the first ring
-    private static final double SPACING = 34;       // pixels at least between two icons on a ring (icons are 26)
-    private static final double ROW = 34;           // pixels between rings
+    private static final double MIN_STEP = 36;     // pixels at least between rings
+    private static final double SPACING = 30;      // pixels at least between two icons on a ring (icons are 26)
     private static final double BRANCH_GAP = 1;     // empty slices between the root's branches
     private static final double START = -Math.PI / 2; // first branch straight up, then clockwise
     private static final double CELL_X = 28, CELL_Y = 27; // the tab's pixels per position unit
@@ -82,6 +79,7 @@ public class AdvancementLayout {
             return;
         }
         List<Spot> spots = new ArrayList<>();
+        spots.add(new Spot(root, 0, 0));
         List<PlacedAdvancement> branches = children(root);
         double slices = branches.stream().mapToInt(AdvancementLayout::ends).sum() + BRANCH_GAP * branches.size();
         double slice = 2 * Math.PI / slices, angle = START;
@@ -90,122 +88,48 @@ public class AdvancementLayout {
             place(branch, 1, angle, width, spots);
             angle += width + BRANCH_GAP * slice;
         }
-        int bands = spots.stream().mapToInt(spot -> spot.band).max().orElse(0);
-        List<List<Spot>> band = new ArrayList<>();
-        double[] radius = new double[bands + 1];
-        int[] rows = new int[bands + 1];
-        double next = FIRST;
-        for (int b = 1; b <= bands; b++) {
-            int r = b;
-            band.add(spots.stream().filter(spot -> spot.band == r).toList()); // tree order, so going round
-            int count = band.get(b - 1).size(), m = 1;
-            while ((Math.ceil((double) count / m) + 1) * SPACING > 2 * Math.PI * next) {
-                m++;
-            }
-            radius[b] = next;
-            rows[b] = m;
-            pack(band.get(b - 1), next, m);
-            next += m * ROW;
-        }
-        for (int b = bands - 1; b >= 1; b--) {
-            for (Spot spot : band.get(b - 1)) {
-                if (!spot.children.isEmpty()) {
-                    spot.angle = Math.atan2(spot.children.stream().mapToDouble(child -> Math.sin(child.angle)).sum(), spot.children.stream().mapToDouble(child -> Math.cos(child.angle)).sum());
-                }
-            }
-            pack(band.get(b - 1), radius[b], rows[b]);
-        }
+        double[] radius = radii(spots);
         double minX = 0, minY = 0;
         for (Spot spot : spots) {
-            minX = Math.min(minX, Math.cos(spot.angle) * spot.radius / CELL_X);
-            minY = Math.min(minY, Math.sin(spot.angle) * spot.radius / CELL_Y);
+            minX = Math.min(minX, Math.cos(spot.angle()) * radius[spot.ring()] / CELL_X);
+            minY = Math.min(minY, Math.sin(spot.angle()) * radius[spot.ring()] / CELL_Y);
         }
         // The tab only pans over positions from 0 up (AdvancementTab.move clamps to that), so the circle is shifted to start at 0, 0.
-        setPos(root, (float) -minX, (float) -minY);
         for (Spot spot : spots) {
-            setPos(spot.node, (float) (Math.cos(spot.angle) * spot.radius / CELL_X - minX), (float) (Math.sin(spot.angle) * spot.radius / CELL_Y - minY));
+            float x = (float) (Math.cos(spot.angle()) * radius[spot.ring()] / CELL_X - minX), y = (float) (Math.sin(spot.angle()) * radius[spot.ring()] / CELL_Y - minY);
+            spot.node().getAdvancement().display().ifPresent(display -> display.setPos(x, y));
         }
     }
 
-    private static void setPos(PlacedAdvancement node, float x, float y) {
-        node.getAdvancement().display().ifPresent(display -> display.setPos(x, y));
+    private record Spot(PlacedAdvancement node, int ring, double angle) {
     }
 
-    private static final class Spot {
-        final PlacedAdvancement node;
-        final int band;
-        final List<Spot> children = new ArrayList<>();
-        double angle, radius;
-
-        Spot(PlacedAdvancement node, int band, double angle) {
-            this.node = node;
-            this.band = band;
-            this.angle = angle;
-        }
-    }
-
-    // Gives an advancement the middle of its slice, then shares the slice out among its children.
-    private static Spot place(PlacedAdvancement node, int band, double from, double width, List<Spot> spots) {
-        Spot spot = new Spot(node, band, from + width / 2);
-        spots.add(spot);
+    // Gives an advancement the middle of its slice on its ring, then shares the slice out among its children.
+    private static void place(PlacedAdvancement node, int ring, double from, double width, List<Spot> spots) {
+        spots.add(new Spot(node, ring, from + width / 2));
         double share = width / ends(node);
         for (PlacedAdvancement child : children(node)) {
             double childWidth = ends(child) * share;
-            spot.children.add(place(child, band + 1, from, childWidth, spots));
+            place(child, ring + 1, from, childWidth, spots);
             from += childWidth;
         }
-        return spot;
     }
 
-    // Moves a band's icons (in order round the circle) as little as possible (least squares) so each is SPACING after the one before on its
-    // ring, and puts them on its rings in turn. The circle is cut at the widest gap, then adjacent violators pooled; if that comes out longer
-    // than the circle, the wanted angles are drawn together round their mean until it fits.
-    private static void pack(List<Spot> ring, double radius, int rows) {
-        int n = ring.size(), cut = 0;
-        double gap = SPACING / (rows * radius), wrap = SPACING / radius, widest = -1;
-        for (int i = 0; i < n; i++) {
-            double d = turn(ring.get((i + 1) % n).angle - ring.get(i).angle);
-            if (d > widest) {
-                widest = d;
-                cut = (i + 1) % n;
+    // Each ring's radius: MIN_STEP past the ring inside it, further if two of its icons would be closer than SPACING.
+    private static double[] radii(List<Spot> spots) {
+        int rings = spots.stream().mapToInt(Spot::ring).max().orElse(0);
+        double[] radius = new double[rings + 1];
+        for (int ring = 1; ring <= rings; ring++) {
+            int r = ring;
+            double[] angles = spots.stream().filter(spot -> spot.ring() == r).mapToDouble(Spot::angle).sorted().toArray();
+            double gap = 2 * Math.PI;
+            for (int i = 0; i < angles.length; i++) {
+                gap = Math.min(gap, i + 1 < angles.length ? angles[i + 1] - angles[i] : angles[0] + 2 * Math.PI - angles[i]);
             }
+            double needed = angles.length < 2 ? 0 : SPACING / (2 * Math.sin(Math.min(gap, Math.PI) / 2)); // chord between the closest two
+            radius[ring] = Math.max(radius[ring - 1] + MIN_STEP, needed);
         }
-        double[] x = new double[n], out = new double[n], sum = new double[n];
-        int[] count = new int[n];
-        for (int j = 0; j < n; j++) {
-            double angle = ring.get((cut + j) % n).angle;
-            x[j] = j == 0 ? angle : x[j - 1] + turn(angle - x[j - 1] + Math.PI) - Math.PI; // nearest turn to the one before
-        }
-        double mean = Arrays.stream(x).average().orElse(0);
-        for (double pull = 1; ; pull *= 0.97) {
-            int blocks = 0;
-            for (int j = 0; j < n; j++) {
-                sum[blocks] = mean + (x[j] - mean) * pull - j * gap; // non-decreasing here = at least gap apart
-                count[blocks++] = 1;
-                while (blocks > 1 && sum[blocks - 2] / count[blocks - 2] > sum[blocks - 1] / count[blocks - 1]) {
-                    sum[blocks - 2] += sum[blocks - 1];
-                    count[blocks - 2] += count[--blocks];
-                }
-            }
-            for (int b = 0, j = 0; b < blocks; b++) {
-                for (int c = 0; c < count[b]; c++, j++) {
-                    out[j] = sum[b] / count[b] + j * gap;
-                }
-            }
-            if (n == 0 || out[n - 1] - out[0] <= 2 * Math.PI - wrap + 1e-9 || pull < 1e-3) {
-                break;
-            }
-        }
-        for (int j = 0; j < n; j++) {
-            Spot spot = ring.get((cut + j) % n);
-            spot.angle = out[j];
-            spot.radius = radius + j % rows * ROW;
-        }
-    }
-
-    // An angle as 0 to 2pi.
-    private static double turn(double angle) {
-        return angle - 2 * Math.PI * Math.floor(angle / (2 * Math.PI));
+        return radius;
     }
 
     // End points (advancements with no children) at or below this one.
