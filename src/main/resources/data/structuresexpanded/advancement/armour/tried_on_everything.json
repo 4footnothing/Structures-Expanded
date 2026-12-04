@@ -1,0 +1,776 @@
+{
+  "parent": "structuresexpanded:armour/never_wear_the_same_piece_twice",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_chestplate"
+    },
+    "title": {
+      "text": "Tried On Everything"
+    },
+    "description": {
+      "text": "Wear every armour trim pattern in every trim colour"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bolt_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "bolt_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "coast_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "dune_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "eye_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "flow_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "host_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "raiser_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "rib_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "sentry_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "shaper_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "silence_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "snout_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "spire_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "vex_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "wayfinder_iridium": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_amethyst": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_diamond": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_emerald": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_iron": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_lapis": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_netherite": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_quartz": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_redstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_resin": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_cerami": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_iceolite": {
+      "trigger": "minecraft:impossible"
+    },
+    "wild_iridium": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -73,7 +73,7 @@ public class LocatorBooks {
             book(Text.literal("Witches Tree Locator").formatted(Formatting.GREEN), "witches_tree_only", "No witches tree found nearby.", "witches_tree_locator"),
             book(Text.literal("Ice Spire Locator").formatted(Formatting.AQUA, Formatting.BOLD), "ice_spire_only", "No ice spire found nearby.", "ice_spire_locator"),
             book(Text.literal("Graveyard Locator").formatted(Formatting.GRAY), "graveyard_only", "No graveyard found nearby.", "graveyard_locator"),
-            book(Text.literal("Spider Tunnels Locator").formatted(Formatting.DARK_PURPLE), "spider_tunnels_only", "No spider tunnels found nearby.", "spider_tunnels_locator")
+            book(Text.literal("Spiders Nest Locator").formatted(Formatting.DARK_PURPLE), "spider_tunnels_only", "No spiders nest found nearby.", "spider_tunnels_locator")
     );
 
     private static final int MAX_RADIUS = 8000; // blocks searched at most

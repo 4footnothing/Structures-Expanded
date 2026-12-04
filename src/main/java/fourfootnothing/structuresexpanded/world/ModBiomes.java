@@ -74,6 +74,7 @@ public final class ModBiomes {
     private static final long CAVE_MIDDLE = MultiNoiseUtil.toLong(0.55F); // where lush tops ask vanilla what lies below
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
     private static final int SURFACE = 16; // a landform's biome reaches this far under its ground over vanilla's cave biomes
+    public static final ThreadLocal<Boolean> NO_CREEKS = ThreadLocal.withInitial(() -> false); // the ring structure search (StructurePlacementCalculatorMixin): tracing creeks there took ~15 s of a world load
     private static final int CREEK_MARGIN = 2; // the biome reaches this far past the water, so the cell holding a creek's edge is a creek cell
     private static volatile long seed;
     private static final Map<Long, Boolean> OASES = new ConcurrentHashMap<>(); // whether each oasis lies wholly on inland desert
@@ -148,7 +149,7 @@ public final class ModBiomes {
         boolean desert = surface.matchesKey(BiomeKeys.DESERT), badlands = in(surface, BADLANDS);
         Blob oasisBlob = desert && ours.get(OASIS) != null ? oasis(blockX, blockZ, noise) : null; // the cell's middle, as OasisFeature measures
         boolean oasis = oasisBlob != null && oasisBlob.ratio(blockX, blockZ) <= 1;
-        Creeks.Land land = landform == null && ours.get(CREEK) != null && !surface.isIn(BiomeTags.IS_OCEAN) && !surface.isIn(BiomeTags.IS_RIVER)
+        Creeks.Land land = landform == null && ours.get(CREEK) != null && !NO_CREEKS.get() && !surface.isIn(BiomeTags.IS_OCEAN) && !surface.isIn(BiomeTags.IS_RIVER)
                 ? new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness()) : null;
         Creeks.Hit hit = land == null ? Creeks.Hit.NONE : Creeks.find(land, blockX, blockZ);
         boolean creek = hit.halfWidth() >= 0.5 && hit.distance() < hit.halfWidth() + CREEK_MARGIN;

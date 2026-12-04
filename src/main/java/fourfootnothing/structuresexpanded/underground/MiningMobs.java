@@ -28,8 +28,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 
-// Mining mobs (entities structuresexpanded:mineshaft_zombie / mineshaft_skeleton: a plain zombie / skeleton under their own type, vanilla
-// look): 40% of the zombies and skeletons the spawner picks in a mineshaft's area become one (mixin/world/SpawnHelperMixin). They wear
+// Mining mobs (entities structuresexpanded:mineshaft_zombie / mineshaft_skeleton: a plain zombie / skeleton under their own type, in gold
+// with glowing gold eyes: client/render/Mineshaft*Renderer): 40% of the zombies and skeletons the spawner picks in a mineshaft's area become one (mixin/world/SpawnHelperMixin). They wear
 // full gold armour (zombies also get a gold sword, skeletons keep their bow); the gear drops like vanilla equipment (8.5% a piece, worn),
 // their loot table (loot_table/entities/mineshaft_<mob>, the types' own) adds coal, torches and gold. Kills count towards Breaking Up The
 // Mining Union (ProgressAdvancements.MINING_MOBS). Their hits give Golden Touch for 5 s (effect/GoldenTouch). Both go by the TAG.

@@ -59,7 +59,7 @@ public class MinerZombies {
     private static final List<Pickaxe> PICKAXES = List.of(new Pickaxe("wooden", Items.WOODEN_PICKAXE, 10), new Pickaxe("stone", Items.STONE_PICKAXE, 20),
             new Pickaxe("iron", Items.IRON_PICKAXE, 50), new Pickaxe("golden", Items.GOLDEN_PICKAXE, 15), new Pickaxe("diamond", Items.DIAMOND_PICKAXE, 5));
     private static final Map<ZombieEntity, BlockPos> LIGHTS = new HashMap<>();
-    private static final LoadedEntities<MinerZombieEntity> MINERS = LoadedEntities.of(MinerZombieEntity.class);
+    static final LoadedEntities<MinerZombieEntity> MINERS = LoadedEntities.of(MinerZombieEntity.class);
     private static final LoadedEntities<TntMinerZombieEntity> TNT_MINERS = LoadedEntities.of(TntMinerZombieEntity.class);
 
     public static void register() {

@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-// The Mother Spider (spider, tag mother_spider): over the eggs at the bottom of the spider tunnels. 300 HP, 1.8x damage, 1.5x size
+// The Mother Spider (spider, tag mother_spider): over the eggs at the bottom of the spiders nest. 300 HP, 1.8x damage, 1.5x size
 // (StructureBosses.MOTHER_SPIDER), the structure bosses' immunities. Every 3 s she shoots a web line at each player she can see
 // (MotherSpiderWebs, every 2 s in phase 2), and every 4 s (2.5 s) she dashes off to one side of her target. Every 20% of her health lost: a burst of 6 spiderlings (spiders at 0.4 size, normal stats,
 // at most 12 about). Every 3rd bite on a player: Poison III for 1 s. Phase 2 (50%): angry, 40% faster, invisible for 5 s of every 10.

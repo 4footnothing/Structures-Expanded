@@ -81,9 +81,9 @@ final class ExplorationBookMobs {
                         Stream.concat(BookData.bossRows(CoppercaLoot.shown()).stream(), BookData.lootRows(registries, "copperca").stream()).toList(), "On top of a skeleton's drops, every kill."),
                 boss("Golem", Items.IRON_GOLEM_SPAWN_EGG, "Villager Compound (forest, windswept forest, Dense Forest)", health(StructureBosses.GOLEM), "2 (below 50%: frenzy, 2x speed, iron ring)",
                         drops(registries, GolemBoss.TAG), everyKill),
-                boss("Alexnoseder The Great", Items.VINDICATOR_SPAWN_EGG, "Illager Camp (dark forest, plains), riding Raverphalas", health(StructureBosses.ALEXNOSEDER),
+                boss("Alexnoseder The Great", Items.VINDICATOR_SPAWN_EGG, "Illager Camp (dark forest, plains, cold plains), riding Raverphalas", health(StructureBosses.ALEXNOSEDER),
                         "1 (a totem revives him at 25%; 3x damage once Raverphalas dies)", drops(registries, IllagerCampBosses.ALEXNOSEDER_TAG), everyKill),
-                boss("Raverphalas", Items.RAVAGER_SPAWN_EGG, "Illager Camp (dark forest, plains)", health(StructureBosses.RAVERPHALAS),
+                boss("Raverphalas", Items.RAVAGER_SPAWN_EGG, "Illager Camp (dark forest, plains, cold plains)", health(StructureBosses.RAVERPHALAS),
                         "1 (3x damage and attack speed once Alexnoseder dies)", drops(registries, IllagerCampBosses.RAVERPHALAS_TAG), everyKill),
                 boss("Porky", Items.PIGLIN_BRUTE_SPAWN_EGG, "Nether Cage (nether wastes), the first of four", health(StructureBosses.PORKY), "1 (1.5x speed)", List.of(),
                         "A piglin brute's drops."),
@@ -101,7 +101,7 @@ final class ExplorationBookMobs {
                         drops(registries, WitheredBoss.TAG), everyKill + " Also 10-20 levels of XP."),
                 boss("The Illusioner", Items.PACKED_ICE, "Ice Spire (ice spikes), the room at the top", health(StructureBosses.ILLUSIONER), "5 (200 health each)",
                         drops(registries, IllusionerBoss.TAG), everyKill + " Also 100 levels of XP."),
-                boss("Mother Spider", Items.SPIDER_SPAWN_EGG, "Spider Tunnels (windswept biomes), over the eggs at the bottom", health(StructureBosses.MOTHER_SPIDER),
+                boss("Mother Spider", Items.SPIDER_SPAWN_EGG, "Spiders Nest (windswept biomes), over the eggs at the bottom", health(StructureBosses.MOTHER_SPIDER),
                         "2 (50%: 40% faster, invisible 5 s of every 10)", drops(registries, MotherSpiderBoss.TAG),
                         everyKill + " She shoots webs (5 damage), dashes about, lets out 6 spiderlings every 20% of her health, and every 3rd bite poisons."),
                 boss("Slime King", Items.SLIME_BLOCK, "Any swamp, once players kill 50 slimes in it (once per swamp)",
@@ -148,7 +148,7 @@ final class ExplorationBookMobs {
         for (String pickaxe : new String[]{"Wooden", "Stone", "Iron", "Golden", "Diamond"}) {
             mobs.add(mob(pickaxe + " Miner Zombie", SpawnEggs.MINER_ZOMBIE, "Wherever zombies spawn, y 0 and below", "30",
                     BookData.lootRows(registries, "entities/cave_zombie_" + pickaxe.toLowerCase()),
-                    "Mines with a " + pickaxe.toLowerCase() + " pickaxe and a glowing headlamp. Pickaxe and book: killed by a player."));
+                    "Mines with a " + pickaxe.toLowerCase() + " pickaxe and a glowing headlamp, and digs through to a player hiding in the walls, as fast as that pickaxe would. Pickaxe and book: killed by a player."));
         }
         ItemStack cerami = new ItemStack(ModBlocks.CERAMI);
         ItemStack noGravity = BookData.book(registries, NoGravity.KEY, 1), poison = BookData.book(registries, ShieldEnchants.POISON, 1);
@@ -156,9 +156,9 @@ final class ExplorationBookMobs {
                 mob("TNT Miner Zombie", SpawnEggs.TNT_MINER_ZOMBIE, "With miner zombies, about 1 for every 7", "60", BookData.lootRows(registries, "entities/tnt_miner_zombie"),
                         "Throws TNT. Light the TNT on its back (flint and steel from behind, a burning arrow, Fire Aspect) to blow it up."),
                 mob("Mineshaft Zombie", SpawnEggs.MINESHAFT_ZOMBIE, "Mineshafts (40% of the zombies there)", "20", BookData.lootRows(registries, "entities/mineshaft_zombie"),
-                        "Gold armour and sword, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
+                        "Gold all over, with glowing gold eyes. Gold armour and sword, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
                 mob("Mineshaft Skeleton", SpawnEggs.MINESHAFT_SKELETON, "Mineshafts (40% of the skeletons there)", "20", BookData.lootRows(registries, "entities/mineshaft_skeleton"),
-                        "Gold armour, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
+                        "Gold bones, with glowing gold eyes. Gold armour, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
                 mob("Red Husk", SpawnEggs.RED_HUSK, "Red Desert Caves, badlands", "20", Stream.concat(BookData.lootRows(registries, "entities/red_husk").stream(),
                         Stream.of(BookData.row(cerami, "Cerami: 0-2"))).toList(), "On top of a husk's drops." + LOOTING_COUNT),
                 mob("Glow Berry Follower", Items.GLOW_BERRIES, "Glow Berry House (jungle, Lush Tops, Montane Jungle)", "40", BookData.lootRows(registries, "entities/natures_followers_glow_berry"),
@@ -166,8 +166,8 @@ final class ExplorationBookMobs {
                 mob("Apple Follower", Items.APPLE, "Apple House (forest, Dense Forest)", "48", BookData.lootRows(registries, "entities/natures_followers_apple"),
                         "Zombies of Nature's Followers: slower, but hit 1.3x as hard."),
                 mob("Graveyard Dead", Items.ZOMBIE_HEAD, "Graveyard and Lone Grave (birch forests)", "20, +2 per grave", List.of(),
-                        "A zombie or skeleton rises from each grave, better armed each grave. Killing one opens its grave's chest."),
-                mob("Spider Tunnel Spider", Items.SPIDER_SPAWN_EGG, "Spider Tunnels (windswept biomes): 4 inside, 17 spawners", "16 near the top to 40 at the bottom",
+                        "A zombie or skeleton rises from each grave, better armed each grave; zombies from graves 6, 9, 12 and 15 carry a shield (an axe knocks it down). Killing one opens its grave's chest."),
+                mob("Spiders Nest Spider", Items.SPIDER_SPAWN_EGG, "Spiders Nest (windswept biomes): 4 inside, 17 spawners", "16 near the top to 40 at the bottom",
                         List.of(), "Deeper ones bite harder too (2 to 5 damage). Only spiders spawn in the tunnels. A spider's drops."),
                 mob("King's Baby Slime", Items.SLIME_BALL, "Thrown by the Slime King, 1-2 every 2.5 s (at most 10)", "1", List.of(),
                         "Small slimes that bite for 2 (others that size can't). A small slime's drops."),

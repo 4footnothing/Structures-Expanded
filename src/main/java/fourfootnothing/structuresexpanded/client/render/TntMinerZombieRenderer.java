@@ -15,7 +15,7 @@ import net.minecraft.client.render.entity.state.ZombieEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
-// TNT miner zombies: the miner texture with a redstone headlamp (tnt_miner_zombie, glow in tnt_miner_zombie_glow) and a half-size TNT
+// TNT miner zombies: the miner texture with a red shirt, a strap across it, soot and a redstone headlamp (tnt_miner_zombie, glow in tnt_miner_zombie_glow) and a half-size TNT
 // block strapped to its back, flashing white once lit (like primed TNT).
 public class TntMinerZombieRenderer extends ZombieBaseEntityRenderer<TntMinerZombieEntity, TntMinerZombieRenderer.State, ZombieEntityModel<TntMinerZombieRenderer.State>> {
 

@@ -1,0 +1,557 @@
+{
+  "parent": "structuresexpanded:ore/stone_mason",
+  "display": {
+    "icon": {
+      "id": "minecraft:stonecutter"
+    },
+    "title": {
+      "text": "Can't Cut Anymore"
+    },
+    "description": {
+      "text": "Make every block a stonecutter can make"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "andesite_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "andesite_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "andesite_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "blackstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "blackstone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "blackstone_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_deepslate": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_nether_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_polished_blackstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_quartz_block": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_red_sandstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_resin_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_sandstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_stone_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_tuff": {
+      "trigger": "minecraft:impossible"
+    },
+    "chiseled_tuff_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobbled_deepslate_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobbled_deepslate_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobbled_deepslate_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobblestone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobblestone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cobblestone_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_red_sandstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_red_sandstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_sandstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "cut_sandstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_prismarine_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark_prismarine_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_tile_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_tile_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_tile_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "deepslate_tiles": {
+      "trigger": "minecraft:impossible"
+    },
+    "diorite_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "diorite_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "diorite_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "end_stone_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "end_stone_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "end_stone_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "end_stone_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "exposed_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "exposed_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "exposed_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "exposed_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "exposed_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "granite_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "granite_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "granite_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "mossy_cobblestone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "mossy_cobblestone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "mossy_cobblestone_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "mossy_stone_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "mossy_stone_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "mossy_stone_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "mud_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "mud_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "mud_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "oxidized_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "oxidized_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "oxidized_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "oxidized_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "oxidized_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_andesite": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_andesite_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_andesite_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_basalt": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_blackstone_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_deepslate": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_deepslate_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_deepslate_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_deepslate_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_diorite": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_diorite_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_diorite_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_granite": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_granite_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_granite_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_tuff": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_tuff_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_tuff_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "polished_tuff_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "prismarine_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "prismarine_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "prismarine_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "prismarine_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "prismarine_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "purpur_pillar": {
+      "trigger": "minecraft:impossible"
+    },
+    "purpur_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "purpur_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartz_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartz_pillar": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartz_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "quartz_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "red_nether_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "red_nether_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "red_nether_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "red_sandstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "red_sandstone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "red_sandstone_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "resin_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "resin_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "resin_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "sandstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "sandstone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "sandstone_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_quartz_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_quartz_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_red_sandstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_red_sandstone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_sandstone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_sandstone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_stone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_bricks": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "tuff_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_exposed_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_exposed_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_exposed_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_exposed_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_exposed_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_oxidized_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_oxidized_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_oxidized_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_oxidized_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_oxidized_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_weathered_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_weathered_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_weathered_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_weathered_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "waxed_weathered_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "weathered_chiseled_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "weathered_copper_grate": {
+      "trigger": "minecraft:impossible"
+    },
+    "weathered_cut_copper": {
+      "trigger": "minecraft:impossible"
+    },
+    "weathered_cut_copper_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "weathered_cut_copper_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cerami_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cerami_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cerami_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "cracked_stone_brick_slab": {
+      "trigger": "minecraft:impossible"
+    },
+    "cracked_stone_brick_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "cracked_stone_brick_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_stone_stairs": {
+      "trigger": "minecraft:impossible"
+    },
+    "smooth_stone_wall": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -27,12 +27,14 @@ import java.util.stream.StreamSupport;
 // Wood Worker and Stone Mason: one criterion per kind of block, granted once the player has crafted any item of that kind (Stats.CRAFTED
 // counts the crafting table, stonecutter and smithing table), so dark oak stairs or stone stairs are "stairs" for good. Wood kinds come
 // from the item tags; stone kinds are what the stonecutter makes, sorted by name. Checked every second; worked out again after /reload.
+// Can't Cut Anymore: every stonecutter output (vanilla's and ours), one criterion per item, by name.
 // Keep On Carving: the same wood kinds (not chest / crafting table: any planks make them) for each wood (a planks item's name), "oak_stairs".
 public final class CraftingAdvancements {
 
-    private static final String WOOD_WORKER = "collection/wood_worker", STONE_MASON = "ore/stone_mason", KEEP_ON_CARVING = "collection/keep_on_carving";
+    private static final String WOOD_WORKER = "collection/wood_worker", STONE_MASON = "ore/stone_mason", KEEP_ON_CARVING = "collection/keep_on_carving",
+            CANT_CUT = "ore/cant_cut_anymore";
     private static final int INTERVAL = 20;
-    private static Map<String, List<Item>> wood, stone, carving; // null until the server's tags and recipes are in
+    private static Map<String, List<Item>> wood, stone, carving, cutter; // null until the server's tags and recipes are in
 
     private CraftingAdvancements() {
     }
@@ -52,6 +54,7 @@ public final class CraftingAdvancements {
         grant(player, WOOD_WORKER, wood, stats);
         grant(player, STONE_MASON, stone, stats);
         grant(player, KEEP_ON_CARVING, carving, stats);
+        grant(player, CANT_CUT, cutter, stats);
     }
 
     private static void grant(ServerPlayerEntity player, String path, Map<String, List<Item>> kinds, StatHandler stats) {
@@ -87,11 +90,12 @@ public final class CraftingAdvancements {
         woods.put("chest_boat", chestBoats);
         woods.put("chest", List.of(Items.CHEST));
         woods.put("crafting_table", List.of(Items.CRAFTING_TABLE));
-        Map<String, List<Item>> stones = new LinkedHashMap<>();
+        Map<String, List<Item>> stones = new LinkedHashMap<>(), cut = new LinkedHashMap<>();
         for (var recipe : server.getRecipeManager().values()) {
             if (recipe.value() instanceof StonecuttingRecipe cutting) {
                 Item item = cutting.craft(new SingleStackRecipeInput(ItemStack.EMPTY), server.getRegistryManager()).getItem();
                 String kind = stoneKind(Registries.ITEM.getId(item).getPath());
+                cut.put(Registries.ITEM.getId(item).getPath(), List.of(item));
                 if (kind != null) {
                     stones.computeIfAbsent(kind, k -> new ArrayList<>()).add(item);
                 }
@@ -108,7 +112,9 @@ public final class CraftingAdvancements {
         wood = woods;
         stone = stones;
         carving = carved;
+        cutter = cut;
         ProgressAdvancements.checkCriteria(server, KEEP_ON_CARVING, carved.keySet());
+        ProgressAdvancements.checkCriteria(server, CANT_CUT, cut.keySet());
     }
 
     // The stonecutter's block kinds (the criteria of ore/stone_mason), by the item's name: shape first, then the finish.

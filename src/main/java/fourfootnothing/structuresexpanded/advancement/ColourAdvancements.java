@@ -173,7 +173,7 @@ public final class ColourAdvancements {
     private static boolean white(ServerPlayerEntity player) {
         return holding(player, Items.SNOWBALL) && ARMOUR.stream().allMatch(slot -> leather(player, slot, WHITE, null))
                 && player.getVehicle() instanceof HappyGhastEntity ghast && ghast.getEquippedStack(EquipmentSlot.BODY).isOf(Items.WHITE_HARNESS)
-                && in(player, BiomeKeys.SNOWY_SLOPES) && leashed(player, SnowGolemEntity.class) && leashed(player, PolarBearEntity.class)
+                && in(player, BiomeKeys.SNOWY_SLOPES) && leashed(player, SnowGolemEntity.class, golem -> !golem.hasPumpkin()) && leashed(player, PolarBearEntity.class)
                 && leashed(player, FoxEntity.class, fox -> fox.getVariant() == FoxEntity.Variant.SNOW);
     }
 

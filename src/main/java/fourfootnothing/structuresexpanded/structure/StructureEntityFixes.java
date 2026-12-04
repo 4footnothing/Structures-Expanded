@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.structure;
 
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
 import fourfootnothing.structuresexpanded.naturesfollowers.FollowerSect;
+import fourfootnothing.structuresexpanded.shield.MobShields;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -26,10 +27,12 @@ public class StructureEntityFixes {
     private static final List<String> LEFTOVERS = List.of("minecraft:item", "minecraft:experience_orb");
     private static final String AIRSHIP_TEMPLATES = "illager_airship/";
     private static final List<String> CREW = List.of("minecraft:pillager", "minecraft:vindicator");
+    private static final String NETHER_SPIRE = "tower/nether_spire";
 
     public static List<StructureTemplate.StructureEntityInfo> fix(List<StructureTemplate.StructureEntityInfo> entities, Identifier template, BlockPos pos,
             BlockMirror mirror, BlockRotation rotation, BlockPos pivot) {
-        boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES);
+        boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES), spire = template.getPath().equals(NETHER_SPIRE);
+        int piglins = 0;
         List<StructureTemplate.StructureEntityInfo> fixed = new ArrayList<>(entities.size());
         for (StructureTemplate.StructureEntityInfo info : entities) {
             if (!info.nbt.contains("id")) {
@@ -45,9 +48,10 @@ public class StructureEntityFixes {
                 nbt.putString("DeathLootTable", sect.lootTable());
             }
             if (airship && CREW.contains(nbt.getString("id", ""))) {
-                NbtList tags = nbt.getListOrEmpty("Tags");
-                tags.add(NbtString.of(IllagossaCrew.CREW_TAG));
-                nbt.put("Tags", tags);
+                tag(nbt, IllagossaCrew.CREW_TAG);
+            }
+            if (spire && nbt.getString("id", "").equals("minecraft:piglin") && piglins++ % 3 == 0) { // every third: shield and sword
+                tag(nbt, MobShields.TAG, MobShields.GEAR_TAG);
             }
             Vec3d at = info.pos;
             Vec3d saved = nbt.get("Pos", Vec3d.CODEC).orElse(null);
@@ -64,5 +68,13 @@ public class StructureEntityFixes {
             fixed.add(new StructureTemplate.StructureEntityInfo(at, info.blockPos, nbt));
         }
         return fixed;
+    }
+
+    private static void tag(NbtCompound nbt, String... added) {
+        NbtList tags = nbt.getListOrEmpty("Tags");
+        for (String tag : added) {
+            tags.add(NbtString.of(tag));
+        }
+        nbt.put("Tags", tags);
     }
 }

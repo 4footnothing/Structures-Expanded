@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:explorer/hot_hot_hot_springs",
+  "display": {
+    "icon": {
+      "id": "minecraft:lava_bucket"
+    },
+    "title": {
+      "text": "It's Not As Hot As You Think"
+    },
+    "description": {
+      "text": "Stay in a Lava Pools spring for 30 seconds without dying"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "stayed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -26,7 +26,7 @@ final class ExplorationBookItems {
     private static final Map<String, String> USED_IN = Map.of("Fertilizer", "Crafting the Replant book.");
     private static final Map<String, String> LOCATED = Map.ofEntries(Map.entry("copper_temple", "Copper Temples"), Map.entry("witches_tree", "Witches Trees"), Map.entry("husks_hold", "Husks Holds"), Map.entry("villager_compound", "Villager Compounds"),
             Map.entry("mushroom_house", "Mushroom Houses"), Map.entry("nether_cage", "Nether Cages (in the Nether)"), Map.entry("skeleton_skull", "Skeleton Skulls (in the Nether)"), Map.entry("illager_camp", "Illager Camps"),
-            Map.entry("ice_spire", "Ice Spires"), Map.entry("graveyard", "Graveyards"), Map.entry("spider_tunnels", "Spider Tunnels"));
+            Map.entry("ice_spire", "Ice Spires"), Map.entry("graveyard", "Graveyards"), Map.entry("spider_tunnels", "Spiders Nest"));
     private static final Map<String, String> LOCATOR_DROPS = Map.of("illager_camp", " Illagossa drops one.", "ice_spire", " The Illusioner's Pupil drops one.");
 
     private ExplorationBookItems() {

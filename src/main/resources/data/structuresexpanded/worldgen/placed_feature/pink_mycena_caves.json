@@ -4,9 +4,21 @@
     {
       "type": "minecraft:count",
       "count": {
-        "type": "minecraft:uniform",
-        "min_inclusive": 0,
-        "max_inclusive": 2
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": 0,
+            "weight": 5
+          },
+          {
+            "data": 1,
+            "weight": 5
+          },
+          {
+            "data": 2,
+            "weight": 2
+          }
+        ]
       }
     },
     {
