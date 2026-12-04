@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.16 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.17 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -299,6 +299,10 @@
     All (37 kinds held on your lead); In The Bucket You Go (10 filled buckets); Art Collection (hang all 47 paintings), Clay Making (23
     sherds); Flying The Flag (10 patterns), Never Wear The Same Piece Twice and Disc Diving under Express Yourself; Tried On Everything
     under Lets Be Fashionable, Musicophile under To The Tune Of Music; Done A Lot Of Reading (a book of all 68 enchantments)
+    NEW: Timber! needs Pigticus's Axe too, A Symbol Of War the Blade of Alexnoseder; Let's Get Colourful! now under Express Yourself;
+    Buffs & Debuffs (comes with any of its children): Bottle Top Bill (72: all 61 survival potions, the 5 chest potions, honey, dragon's
+    breath, bottle o' enchanting, ominous bottle, both Bottles O Safety), Encased In Glass (204: those + splash and lingering of every
+    potion), Tip Top (66 tipped arrows, chest potions' included); luck counts nowhere
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 [ ] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,

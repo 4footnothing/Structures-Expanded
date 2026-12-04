@@ -8,7 +8,7 @@
       "text": "A Symbol Of War"
     },
     "description": {
-      "text": "Collect every kind of sword: wooden, stone, iron, golden, diamond, netherite, the Mushroom Mover and Nature's Sword"
+      "text": "Collect every kind of sword: wooden, stone, iron, golden, diamond, netherite, the Mushroom Mover, Nature's Sword and the Blade of Alexnoseder"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -92,6 +92,19 @@
         "items": [
           {
             "items": "structuresexpanded:natures_sword"
+          }
+        ]
+      }
+    },
+    "blade_of_alexnoseder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_sword",
+            "components": {
+              "minecraft:item_model": "structuresexpanded:alexnoseder_sword"
+            }
           }
         ]
       }

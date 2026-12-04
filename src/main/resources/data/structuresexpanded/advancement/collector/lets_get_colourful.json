@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:collector/collector",
+  "parent": "structuresexpanded:collector/express_yourself",
   "display": {
     "icon": {
       "id": "minecraft:red_dye"
