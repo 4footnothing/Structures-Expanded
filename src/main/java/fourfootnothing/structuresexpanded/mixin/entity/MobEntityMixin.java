@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
+import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MobEntity.class)
 public abstract class MobEntityMixin {
@@ -40,6 +42,14 @@ public abstract class MobEntityMixin {
     @WrapOperation(method = "tryAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;takeKnockback(DDD)V"))
     private void structuresexpanded$bossAttackKnockback(LivingEntity target, double strength, double x, double z, Operation<Void> original) {
         Resistance.knockback((MobEntity) (Object) this, () -> original.call(target, strength, x, z));
+    }
+
+    // No lead on a boss (of them only the Golem, an iron golem, takes one in vanilla).
+    @Inject(method = "canBeLeashed", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$noBossLeads(CallbackInfoReturnable<Boolean> cir) {
+        if (StructureBosses.isAnyBoss((MobEntity) (Object) this)) {
+            cir.setReturnValue(false);
+        }
     }
 
     // A scout party (members, wolves, strays) never goes after itself.

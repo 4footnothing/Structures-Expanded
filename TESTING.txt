@@ -1,0 +1,285 @@
+================================================================================
+  STRUCTURES EXPANDED - TEST CHECKLIST
+  Version 21.8-0.12.9 (add a line for every new feature, fix or exploit guard)
+================================================================================
+
+  HOW TO USE
+    Mark each line: [x] works, [!] broken (write what happened under it), [-] skipped.
+    Worldgen only shows in NEW chunks: use a new world (or fly far out) for sections 1-2.
+    Useful commands (op): /locate structure structuresexpanded:<id>, /locate biome structuresexpanded:<id>,
+      /structuresexpanded map mod, /structuresexpanded biomemap, /structuresexpanded bossphase <boss> <phase>,
+      /structuresexpanded debug on (tick time, chunk generation, boss phase on screen).
+    Fight bosses in SURVIVAL: creative players don't start fights and ignore every lock.
+    Logs: run\logs\latest.log. Search it for "ERROR", "Exception" and "structuresexpanded" after each session.
+
+--------------------------------------------------------------------------------
+  0. START-UP, SAVING, LOGS
+--------------------------------------------------------------------------------
+[ ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
+[ ] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
+[ ] The advancement criteria self-check at start logs no problems
+[ ] Save and quit mid boss fight, rejoin: no leftover displays / orbs / boss bars; the boss is there at full or kept health
+[ ] Quit to title and open a DIFFERENT world: no boss bar, music, fight effects or locks carried over
+[ ] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
+[ ] Two players on a server: boss bars, music and books work for both (see section 16)
+
+--------------------------------------------------------------------------------
+  1. WORLD GENERATION AND BIOMES
+--------------------------------------------------------------------------------
+[ ] /structuresexpanded biomemap opens a web page with surface, underground and deep layers
+[ ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stone Flats, Lava Pools,
+    Coloured Badlands, Savanna Grassland, Cold Plains, Oasis, Creek, the five Lush Tops
+[ ] Every cave biome appears: Webbed Caves, Desert Caves, Red Desert Caves
+[ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
+[ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
+[ ] Stone Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
+    no still water in stone shells over the flats
+[ ] Stone Flats ores: mostly coal, iron, copper; no emerald ore
+[ ] Lava Pools: lava pools in the flats, orange mycena beside the lava
+[ ] Coloured Badlands: mounds with coloured bands
+[ ] Oasis: sand and water in the desert
+[ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns
+[ ] Webbed caves: cobwebs only under ceilings, in floor corners or under other webs; spiders spawn there
+[ ] Desert caves: husks spawn in them (no sky needed); red desert caves: red husks
+[ ] Montane jungle: emerald ore above y 150
+[ ] Trees keep off built parts of homes, ruins, tents, wells, watchtowers, graves, and off whole other structures
+[ ] Settings "Custom World Generation" off: grass, trees and river beds generate like vanilla (new world)
+
+--------------------------------------------------------------------------------
+  2. STRUCTURES (locate each, then check)
+--------------------------------------------------------------------------------
+  For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
+  chests have loot, no trees growing through it, mobs inside as built.
+[ ] Monuments: Copper Temple, Ice Spire (ice peaks 42-140 blocks round it)
+[ ] Outposts: Illager Camp, Villager Compound, Husks Hold, Mushroom House, Graveyard, Lone Grave, Witches Tree, Spider Tunnels,
+    Nether Cage, Skeleton Skull
+[ ] Nature's Followers: Glow Berry House, Apple House (their zombies in follower gear)
+[ ] Homes: Cleric's, Farmer's (wheat fields round it), Fisherman's (on the beach), Weaponsmith's
+[ ] Towers: Plains, Snow, Docking, Nether Spire
+[ ] Watchtowers: Oak, Spruce
+[ ] Tents: Plains, Cherry, Desert, Ice, Jungle, Mesa
+[ ] Ruins: Copper Temple, Beach, Desert, Jungle, Mesa, Plains (birch leaves in birch forests), Taiga
+[ ] Wells: Plains, Jungle, Savannah, Snow, Taiga
+[ ] Air: Hot Air Balloons, Balloon Parade, Illager Airship, Trading Airship (dropped lower over our mountains, not inside them)
+[ ] Water: Rafts, Trading Boats
+[ ] Underground dungeons (y -50..50): Bogged, Guardian, Husk, Magma Cube (Nether), Silverfish, Skeleton, Slime, Spider, Stray
+[ ] Fallen logs: Birch, Cherry, Dark Oak, Jungle, Oak, Savannah, Taiga
+[ ] Neighbouring spots of a biome-specific set don't give the same structure twice in a row
+[ ] Graveyard: one undead rises at a time while you're inside; killing it fills and marks its grave chest; unfilled chests won't open;
+    all 18 = No Room for the Dead; a lone grave's dead rises when you come within 6 blocks
+[ ] Settings "entity amount" lower: fewer plain structure mobs, but bosses / named / tagged mobs are never removed
+
+--------------------------------------------------------------------------------
+  3. BOSSES - EVERY BOSS
+--------------------------------------------------------------------------------
+  Do these for each boss in section 4:
+[ ] Boss bar with its name and colour appears near it, hides when you leave (45 blocks)
+[ ] Fight starts when a survival player hits it or it targets one; ends (resets) when nobody is within 45 blocks
+[ ] Max health +10% per player at the fight start (max +100%), damage +2% per player
+[ ] Ignores potions (splash, lingering, tipped arrows), can't burn, explosions and lightning don't hurt it,
+    only players (and their projectiles) can hurt it
+[ ] /structuresexpanded bossphase <boss> <n> jumps to each phase; the debug overlay shows the phase
+[ ] Drops its loot once (see CONTENT.txt 2a), its kill advancement is granted
+[ ] Arena lock while it lives: blocks can't be broken, chests / barrels can't be opened, explosions and mob griefing take nothing
+[ ] NEW: can't be pushed into a boat or a minecart (try pushing it onto a boat / along rails into a cart)
+[ ] NEW: doesn't go through a nether or end portal (lure it into one)
+[ ] NEW: fire lit on its structure burns out without taking blocks (flint and steel on wood / wool)
+[ ] NEW: a hopper or hopper minecart under one of its chests pulls nothing until it dies
+[ ] Ordinary mobs of the same kind still ride boats, take leads, use portals (the guards only touch bosses)
+
+--------------------------------------------------------------------------------
+  4. BOSSES - EACH ONE
+--------------------------------------------------------------------------------
+  COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] /summon fails outside the temple or while a Copperca lives there
+[ ] Phase 2 (75%): orb shield + trials, then phase 3 moves to the stone brick rooftop over the dome
+[ ] Phase 4 (50%): projectiles don't hurt him; phase 5 (25%): four copper guards circle the temple, slam attacks
+[ ] Copper skeleton minions, degradation arrows, music; temple restored after the fight; ripple copper never left behind
+[ ] Drops The Bow Of Copperca, Copperca's Armour, The Potion Of Copperca
+  GOLEM (Villager Compound, 1000 HP)
+[ ] Below 50%: frenzy (2x speed), iron ring; anvils / throws; projectiles bounce off with a clang
+[ ] NEW: a lead can't be put on him (an ordinary iron golem still takes one)
+[ ] Victory music after the kill; drops iron ingots + Protection V books
+  ALEXNOSEDER + RAVERPHALAS (Illager Camp)
+[ ] Alexnoseder rides Raverphalas (remounts if knocked off); arrow rain; totem shield bounces projectiles
+[ ] Alexnoseder survives his first death with a totem (not /kill or the void)
+[ ] Raverphalas roar and rampage; projectiles bounce off him below half health
+[ ] Partner dies: the other gets x1.5 stats (3x damage); drops: Blade of Alexnoseder, saddle, Blast Protection V books
+[ ] No building in the camp while either lives
+  NETHER CAGE PIGLINS (Porky, Piggy, Pigspeare, Pigticus)
+[ ] Fought one by one: the next drops from its perch; waiting ones can't be hurt; resets when nobody is inside
+[ ] Force field; Pigstep plays near the fight
+[ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
+[ ] NEW: a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
+[ ] Pigticus drops Pigticus's Axe and Fire Protection V books
+  THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
+[ ] Reach ring lifts you up; ice circle arena; roof taken down and rebuilt afterwards
+[ ] Clones, ice balls / beams / rain, water pillars / wave, minions; the ice hand grabs players who leave
+[ ] Only melee hurts it, not through a shield; double damage while its ice ball is down
+[ ] Tower and circle can't be broken, built on or exploded while it lives; death animation; ice drops
+  LANCASTER (Trading Airship, 200 HP)
+[ ] Rerolled trades, always Negotiator and locator books; ship chests open every 3 trades with him
+[ ] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
+[ ] /summon works anywhere (the ship lock only applies on his own ship)
+  ILLAGOSSA (Illager Airship, 400 HP, 4 phases)
+[ ] TNT, thrown axes, flown-in vindicators + vexes, crew dragged back aboard
+[ ] Cannons on the blackstone barrel tips, also shoot players climbing the sides
+[ ] Healing scout airships every 30 s (18 s later); the glowing cannon shoots them down
+[ ] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator
+  THE WITHERED (Nether fortress, 200 HP, 3 phases)
+[ ] Rises after 50 wither skeleton kills in one fortress, only once per fortress (saved over restarts)
+[ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
+[ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
+  THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
+[ ] Spire tip blown up and rebuilt (also when the server stops mid-fight); snowflake arena (radius 40)
+[ ] Dashes with afterimages; phase 2 ice pillar with the platform spiral and spinning blades, slammed down once hit on top
+[ ] Giant cubes, orbiting cubes, fang rings, 10 giant arms; phase 4 hand slams 5 vindicators every 15 s
+[ ] Phase 5 copies under the arms; broken hands float outside the rim throwing ice; music layers add per phase
+[ ] Melee only, projectiles caught in ice; Tears plays in the spire after; drops Snow Piercer
+[ ] The spire's own pistons / redstone still work after the fight
+  MOTHER SPIDER (Spider Tunnels, 300 HP)
+[ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
+[ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
+  SLIME KING (swamps, mini boss)
+[ ] Kill 50 slimes in one swamp: the guard drops out of the sky (once per swamp, saved)
+[ ] Guard swallows projectiles (seen inside 15 s); the king can't be hurt until the guard dies, then "True Slime King" bar
+[ ] 4 guard phases shrinking it and splitting off slimes; every 5th jump a high slam; water under it turns to slime blocks
+[ ] Enrages nearby slimes every 24 s; biting baby slimes, slime ball rings, baby bombs, falling slimes; drops when the king dies
+
+--------------------------------------------------------------------------------
+  5. EXPLOIT AND PROTECTION CHECKS (player tricks)
+--------------------------------------------------------------------------------
+[ ] Logger IV on a tree that touches a protected structure's logs: the structure's logs stay ("You can't break this while its boss lives")
+[ ] Logger in spawn protection / adventure mode: only logs you could break by hand fall
+[ ] Strip Miner next to a protected structure: the protected blocks stay
+[ ] Axe Throw: with the axe out, the stand-in can't be dropped (Q), clicked, shift-clicked, swapped (F / number keys), put in a bundle,
+    an item frame, an allay, a decorated pot, or (NEW) onto an armour stand
+[ ] Axe Throw: log out while the axe flies, log in: the axe is back once; die while it flies: it breaks (no copy left anywhere)
+[ ] Locked chests (cage, arenas, Lancaster's ship): no way in by hopper, hopper minecart, explosion, breaking, enderman
+[ ] TNT / creepers / withers / ravagers / endermen near an arena while its boss lives: no arena blocks lost
+[ ] Copperca's orb hits only count in range and once per cooldown (spam-clicking from far away does nothing)
+[ ] Every /structuresexpanded command needs op (level 2)
+[ ] Boosted / Long Road carrot: second carrot on the same horse refused
+[ ] Enderman Pearl, Portal Pearl: never used up, 5 s cooldown on the Portal Pearl
+
+--------------------------------------------------------------------------------
+  6. OTHER MOBS
+--------------------------------------------------------------------------------
+[ ] Miner Zombies (5 pickaxe kinds, headlamp), TNT Miner Zombie, Mineshaft Zombie / Skeleton (Golden Touch hits)
+[ ] Red Husk (badlands / red desert caves), husks in desert caves
+[ ] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
+[ ] Spider tunnel spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
+[ ] Copper skeletons / guards, Lancaster's golems
+[ ] Scout parties: /structuresexpanded scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
+[ ] Vanilla mobs with extra drops (CONTENT.txt 2c)
+[ ] No phantoms on a player with Insomniac
+
+--------------------------------------------------------------------------------
+  7. ORES
+--------------------------------------------------------------------------------
+[ ] Iceolite ore (snowy, y 0-30): drops Hardened Iceolite (Silk Touch: ore), smelts to Iceolite, 9 <-> block
+[ ] Cerami ore (desert sandstone, more in desert caves): 1-3 Cerami with Fortune, any pickaxe; Cerami Bricks set
+[ ] Iridium ore + deepslate (jungles, Lush Tops, mangrove swamps, y -30..30): iron pickaxe or better
+[ ] Miner / Ore Galore advancements count the new ores
+
+--------------------------------------------------------------------------------
+  8. WEAPONS, ARMOUR, ITEMS
+--------------------------------------------------------------------------------
+[ ] Bow of Copperca, Blade of Alexnoseder, Pigticus's Axe, Snow Piercer (freezes 1 s, half damage meanwhile), Mushroom Mover,
+    Follower's Sword, Freezing Arrow, Degradation Arrows
+[ ] Copperca's Armour, Copper Helmet (Thorns X, no armour), Glow Berry / Apple Helmet effects and crowns
+[ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocket Man's Elytra
+[ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
+[ ] Enderman Pearl (1.5x throw, no fall damage, no endermites), Portal Pearl (Overworld -> Nether -> End, sneak backwards,
+    safe landing; Nether ledge only when nowhere safe), Insomniac
+[ ] Iceolite / Cerami / Iridium upgrades (smithing): stats added, II stacks on I, copies craft
+[ ] Music discs play; new recipes: enchanted golden apple, totem, suspicious stew
+[ ] Sparse leaves for every tree kind
+
+--------------------------------------------------------------------------------
+  9. ENCHANTMENTS
+--------------------------------------------------------------------------------
+[ ] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
+    Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,
+    Leap I-III, Strong Legs, Slam I-III, Random Tip, Fireball I-III (no block damage), No Gravity, Support, Poison (shield),
+    Deflection, Resistance, Immunity, Featherweight, Frostspark I-III, Nature's Wrath
+[ ] Each comes from where CONTENT.txt 6a says (table, trades, drops, advancements, crafting)
+[ ] Vanilla past max: Protection V, Fire / Blast / Projectile Protection V, Feather Falling V-VI, Depth Strider IV-V,
+    Quick Charge IV-V, Thorns on shields; anvils combine them as listed
+
+--------------------------------------------------------------------------------
+  10. POTIONS AND EFFECTS
+--------------------------------------------------------------------------------
+[ ] Brew each: Copper Cure, Heated Up (melts snow, lights your way, no freezing), Golden Touch, Ice Walker, Everlasting Swiftness I-II,
+    Rower I-II (boat 1.5x / 5x); the unlock advancements gate the brews
+[ ] Negotiator (25% cheaper trades); Bad Dealer; Freeze; Degradation
+[ ] Milk / /effect clear keep Bad Dealer, Revenges, Rower, Insomniac and Everlasting Swiftness
+[ ] Chest potions: Potion of Copperca, Speed, God, Giants Strength, Obsidian
+
+--------------------------------------------------------------------------------
+  11. PLANTS
+--------------------------------------------------------------------------------
+[ ] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
+[ ] Bone meal: tall grass -> thick grass, lily pad -> lycoris / eichhornia / water lily; refused where there's no room
+[ ] Orange mycena only beside lava; mycena glow; Spanish moss hangs from cave ceilings
+[ ] Settings "Custom Plants" off: none generate (new chunks)
+[ ] Botanist / Florist / Logger advancements count the new plants and logs
+
+--------------------------------------------------------------------------------
+  12. ADVANCEMENTS
+--------------------------------------------------------------------------------
+[ ] Our tab opens: circle layout, no icons overlapping, background steady while zooming, pan keys work
+[ ] XP reward per advancement (ring round the root, x1 / x2 / x4 for task / goal / challenge, then 25% off)
+[ ] Recent ones grant correctly and NOT before every condition is met:
+    Orange You Glad, The Purple Perp, PINK! (pink axolotl on a lead), Bright White (polar bear + snow fox on leads),
+    Come Here (pull a mob with a rod), Flying Fish (pull a flying mob), Faster Farming (Replant hoe),
+    Here Piggy Piggy Piggy (every pig kind + piglin family), I Did This Once (now off I'm Here To Fight)
+[ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
+[ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
+
+--------------------------------------------------------------------------------
+  13. BOOKS AND LOCATORS
+--------------------------------------------------------------------------------
+[ ] Book of Exploration (book in 8 dirt): every chapter opens, every page link / arrow works, no empty or cut-off pages
+[ ] New content appears in the book (structures, mobs, items, biomes, plants, drops pages)
+[ ] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
+
+--------------------------------------------------------------------------------
+  14. COMMANDS
+--------------------------------------------------------------------------------
+[ ] /structuresexpanded help lists every command (click puts it in chat)
+[ ] map <mod|vanilla|all|group|structure> [size], biomemap [size], locator, scout, bossphase (every boss), debug on|off
+[ ] /summon rules: Copperca, cage piglins, Pupil, Illagossa, Illusioner only inside their own structure with none alive
+
+--------------------------------------------------------------------------------
+  15. SETTINGS
+--------------------------------------------------------------------------------
+[ ] Settings screen opens (World Generation, Flora, Optimisation); values save with the world (game rules)
+[ ] Custom World Generation, Natural Grass, Tree Variants, Sparse Leaves, Custom Plants: off = vanilla in new chunks
+[ ] Entity amount, Paintings, Item Frames, Armor Stands: fewer structure entities, bosses / named mobs kept
+[ ] Fast Search, Locator Results
+
+--------------------------------------------------------------------------------
+  16. MUSIC, CLIENT, MULTIPLAYER
+--------------------------------------------------------------------------------
+[ ] Boss music fades in / out client-side, stops after the fight and on quitting; Pigstep near the cage; Tears in the spire
+[ ] Jukebox tunes and note block changes play
+[ ] Two players: each sees bars and hears music; boss scaling counts both; kill credit / drops go right
+[ ] One player logs out mid-fight: the fight carries on for the other, ends when nobody is in range
+
+--------------------------------------------------------------------------------
+  17. BACKPORTED MOBS (delete when porting to 1.21.11+)
+--------------------------------------------------------------------------------
+[ ] Parched spawns, sounds, drops, counts for kill advancements
+[ ] Camel husk (+ jockey) spawns, sounds, drops
+
+--------------------------------------------------------------------------------
+  18. KNOWN LIMITS (not fixed on purpose)
+--------------------------------------------------------------------------------
+  - Peaceful difficulty removes hostile mobs, bosses included (vanilla rule): that structure loses its boss (an op can /summon
+    a new one inside it).
+  - Pistons can still move arena blocks: the ice spire has its own pistons, so a piston guard would break them while the boss lives.
+    Chests stay safe (hopper, opening and break locks).
+  - Water / lava buckets can wash away torches and other non-solid blocks inside arenas.
+  - Fight state (phase, shield, trials) lives in memory: a server restart mid-fight starts that fight again.
+  - Portal Pearl's Nether ledge (only when nowhere safe within 24 blocks) clears a 3x3x3 space at y 70.

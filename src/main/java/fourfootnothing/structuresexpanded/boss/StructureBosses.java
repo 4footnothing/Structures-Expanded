@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMusicPayload;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.golem.GolemAnvil;
 import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
@@ -27,6 +28,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -113,6 +115,11 @@ public class StructureBosses {
 
     public static boolean isStructureBoss(Entity entity) {
         return entity instanceof MobEntity && spec(entity) != null;
+    }
+
+    // Structure bosses and Copperca: no boats, minecarts, leads or portals (EntityMixin, MobEntityMixin, LivingEntityMixin), which would take them out of their fight.
+    public static boolean isAnyBoss(Entity entity) {
+        return isStructureBoss(entity) || entity instanceof LivingEntity living && CoppercaOrbitEvents.isCopperca(living);
     }
 
     // Copperca's immunities.

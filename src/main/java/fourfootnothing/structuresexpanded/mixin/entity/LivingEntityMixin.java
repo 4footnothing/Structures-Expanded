@@ -74,6 +74,14 @@ public abstract class LivingEntityMixin {
         }
     }
 
+    // Bosses never go through a portal (it would take them out of their fight and structure).
+    @Inject(method = "canUsePortals", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$noBossPortals(boolean allowVehicles, CallbackInfoReturnable<Boolean> cir) {
+        if (StructureBosses.isAnyBoss((LivingEntity) (Object) this)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     // Heated Up: powder snow never freezes them.
     @Inject(method = "canFreeze", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$heatedUpNoFreezing(CallbackInfoReturnable<Boolean> cir) {

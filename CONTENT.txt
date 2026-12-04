@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.12.1 (kept up to date with every change)
+  Version 21.8-0.12.9 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -30,7 +30,8 @@
     *biome     one of our own biomes (others are vanilla)
     *lush_tops the Lush Tops copy of that biome (see 3. Biomes)
     1.5x       compared with the vanilla mob it is based on
-    Bosses     +10% max health per player (max +100%), +2% damage per player
+    Bosses     +10% max health per player (max +100%), +2% damage per player;
+               never get into boats or minecarts, take no lead, never go through portals
 
 
 ================================================================================
