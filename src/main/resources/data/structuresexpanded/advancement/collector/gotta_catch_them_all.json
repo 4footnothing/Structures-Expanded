@@ -1,0 +1,131 @@
+{
+  "parent": "structuresexpanded:collector/flora_and_fauna",
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "text": "Gotta Catch Them All"
+    },
+    "description": {
+      "text": "Put a lead on every kind of mob that takes one"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "allay": {
+      "trigger": "minecraft:impossible"
+    },
+    "armadillo": {
+      "trigger": "minecraft:impossible"
+    },
+    "axolotl": {
+      "trigger": "minecraft:impossible"
+    },
+    "bee": {
+      "trigger": "minecraft:impossible"
+    },
+    "camel": {
+      "trigger": "minecraft:impossible"
+    },
+    "cat": {
+      "trigger": "minecraft:impossible"
+    },
+    "chicken": {
+      "trigger": "minecraft:impossible"
+    },
+    "cow": {
+      "trigger": "minecraft:impossible"
+    },
+    "dolphin": {
+      "trigger": "minecraft:impossible"
+    },
+    "donkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "fox": {
+      "trigger": "minecraft:impossible"
+    },
+    "frog": {
+      "trigger": "minecraft:impossible"
+    },
+    "happy_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "glow_squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "goat": {
+      "trigger": "minecraft:impossible"
+    },
+    "hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "iron_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "mooshroom": {
+      "trigger": "minecraft:impossible"
+    },
+    "mule": {
+      "trigger": "minecraft:impossible"
+    },
+    "ocelot": {
+      "trigger": "minecraft:impossible"
+    },
+    "parrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "polar_bear": {
+      "trigger": "minecraft:impossible"
+    },
+    "rabbit": {
+      "trigger": "minecraft:impossible"
+    },
+    "sheep": {
+      "trigger": "minecraft:impossible"
+    },
+    "skeleton_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "sniffer": {
+      "trigger": "minecraft:impossible"
+    },
+    "snow_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "strider": {
+      "trigger": "minecraft:impossible"
+    },
+    "trader_llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "wolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "zoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "zombie_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "camel_husk": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

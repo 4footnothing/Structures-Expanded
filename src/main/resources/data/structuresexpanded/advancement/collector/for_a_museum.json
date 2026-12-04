@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:collector/collector",
+  "display": {
+    "icon": {
+      "id": "minecraft:item_frame"
+    },
+    "title": {
+      "text": "For A Museum"
+    },
+    "description": {
+      "text": "Complete a museum collection"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "collected": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

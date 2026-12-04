@@ -1,5 +1,5 @@
 {
-  "parent": "structuresexpanded:music/to_the_tune_of_music",
+  "parent": "structuresexpanded:collector/express_yourself",
   "display": {
     "icon": {
       "id": "minecraft:music_disc_otherside"

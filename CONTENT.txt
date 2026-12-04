@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.12.15 (kept up to date with every change)
+  Version 21.8-0.12.16 (kept up to date with every change)
 ================================================================================
 
   CONTENTS

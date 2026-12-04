@@ -7,6 +7,7 @@ import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.advancement.BowAdvancements;
 import fourfootnothing.structuresexpanded.advancement.CraftingAdvancements;
+import fourfootnothing.structuresexpanded.advancement.CollectorAdvancements;
 import fourfootnothing.structuresexpanded.advancement.CropHarvest;
 import fourfootnothing.structuresexpanded.advancement.VariantAdvancements;
 import fourfootnothing.structuresexpanded.block.FloraBoneMeal;
@@ -156,6 +157,7 @@ public class Structuresexpanded implements ModInitializer {
 		BowAdvancements.register();
 		CraftingAdvancements.register();
 		CropHarvest.register();
+		CollectorAdvancements.register();
 		VariantAdvancements.register();
 		IllagerCampBosses.register();
 		CampCleared.register();
