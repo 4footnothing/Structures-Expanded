@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:fishing/come_here",
+  "display": {
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "text": "Flying Fish"
+    },
+    "description": {
+      "text": "Pull in a flying mob with a fishing rod"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pulled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

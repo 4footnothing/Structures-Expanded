@@ -126,6 +126,11 @@ public class ModFeatures {
             add(iridium, Stream.concat(JUNGLES.stream(), MANGROVES.stream()).toList(), GenerationStep.Feature.UNDERGROUND_ORES);
         }
         add("iridium_ore_montane", List.of(ModBiomes.MONTANE_JUNGLE), GenerationStep.Feature.UNDERGROUND_ORES); // the same clumps on up through the mountain, y 30..260
+        add("emerald_ore_montane", List.of(ModBiomes.MONTANE_JUNGLE), GenerationStep.Feature.UNDERGROUND_ORES); // vanilla emerald veins, 50 a chunk, y 150..270
+        for (String ore : List.of("stone_flats_coal", "stone_flats_iron", "stone_flats_copper")) { // the flats' ores are mostly these: extra veins over vanilla's, y -16..80
+            add(ore, List.of(ModBiomes.STONE_FLATS, ModBiomes.LAVA_POOLS), GenerationStep.Feature.UNDERGROUND_ORES);
+        }
+        add("orange_mycena_lava_pools", List.of(ModBiomes.LAVA_POOLS)); // beside the lava pools' lava, like orange mycena beside cave lava
         add("thick_grass_patch", PLAINS); // big patches with thick grass in the middle, only in some areas (foliage noise); off with Natural Grass
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
         add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)

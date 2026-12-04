@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:fishing/lets_go_fishing",
+  "display": {
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "text": "Come Here"
+    },
+    "description": {
+      "text": "Pull in a mob with a fishing rod"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pulled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

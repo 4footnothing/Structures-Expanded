@@ -8,7 +8,7 @@
       "text": "PINK!"
     },
     "description": {
-      "text": "Ride a pig standing on pink petals in a cherry grove, wearing pink leather armour with pink tulips in both hands"
+      "text": "Ride a pig standing on pink petals in a cherry grove, wearing pink leather armour with pink tulips in both hands, leading a pink axolotl"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -16,61 +16,8 @@
     "hidden": false
   },
   "criteria": {
-    "pink": {
-      "trigger": "minecraft:tick",
-      "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "equipment": {
-                "head": {
-                  "items": "minecraft:leather_helmet",
-                  "components": {
-                    "minecraft:dyed_color": 15961002
-                  }
-                },
-                "chest": {
-                  "items": "minecraft:leather_chestplate",
-                  "components": {
-                    "minecraft:dyed_color": 15961002
-                  }
-                },
-                "legs": {
-                  "items": "minecraft:leather_leggings",
-                  "components": {
-                    "minecraft:dyed_color": 15961002
-                  }
-                },
-                "feet": {
-                  "items": "minecraft:leather_boots",
-                  "components": {
-                    "minecraft:dyed_color": 15961002
-                  }
-                },
-                "mainhand": {
-                  "items": "minecraft:pink_tulip"
-                },
-                "offhand": {
-                  "items": "minecraft:pink_tulip"
-                }
-              },
-              "location": {
-                "biomes": "minecraft:cherry_grove"
-              },
-              "vehicle": {
-                "type": "minecraft:pig",
-                "location": {
-                  "block": {
-                    "blocks": "minecraft:pink_petals"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
+    "done": {
+      "trigger": "minecraft:impossible"
     }
   }
 }

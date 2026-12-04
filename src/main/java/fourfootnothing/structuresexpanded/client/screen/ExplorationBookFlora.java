@@ -63,7 +63,8 @@ final class ExplorationBookFlora {
             new Kind("Mushrooms", ModBlocks.BLUE_MYCENA, List.of(
                     new Plant("Blue Mycena", ModBlocks.BLUE_MYCENA, MYCENA, "blue_dye_from_blue_mycena", "suspicious_stew_from_mycena"),
                     new Plant("Brown Mycena", ModBlocks.BROWN_MYCENA, MYCENA, "brown_dye_from_brown_mycena", "suspicious_stew_from_mycena"),
-                    new Plant("Orange Mycena", ModBlocks.ORANGE_MYCENA, MYCENA, "orange_dye_from_orange_mycena"),
+                    new Plant("Orange Mycena", ModBlocks.ORANGE_MYCENA, "Caves, only beside lava, and beside the Lava Pools' lava. It glows. Bone meal sets a new one on free floor within 2 blocks.",
+                            "orange_dye_from_orange_mycena"),
                     new Plant("Pink Mycena", ModBlocks.PINK_MYCENA, MYCENA, "pink_dye_from_pink_mycena"),
                     new Plant("Brown Anthracophyllum", ModBlocks.BROWN_ANTHRACOPHYLLUM, "Caves, and on fallen logs."),
                     new Plant("Yellow Anthracophyllum", ModBlocks.YELLOW_ANTHRACOPHYLLUM, "Caves, and on fallen logs."))),
