@@ -75,6 +75,7 @@ public final class ModBiomes {
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
     private static final int SURFACE = 16; // a landform's biome reaches this far under its ground over vanilla's cave biomes
     public static final ThreadLocal<Boolean> NO_CREEKS = ThreadLocal.withInitial(() -> false); // the ring structure search (StructurePlacementCalculatorMixin): tracing creeks there took ~15 s of a world load
+    private static final double GRASSLAND_HUMIDITY = -0.535; // the driest savanna: 60% of what -0.5 gave (measured, Dec 5)
     private static final int CREEK_MARGIN = 2; // the biome reaches this far past the water, so the cell holding a creek's edge is a creek cell
     private static volatile long seed;
     private static final Map<Long, Boolean> OASES = new ConcurrentHashMap<>(); // whether each oasis lies wholly on inland desert
@@ -141,7 +142,7 @@ public final class ModBiomes {
             RegistryKey<Biome> slice = biome.matchesKey(BiomeKeys.FOREST) ? humidity > 0.06 ? DENSE_FOREST : null
                     : biome.matchesKey(BiomeKeys.TAIGA) ? humidity > 0.23 && noise.temperature().sample(at) > -0.45 ? DENSE_TAIGA : null
                     : biome.matchesKey(BiomeKeys.PLAINS) ? noise.temperature().sample(at) < -0.15 ? COLD_PLAINS : null
-                    : humidity < -0.5 ? SAVANNA_GRASSLAND : null;
+                    : humidity < GRASSLAND_HUMIDITY ? SAVANNA_GRASSLAND : null;
             if (slice != null && ours.get(slice) != null) {
                 surface = ours.get(slice);
             }

@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.structure;
 
+import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederBlade;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaCrew;
 import fourfootnothing.structuresexpanded.naturesfollowers.FollowerSect;
 import fourfootnothing.structuresexpanded.shield.MobShields;
@@ -20,18 +21,20 @@ import java.util.List;
 // or hanging spot tied to a block (the camp's donkeys on fences, item frames, paintings) was saved as a world position from where
 // the structure was built, so it pointed at nothing (the lead dropped, the frame was rejected): it's moved to that block where the
 // template is placed now.
-// The illager airship's pillagers and vindicators are tagged as its crew (IllagossaCrew); Nature's Followers get their drops table.
+// The illager airship's pillagers and vindicators are tagged as its crew (IllagossaCrew), the illager camp's illagers as Alexnoseder's army (AlexnosederBlade); Nature's Followers get their drops table.
 public class StructureEntityFixes {
 
     private static final String[] BLOCK_LINKS = {"leash", "home_pos", "block_pos"}; // block_pos: item frames and paintings
     private static final List<String> LEFTOVERS = List.of("minecraft:item", "minecraft:experience_orb");
     private static final String AIRSHIP_TEMPLATES = "illager_airship/";
     private static final List<String> CREW = List.of("minecraft:pillager", "minecraft:vindicator");
+    private static final String CAMP = "outpost/illager_camp";
+    private static final List<String> ILLAGERS = List.of("minecraft:pillager", "minecraft:vindicator", "minecraft:evoker");
     private static final String NETHER_SPIRE = "tower/nether_spire";
 
     public static List<StructureTemplate.StructureEntityInfo> fix(List<StructureTemplate.StructureEntityInfo> entities, Identifier template, BlockPos pos,
             BlockMirror mirror, BlockRotation rotation, BlockPos pivot) {
-        boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES), spire = template.getPath().equals(NETHER_SPIRE);
+        boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES), spire = template.getPath().equals(NETHER_SPIRE), camp = template.getPath().equals(CAMP);
         int piglins = 0;
         List<StructureTemplate.StructureEntityInfo> fixed = new ArrayList<>(entities.size());
         for (StructureTemplate.StructureEntityInfo info : entities) {
@@ -49,6 +52,9 @@ public class StructureEntityFixes {
             }
             if (airship && CREW.contains(nbt.getString("id", ""))) {
                 tag(nbt, IllagossaCrew.CREW_TAG);
+            }
+            if (camp && ILLAGERS.contains(nbt.getString("id", ""))) {
+                tag(nbt, AlexnosederBlade.ARMY_TAG);
             }
             if (spire && nbt.getString("id", "").equals("minecraft:piglin") && piglins++ % 3 == 0) { // every third: shield and sword
                 tag(nbt, MobShields.TAG, MobShields.GEAR_TAG);

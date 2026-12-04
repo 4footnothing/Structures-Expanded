@@ -19,7 +19,10 @@ import fourfootnothing.structuresexpanded.backport.Backports;
 import fourfootnothing.structuresexpanded.client.render.CamelHuskRenderer;
 import fourfootnothing.structuresexpanded.client.render.ParchedRenderer;
 import fourfootnothing.structuresexpanded.client.render.CoppercaOrbClient;
+import fourfootnothing.structuresexpanded.client.screen.ExplorationBookInfo;
 import fourfootnothing.structuresexpanded.client.screen.ExplorationBookScreen;
+import fourfootnothing.structuresexpanded.item.CreativeTab;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
@@ -52,6 +55,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ParchedRenderer.LAYER, ParchedRenderer::texturedModelData);
         ClientTickEvents.END_CLIENT_TICK.register(TakeoffClient::tick);
         ExplorationBookScreen.register();
+        ItemGroupEvents.modifyEntriesEvent(CreativeTab.KEY).register(entries -> entries.addAll(ExplorationBookInfo.creativeTabStacks(entries.getContext().lookup())));
 
         // All plants are see-through; tinted stems take the biome's grass colour (tint index 0), Lomandra, Dicksonia, Waratah and Orange Weeds keep their own colours.
         BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.LOMANDRA, ModBlocks.DICKSONIA, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.WARATAH, ModBlocks.POTTED_WARATAH, ModBlocks.SWORD_GRASS, ModBlocks.BLUE_WEEDS, ModBlocks.ORANGE_WEEDS,

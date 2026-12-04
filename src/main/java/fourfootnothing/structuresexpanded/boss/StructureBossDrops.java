@@ -68,7 +68,7 @@ public class StructureBossDrops {
             {"id":"minecraft:golden_axe","components":{"minecraft:custom_name":[{"text":"Pigticus's Axe","italic":false,"color":"dark_red"}],\
             "minecraft:lore":[[{"text":"Whoever controls it, wields imaginable loot on kills. ","italic":false}]],"minecraft:rarity":"epic",\
             "minecraft:item_model":"structuresexpanded:pigticus_axe",\
-            "minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1},\
+            "minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1,"structuresexpanded:axe_throw":1},\
             "minecraft:custom_data":{"structuresexpanded:no_mending":true}}}""";
     private static final String POISON_SPLASH = """
             {"id":"minecraft:splash_potion","components":{"minecraft:potion_contents":{"potion":"minecraft:poison"}}}""";

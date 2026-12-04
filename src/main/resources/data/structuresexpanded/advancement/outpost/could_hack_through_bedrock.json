@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:outpost/kill_piglin_nether_cage",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_axe",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:pigticus_axe"
+      }
+    },
+    "title": {
+      "text": "Could Hack Through Bedrock"
+    },
+    "description": {
+      "text": "Get Pigticus's Axe"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:golden_axe",
+            "components": {
+              "minecraft:item_model": "structuresexpanded:pigticus_axe"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

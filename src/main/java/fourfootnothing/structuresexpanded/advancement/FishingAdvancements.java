@@ -15,7 +15,7 @@ import java.util.Collection;
 import java.util.Set;
 
 // The Let's Go Fishing branch's code-counted parts: junk fished up (Ocean Cleanup's count, vanilla's junk table; an enchanted rod or
-// boots are treasure), a mob pulled in (Come Here; a flying one: Flying Fish; not a fish: What Type Of Fish Is This?), a pig tempted by a carrot on a stick (Caught A Pig!).
+// boots are treasure), a mob pulled in (not a fish: What Type Of Fish Is This?; a flying one: Flying Fish), a pig tempted by a carrot on a stick (Caught A Pig!).
 // The rest are vanilla criteria and stats (fishing_rod_hooked, fish caught).
 public final class FishingAdvancements {
 
@@ -33,9 +33,6 @@ public final class FishingAdvancements {
                 .mapToInt(ItemStack::getCount).sum();
         if (junk > 0) {
             player.increaseStat(ProgressAdvancements.JUNK_FISHED, junk);
-        }
-        if (hooked instanceof MobEntity) {
-            ProgressAdvancements.grant(player, "fishing/come_here", "pulled");
         }
         if (hooked != null && FLYING.contains(hooked.getType())) {
             ProgressAdvancements.grant(player, "fishing/flying_fish", "pulled");

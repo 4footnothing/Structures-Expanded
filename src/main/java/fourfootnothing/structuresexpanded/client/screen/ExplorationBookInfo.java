@@ -21,6 +21,7 @@ import fourfootnothing.structuresexpanded.potion.ModPotions;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
 // The Book of Exploration's item pages: where each weapon, special item, potion and enchanted book comes from and what it does. Items that
 // live in a template (chests, barrels, Harold's trade) are copied here as JSON for their icon and tooltip.
 // shortcut: these copies won't follow edits to the templates, read them from the NBT if those items start changing.
-final class ExplorationBookInfo {
+public final class ExplorationBookInfo {
 
     // goesOn, notWith, levels: enchanted books only.
     record Info(String name, List<ItemStack> icons, String from, String does, @Nullable String goesOn, @Nullable String notWith, @Nullable String levels) {
@@ -72,6 +73,12 @@ final class ExplorationBookInfo {
     private ExplorationBookInfo() {
     }
 
+    // The creative tab's extras (CreativeTab): the weapons and special items made from vanilla ones (ours are in the tab already).
+    public static List<ItemStack> creativeTabStacks(RegistryWrapper.WrapperLookup registries) {
+        return Stream.concat(weapons(registries).stream(), specialItems(registries).stream()).flatMap(info -> info.icons().stream())
+                .filter(stack -> !Registries.ITEM.getId(stack.getItem()).getNamespace().equals(Structuresexpanded.MOD_ID)).toList();
+    }
+
     static List<Info> weapons(RegistryWrapper.WrapperLookup registries) {
         return List.of(
                 new Info("The Bow Of Copperca", BookData.lootItem(registries, "copperca", "minecraft:bow"), "Copperca, on every kill.",
@@ -83,9 +90,9 @@ final class ExplorationBookInfo {
                 new Info("Copper Helmet", BookData.json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
                         "A head with Thorns X. Hurts whoever hits you, but gives no armour."),
                 new Info("The Blade of Alexnoseder", bossItem(registries, IllagerCampBosses.ALEXNOSEDER_TAG), "Alexnoseder The Great, on every kill.",
-                        "Sharpness XII, Sweeping Edge V, Knockback II and Breach IV (cuts through armour like a mace). Curse of Vanishing."),
+                        "Sharpness XII, Sweeping Edge V, Knockback II and Breach IV (cuts through armour like a mace). Curse of Vanishing. While you carry it, Alexnoseder's army (his camps, scout parties, revenge raids and the illager airship's crew) leaves you alone until you hit one, except at a camp or airship whose boss still lives."),
                 new Info("Pigticus's Axe", bossItem(registries, NetherCageBosses.PIGTICUS_TAG), "Pigticus, on every kill.",
-                        "Looting X and Unbreaking III. Curse of Vanishing. Can't take Mending."),
+                        "Looting X, Unbreaking III and Axe Throw. Curse of Vanishing. Can't take Mending."),
                 new Info("Snow Piercer", bossItem(registries, IllusionerBoss.TAG), "The Illusioner, on every kill.",
                         "A bow. Whatever it hits is frozen in ice for 1 second, taking half damage meanwhile (not while Heated Up, not bosses). Tipped arrows add their own effect. Curse of Vanishing, no Infinity."),
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
@@ -180,6 +187,8 @@ final class ExplorationBookInfo {
                         "Breaking a log also breaks the nearest 2 / 4 / 8 logs of trees, or the whole tree at IV. Each extra log costs 1 durability."),
                 ours(registries, "Axe Throw", "axe_throw", "A level 30 enchanting table. Master librarians.", "Axes.",
                         "Right click throws the axe: a full swing's damage to what it hits (it disables shields too), then it flies back. Its slot stays greyed until then, and dying while it flies breaks it."),
+                ours(registries, "Limitless", "limitless", "Master librarians, rarely (about 1 in 19).", "Anything that can be enchanted.",
+                        "The anvil never says Too Expensive for it: keep merging as long as you like, costs still climbing as usual. Putting it on always costs 40 levels, even on an item that's already Too Expensive."),
                 ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
                         "Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
                 ours(registries, "Heavy Blow", "heavy_blow", "Sword for Hire, Squire, Knight and Unnoble Knight. I can be crafted.", "Swords.",

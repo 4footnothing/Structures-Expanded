@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:tinkerer/denied",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "text": "Bypassed"
+    },
+    "description": {
+      "text": "Work a Limitless enchanted book on an anvil past Too Expensive"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bypassed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

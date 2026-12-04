@@ -1,0 +1,23 @@
+{
+  "parent": "structuresexpanded:tinkerer/used_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:anvil"
+    },
+    "title": {
+      "text": "Denied"
+    },
+    "description": {
+      "text": "Work an item on an anvil until it's Too Expensive"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "denied": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

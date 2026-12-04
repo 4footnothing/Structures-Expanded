@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
-// and land over the stone flats' top is shaved off.
+// and land over the stone flats' top is cut or pulled down (Mountain.shave).
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 // estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the shaving.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
@@ -68,11 +68,10 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
         return height > y && !mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? Math.min(1, (height - y) / 8) : density;
     }
 
-    // Solid ground over the stone flats' cap (their top, rising towards the rim) turns to air.
+    // Solid ground over the stone flats is cut or pulled down (Mountain.shave).
     private double shaved(double density, NoisePos pos, int y) {
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
-        double cap = mountain == null ? Double.MAX_VALUE : mountain.cap(pos.blockX(), pos.blockZ()) - (estimate ? ESTIMATE_DROP : 0);
-        return y > cap ? Math.min(density, (cap - y) / 8) : density;
+        return mountain == null ? density : mountain.shave(density, pos.blockX(), y, pos.blockZ(), estimate ? ESTIMATE_DROP : 0);
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {

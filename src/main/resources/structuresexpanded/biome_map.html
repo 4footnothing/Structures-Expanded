@@ -123,13 +123,33 @@ document.getElementById('meta').textContent =
 // ---------- state ----------
 let current = 0, picked = -1;
 const image = document.createElement('canvas'); image.width = image.height = W;
-function paint() {                                          // the layer into an offscreen image, the picked biome bright, the rest faded
+let outline = null;                                        // the picked biome's edges, in image pixels
+function paint() {                                          // the layer into an offscreen image, the picked biome as it is, the rest slightly faded
   const ctx = image.getContext('2d'), data = ctx.createImageData(W, W), cells = layers[current].cells, px = data.data;
   for (let i = 0; i < cells.length; i++) {
     const c = rgb[cells[i]], o = i * 4, faded = picked >= 0 && cells[i] !== picked;
-    px[o] = faded ? c[0] * 0.25 + 160 : c[0]; px[o + 1] = faded ? c[1] * 0.25 + 160 : c[1]; px[o + 2] = faded ? c[2] * 0.25 + 160 : c[2]; px[o + 3] = 255;
+    for (let k = 0; k < 3; k++) px[o + k] = faded ? c[k] * 0.45 + 95 : c[k];
+    px[o + 3] = 255;
   }
   ctx.putImageData(data, 0, 0);
+  outline = picked < 0 ? null : edges(cells);
+}
+function edges(cells) {                                     // every cell side between the picked biome and anything else, runs merged
+  const p = new Path2D(), on = (x, y) => x >= 0 && y >= 0 && x < W && y < W && cells[y * W + x] === picked;
+  for (const across of [true, false]) {
+    for (let a = 0; a <= W; a++) {
+      let start = -1;
+      for (let b = 0; b <= W; b++) {
+        const edge = b < W && (across ? on(b, a - 1) !== on(b, a) : on(a - 1, b) !== on(a, b));
+        if (edge && start < 0) start = b;
+        if (!edge && start >= 0) {
+          if (across) { p.moveTo(start, a); p.lineTo(b, a); } else { p.moveTo(a, start); p.lineTo(a, b); }
+          start = -1;
+        }
+      }
+    }
+  }
+  return p;
 }
 
 // ---------- sidebar ----------
@@ -188,6 +208,15 @@ function draw() {
   ctx.clearRect(0, 0, r.width, r.height);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(image, r.width / 2 + (-R - cx) * scale, r.height / 2 + (-R - cz) * scale, W * STEP * scale, W * STEP * scale);
+  if (outline) {                                            // dark then light, so it shows on any colour; the same width at any zoom
+    const px = STEP * scale;
+    ctx.save();
+    ctx.translate(r.width / 2 + (-R - cx) * scale, r.height / 2 + (-R - cz) * scale); ctx.scale(px, px);
+    ctx.lineCap = 'square';
+    ctx.lineWidth = 3.5 / px; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.stroke(outline);
+    ctx.lineWidth = 1.5 / px; ctx.strokeStyle = '#ffffff'; ctx.stroke(outline);
+    ctx.restore();
+  }
   if (!document.getElementById('grid').checked) return;
   const step = [100, 250, 500, 1000, 2500, 5000, 10000].find(s => s >= 80 / scale) || 10000;
   const [x0, z0] = toWorld(0, 0), [x1, z1] = toWorld(r.width, r.height);

@@ -1,22 +1,22 @@
 {
-  "parent": "structuresexpanded:fishing/lets_go_fishing",
+  "parent": "structuresexpanded:tinkerer/keep_on_banging_away",
   "display": {
     "icon": {
-      "id": "minecraft:fishing_rod"
+      "id": "minecraft:anvil"
     },
     "title": {
-      "text": "Come Here"
+      "text": "Prized Possession"
     },
     "description": {
-      "text": "Pull in a mob with a fishing rod"
+      "text": "Put one item through an anvil 100 times"
     },
-    "frame": "task",
+    "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
   },
   "criteria": {
-    "pulled": {
+    "worked": {
       "trigger": "minecraft:impossible"
     }
   }

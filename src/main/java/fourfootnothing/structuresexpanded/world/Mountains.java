@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 // ModBiomes). Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so (snowy in vanilla's
 // coldest band).
 // Temperate or dry cold (windswept hills' climate): stone flats, land as flat as plains at y 66-84 coming down over 25-50% of the radius (higher land inside the
-// rim is cut down to it, on slopes that start gentle and steepen towards the rim, MountainDensity), placed so its rim meets vanilla's windswept hills where the cell has them (always made then,
+// rim is cut down to it over the middle half and pulled down towards it further out, less towards the rim, MountainDensity), placed so its rim meets vanilla's windswept hills where the cell has them (always made then,
 // else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds up to y 125-160 over a rolling valley floor at y 70.
 // The mountains and flats give way where vanilla has rivers and the sea (open()): a mountain (and the montane's foothills) sinks into valleys
 // along vanilla's rivers, 160-block sides, the flats' rim draws back from them; a mountain takes the spot of its cell with the least river
@@ -36,7 +36,8 @@ public final class Mountains {
     private static final double RIVER = 0.06, SEA = -0.15;
     private static final double MIDDLE_OPEN = 0.3; // a mountain whose middle is this open or more isn't made
     private static final double OPEN = 1.1; // how far a river or the sea pushes the flats' rim in (1: to the middle)
-    private static final double FLATS_BIOME = 0.8, CUT_FOOT = 0.15, CUT_BEND = 0.0035; // land round the stone flats: cut back to slopes that rise 0.15 a block at their foot, steepening outwards
+    private static final double FLATS_BIOME = 0.8;
+    private static final double GROUND_SLOPE = 0.035, MAX_PULL = 2; // vanilla's density gains ~0.035 a block downwards near the ground (median round a flats; 0.01-0.05): pulling c a block keeps 0.035 / (0.035 + c) of a hill
     private static final int APRON = 320; // the montane's foothills, blocks past its rim
     private static final double APRON_SHARE = 0.55; // their height at the rim, of the montane's top
     private static final int EDGE = 280; // a landform reaches at most this far into a neighbouring cell (montane: 1.13 * 480 + 320 - MARGIN)
@@ -106,24 +107,35 @@ public final class Mountains {
             return outline(blockX, blockZ);
         }
 
-        // The highest land may stand inside the stone flats (none: MAX_VALUE): their ground over the middle half, then a slope that starts gentle
-        // and steepens outwards like a valley side, steeper on some sides than others and uneven, so hills round them come down to the flats gradually.
-        public double cap(int blockX, int blockZ) {
-            double d = kind == Kind.STONE_FLATS ? outline(blockX, blockZ) : 1, out = Math.max(0, d - 0.5) * radius;
+        // Terrain density over the stone flats (MountainDensity; drop lowers their top, for vanilla's surface estimate): land over their ground is cut
+        // off over the middle half; further out it loses density in step with its height over their top, so a hill there keeps its shape squashed to
+        // about kept = smooth 0 -> 1 from half way to the rim of its height over the top (less on some sides) instead of being sliced flat. Both go by
+        // the rim without its draw-back from rivers (that moves it a long way in over a few blocks: cliffs); the draw-back only keeps height() out of valleys.
+        public double shave(double density, int blockX, int y, int blockZ, int drop) {
+            double base = top - drop, d = kind == Kind.STONE_FLATS && y > base ? outline(blockX, blockZ, false) : 1;
             if (d >= 1) {
-                return Double.MAX_VALUE;
+                return density;
             }
-            double steep = 1 + 0.3 * noise(blockX, blockZ, 220, 8), rough = Math.min(out, 24) / 24 * (3 * noise(blockX, blockZ, 45, 7) + 1.5 * noise(blockX, blockZ, 16, 9));
-            return Math.max(height(blockX, blockZ), top + CUT_FOOT * out + CUT_BEND * out * out * steep + rough);
+            if (d <= 0.5) {
+                double cap = Math.max(height(blockX, blockZ), top) - drop;
+                return y > cap ? Math.min(density, (cap - y) / 8) : density;
+            }
+            double kept = smooth((d - 0.5) / 0.5), pull = Math.min(MAX_PULL, GROUND_SLOPE * (1 - kept) / Math.max(kept, 0.01));
+            return density - pull * (1 + 0.4 * noise(blockX, blockZ, 220, 8)) * (y - base);
         }
 
         // Distance from the middle over the radius, with a wandering rim: under 1 inside. The stone flats and badlands wander further and
         // slower, so they don't read as circles.
         private double outline(int blockX, int blockZ) {
+            return outline(blockX, blockZ, true);
+        }
+
+        // opened: the stone flats' rim drawn in by rivers and the sea.
+        private double outline(int blockX, int blockZ, boolean opened) {
             double dx = blockX - x, dz = blockZ - z, distance = Math.sqrt(dx * dx + dz * dz) / radius;
             boolean wide = kind == Kind.STONE_FLATS || kind == Kind.COLOURED_BADLANDS;
             return distance > (kind == Kind.MONTANE_JUNGLE ? 1.35 + (double) APRON / radius : 1.35) ? distance : distance + (wide ? 0.32 * noise(blockX, blockZ, 260, 6) : 0.13 * noise(blockX, blockZ, 150, 0))
-                    + (kind == Kind.STONE_FLATS ? OPEN * opening(blockX, blockZ) : 0);
+                    + (kind == Kind.STONE_FLATS && opened ? OPEN * opening(blockX, blockZ) : 0);
         }
 
         // open() here, between the grid's points.
