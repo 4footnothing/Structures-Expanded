@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 // estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the shaving.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
-                              DensityFunction erosion, DensityFunction ridges, boolean estimate) implements DensityFunction {
+                              DensityFunction erosion, DensityFunction depth, DensityFunction ridges, boolean estimate) implements DensityFunction {
 
     // Vanilla gives the 20 blocks over its guessed surface local water tables walled in stone: guessed this far under the flats' top,
     // shaved-off hills are plain air (else they stand as stone shells full of water).
@@ -83,12 +83,12 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
     }
 
     public Mountains.Mountain at(int blockX, int blockZ) {
-        return Mountains.at(seed, temperature, humidity, continents, erosion, ridges, blockX, blockZ);
+        return Mountains.at(seed, temperature, humidity, continents, erosion, depth, ridges, blockX, blockZ);
     }
 
     @Override
     public DensityFunction apply(DensityFunctionVisitor visitor) {
-        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion, ridges, estimate));
+        return visitor.apply(new MountainDensity(inner.apply(visitor), seed, temperature, humidity, continents, erosion, depth, ridges, estimate));
     }
 
     @Override

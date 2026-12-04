@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "NPN",
+    "EEE"
+  ],
+  "key": {
+    "G": "minecraft:grass_block",
+    "N": "minecraft:netherrack",
+    "P": "structuresexpanded:enderman_pearl",
+    "E": "minecraft:end_stone"
+  },
+  "result": {
+    "id": "structuresexpanded:portal_pearl",
+    "count": 1
+  }
+}

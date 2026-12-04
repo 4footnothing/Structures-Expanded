@@ -44,6 +44,8 @@ public final class Mountains {
     private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
     private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
     private static final int FLATS_TRIES = 16, CACHE_SIZE = 4096;
+    private static final int MISFIT = 25; // blocks off the flats' top vanilla's land may lie...
+    private static final double MISFIT_SHARE = 0.2; // ...over at most this share of their footprint (bad ones measured 0.37-0.45, the rest under 0.16)
     private static final Map<Long, Optional<Mountain>> CELLS = new ConcurrentHashMap<>(); // created once a cell: the flats' search is slow
     private static final long SALT = 0x4D4F554E54L;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
@@ -234,7 +236,7 @@ public final class Mountains {
     // The landform of this block column's grid cell, or null. The climate functions are the world's (any wrapping of them gives the same answer).
     // Near a cell's edge the neighbouring cells' landforms may reach in: the one raising the ground highest wins.
     public static Mountain at(long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents, DensityFunction erosion,
-                              DensityFunction ridges, int blockX, int blockZ) {
+                              DensityFunction depth, DensityFunction ridges, int blockX, int blockZ) {
         int cellX = Math.floorDiv(blockX, CELL), cellZ = Math.floorDiv(blockZ, CELL);
         Last last = LAST.get();
         long cell = ChunkPos.toLong(cellX, cellZ);
@@ -242,7 +244,7 @@ public final class Mountains {
             last.climate = temperature;
             last.seed = seed;
             last.cell = cell;
-            last.mountain = cell(seed, cellX, cellZ, temperature, humidity, continents, erosion, ridges);
+            last.mountain = cell(seed, cellX, cellZ, temperature, humidity, continents, erosion, depth, ridges);
             Arrays.fill(last.known, false);
             Arrays.fill(last.columns, ChunkPos.MARKER);
         }
@@ -261,7 +263,7 @@ public final class Mountains {
             int slot = (dx + 1) * 3 + dz + 1;
             if (!last.known[slot]) {
                 last.known[slot] = true;
-                last.neighbours[slot] = cell(seed, cellX + dx, cellZ + dz, temperature, humidity, continents, erosion, ridges);
+                last.neighbours[slot] = cell(seed, cellX + dx, cellZ + dz, temperature, humidity, continents, erosion, depth, ridges);
             }
             Mountain other = last.neighbours[slot];
             if (other != null) {
@@ -280,7 +282,7 @@ public final class Mountains {
 
     // A cell's landform (made once, kept), or null.
     private static Mountain cell(long seed, int cellX, int cellZ, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
-                                 DensityFunction erosion, DensityFunction ridges) {
+                                 DensityFunction erosion, DensityFunction depth, DensityFunction ridges) {
         long hash = seed ^ SALT ^ cellX * 341873128712L ^ cellZ * 132897987541L; // then splitmix64's finish
         hash = (hash ^ hash >>> 30) * 0xBF58476D1CE4E5B9L;
         hash = (hash ^ hash >>> 27) * 0x94D049BB133111EBL;
@@ -294,7 +296,7 @@ public final class Mountains {
             if (CELLS.size() > CACHE_SIZE) {
                 CELLS.clear(); // shortcut: dropped wholesale, the cells in use get made again
             }
-            mountain = Optional.ofNullable(create(hash, cellX, cellZ, temperature, humidity, continents, erosion, ridges));
+            mountain = Optional.ofNullable(create(hash, cellX, cellZ, temperature, humidity, continents, erosion, depth, ridges));
             CELLS.put(key, mountain);
         }
         return mountain.orElse(null);
@@ -307,7 +309,7 @@ public final class Mountains {
     }
 
     private static Mountain create(long hash, int cellX, int cellZ, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
-                                   DensityFunction erosion, DensityFunction ridges) {
+                                   DensityFunction erosion, DensityFunction depth, DensityFunction ridges) {
         Random random = Random.create(hash);
         int room = CELL - 2 * MARGIN, x = cellX * CELL + MARGIN + random.nextInt(room), z = cellZ * CELL + MARGIN + random.nextInt(room);
         Kind kind = kind(x, z, temperature, humidity, continents);
@@ -350,7 +352,8 @@ public final class Mountains {
                         z = tryZ;
                     }
                 }
-                yield best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE ? new Mountain(kind, x, z, size, 66 + top * 3 / 2, shift, open(x, z, size, reach(kind, size), BANK, continents, erosion, ridges)) : null;
+                int flatsTop = 66 + top * 3 / 2;
+                yield (best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE) && fits(x, z, size, flatsTop, depth) ? new Mountain(kind, x, z, size, flatsTop, shift, open(x, z, size, reach(kind, size), BANK, continents, erosion, ridges)) : null;
             }
             case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift, null) : null;
         };
@@ -413,6 +416,23 @@ public final class Mountains {
     }
 
     // How far from windswept hills' erosion the land just past a rim of this size gets at its nearest (of 12 points round it).
+    // Flats only where vanilla's land (its height estimate) mostly lies near their top: over sea on one side and a mountain on the other
+    // they raised a mound out of the water and sliced the mountain off.
+    private static boolean fits(int x, int z, int radius, int top, DensityFunction depth) {
+        int reach = (int) (radius * 0.8), all = 0, off = 0;
+        for (int dx = -reach; dx <= reach; dx += 24) {
+            for (int dz = -reach; dz <= reach; dz += 24) {
+                if (dx * dx + dz * dz <= reach * reach) {
+                    all++;
+                    if (Math.abs(64 + 128 * depth.sample(new DensityFunction.UnblendedNoisePos(x + dx, 64, z + dz)) - top) > MISFIT) {
+                        off++;
+                    }
+                }
+            }
+        }
+        return off <= MISFIT_SHARE * all;
+    }
+
     private static double windswept(int x, int z, int radius, DensityFunction erosion) {
         double best = Double.MAX_VALUE;
         for (int i = 0; i < 12; i++) {

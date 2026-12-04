@@ -12,6 +12,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryWrapper;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -20,7 +21,7 @@ import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
 
 // The Book of Exploration's Items: Ores (where each is found, what drops it, its smelting and crafting), Weapons & Gear, Enchantments
 // (what each does, its levels, where it comes from, how it's crafted), Potions (with their brews), Blocks, Locator Books and Special Items.
-// Each item's page, then its recipe pages from ExplorationBookCrafting.
+// Each item's page, then its recipe pages from ExplorationBookCrafting. Every list in alphabetical order.
 final class ExplorationBookItems {
 
     private static final Map<String, String> USED_IN = Map.of("Fertilizer", "Crafting the Replant book.");
@@ -35,13 +36,17 @@ final class ExplorationBookItems {
     static Chapter chapter(RegistryWrapper.WrapperLookup registries) {
         return Chapter.of("Items", new ItemStack(Items.DIAMOND_SWORD), null, List.of(
                 Chapter.topics("Ores", new ItemStack(ModBlocks.ICEOLITE_ORE), "Choose an ore to see where it is found, what drops it, and how it is "
-                        + "smelted and crafted.", ores(registries)),
-                Chapter.topics("Weapons and Gear", new ItemStack(Items.BOW), null, topics(ExplorationBookInfo.weapons(registries), ExplorationBookCrafting.weapons(registries))),
-                Chapter.topics("Enchantments", new ItemStack(Items.ENCHANTED_BOOK), null, topics(ExplorationBookInfo.enchantedBooks(registries), ExplorationBookCrafting.enchantments(registries))),
-                Chapter.topics("Potions", new ItemStack(Items.POTION), null, topics(ExplorationBookInfo.potions(registries), ExplorationBookCrafting.brews(registries))),
-                Chapter.topics("Blocks", new ItemStack(ModBlocks.CERAMI_BRICKS), null, blocks(registries)),
-                Chapter.topics("Locator Books", new ItemStack(Items.BOOK), null, locators(registries)),
-                Chapter.topics("Special Items", new ItemStack(Items.CARROT), null, specialItems(registries))));
+                        + "smelted and crafted.", abc(ores(registries))),
+                Chapter.topics("Weapons and Gear", new ItemStack(Items.BOW), null, abc(topics(ExplorationBookInfo.weapons(registries), ExplorationBookCrafting.weapons(registries)))),
+                Chapter.topics("Enchantments", new ItemStack(Items.ENCHANTED_BOOK), null, abc(topics(ExplorationBookInfo.enchantedBooks(registries), ExplorationBookCrafting.enchantments(registries)))),
+                Chapter.topics("Potions", new ItemStack(Items.POTION), null, abc(topics(ExplorationBookInfo.potions(registries), ExplorationBookCrafting.brews(registries)))),
+                Chapter.topics("Blocks", new ItemStack(ModBlocks.CERAMI_BRICKS), null, abc(blocks(registries))),
+                Chapter.topics("Locator Books", new ItemStack(Items.BOOK), null, abc(locators(registries))),
+                Chapter.topics("Special Items", new ItemStack(Items.CARROT), null, abc(specialItems(registries)))));
+    }
+
+    private static List<Topic> abc(List<Topic> topics) {
+        return topics.stream().sorted(Comparator.comparing(Topic::name, String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
     private static List<Topic> ores(RegistryWrapper.WrapperLookup registries) {

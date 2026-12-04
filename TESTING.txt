@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.13 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.14 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -38,6 +38,8 @@
 [ ] Stony Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
     NEW: hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
     no still water in stone shells over the flats; NEW: none over the hills pulled down round its outer ring either (y 70-90)
+[ ] NEW: F3 and /locate biome say structuresexpanded:stony_flats; no flats raising a mound out of the sea or slicing a mountain off
+    (new world from world 351's seed: -3722 98 2270 looking north-west is vanilla land now)
 [ ] Stony Flats ores: mostly coal, iron, copper; no emerald ore
 [ ] Lava Pools: lava pools in the flats, NO orange mycena round them (vanilla lava lakes neither, above y 0)
 [ ] Coloured Badlands: mounds with coloured bands
@@ -179,6 +181,7 @@
     stairs up / down when you are higher / lower; not with mobGriefing off, not in a guarded boss structure; its pickaxe never wears
 [ ] Mineshaft zombie / skeleton are gold with glowing gold eyes; NEW: their eggs are vanilla's zombie / skeleton eggs in gold ingot and
     raw gold colours; the TNT miner zombie has its old texture back, its egg no white / black strip
+[ ] NEW: mineshaft zombie / skeleton also in mesa mineshafts (badlands), about half the zombies / skeletons there (was 40%)
 [ ] Red Husk (badlands / red desert caves), husks in desert caves
 [ ] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
 [ ] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
@@ -193,6 +196,7 @@
 [ ] Iceolite ore (snowy, y 0-30): drops Hardened Iceolite (Silk Touch: ore), smelts to Iceolite, 9 <-> block
 [ ] Cerami ore (desert sandstone, more in desert caves): 1-3 Cerami with Fortune, any pickaxe; Cerami Bricks set
 [ ] Iridium ore + deepslate (jungles, Lush Tops, mangrove swamps, y -30..30): iron pickaxe or better
+[ ] NEW: Iridium item: an angular faceted jade chunk (no longer resin-clump shaped)
 [ ] Miner / Ore Galore advancements count the new ores
 
 --------------------------------------------------------------------------------
@@ -207,6 +211,10 @@
     safe landing; Nether ledge only when nowhere safe), Insomniac
 [ ] Iceolite / Cerami / Iridium upgrades (smithing): stats added, II stacks on I, copies craft
 [ ] Music discs play; new recipes: enchanted golden apple, totem, suspicious stew
+[ ] NEW: suspicious stew from a bowl + any two of blue / brown / pink mycena (Glowing 2 min, Poison 10 s); bowl + any mycena + an
+    orange mycena (Fire Resistance 30 s, Glowing 1 min); orange in the first recipe does nothing
+[ ] NEW: Long Road Carrot (rows: 3 redstone, 3 golden carrots, 3 Boosted Carrots) and Portal Pearl (rows: 3 grass blocks; netherrack,
+    Enderman Pearl, netherrack; 3 end stone) craft only after Taking The Long Road / Portal Gun; crafters never make them
 [ ] Sparse leaves for every tree kind
 [ ] NEW: Pigticus's Axe has Axe Throw (new drops)
 [ ] NEW: carrying the Blade of Alexnoseder (anywhere in the inventory): illagers of a NEW illager camp, Alexnoseder scout parties, his revenge
@@ -216,6 +224,7 @@
     Utilities tab shows): every item of ours, our enchantments' books, our potions, the boss weapons and other component-made items
 [ ] NEW: Mushroom Mover, Nature's Sword and Indiana's Iron are items of their own with their own textures (a NEW Mushroom House barrel /
     Husks Hold chest, follower drops; followers hold Nature's Sword); old vanilla copies still count for their advancements
+[ ] NEW: Nature's Sword's name is green; Glow Berry / Apple Followers drop it 1% of the time (was 0.5%)
 [ ] NEW: anything killed with Pigticus's Axe (swung or thrown) drops 1-4 gold ingots, 0-3 raw gold and 4-8 gold nuggets
 [ ] NEW: a NEW Blade of Alexnoseder swings 30% slower than an iron sword (tooltip: 1.23 attack speed, 6 attack damage)
 [ ] NEW: Rocket Man gives a Rocketry II enchanted book, no elytra
@@ -227,6 +236,8 @@
     Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,
     Leap I-III, Strong Legs, Slam I-III, Random Tip, Fireball I-III (no block damage), No Gravity, Support, Poison (shield),
     Deflection, Resistance, Immunity, Featherweight, Frostspark I-III, Nature's Wrath
+[ ] NEW: Nature's Wrath hurts and slows every mob over nature: fliers (bees, allays, ghasts), fish and dolphins over a grassy / muddy
+    bed, shulkers on grass, mobs still in the air from the hit (only a 1 HP creaking takes no damage: it never goes below 1)
 [ ] Each comes from where CONTENT.txt 6a says (table, trades, drops, advancements, crafting)
 [ ] Vanilla past max: Protection V, Fire / Blast / Projectile Protection V, Feather Falling V-VI, Depth Strider IV-V,
     Quick Charge IV-V, Thorns on shields; anvils combine them as listed
@@ -270,12 +281,16 @@
     off Four Little Piggies), Own The Blade, Own The Army (the Blade of Alexnoseder, off Illager Prep)
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
+[ ] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,
+    grey, white; Orange You Glad needs a resin brick in either hand (resin clumps no longer count)
 
 --------------------------------------------------------------------------------
   13. BOOKS AND LOCATORS
 --------------------------------------------------------------------------------
 [ ] Book of Exploration (book in 8 dirt): every chapter opens, every page link / arrow works, no empty or cut-off pages
 [ ] New content appears in the book (structures, mobs, items, biomes, plants, drops pages)
+[ ] NEW: every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Water Plants;
+    both mycena stews on the mycena pages and Suspicious Stew; Long Road Carrot / Portal Pearl recipes
 [ ] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
 
 --------------------------------------------------------------------------------

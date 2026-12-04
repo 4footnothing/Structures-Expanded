@@ -49,7 +49,7 @@ import java.util.stream.Stream;
 public final class ModBiomes {
 
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
-            ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stone_flats"),
+            ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stony_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
             SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools"), COLD_PLAINS = key("cold_plains");
     // parent -> its Lush Tops copy
@@ -124,7 +124,7 @@ public final class ModBiomes {
         boolean cave = biome.matchesKey(BiomeKeys.LUSH_CAVES) || biome.matchesKey(BiomeKeys.DRIPSTONE_CAVES) || biome.matchesKey(BiomeKeys.DEEP_DARK);
         int blockX = (x << 2) + 2, blockZ = (z << 2) + 2; // the cell's middle
         RegistryEntry<Biome> surface = biome;
-        Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blockX, blockZ);
+        Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.depth(), noise.weirdness(), blockX, blockZ);
         RegistryEntry<Biome> landform = mountain != null && mountain.covers(blockX, blockZ) ? ours.get(LANDFORMS.get(mountain.kind())) : null;
         if (cave && (landform == null || (y << 2) < mountain.height(blockX, blockZ) - SURFACE)) {
             return biome; // vanilla's caves, but not at a landform's ground (the stony flats stand where vanilla had hills, so it thinks that's underground)
@@ -215,7 +215,7 @@ public final class ModBiomes {
         if (blob == null) {
             return null;
         }
-        Mountains.Mountain flats = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blob.x(), blob.z());
+        Mountains.Mountain flats = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.depth(), noise.weirdness(), blob.x(), blob.z());
         double shift = (seed >>> 44) / 64.0; // each world its own fields
         if (FIELDS.sample(blob.x() / FIELD_SCALE + shift, blob.z() / FIELD_SCALE - shift) < FIELD_LEVEL) {
             return null;

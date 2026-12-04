@@ -58,7 +58,7 @@
     },
     {
       "rolls": 1,
-      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.005 }],
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.01 }],
       "entries": [
         { "type": "minecraft:item", "name": "structuresexpanded:natures_sword", "functions": [{ "function": "minecraft:set_enchantments", "enchantments": { "minecraft:sharpness": 10, "structuresexpanded:natures_wrath": 1 } }] }
       ]

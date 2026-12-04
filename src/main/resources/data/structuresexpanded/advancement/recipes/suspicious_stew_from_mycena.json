@@ -12,10 +12,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "structuresexpanded:blue_mycena",
-              "structuresexpanded:brown_mycena"
-            ]
+            "items": "#structuresexpanded:non_orange_mycena"
           }
         ]
       }
