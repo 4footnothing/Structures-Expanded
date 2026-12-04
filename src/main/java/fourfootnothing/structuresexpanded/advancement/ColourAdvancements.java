@@ -117,7 +117,7 @@ public final class ColourAdvancements {
     }
 
     private static boolean orange(ServerPlayerEntity player) {
-        return player.getEquippedStack(EquipmentSlot.HEAD).isOf(Items.CARVED_PUMPKIN) && holding(player, Items.RESIN_CLUMP)
+        return player.getEquippedStack(EquipmentSlot.HEAD).isOf(Items.CARVED_PUMPKIN) && holding(player, Items.RESIN_BRICK)
                 && ARMOUR.stream().skip(1).allMatch(slot -> leather(player, slot, ORANGE, null))
                 && player.getVehicle() instanceof AbstractBoatEntity boat && boat.getType() == EntityType.ACACIA_BOAT
                 && player.getWorld().getBiome(player.getBlockPos()).isIn(BiomeTags.IS_SAVANNA)

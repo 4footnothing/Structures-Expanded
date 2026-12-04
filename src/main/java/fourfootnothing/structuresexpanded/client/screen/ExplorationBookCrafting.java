@@ -53,7 +53,8 @@ final class ExplorationBookCrafting {
             Map.entry("ice_spire_locator", "monument/enter_ice_spire"), Map.entry("graveyard_locator", OUT_AND_ABOUT), Map.entry("spider_tunnels_locator", OUT_AND_ABOUT), Map.entry("logger_book", "collection/logger"), Map.entry("hasty_book", "mining/miner"),
             Map.entry("heavy_blow_book", "combat/servant"), Map.entry("rocketry_book", "explorer/mile_high_club"), Map.entry("fertiliser_book", "outpost/natures_gift_witches_tree"),
             Map.entry("totem_of_undying", "other/unlock_totem_recipe"), Map.entry("enchanted_golden_apple", "other/e_gap"), Map.entry("boosted_carrot", "explorer/giddy_up"),
-            Map.entry("enderman_pearl", "explorer/teleporter"), Map.entry("insomniac", "other/late_nights"));
+            Map.entry("enderman_pearl", "explorer/teleporter"), Map.entry("insomniac", "other/late_nights"),
+            Map.entry("long_road_carrot", "explorer/taking_the_long_road"), Map.entry("portal_pearl", "explorer/portal_gun"));
 
     private ExplorationBookCrafting() {
     }
@@ -201,6 +202,8 @@ final class ExplorationBookCrafting {
         Map<String, List<Page>> items = new LinkedHashMap<>();
         items.put("Boosted Carrot", List.of(recipe(registries, "boosted_carrot")));
         items.put("Enderman Pearl", List.of(recipe(registries, "enderman_pearl")));
+        items.put("Long Road Carrot", List.of(recipe(registries, "long_road_carrot")));
+        items.put("Portal Pearl", List.of(recipe(registries, "portal_pearl")));
         items.put("Insomniac", List.of(recipe(registries, "insomniac")));
         items.put("Iceolite Upgrade", List.of(recipe(registries, "iceolite_upgrade_smithing_template"), smithing("Iceolite Upgrade", SmithingUpgrade.ICEOLITE.item,
                 List.of(new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.LEATHER_BOOTS),
@@ -263,7 +266,8 @@ final class ExplorationBookCrafting {
         Map<String, List<Page>> vanilla = new LinkedHashMap<>();
         vanilla.put("Totem of Undying", List.of(recipe(registries, "totem_of_undying")));
         vanilla.put("Enchanted Golden Apple", List.of(recipe(registries, "enchanted_golden_apple")));
-        vanilla.put("Suspicious Stew", List.of(recipe(registries, "suspicious_stew_from_mycena", "Glowing for 2 minutes and Poison for 10 seconds.")));
+        vanilla.put("Suspicious Stew", List.of(recipe(registries, "suspicious_stew_from_mycena", "Any two mycena but orange. Glowing for 2 minutes and Poison for 10 seconds."),
+                recipe(registries, "suspicious_stew_from_orange_mycena", "Any mycena and an orange mycena. Fire Resistance for 30 seconds and Glowing for 1 minute.")));
         return vanilla;
     }
 }

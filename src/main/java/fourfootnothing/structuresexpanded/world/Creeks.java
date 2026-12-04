@@ -40,7 +40,7 @@ public final class Creeks {
 
         public double ground(int x, int z) {
             double estimate = 64 + 128 * depth.sample(new DensityFunction.UnblendedNoisePos(x, 64, z));
-            Mountains.Mountain mountain = Mountains.at(seed, temperature, humidity, continents, erosion, ridges, x, z);
+            Mountains.Mountain mountain = Mountains.at(seed, temperature, humidity, continents, erosion, depth, ridges, x, z);
             return mountain == null ? estimate : Math.max(estimate, mountain.height(x, z));
         }
 

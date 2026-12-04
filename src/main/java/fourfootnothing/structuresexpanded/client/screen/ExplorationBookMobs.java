@@ -155,9 +155,9 @@ final class ExplorationBookMobs {
         mobs.addAll(List.of(
                 mob("TNT Miner Zombie", SpawnEggs.TNT_MINER_ZOMBIE, "With miner zombies, about 1 for every 7", "60", BookData.lootRows(registries, "entities/tnt_miner_zombie"),
                         "Throws TNT. Light the TNT on its back (flint and steel from behind, a burning arrow, Fire Aspect) to blow it up."),
-                mob("Mineshaft Zombie", SpawnEggs.MINESHAFT_ZOMBIE, "Mineshafts (40% of the zombies there)", "20", BookData.lootRows(registries, "entities/mineshaft_zombie"),
+                mob("Mineshaft Zombie", SpawnEggs.MINESHAFT_ZOMBIE, "Mineshafts and mesa mineshafts (52% of the zombies there)", "20", BookData.lootRows(registries, "entities/mineshaft_zombie"),
                         "Gold all over, with glowing gold eyes. Gold armour and sword, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
-                mob("Mineshaft Skeleton", SpawnEggs.MINESHAFT_SKELETON, "Mineshafts (40% of the skeletons there)", "20", BookData.lootRows(registries, "entities/mineshaft_skeleton"),
+                mob("Mineshaft Skeleton", SpawnEggs.MINESHAFT_SKELETON, "Mineshafts and mesa mineshafts (52% of the skeletons there)", "20", BookData.lootRows(registries, "entities/mineshaft_skeleton"),
                         "Gold bones, with glowing gold eyes. Gold armour, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
                 mob("Red Husk", SpawnEggs.RED_HUSK, "Red Desert Caves, badlands", "20", Stream.concat(BookData.lootRows(registries, "entities/red_husk").stream(),
                         Stream.of(BookData.row(cerami, "Cerami: 0-2"))).toList(), "On top of a husk's drops." + LOOTING_COUNT),

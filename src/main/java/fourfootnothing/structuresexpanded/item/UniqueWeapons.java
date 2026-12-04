@@ -10,6 +10,8 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 import java.util.List;
 
@@ -20,7 +22,12 @@ public final class UniqueWeapons {
 
     private static final RegistryKey<Item> MUSHROOM_MOVER_KEY = key("mushroom_mover"), NATURES_SWORD_KEY = key("natures_sword"), INDIANAS_IRON_KEY = key("indianas_iron");
     public static final Item MUSHROOM_MOVER = new Item(new Item.Settings().registryKey(MUSHROOM_MOVER_KEY).sword(ToolMaterial.WOOD, 3.0F, -2.4F));
-    public static final Item NATURES_SWORD = new Item(new Item.Settings().registryKey(NATURES_SWORD_KEY).sword(ToolMaterial.WOOD, 3.0F, -2.4F));
+    public static final Item NATURES_SWORD = new Item(new Item.Settings().registryKey(NATURES_SWORD_KEY).sword(ToolMaterial.WOOD, 3.0F, -2.4F)) {
+        @Override
+        public Text getName(ItemStack stack) {
+            return super.getName(stack).copy().formatted(Formatting.GREEN); // its own style beats the enchanted aqua
+        }
+    };
     public static final Item INDIANAS_IRON = new Item(new Item.Settings().registryKey(INDIANAS_IRON_KEY).pickaxe(ToolMaterial.IRON, 1.0F, -2.8F));
     public static final List<Item> ALL = List.of(MUSHROOM_MOVER, NATURES_SWORD, INDIANAS_IRON); // the creative tab shows them as found, not bare
 

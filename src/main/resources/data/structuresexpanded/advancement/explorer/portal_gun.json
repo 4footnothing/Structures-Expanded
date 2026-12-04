@@ -50,6 +50,7 @@
   "rewards": {
     "loot": [
       "structuresexpanded:reward/portal_pearl"
-    ]
+    ],
+    "recipes": ["structuresexpanded:portal_pearl"]
   }
 }

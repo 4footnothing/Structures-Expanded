@@ -50,6 +50,7 @@
   "rewards": {
     "loot": [
       "structuresexpanded:reward/long_road_carrot"
-    ]
+    ],
+    "recipes": ["structuresexpanded:long_road_carrot"]
   }
 }

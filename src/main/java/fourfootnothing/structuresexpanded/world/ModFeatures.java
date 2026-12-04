@@ -86,7 +86,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "mountain_rock"), MOUNTAIN_ROCK); // in the montane jungle / alpine taiga JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "oasis"), OASIS); // in the oasis JSON
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lava_pools"), LAVA_POOLS); // in the lava pools JSON
-        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "stone_flats"), STONE_FLATS); // these five in their biomes' JSONs
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "stony_flats"), STONE_FLATS); // these five in their biomes' JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "badlands_bands"), BADLANDS_BANDS);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "creek"), CREEK);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "desert_cave"), DESERT_CAVE);
@@ -127,7 +127,7 @@ public class ModFeatures {
         }
         add("iridium_ore_montane", List.of(ModBiomes.MONTANE_JUNGLE), GenerationStep.Feature.UNDERGROUND_ORES); // the same clumps on up through the mountain, y 30..260
         add("emerald_ore_montane", List.of(ModBiomes.MONTANE_JUNGLE), GenerationStep.Feature.UNDERGROUND_ORES); // vanilla emerald veins, 50 a chunk, y 150..270
-        for (String ore : List.of("stone_flats_coal", "stone_flats_iron", "stone_flats_copper")) { // the flats' ores are mostly these: extra veins over vanilla's, y -16..80
+        for (String ore : List.of("stony_flats_coal", "stony_flats_iron", "stony_flats_copper")) { // the flats' ores are mostly these: extra veins over vanilla's, y -16..80
             add(ore, List.of(ModBiomes.STONE_FLATS, ModBiomes.LAVA_POOLS), GenerationStep.Feature.UNDERGROUND_ORES);
         }
         add("thick_grass_patch", PLAINS); // big patches with thick grass in the middle, only in some areas (foliage noise); off with Natural Grass

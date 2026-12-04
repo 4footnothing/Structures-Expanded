@@ -14,6 +14,7 @@ import java.util.Set;
 // The LOCKED ones below are also never made by crafters (CrafterBlockMixin).
 // Fertiliser book: Nature's Gift. Illager camp locator: Defensive Win (stopping Alexnoseder's revenge raid). Ice spire locator: Cold Feet (finding one). Heavy Blow book: Sword for Hire. Logger, Hasty and
 // Rocketry books, Boosted Carrot, Enderman Pearl, Insomniac, Enchanted Golden Apple: Logger, Miner, Mile High Club, Giddy Up, Teleporter, Late Nights, E-Gap.
+// Long Road Carrot, Portal Pearl: Taking the Long Road, Portal Gun.
 public class LockedRecipes {
 
     private static final Set<RegistryKey<Recipe<?>>> LOCKED = Set.of(
@@ -25,6 +26,8 @@ public class LockedRecipes {
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("heavy_blow_book")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("rocketry_book")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("boosted_carrot")),
+            RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("long_road_carrot")),
+            RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("portal_pearl")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("enderman_pearl")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("insomniac")),
             RegistryKey.of(RegistryKeys.RECIPE, Structuresexpanded.id("enchanted_golden_apple")));

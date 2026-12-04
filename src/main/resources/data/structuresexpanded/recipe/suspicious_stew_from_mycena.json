@@ -4,8 +4,8 @@
   "group": "suspicious_stew",
   "ingredients": [
     "minecraft:bowl",
-    "structuresexpanded:blue_mycena",
-    "structuresexpanded:brown_mycena"
+    "#structuresexpanded:non_orange_mycena",
+    "#structuresexpanded:non_orange_mycena"
   ],
   "result": {
     "id": "minecraft:suspicious_stew",

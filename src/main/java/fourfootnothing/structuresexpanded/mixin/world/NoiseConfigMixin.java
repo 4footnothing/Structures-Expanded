@@ -24,8 +24,8 @@ public abstract class NoiseConfigMixin {
         DensityFunction temperature = router.temperature(), humidity = router.vegetation(), continents = router.continents();
         return new NoiseRouter(router.barrierNoise(), router.fluidLevelFloodednessNoise(), router.fluidLevelSpreadNoise(), router.lavaNoise(),
                 temperature, humidity, continents, router.erosion(), router.depth(), router.ridges(),
-                new MountainDensity(router.initialDensityWithoutJaggedness(), seed, temperature, humidity, continents, router.erosion(), router.ridges(), true),
-                MountainDensity.remember(new MountainDensity(router.finalDensity(), seed, temperature, humidity, continents, router.erosion(), router.ridges(), false)),
+                new MountainDensity(router.initialDensityWithoutJaggedness(), seed, temperature, humidity, continents, router.erosion(), router.depth(), router.ridges(), true),
+                MountainDensity.remember(new MountainDensity(router.finalDensity(), seed, temperature, humidity, continents, router.erosion(), router.depth(), router.ridges(), false)),
                 router.veinToggle(), router.veinRidged(), router.veinGap());
     }
 }
