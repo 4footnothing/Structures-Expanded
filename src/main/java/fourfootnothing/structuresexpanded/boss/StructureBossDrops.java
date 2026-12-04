@@ -62,6 +62,8 @@ public class StructureBossDrops {
             {"id":"minecraft:iron_sword","components":{"minecraft:custom_name":[{"text":"The Blade of Alexnoseder","italic":false,"color":"red"}],\
             "minecraft:lore":[[{"text":"Used in his campaigns across the villagers great plains.","italic":false}]],"minecraft:rarity":"epic",\
             "minecraft:item_model":"structuresexpanded:alexnoseder_sword",\
+            "minecraft:attribute_modifiers":[{"type":"minecraft:attack_damage","id":"minecraft:base_attack_damage","amount":5.0,"operation":"add_value","slot":"mainhand"},\
+            {"type":"minecraft:attack_speed","id":"minecraft:base_attack_speed","amount":-2.769,"operation":"add_value","slot":"mainhand"}],\
             "minecraft:enchantments":{"minecraft:breach":4,"minecraft:knockback":2,"minecraft:sharpness":12,"minecraft:sweeping_edge":5,"minecraft:vanishing_curse":1}}}""";
 
     private static final String PIGTICUS_AXE = """

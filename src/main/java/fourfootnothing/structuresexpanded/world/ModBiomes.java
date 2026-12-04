@@ -26,10 +26,10 @@ import java.util.stream.Stream;
 
 // Our biomes (data/.../worldgen/biome). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so they
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
-// - montane jungle, alpine taiga, stone flats, coloured badlands: the footprints of our landforms (Mountains), top to
+// - montane jungle, alpine taiga, stony flats, coloured badlands: the footprints of our landforms (Mountains), top to
 //   bottom; vanilla's jungle on the montane's foothills where they stand over the land round them (not over rivers, beaches or the sea).
-// - lava pools (the stone flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.85 of the 64-block
-//   cells, in fields where a slow noise is high, the blob's middle within 0.72 of a stone flats' radius on flat ground: clusters of springs.
+// - lava pools (the stony flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.85 of the 64-block
+//   cells, in fields where a slow noise is high, the blob's middle within 0.72 of a stony flats' radius on flat ground: clusters of springs.
 // - dense forest, dense taiga, savanna grassland: slices of vanilla's own climate inside its forest / taiga / savanna, as a biome mod adds
 //   biomes to the climate table, so their edges follow the same humidity contours as vanilla's biomes (weirdness left alone: its 0 is
 //   where rivers run, slices by it hugged one bank): dense forest (forest's JSON, 48 tree tries a chunk) the humid side of forest
@@ -127,7 +127,7 @@ public final class ModBiomes {
         Mountains.Mountain mountain = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness(), blockX, blockZ);
         RegistryEntry<Biome> landform = mountain != null && mountain.covers(blockX, blockZ) ? ours.get(LANDFORMS.get(mountain.kind())) : null;
         if (cave && (landform == null || (y << 2) < mountain.height(blockX, blockZ) - SURFACE)) {
-            return biome; // vanilla's caves, but not at a landform's ground (the stone flats stand where vanilla had hills, so it thinks that's underground)
+            return biome; // vanilla's caves, but not at a landform's ground (the stony flats stand where vanilla had hills, so it thinks that's underground)
         }
         if (landform != null) {
             Blob lava = landform == ours.get(STONE_FLATS) && ours.get(LAVA_POOLS) != null ? lavaPools(blockX, blockZ, noise) : null;
@@ -208,7 +208,7 @@ public final class ModBiomes {
     }
 
     // The lava pools of this block column's grid cell, or null: none there, outside the springs' fields, the blob's middle not well inside a
-    // stone flats, or not on flat ground.
+    // stony flats, or not on flat ground.
     @Nullable
     public static Blob lavaPools(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
         Blob blob = blob(seed ^ LAVA_SALT, x, z, LAVA_CELL, LAVA_CHANCE, LAVA_MIN, LAVA_MAX);

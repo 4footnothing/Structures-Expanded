@@ -20,7 +20,7 @@
             "predicate": {
               "equipment": {
                 "mainhand": {
-                  "items": ["minecraft:wooden_sword"],
+                  "items": ["minecraft:wooden_sword", "structuresexpanded:mushroom_mover"],
                   "components": {
                     "minecraft:custom_name": [
                       "",

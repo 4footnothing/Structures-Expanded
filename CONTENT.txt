@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - CONTENT LIST
-  Version 21.8-0.12.12 (kept up to date with every change)
+  Version 21.8-0.12.13 (kept up to date with every change)
 ================================================================================
 
   CONTENTS
@@ -349,7 +349,7 @@
     Biomes ........ jungle, *lush_tops, *montane_jungle
     Drops ......... Moss, leaves, bone meal, 2-8 glow berries
                     Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
-                    Follower's Sword (0.5%), Glow Berry Helmet (1%)
+                    Nature's Sword (0.5%), Glow Berry Helmet (1%)
 
   APPLE FOLLOWER  (zombie)
     Stats ......... 48 HP, 0.8x speed, 1.3x damage
@@ -357,7 +357,7 @@
     Biomes ........ forest, *dense_forest
     Drops ......... 3-5 apples, 0-1 golden apple, leaves
                     Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
-                    Follower's Sword (0.5%), Apple Helmet (1%)
+                    Nature's Sword (0.5%), Apple Helmet (1%)
 
   GRAVEYARD DEAD  (zombie or skeleton)
     Stats ......... 20 HP + 2 per grave, better armed each grave; zombies of graves 6, 9, 12 and 15
@@ -435,12 +435,13 @@
     Dense Taiga .............. thicker taiga
     Alpine Taiga ............. taiga mountains with snowy tops
     Montane Jungle ........... jungle mountains with jungle foothills; emerald ore over y 150
-    Stone Flats .............. flat rocky land, hot springs; only grass and bushes, no flowers;
+    Stony Flats .............. flat rocky land, hot springs; only grass and bushes, no flowers;
                                ores mostly coal, iron, copper (extra veins), no emeralds;
                                ground at y 66-84, coming down over 25-50% of its radius in rolling
                                steps; hills round it cut down over its middle half and
-                               settled lower further out (less towards its rim), keeping their shape
-    Lava Pools ............... stone flats with lava pools
+                               settled lower further out (less towards its rim), keeping their shape;
+                               vanilla's water tables never stand over its top where it reshapes land
+    Lava Pools ............... stony flats with lava pools
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass (the driest savanna, 60% of its old size)
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
@@ -448,7 +449,8 @@
                                tulips, leptospermum, rare pumpkins
     Oasis .................... sand and water in the desert (no magma blocks)
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
-                               banks, sugar cane and lily pads, half plain like a small river
+                               banks, sugar cane and lily pads, half plain like a small river; our
+                               structures never stand on one
     Lush Tops ................ swamp, mangrove swamp, jungle, sparse jungle or bamboo jungle land over
                                lush caves: looks like the biome it covers, with moss + azalea patches
                                (/locate biome structuresexpanded:lush_tops finds any of them)
@@ -501,6 +503,7 @@
 
   THE BLADE OF ALEXNOSEDER  (iron sword)
     Enchantments .. Sharpness XII, Sweeping Edge V, Knockback II, Breach IV, Curse of Vanishing
+    Swing ......... 30% slower than an iron sword (1.23 a second; damage 6 as an iron sword's)
     Does .......... while you carry it, Alexnoseder's army (his camps' illagers, his scout parties
                     and revenge raids, the illager airship's crew) doesn't go after you until you
                     hit one; at a camp or airship whose boss still lives they attack as usual.
@@ -509,6 +512,8 @@
 
   PIGTICUS'S AXE  (golden axe)
     Enchantments .. Looting X, Unbreaking III, Axe Throw, Curse of Vanishing (can't take Mending)
+    Does .......... whatever you kill with it (swung or thrown) also drops 1-4 gold ingots,
+                    0-3 raw gold and 4-8 gold nuggets
     From .......... Pigticus, every kill
 
   SNOW PIERCER  (bow)
@@ -516,13 +521,13 @@
     Does .......... freezes what it hits for 1 s, taking half damage meanwhile
     From .......... The Illusioner, every kill
 
-  MUSHROOM MOVER  (wooden sword)
+  MUSHROOM MOVER  (own item and texture, a wooden sword's stats)
     Enchantments .. Knockback X, Unbreaking V, Curse of Vanishing
     From .......... a barrel in the Mushroom House
 
-  FOLLOWER'S SWORD  (wooden sword)
+  NATURE'S SWORD  (own item and texture, a wooden sword's stats)
     Enchantments .. Sharpness X, Nature's Wrath
-    From .......... Glow Berry and Apple Followers (0.5%)
+    From .......... Glow Berry and Apple Followers (0.5%; they fight with it)
 
   FREEZING ARROW
     Does .......... freezes what it hits for 0.5 s
@@ -830,7 +835,7 @@
     Does .......... while worn: an apple crown, Strength I, hunger lasts twice as long
     From .......... Apple Followers (1%)
 
-  INDIANA'S IRON  (iron pickaxe)
+  INDIANA'S IRON  (own item and texture, an iron pickaxe's stats)
     Does .......... Fortune V, Efficiency V, Curse of Vanishing
     From .......... a chest in the Husks Hold
 
@@ -842,8 +847,8 @@
   9b. ADVANCEMENT REWARDS
 --------------------------------------------------------------------------------
 
-  ROCKET MAN'S ELYTRA
-    Does .......... unbreakable elytra with Rocketry II
+  ROCKETRY II BOOK
+    Does .......... an enchanted book with Rocketry II (firework rockets boost you 4x as hard)
     From .......... Rocket Man advancement
 
   BOOSTED CARROT

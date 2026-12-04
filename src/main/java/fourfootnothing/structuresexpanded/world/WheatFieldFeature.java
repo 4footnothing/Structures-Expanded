@@ -12,6 +12,8 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.structure.StructureSet;
+import net.minecraft.structure.StructureStart;
+import fourfootnothing.structuresexpanded.structure.CreekClearance;
 import fourfootnothing.structuresexpanded.structure.SameTypeSpacing;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.util.math.BlockPos;
@@ -93,7 +95,7 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
         return planted;
     }
 
-    // The Farmer's Home set's start at this spot as ChunkGenerator.setStructureStarts makes it (after SameTypeSpacing's skip).
+    // The Farmer's Home set's start at this spot as ChunkGenerator.setStructureStarts makes it (after SameTypeSpacing's and CreekClearance's skips).
     private static boolean hasHome(StructureWorldAccess world, ChunkPos middle) {
         ServerChunkManager manager = world.toServerWorld().getChunkManager();
         long seed = manager.getStructurePlacementCalculator().getStructureSeed();
@@ -103,9 +105,10 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
             if (SameTypeSpacing.tooClose(manager.getChunkGenerator(), set, home, manager.getStructurePlacementCalculator(), manager.getNoiseConfig(), world, middle)) {
                 return false;
             }
-            return home.value().createStructureStart(home, world.toServerWorld().getRegistryKey(), world.getRegistryManager(), manager.getChunkGenerator(),
+            StructureStart start = home.value().createStructureStart(home, world.toServerWorld().getRegistryKey(), world.getRegistryManager(), manager.getChunkGenerator(),
                     manager.getChunkGenerator().getBiomeSource(), manager.getNoiseConfig(), world.toServerWorld().getStructureTemplateManager(), seed, middle, 0, world,
-                    home.value().getValidBiomes()::contains).hasChildren();
+                    home.value().getValidBiomes()::contains);
+            return start.hasChildren() && !CreekClearance.onCreek(start, manager.getNoiseConfig()); // as ChunkGeneratorMixin skips it
         });
     }
 

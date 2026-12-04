@@ -8,10 +8,12 @@ import fourfootnothing.structuresexpanded.settings.StructureEntityFilter;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.storage.ReadView;
 import fourfootnothing.structuresexpanded.settings.TemplateIdHolder;
 import fourfootnothing.structuresexpanded.structure.StructureEntityFixes;
 import fourfootnothing.structuresexpanded.structure.StructureResidents;
+import fourfootnothing.structuresexpanded.item.UniqueWeapons;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -72,6 +74,7 @@ public class StructureTemplateMixin implements TemplateIdHolder {
         original.call(blockEntity, view);
         if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity) {
             ((UnopenedContainer) blockEntity).structuresexpanded$markUnopened();
+            UniqueWeapons.swap((LootableContainerBlockEntity) blockEntity);
         }
     }
 }

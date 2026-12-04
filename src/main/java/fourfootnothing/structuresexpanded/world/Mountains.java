@@ -12,12 +12,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-// The landforms of the montane jungle, alpine taiga, stone flats and coloured badlands biomes: at most one per 1536-block grid cell
+// The landforms of the montane jungle, alpine taiga, stony flats and coloured badlands biomes: at most one per 1536-block grid cell
 // (nine in ten cells try), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
 // rolling top at y 240-265, standing on foothills that rise from the land round it over 320 blocks to 55% of its top (jungle biome,
 // ModBiomes). Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so (snowy in vanilla's
 // coldest band).
-// Temperate or dry cold (windswept hills' climate): stone flats, land as flat as plains at y 66-84 coming down over 25-50% of the radius (higher land inside the
+// Temperate or dry cold (windswept hills' climate): stony flats, land as flat as plains at y 66-84 coming down over 25-50% of the radius (higher land inside the
 // rim is cut down to it over the middle half and pulled down towards it further out, less towards the rim, MountainDensity), placed so its rim meets vanilla's windswept hills where the cell has them (always made then,
 // else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds up to y 125-160 over a rolling valley floor at y 70.
 // The mountains and flats give way where vanilla has rivers and the sea (open()): a mountain (and the montane's foothills) sinks into valleys
@@ -30,7 +30,7 @@ public final class Mountains {
     public static final int FLOOR = 56;    // a mountain leaves the terrain under this alone (caves stay)
     public static final int MAX_TOP = 305; // room for trees under the build limit
     public static final int BIOME_HEIGHT = 90; // a mountain's biome covers the columns it reaches this high in
-    public static final int FLATS_LOWEST = 63; // under the lowest stone flats top: nothing to shave
+    public static final int FLATS_LOWEST = 63; // under the lowest stony flats top: nothing to shave
     private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44, GRID = 8;
     private static final int VALLEY = 160, BANK = 48, BANK_FLOOR = 12, MOUNTAIN_TRIES = 16; // ramps: a mountain's valley sides, the flats' banks
     private static final double RIVER = 0.06, SEA = -0.15;
@@ -107,7 +107,7 @@ public final class Mountains {
             return outline(blockX, blockZ);
         }
 
-        // Terrain density over the stone flats (MountainDensity; drop lowers their top, for vanilla's surface estimate): land over their ground is cut
+        // Terrain density over the stony flats (MountainDensity; drop lowers their top, for vanilla's surface estimate): land over their ground is cut
         // off over the middle half; further out it loses density in step with its height over their top, so a hill there keeps its shape squashed to
         // about kept = smooth 0 -> 1 from half way to the rim of its height over the top (less on some sides) instead of being sliced flat. Both go by
         // the rim without its draw-back from rivers (that moves it a long way in over a few blocks: cliffs); the draw-back only keeps height() out of valleys.
@@ -124,13 +124,18 @@ public final class Mountains {
             return density - pull * (1 + 0.4 * noise(blockX, blockZ, 220, 8)) * (y - base);
         }
 
-        // Distance from the middle over the radius, with a wandering rim: under 1 inside. The stone flats and badlands wander further and
+        // The stony flats' shave reaches within margin blocks of this column (to their outline's rim, rivers left out).
+        public boolean shaves(int blockX, int blockZ, int margin) {
+            return kind == Kind.STONE_FLATS && outline(blockX, blockZ, false) < 1 + (double) margin / radius;
+        }
+
+        // Distance from the middle over the radius, with a wandering rim: under 1 inside. The stony flats and badlands wander further and
         // slower, so they don't read as circles.
         private double outline(int blockX, int blockZ) {
             return outline(blockX, blockZ, true);
         }
 
-        // opened: the stone flats' rim drawn in by rivers and the sea.
+        // opened: the stony flats' rim drawn in by rivers and the sea.
         private double outline(int blockX, int blockZ, boolean opened) {
             double dx = blockX - x, dz = blockZ - z, distance = Math.sqrt(dx * dx + dz * dz) / radius;
             boolean wide = kind == Kind.STONE_FLATS || kind == Kind.COLOURED_BADLANDS;

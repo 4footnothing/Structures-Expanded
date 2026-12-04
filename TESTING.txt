@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.12 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.13 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
@@ -29,20 +29,21 @@
 --------------------------------------------------------------------------------
 [ ] /structuresexpanded biomemap opens a web page with surface, underground and deep layers
 [ ] NEW: biome map: picking a biome outlines it (dark + white edge, same width at any zoom) and only slightly fades the rest
-[ ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stone Flats, Lava Pools,
+[ ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stony Flats, Lava Pools,
     Coloured Badlands, Savanna Grassland, Cold Plains, Oasis, Creek, the five Lush Tops
 [ ] NEW: Savanna Grassland patches about 40% smaller than before (biome map, surface layer)
 [ ] Every cave biome appears: Webbed Caves, Desert Caves, Red Desert Caves
 [ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
 [ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
-[ ] Stone Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
+[ ] Stony Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
     NEW: hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
-    no still water in stone shells over the flats
-[ ] Stone Flats ores: mostly coal, iron, copper; no emerald ore
+    no still water in stone shells over the flats; NEW: none over the hills pulled down round its outer ring either (y 70-90)
+[ ] Stony Flats ores: mostly coal, iron, copper; no emerald ore
 [ ] Lava Pools: lava pools in the flats, NO orange mycena round them (vanilla lava lakes neither, above y 0)
 [ ] Coloured Badlands: mounds with coloured bands
 [ ] Oasis: sand and water in the desert, NEW: no magma blocks in its ponds
-[ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns
+[ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns;
+    NEW: none of our structures stands on one (no creek cut off by a straight dirt wall)
 [ ] Webbed caves: cobwebs only under ceilings, in floor corners or under other webs; spiders spawn there
 [ ] Desert caves: husks spawn in them (no sky needed); red desert caves: red husks
 [ ] Montane jungle: emerald ore above y 150
@@ -198,9 +199,9 @@
   8. WEAPONS, ARMOUR, ITEMS
 --------------------------------------------------------------------------------
 [ ] Bow of Copperca, Blade of Alexnoseder, Pigticus's Axe, Snow Piercer (freezes 1 s, half damage meanwhile), Mushroom Mover,
-    Follower's Sword, Freezing Arrow, Degradation Arrows
+    Nature's Sword, Freezing Arrow, Degradation Arrows
 [ ] Copperca's Armour, Copper Helmet (Thorns X, no armour), Glow Berry / Apple Helmet effects and crowns
-[ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocket Man's Elytra
+[ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
 [ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
 [ ] Enderman Pearl (1.5x throw, no fall damage, no endermites), Portal Pearl (Overworld -> Nether -> End, sneak backwards,
     safe landing; Nether ledge only when nowhere safe), Insomniac
@@ -213,6 +214,11 @@
     Illusioner scouts / raids and vanilla illagers (pillager outposts, raids) attack as usual
 [ ] NEW: creative inventory: Structures Expanded tab (copper ingot) beside Spawn Eggs on the first page (on page 2 while the Operator
     Utilities tab shows): every item of ours, our enchantments' books, our potions, the boss weapons and other component-made items
+[ ] NEW: Mushroom Mover, Nature's Sword and Indiana's Iron are items of their own with their own textures (a NEW Mushroom House barrel /
+    Husks Hold chest, follower drops; followers hold Nature's Sword); old vanilla copies still count for their advancements
+[ ] NEW: anything killed with Pigticus's Axe (swung or thrown) drops 1-4 gold ingots, 0-3 raw gold and 4-8 gold nuggets
+[ ] NEW: a NEW Blade of Alexnoseder swings 30% slower than an iron sword (tooltip: 1.23 attack speed, 6 attack damage)
+[ ] NEW: Rocket Man gives a Rocketry II enchanted book, no elytra
 
 --------------------------------------------------------------------------------
   9. ENCHANTMENTS

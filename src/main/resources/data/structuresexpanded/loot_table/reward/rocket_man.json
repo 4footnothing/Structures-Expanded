@@ -6,13 +6,12 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:elytra",
+          "name": "minecraft:enchanted_book",
           "functions": [
             {
               "function": "minecraft:set_components",
               "components": {
-                "minecraft:unbreakable": {},
-                "minecraft:enchantments": {
+                "minecraft:stored_enchantments": {
                   "structuresexpanded:rocketry": 2
                 }
               }

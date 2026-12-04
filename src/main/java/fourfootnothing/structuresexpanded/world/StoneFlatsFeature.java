@@ -16,7 +16,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-// The stone flats' ground (vanilla's surface gives a biome it doesn't know grass everywhere): before anything grows, each column of
+// The stony flats' ground (vanilla's surface gives a biome it doesn't know grass everywhere): before anything grows, each column of
 // the biome gets stone (andesite in places) for its grass and dirt, gravel in big patches, and keeps its grass in others: few in the
 // middle, more and more over the outer part (from 0.45 of the way out to the biome's edge at 0.8), so it fades into the land round it.
 // The lava pools inside them get the same rock, without grass (LavaPoolsFeature digs the pools after).

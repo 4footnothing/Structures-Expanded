@@ -22,12 +22,12 @@ import net.minecraft.world.gen.noise.NoiseConfig;
 import java.util.ArrayList;
 import java.util.List;
 
-// Lava pools (ModBiomes): hot springs in clusters on the stone flats. Each is 2-4 round pools of lava (1-3 deep over magma and blackstone)
+// Lava pools (ModBiomes): hot springs in clusters on the stony flats. Each is 2-4 round pools of lava (1-3 deep over magma and blackstone)
 // at one level (the lowest ground at the pools' middles by the generator, so every chunk agrees), ringed by even bands a set number of
 // blocks wide: orange terracotta, yellow terracotta, calcite, diorite, with spots of blackstone past the orange; past them the ground
 // eases back to its own height. Steam:
 // mixin/client/LavaFluidMixin. Raw generation after StoneFlatsFeature, once a chunk for its own columns, from its own and the neighbouring
-// cells' springs (the rings reach past a cell); it runs in the stone flats' chunks too. The biome has no plants (its JSON), and the
+// cells' springs (the rings reach past a cell); it runs in the stony flats' chunks too. The biome has no plants (its JSON), and the
 // flats' grass stays outside the rings, so nothing near the lava burns.
 public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
 

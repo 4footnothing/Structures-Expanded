@@ -39,7 +39,7 @@ public final class CreativeTab {
                 .icon(() -> new ItemStack(Items.COPPER_INGOT))
                 .entries((context, entries) -> {
                     Registries.ITEM.streamEntries()
-                            .filter(item -> item.registryKey().getValue().getNamespace().equals(Structuresexpanded.MOD_ID) && item.value() != ThrownAxe.ITEM)
+                            .filter(item -> item.registryKey().getValue().getNamespace().equals(Structuresexpanded.MOD_ID) && item.value() != ThrownAxe.ITEM && !UniqueWeapons.ALL.contains(item.value()))
                             .forEach(item -> entries.add(item.value()));
                     entries.add(Backports.PARCHED_SPAWN_EGG);
                     entries.add(Backports.CAMEL_HUSK_SPAWN_EGG);

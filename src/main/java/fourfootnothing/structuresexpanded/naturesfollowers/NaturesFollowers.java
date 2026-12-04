@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.LoadedEntities;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.enchant.EnchantLevels;
 import fourfootnothing.structuresexpanded.enchant.Fertiliser;
+import fourfootnothing.structuresexpanded.item.UniqueWeapons;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -144,7 +145,7 @@ public class NaturesFollowers {
         Registry<Enchantment> enchantments = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
         ItemStack boots = leather(Items.LEATHER_BOOTS, MOSS);
         boots.addEnchantment(enchantments.getOrThrow(Fertiliser.KEY), 1);
-        ItemStack sword = new ItemStack(Items.WOODEN_SWORD);
+        ItemStack sword = new ItemStack(UniqueWeapons.NATURES_SWORD);
         sword.addEnchantment(enchantments.getOrThrow(Enchantments.SHARPNESS), 10);
         sword.addEnchantment(enchantments.getOrThrow(NATURES_WRATH), 1);
         zombie.setBaby(false);

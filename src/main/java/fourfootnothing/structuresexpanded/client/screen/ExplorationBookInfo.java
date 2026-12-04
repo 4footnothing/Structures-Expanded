@@ -8,7 +8,6 @@ import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.enchant.LevelFiveBooks;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
-import fourfootnothing.structuresexpanded.enchant.Rocketry;
 import fourfootnothing.structuresexpanded.item.BoostedCarrot;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.item.ExplorationBook;
@@ -18,6 +17,7 @@ import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
 import fourfootnothing.structuresexpanded.item.PortalPearl;
 import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
+import fourfootnothing.structuresexpanded.item.UniqueWeapons;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
@@ -54,11 +54,11 @@ public final class ExplorationBookInfo {
             "minecraft:custom_name":{"text":"Copper Helmet","italic":false,"bold":true,"color":"gold"},\
             "minecraft:lore":[{"text":"Used by the copper guards","color":"dark_purple"}],"minecraft:enchantments":{"minecraft:thorns":10}}}""";
     private static final String INDIANAS_IRON = """
-            {"id":"minecraft:iron_pickaxe","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
+            {"id":"structuresexpanded:indianas_iron","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
             "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false}],\
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:fortune":5,"minecraft:efficiency":5}}}""";
     private static final String MUSHROOM_MOVER = """
-            {"id":"minecraft:wooden_sword","components":{"minecraft:custom_name":{"text":"","extra":[{"text":"Mushroom","italic":false,"color":"dark_red"},\
+            {"id":"structuresexpanded:mushroom_mover","components":{"minecraft:custom_name":{"text":"","extra":[{"text":"Mushroom","italic":false,"color":"dark_red"},\
             {"text":" ","italic":false},{"text":"Mover","italic":false,"color":"white"}]},"minecraft:rarity":"epic",\
             "minecraft:lore":[{"text":"Forged in mold and mush.","italic":false},{"text":"Keeps intruders away.","italic":false}],\
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:knockback":10,"minecraft:unbreaking":5}}}""";
@@ -76,7 +76,7 @@ public final class ExplorationBookInfo {
     // The creative tab's extras (CreativeTab): the weapons and special items made from vanilla ones (ours are in the tab already).
     public static List<ItemStack> creativeTabStacks(RegistryWrapper.WrapperLookup registries) {
         return Stream.concat(weapons(registries).stream(), specialItems(registries).stream()).flatMap(info -> info.icons().stream())
-                .filter(stack -> !Registries.ITEM.getId(stack.getItem()).getNamespace().equals(Structuresexpanded.MOD_ID)).toList();
+                .filter(stack -> !Registries.ITEM.getId(stack.getItem()).getNamespace().equals(Structuresexpanded.MOD_ID) || UniqueWeapons.ALL.contains(stack.getItem())).toList();
     }
 
     static List<Info> weapons(RegistryWrapper.WrapperLookup registries) {
@@ -90,23 +90,23 @@ public final class ExplorationBookInfo {
                 new Info("Copper Helmet", BookData.json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
                         "A head with Thorns X. Hurts whoever hits you, but gives no armour."),
                 new Info("The Blade of Alexnoseder", bossItem(registries, IllagerCampBosses.ALEXNOSEDER_TAG), "Alexnoseder The Great, on every kill.",
-                        "Sharpness XII, Sweeping Edge V, Knockback II and Breach IV (cuts through armour like a mace). Curse of Vanishing. While you carry it, Alexnoseder's army (his camps, scout parties, revenge raids and the illager airship's crew) leaves you alone until you hit one, except at a camp or airship whose boss still lives."),
+                        "Sharpness XII, Sweeping Edge V, Knockback II and Breach IV (cuts through armour like a mace). Swings 30% slower than an iron sword. Curse of Vanishing. While you carry it, Alexnoseder's army (his camps, scout parties, revenge raids and the illager airship's crew) leaves you alone until you hit one, except at a camp or airship whose boss still lives."),
                 new Info("Pigticus's Axe", bossItem(registries, NetherCageBosses.PIGTICUS_TAG), "Pigticus, on every kill.",
-                        "Looting X, Unbreaking III and Axe Throw. Curse of Vanishing. Can't take Mending."),
+                        "Looting X, Unbreaking III and Axe Throw. Curse of Vanishing. Can't take Mending. Whatever you kill with it (swung or thrown) drops 1-4 gold ingots, 0-3 raw gold and 4-8 gold nuggets."),
                 new Info("Snow Piercer", bossItem(registries, IllusionerBoss.TAG), "The Illusioner, on every kill.",
                         "A bow. Whatever it hits is frozen in ice for 1 second, taking half damage meanwhile (not while Heated Up, not bosses). Tipped arrows add their own effect. Curse of Vanishing, no Infinity."),
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
-                        "Fortune V and Efficiency V. Curse of Vanishing."),
+                        "An iron pickaxe's stats, Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",
-                        "Knockback X and Unbreaking V. Curse of Vanishing."),
+                        "A wooden sword's stats, Knockback X and Unbreaking V. Curse of Vanishing."),
                 new Info("Harold's Hoe", BookData.json(registries, HAROLDS_HOE), "Harold's trade in the Villager Compound: 10 gold blocks and 30 emerald blocks.",
                         "Efficiency V, Fortune V and Unbreaking III. Curse of Vanishing."),
                 new Info("Glow Berry Helmet", BookData.lootItem(registries, FOLLOWER, "minecraft:leather_helmet"), "Glow Berry Followers: 1%.",
                         "While worn: a glow berry crown, Health Boost I and Regeneration I."),
                 new Info("Apple Helmet", BookData.lootItem(registries, APPLE_FOLLOWER, "minecraft:leather_helmet"), "Apple Followers: 1%.",
                         "While worn: an apple crown, Strength I and hunger lasts twice as long."),
-                new Info("Follower's Sword", BookData.lootItem(registries, FOLLOWER, "minecraft:wooden_sword"), "Glow Berry and Apple Followers: 0.5%.",
-                        "A wooden sword with Sharpness X and Nature's Wrath."),
+                new Info("Nature's Sword", BookData.lootItem(registries, FOLLOWER, "structuresexpanded:natures_sword"), "Glow Berry and Apple Followers: 0.5%.",
+                        "A sword with a wooden sword's stats, Sharpness X and Nature's Wrath."),
                 new Info("Freezing Arrow", new ItemStack(FreezingArrow.ITEM), "Crafted: an arrow in a ring of 8 iceolite.",
                         "Freezes what it hits in ice for half a second (not bosses, not while Heated Up)."));
     }
@@ -123,8 +123,6 @@ public final class ExplorationBookInfo {
                         "Never used up and thrown 1.5x as far. Landing doesn't hurt and brings no endermites."),
                 new Info("Portal Pearl", new ItemStack(PortalPearl.ITEM), "The Portal Gun advancement gives one.",
                         "Use it to go to the next dimension: Overworld, Nether, End (sneak to go back). You land on the nearest safe spot. Never used up, 5 s cooldown."),
-                new Info("Rocket Man's Elytra", Rocketry.rocketManElytra(registries), "The Rocket Man advancement gives one.",
-                        "An unbreakable elytra with Rocketry II: firework rockets boost you 4x as hard."),
                 new Info("Insomniac", new ItemStack(Insomniac.ITEM), "The Late Nights advancement gives one and unlocks its recipe.",
                         "Eat it: no phantoms spawn on you until you die. Milk doesn't clear it."),
                 new Info("Iceolite Upgrade", new ItemStack(SmithingUpgrade.ICEOLITE.item), "The Illusioner's Pupil and The Illusioner: 1. Copied with 7 diamonds and a hardened iceolite (makes 2).",
