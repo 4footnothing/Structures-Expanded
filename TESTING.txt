@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.17 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.18 (add a line for every new feature, fix or exploit guard)
 ================================================================================
 
   HOW TO USE
