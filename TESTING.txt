@@ -49,6 +49,7 @@
     NEW: none of our structures stands on one (no creek cut off by a straight dirt wall)
     NEW: by a hill the valley climbs to its top (no stone wall 40 blocks out); no floating trees, vines or melons over a valley;
     grass and leaves along a creek coloured like the land round it
+[ ] NEW: iceolite (a cut gem), hardened iceolite (frosted lumps), cerami (a cracked ceramic fragment), iridium ore + deepslate (teal clusters) look like vanilla items / ores
 [ ] NEW: Lush Jungle: small patches only inside jungles (F3 / /locate biome structuresexpanded:lush_jungle), thick with azalea trees, moss, carpets,
     azalea bushes and saplings, bougainvillea; now and then a bee nest on an azalea tree; bees; jungle trees and mobs too; Tourist needs it
 [ ] NEW: igloos on a slope sit on the ground (dirt filled under the low side of the floor), none floating
