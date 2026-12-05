@@ -48,6 +48,7 @@ final class ExplorationBookFlora {
                     new Plant("Orange Weeds", ModBlocks.ORANGE_WEEDS, "Birch forests.", "orange_dye_from_orange_weeds"))),
             new Kind("Flowers and Shrubs", ModBlocks.WARATAH, List.of(
                     new Plant("Waratah", ModBlocks.WARATAH, "Mangrove swamps, on the mud. It can be potted.", "red_dye_from_waratah"),
+                    new Plant("Lycoris", ModBlocks.LYCORIS, "Plains, forests and dense forests, in bunches of 2-6. It can be potted.", "red_dye_from_lycoris"),
                     new Plant("Green Leptospermum", ModBlocks.GREEN_LEPTOSPERMUM, LEPTOSPERMUM),
                     new Plant("White Leptospermum", ModBlocks.WHITE_LEPTOSPERMUM, LEPTOSPERMUM, "white_dye_from_white_leptospermum"),
                     new Plant("Pink Leptospermum", ModBlocks.PINK_LEPTOSPERMUM, LEPTOSPERMUM, "pink_dye_from_pink_leptospermum"),
@@ -56,10 +57,10 @@ final class ExplorationBookFlora {
             new Kind("Water Plants", ModBlocks.WATER_LILY, List.of(
                     new Plant("Cattail", ModBlocks.CATTAIL, "Swamps."),
                     new Plant("Sparganium", ModBlocks.SPARGANIUM, "Swamps."),
-                    new Plant("Eichhornia", ModBlocks.EICHHORNIA, LILY_PADS, "purple_dye_from_eichhornia"),
-                    new Plant("Water Lily", ModBlocks.WATER_LILY, LILY_PADS, "white_dye_from_water_lily"),
-                    new Plant("Lily Pad Bunch", ModBlocks.LILY_PAD_BUNCH, "Rivers, round lily pads."),
-                    new Plant("Lycoris", ModBlocks.LYCORIS, "River banks, round lily pads. Bone meal on a lily pad grows one.", "red_dye_from_lycoris"))),
+                    new Plant("Water Hyacinths", ModBlocks.EICHHORNIA, LILY_PADS, "purple_dye_from_eichhornia"),
+                    new Plant("White Water Lily", ModBlocks.WATER_LILY, LILY_PADS, "white_dye_from_water_lily"),
+                    new Plant("Red Water Lily", ModBlocks.RED_WATER_LILY, LILY_PADS, "red_dye_from_red_water_lily"),
+                    new Plant("Lily Pad Bunch", ModBlocks.LILY_PAD_BUNCH, "Rivers, round lily pads."))),
             new Kind("Mushrooms", ModBlocks.BLUE_MYCENA, List.of(
                     new Plant("Blue Mycena", ModBlocks.BLUE_MYCENA, "Caves under every overworld biome but lush caves; the only mycena in the deep dark. It glows. Bone meal sets a new one on free floor within 2 blocks.", "blue_dye_from_blue_mycena", "suspicious_stew_from_mycena", "suspicious_stew_from_orange_mycena"),
                     new Plant("Brown Mycena", ModBlocks.BROWN_MYCENA, MYCENA, "brown_dye_from_brown_mycena", "suspicious_stew_from_mycena", "suspicious_stew_from_orange_mycena"),

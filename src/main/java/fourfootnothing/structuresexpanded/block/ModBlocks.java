@@ -117,7 +117,9 @@ public class ModBlocks {
     // Flowers that only grow on lily pads (the block is pad + flower, the item is placed onto a lily pad).
     public static final Block EICHHORNIA = registerPlant("eichhornia", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
     public static final Block WATER_LILY = registerPlant("water_lily", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
-    public static final Block LYCORIS = registerPlant("lycoris", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
+    public static final Block RED_WATER_LILY = registerPlant("red_water_lily", LilyPadFlowerBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadFlowerItem::new);
+    public static final Block LYCORIS = registerPlant("lycoris", settings -> new FlowerBlock(StatusEffects.WEAKNESS, 7.0F, settings), plantSettings().mapColor(MapColor.RED).offset(AbstractBlock.OffsetType.XZ));
+    public static final Block POTTED_LYCORIS = registerBlock("potted_lycoris", settings -> new FlowerPotBlock(LYCORIS, settings), Blocks.createFlowerPotSettings());
     public static final Block LILY_PAD_BUNCH = registerPlant("lily_pad_bunch", LilyPadBunchBlock::new, AbstractBlock.Settings.copy(Blocks.LILY_PAD), LilyPadBunchItem::new);
     // Stem hanging under worldgen lily pads (no item).
     public static final Block LILY_PAD_STEM = registerBlock("lily_pad_stem", LilyPadStemBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.WATER_BLUE)
@@ -213,12 +215,12 @@ public class ModBlocks {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI, IRIDIUM));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.
-        for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, BLUE_WEEDS, ORANGE_WEEDS,
+        for (Block plant : new Block[] {YELLOW_GRASS, PINK_GRASS, CATTAIL, FICINIA, SPARGANIUM, LOMANDRA, DICKSONIA, YELLOW_BULB_GRASS, WARATAH, LYCORIS, BLUE_WEEDS, ORANGE_WEEDS,
                 GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM, THICK_DRY_GRASS, SWORD_GRASS, THICK_GRASS}) {
             FlammableBlockRegistry.getDefaultInstance().add(plant, 60, 100);
             CompostingChanceRegistry.INSTANCE.add(plant, plant instanceof FlowerBlock ? 0.65F : plant instanceof TallPlantBlock || plant == THICK_GRASS ? 0.5F : 0.3F);
         }
-        for (Block flower : new Block[] {EICHHORNIA, WATER_LILY, LYCORIS, LILY_PAD_BUNCH}) {
+        for (Block flower : new Block[] {EICHHORNIA, WATER_LILY, RED_WATER_LILY, LILY_PAD_BUNCH}) {
             CompostingChanceRegistry.INSTANCE.add(flower, 0.65F);
         }
         CompostingChanceRegistry.INSTANCE.add(BOUGAINVILLEA, 0.5F);
@@ -250,12 +252,12 @@ public class ModBlocks {
         FlammableBlockRegistry.getDefaultInstance().add(BOUGAINVILLEA_PLANT, 15, 100);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
             entries.addAfter(Items.SHORT_GRASS, SWORD_GRASS, YELLOW_GRASS, PINK_GRASS, FICINIA, YELLOW_BULB_GRASS, BLUE_WEEDS, ORANGE_WEEDS);
-            entries.addAfter(Items.POPPY, WARATAH);
+            entries.addAfter(Items.POPPY, WARATAH, LYCORIS);
             entries.addAfter(Items.TALL_GRASS, THICK_GRASS, CATTAIL, SPARGANIUM, LOMANDRA);
             entries.addAfter(Items.LARGE_FERN, DICKSONIA);
             entries.addAfter(Items.BUSH, BALL_BUSH, GREEN_LEPTOSPERMUM, WHITE_LEPTOSPERMUM, PINK_LEPTOSPERMUM);
             entries.addAfter(Items.TALL_DRY_GRASS, THICK_DRY_GRASS);
-            entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, LYCORIS);
+            entries.addAfter(Items.LILY_PAD, LILY_PAD_BUNCH, EICHHORNIA, WATER_LILY, RED_WATER_LILY);
             entries.addAfter(Items.GLOW_BERRIES, BOUGAINVILLEA);
             entries.addAfter(Items.PALE_HANGING_MOSS, SPANISH_MOSS);
             SPARSE_LEAVES.forEach((leaves, sparse) -> entries.addAfter(leaves, sparse));

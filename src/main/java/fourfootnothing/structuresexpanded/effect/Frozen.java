@@ -37,8 +37,14 @@ public class Frozen {
     public static final String TAG = "freeze_ice";
     private static final BlockStateParticleEffect ICE_BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.ICE.getDefaultState());
 
-    private record Hold(ServerWorld world, Vec3d pos, UUID ice) {
+    private record Hold(ServerWorld world, Vec3d pos, UUID ice, float yaw, float pitch, float headYaw, float bodyYaw) {
+
+        Hold(ServerWorld world, Vec3d pos, UUID ice) {
+            this(world, pos, ice, 0, 0, 0, 0);
+        }
     }
+
+    private static final float ICE_WIDTH = 1.4F, ICE_HEIGHT = 1.1F; // of the mob's hitbox: models reach past it (a sniffer's head and tail)
 
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
 
@@ -46,22 +52,26 @@ public class Frozen {
         player.addStatusEffect(new StatusEffectInstance(ModEffects.FREEZE, ticks, 0, false, false, true));
     }
 
-    // A frozen mob, every tick (FreezeEffect): held where it was in a block of ice fitted round it, doing nothing, until it runs out.
+    // A frozen mob, every tick (FreezeEffect): held where and as it was (facing too; no AI: MobEntityMixin) in a block of ice round its whole body, until it runs out.
     public static void holdMob(ServerWorld world, LivingEntity mob) {
         Hold hold = HOLDS.get(mob.getUuid());
         if (hold == null || hold.world() != world) {
             if (hold != null) {
                 release(mob.getUuid());
             }
-            float width = mob.getWidth() + 0.2F, height = mob.getHeight() + 0.1F;
+            float width = mob.getWidth() * ICE_WIDTH + 0.2F, height = mob.getHeight() * ICE_HEIGHT + 0.15F;
             hold = new Hold(world, mob.getPos(), CoppercaDisplays.summonBlock(world, mob.getPos(), Blocks.ICE.getDefaultState(), TAG,
-                    new float[] {width, height, width}, new float[] {-width / 2, 0, -width / 2}));
+                    new float[] {width, height, width}, new float[] {-width / 2, 0, -width / 2}), mob.getYaw(), mob.getPitch(), mob.getHeadYaw(), mob.getBodyYaw());
             HOLDS.put(mob.getUuid(), hold);
             CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, mob.getX(), mob.getBodyY(0.5), mob.getZ(), 20, width / 2, height / 2, width / 2, 0.03);
             CoppercaDisplays.playSound(world, mob.getPos(), "minecraft:block.glass.place", 1.5F, 0.7F);
         } else if (mob.getPos().squaredDistanceTo(hold.pos()) > 1e-4) {
-            mob.refreshPositionAndAngles(hold.pos().x, hold.pos().y, hold.pos().z, mob.getYaw(), mob.getPitch());
+            mob.refreshPositionAndAngles(hold.pos().x, hold.pos().y, hold.pos().z, hold.yaw(), hold.pitch());
         }
+        mob.setYaw(hold.yaw()); // facing locked too
+        mob.setPitch(hold.pitch());
+        mob.setHeadYaw(hold.headYaw());
+        mob.setBodyYaw(hold.bodyYaw());
         mob.setVelocity(Vec3d.ZERO);
         mob.onLanding();
         if (mob instanceof MobEntity frozen) {

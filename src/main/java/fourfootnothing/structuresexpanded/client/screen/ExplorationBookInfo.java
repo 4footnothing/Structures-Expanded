@@ -13,6 +13,7 @@ import fourfootnothing.structuresexpanded.item.BottleOSafety;
 import fourfootnothing.structuresexpanded.item.EndermanPearl;
 import fourfootnothing.structuresexpanded.item.ExplorationBook;
 import fourfootnothing.structuresexpanded.item.FreezingArrow;
+import fourfootnothing.structuresexpanded.item.GoldenGenesis;
 import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
 import fourfootnothing.structuresexpanded.item.PortalPearl;
@@ -52,8 +53,8 @@ public final class ExplorationBookInfo {
     private static final String COPPER_HELMET = """
             {"id":"minecraft:player_head","components":{"minecraft:profile":{"properties":[{"name":"textures","value":\
             "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzczYmEwMDYwZTM3MzE3NzA1ODM5MzcyN2M4YjM2MGU2OTE2MTAzOWM4ZmFjMTZjOTM3MGI3NWQ0MWVlZDczMiJ9fX0="}]},\
-            "minecraft:custom_name":{"text":"Copper Helmet","italic":false,"bold":true,"color":"gold"},\
-            "minecraft:lore":[{"text":"Used by the copper guards","color":"dark_purple"}],"minecraft:enchantments":{"minecraft:thorns":10}}}""";
+            "minecraft:custom_name":{"text":"Copper Guard Helmet","italic":false,"color":"#B87333"},\
+            "minecraft:lore":[{"text":"Worn by the cursed guards of the Copper Temple","italic":false,"color":"gray"}],"minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:thorns":10}}}""";
     private static final String INDIANAS_IRON = """
             {"id":"structuresexpanded:indianas_iron","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
             "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false}],\
@@ -84,18 +85,20 @@ public final class ExplorationBookInfo {
         return List.of(
                 new Info("The Bow Of Copperca", BookData.lootItem(registries, "copperca", "minecraft:bow"), "Copperca, on every kill.",
                         "Power X, Punch V and Infinity. Curse of Vanishing."),
-                new Info("Copperca's Armour", Stream.of("chestplate", "leggings", "boots").map(piece -> BookData.lootItem(registries, "copperca", "minecraft:leather_" + piece)).toList(),
-                        "Copperca, on every kill.", "A leather chestplate, leggings and boots with Unbreaking X and Thorns V."),
+                new Info("Copper Guard Armour", Stream.of("chestplate", "leggings", "boots").map(piece -> BookData.lootItem(registries, "copperca", "minecraft:leather_" + piece)).toList(),
+                        "Copperca, on every kill.", "A leather chestplate, leggings and boots with Unbreaking X and Thorns V. Whoever hits you gets 1 s of Degradation for each Copper Guard piece you wear (the helmet too)."),
                 new Info("Degradation Arrows", DegradationArrows.arrow(10, 1), "Copper Skeletons: 25% for 0:10 ones, 8% for 0:30 ones.",
                         "Tipped arrows that give Degradation: no mining, and gear wears down."),
-                new Info("Copper Helmet", BookData.json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
-                        "A head with Thorns X. Hurts whoever hits you, but gives no armour."),
+                new Info("Copper Guard Helmet", BookData.json(registries, COPPER_HELMET), "A barrel in the Copper Temple.",
+                        "A head with Thorns X: hurts whoever hits you, but gives no armour. Counts as a Copper Guard piece: 1 s of Degradation to whoever hits you."),
                 new Info("The Blade of Alexnoseder", bossItem(registries, IllagerCampBosses.ALEXNOSEDER_TAG), "Alexnoseder The Great, on every kill.",
                         "Sharpness XII, Sweeping Edge V, Knockback II and Breach IV (cuts through armour like a mace). Swings 30% slower than an iron sword. Curse of Vanishing. While you carry it, Alexnoseder's army (his camps, scout parties, revenge raids and the illager airship's crew) leaves you alone until you hit one, except at a camp or airship whose boss still lives."),
                 new Info("Pigticus's Axe", bossItem(registries, NetherCageBosses.PIGTICUS_TAG), "Pigticus, on every kill.",
                         "Looting X, Unbreaking III and Axe Throw. Curse of Vanishing. Can't take Mending. Whatever you kill with it (swung or thrown) drops 1-4 gold ingots, 0-3 raw gold and 4-8 gold nuggets."),
                 new Info("Snow Piercer", bossItem(registries, IllusionerBoss.TAG), "The Illusioner, on every kill.",
                         "A bow. Whatever it hits is frozen in ice for 1 second, taking half damage meanwhile (not while Heated Up, not bosses). Tipped arrows add their own effect. Curse of Vanishing, no Infinity."),
+                new Info("Golden Genesis", GoldenGenesis.create(), "Mineshaft skeletons: 1% (they all hold one).",
+                        "A gold bow that draws 50% faster than a normal bow. Every arrow it shoots looks golden. Takes a bow's enchantments."),
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "An iron pickaxe's stats, Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",
@@ -114,7 +117,7 @@ public final class ExplorationBookInfo {
 
     static List<Info> specialItems(RegistryWrapper.WrapperLookup registries) {
         return List.of(
-                new Info("Book of Exploration", new ItemStack(ExplorationBook.ITEM), "Crafted: a book in 8 dirt. The Factions advancement gives one.",
+                new Info("Book of Exploration", new ItemStack(ExplorationBook.ITEM), "Crafted: a book in 8 paper. The Factions advancement gives one.",
                         "This book: every structure, mob, item, plant, biome and recipe the mod adds."),
                 new Info("Boosted Carrot", new ItemStack(BoostedCarrot.ITEM), "The Giddy Up advancement gives one and unlocks its recipe.",
                         "Feed it to a horse: +40% speed for good. Once per horse. You can eat it too, but it does nothing."),

@@ -1,0 +1,1043 @@
+{
+  "parent": "structuresexpanded:explorer/game_explored",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "text": "No More To Explore"
+    },
+    "description": {
+      "text": "Visit every structure in the game"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "village": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "#minecraft:village"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pillager_outpost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:pillager_outpost"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mineshaft": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "#minecraft:mineshaft"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "woodland_mansion": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:mansion"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "jungle_pyramid": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:jungle_pyramid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desert_pyramid": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:desert_pyramid"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "igloo": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:igloo"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shipwreck": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "#minecraft:shipwreck"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "swamp_hut": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:swamp_hut"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stronghold": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:stronghold"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ocean_monument": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:monument"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ocean_ruin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "#minecraft:ocean_ruin"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ruined_portal": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "#minecraft:ruined_portal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ancient_city": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:ancient_city"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trail_ruins": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:trail_ruins"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trial_chambers": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:trial_chambers"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nether_fortress": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:fortress"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "bastion_remnant": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:bastion_remnant"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "end_city": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "minecraft:end_city"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "copper_temple": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:copper_temple"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ice_spire": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:ice_spire"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "balloon_parade": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:balloon_parade"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hot_air_balloon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:hot_air_balloon"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "illager_airship": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:illager_airship"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trading_airship": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:trading_airship"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "trading_boat": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:trading_boat/trading_boat"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "raft": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:raft/raft"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "dungeon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "structuresexpanded:dungeon/dungeon_bogged",
+                  "structuresexpanded:dungeon/dungeon_guardian",
+                  "structuresexpanded:dungeon/dungeon_husk",
+                  "structuresexpanded:dungeon/dungeon_magma_cube",
+                  "structuresexpanded:dungeon/dungeon_silverfish",
+                  "structuresexpanded:dungeon/dungeon_skeleton",
+                  "structuresexpanded:dungeon/dungeon_slime",
+                  "structuresexpanded:dungeon/dungeon_spider",
+                  "structuresexpanded:dungeon/dungeon_stray"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "clerics_home": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:home/clerics_home"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "farmers_home": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:home/farmers_home"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "fishermans_home": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:home/fishermans_home"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "weaponsmiths_home": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:home/weaponsmiths_home"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "apple_house": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:natures_followers/natures_followers_apple"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "glow_berry_house": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:natures_followers/natures_followers_glow_berry"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "graveyard": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/graveyard"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "husks_hold": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/husks_hold"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "illager_camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/illager_camp"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mushroom_house": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/mushroom_house"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nether_cage": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/nether_cage"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "skeleton_skull": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/skeleton_skull"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "spider_tunnels": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/spider_tunnels"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "villager_compound": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/villager_compound"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "witches_tree": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:outpost/witches_tree"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "copper_temple_ruin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:ruin/copper_temple_ruin"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ruin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "structuresexpanded:ruin/ruin_beach",
+                  "structuresexpanded:ruin/ruin_desert",
+                  "structuresexpanded:ruin/ruin_jungle",
+                  "structuresexpanded:ruin/ruin_mesa",
+                  "structuresexpanded:ruin/ruin_plains",
+                  "structuresexpanded:ruin/ruin_taiga"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tent": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "structuresexpanded:tent/tent_cherry",
+                  "structuresexpanded:tent/tent_desert",
+                  "structuresexpanded:tent/tent_ice",
+                  "structuresexpanded:tent/tent_jungle",
+                  "structuresexpanded:tent/tent_mesa",
+                  "structuresexpanded:tent/tent_plains"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "well": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "structuresexpanded:well/well_jungle",
+                  "structuresexpanded:well/well_plains",
+                  "structuresexpanded:well/well_savannah",
+                  "structuresexpanded:well/well_snow",
+                  "structuresexpanded:well/well_tiaga"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "watchtower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "structuresexpanded:watchtower/watchtower_oak",
+                  "structuresexpanded:watchtower/watchtower_spruce"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "snow_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:tower/snow_tower"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "plains_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:tower/plains_tower"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "docking_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:tower/docking_tower"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nether_spire": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "structuresexpanded:tower/nether_spire"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "village"
+    ],
+    [
+      "pillager_outpost"
+    ],
+    [
+      "mineshaft"
+    ],
+    [
+      "woodland_mansion"
+    ],
+    [
+      "jungle_pyramid"
+    ],
+    [
+      "desert_pyramid"
+    ],
+    [
+      "igloo"
+    ],
+    [
+      "shipwreck"
+    ],
+    [
+      "swamp_hut"
+    ],
+    [
+      "stronghold"
+    ],
+    [
+      "ocean_monument"
+    ],
+    [
+      "ocean_ruin"
+    ],
+    [
+      "ruined_portal"
+    ],
+    [
+      "ancient_city"
+    ],
+    [
+      "trail_ruins"
+    ],
+    [
+      "trial_chambers"
+    ],
+    [
+      "nether_fortress"
+    ],
+    [
+      "bastion_remnant"
+    ],
+    [
+      "end_city"
+    ],
+    [
+      "copper_temple"
+    ],
+    [
+      "ice_spire"
+    ],
+    [
+      "balloon_parade"
+    ],
+    [
+      "hot_air_balloon"
+    ],
+    [
+      "illager_airship"
+    ],
+    [
+      "trading_airship"
+    ],
+    [
+      "trading_boat"
+    ],
+    [
+      "raft"
+    ],
+    [
+      "dungeon"
+    ],
+    [
+      "clerics_home"
+    ],
+    [
+      "farmers_home"
+    ],
+    [
+      "fishermans_home"
+    ],
+    [
+      "weaponsmiths_home"
+    ],
+    [
+      "apple_house"
+    ],
+    [
+      "glow_berry_house"
+    ],
+    [
+      "graveyard"
+    ],
+    [
+      "husks_hold"
+    ],
+    [
+      "illager_camp"
+    ],
+    [
+      "mushroom_house"
+    ],
+    [
+      "nether_cage"
+    ],
+    [
+      "skeleton_skull"
+    ],
+    [
+      "spider_tunnels"
+    ],
+    [
+      "villager_compound"
+    ],
+    [
+      "witches_tree"
+    ],
+    [
+      "copper_temple_ruin"
+    ],
+    [
+      "ruin"
+    ],
+    [
+      "tent"
+    ],
+    [
+      "well"
+    ],
+    [
+      "watchtower"
+    ],
+    [
+      "snow_tower"
+    ],
+    [
+      "plains_tower"
+    ],
+    [
+      "docking_tower"
+    ],
+    [
+      "nether_spire"
+    ]
+  ]
+}

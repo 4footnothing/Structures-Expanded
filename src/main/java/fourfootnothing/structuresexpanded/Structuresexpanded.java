@@ -34,6 +34,7 @@ import fourfootnothing.structuresexpanded.enchant.Fertiliser;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.NoGravity;
 import fourfootnothing.structuresexpanded.enchant.Takeoff;
+import fourfootnothing.structuresexpanded.item.CopperGuard;
 import fourfootnothing.structuresexpanded.item.SnowPiercer;
 import fourfootnothing.structuresexpanded.backport.Backports;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
@@ -120,6 +121,7 @@ public class Structuresexpanded implements ModInitializer {
 		NoGravity.register();
 		Takeoff.register();
 		SnowPiercer.register();
+		CopperGuard.register();
 		QuickChargeBooks.register();
 		ShieldEnchants.register();
 		Support.register();

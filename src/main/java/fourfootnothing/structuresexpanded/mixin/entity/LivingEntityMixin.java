@@ -11,13 +11,17 @@ import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.ArrowTrailEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMinions;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
+import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
+import fourfootnothing.structuresexpanded.underground.MiningMobs;
 import fourfootnothing.structuresexpanded.effect.HeatedUp;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
+import fourfootnothing.structuresexpanded.item.SnowPiercer;
 import fourfootnothing.structuresexpanded.enchant.Immunity;
 import fourfootnothing.structuresexpanded.enchant.Leap;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
@@ -41,6 +45,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -67,10 +72,12 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    // Heated Up: Freeze and Nature's Wrath can't take hold.
+    // Heated Up: Freeze and Nature's Wrath can't take hold. Bosses (ours and vanilla's) are never frozen.
     @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$heatedUpNoFreeze(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
-        if ((effect.getEffectType() == ModEffects.FREEZE || effect.getEffectType() == ModEffects.NATURES_WRATH) && HeatedUp.isHeatedUp((LivingEntity) (Object) this)) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if ((effect.getEffectType() == ModEffects.FREEZE || effect.getEffectType() == ModEffects.NATURES_WRATH) && HeatedUp.isHeatedUp(entity)
+                || effect.getEffectType() == ModEffects.FREEZE && SnowPiercer.isBoss(entity)) {
             cir.setReturnValue(false);
         }
     }
@@ -145,8 +152,14 @@ public abstract class LivingEntityMixin {
 
     @ModifyExpressionValue(method = "takeKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getAttributeValue(Lnet/minecraft/registry/entry/RegistryEntry;)D"))
     private double structuresexpanded$resistance(double value) {
-        return Resistance.resistance((LivingEntity) (Object) this, value);
+        LivingEntity entity = (LivingEntity) (Object) this;
+        return KNOCKBACK_PROOF.stream().anyMatch(entity.getCommandTags()::contains) ? 1 : Resistance.resistance(entity, value);
     }
+
+    // Never knocked back: mining mobs, the Slime King and his guard, The Withered, Golem, Raverphalas (not Alexnoseder).
+    @Unique
+    private static final List<String> KNOCKBACK_PROOF = List.of(MiningMobs.TAG, SlimeKingBoss.TAG, SlimeKingBoss.GUARD_TAG, WitheredBoss.TAG, GolemBoss.TAG,
+            IllagerCampBosses.RAVERPHALAS_TAG);
 
     // Phase 3/4 rod arrows hit 1.5x harder.
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)

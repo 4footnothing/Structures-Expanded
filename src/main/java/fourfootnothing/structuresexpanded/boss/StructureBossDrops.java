@@ -64,13 +64,13 @@ public class StructureBossDrops {
             "minecraft:item_model":"structuresexpanded:alexnoseder_sword",\
             "minecraft:attribute_modifiers":[{"type":"minecraft:attack_damage","id":"minecraft:base_attack_damage","amount":5.0,"operation":"add_value","slot":"mainhand"},\
             {"type":"minecraft:attack_speed","id":"minecraft:base_attack_speed","amount":-2.769,"operation":"add_value","slot":"mainhand"}],\
-            "minecraft:enchantments":{"minecraft:breach":4,"minecraft:knockback":2,"minecraft:sharpness":12,"minecraft:sweeping_edge":5,"minecraft:vanishing_curse":1}}}""";
+            "minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:breach":4,"minecraft:knockback":2,"minecraft:sharpness":12,"minecraft:sweeping_edge":5,"minecraft:vanishing_curse":1}}}""";
 
     private static final String PIGTICUS_AXE = """
             {"id":"minecraft:golden_axe","components":{"minecraft:custom_name":[{"text":"Pigticus's Axe","italic":false,"color":"dark_red"}],\
             "minecraft:lore":[[{"text":"Whoever controls it, wields imaginable loot on kills. ","italic":false}]],"minecraft:rarity":"epic",\
             "minecraft:item_model":"structuresexpanded:pigticus_axe",\
-            "minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1,"structuresexpanded:axe_throw":1},\
+            "minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1,"structuresexpanded:axe_throw":1},\
             "minecraft:custom_data":{"structuresexpanded:no_mending":true}}}""";
     private static final String POISON_SPLASH = """
             {"id":"minecraft:splash_potion","components":{"minecraft:potion_contents":{"potion":"minecraft:poison"}}}""";

@@ -32,6 +32,10 @@
             {
               "function": "minecraft:set_components",
               "components": {
+                "minecraft:custom_name": {"text": "Copper Guard Boots", "italic": false, "color": "#B87333"},
+                "minecraft:lore": [{"text": "Worn by the cursed guards of the Copper Temple", "italic": false, "color": "gray"}],
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:custom_data": {"structuresexpanded:copper_guard": true},
                 "minecraft:dyed_color": 2651988,
                 "minecraft:enchantments": {"unbreaking": 10, "thorns": 5}
               }
@@ -50,6 +54,10 @@
             {
               "function": "minecraft:set_components",
               "components": {
+                "minecraft:custom_name": {"text": "Copper Guard Leggings", "italic": false, "color": "#B87333"},
+                "minecraft:lore": [{"text": "Worn by the cursed guards of the Copper Temple", "italic": false, "color": "gray"}],
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:custom_data": {"structuresexpanded:copper_guard": true},
                 "minecraft:dyed_color": 2651988,
                 "minecraft:enchantments": {"unbreaking": 10, "thorns": 5}
               }
@@ -68,6 +76,10 @@
             {
               "function": "minecraft:set_components",
               "components": {
+                "minecraft:custom_name": {"text": "Copper Guard Chestplate", "italic": false, "color": "#B87333"},
+                "minecraft:lore": [{"text": "Worn by the cursed guards of the Copper Temple", "italic": false, "color": "gray"}],
+                "minecraft:enchantment_glint_override": false,
+                "minecraft:custom_data": {"structuresexpanded:copper_guard": true},
                 "minecraft:dyed_color": 2651988,
                 "minecraft:enchantments": {"unbreaking": 10, "thorns": 5}
               }

@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.underground;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import fourfootnothing.structuresexpanded.item.GoldenGenesis;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
@@ -30,12 +31,13 @@ import net.minecraft.world.gen.structure.Structure;
 
 // Mining mobs (entities structuresexpanded:mineshaft_zombie / mineshaft_skeleton: a plain zombie / skeleton under their own type, in gold
 // with glowing gold eyes: client/render/Mineshaft*Renderer): 52% of the zombies and skeletons the spawner picks in a mineshaft's area (mesa mineshafts too) become one (mixin/world/SpawnHelperMixin). They wear
-// full gold armour (zombies also get a gold sword, skeletons keep their bow); the gear drops like vanilla equipment (8.5% a piece, worn),
+// full gold armour (zombies also get a gold sword, skeletons Golden Genesis, 1% to drop); the gear drops like vanilla equipment (8.5% a piece, worn),
 // their loot table (loot_table/entities/mineshaft_<mob>, the types' own) adds coal, torches and gold. Kills count towards Breaking Up The
 // Mining Union (ProgressAdvancements.MINING_MOBS). Their hits give Golden Touch for 5 s (effect/GoldenTouch). Both go by the TAG.
 public class MiningMobs {
 
     public static final String TAG = "mining_mob";
+    private static final float BOW_DROP = 0.01F; // Golden Genesis
     private static final float CHANCE = 0.52F; // of the zombies and skeletons spawning in a mineshaft (mesa ones too: the tag has both)
     public static final EntityType<ZombieEntity> ZOMBIE = register("mineshaft_zombie",
             EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).eyeHeight(1.74F)
@@ -83,6 +85,9 @@ public class MiningMobs {
         mob.equipStack(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS));
         if (zombie) {
             mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+        } else {
+            mob.equipStack(EquipmentSlot.MAINHAND, GoldenGenesis.create());
+            mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, BOW_DROP);
         }
     }
 

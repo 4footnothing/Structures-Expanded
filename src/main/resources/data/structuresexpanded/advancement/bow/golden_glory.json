@@ -1,0 +1,36 @@
+{
+  "parent": "structuresexpanded:bow/bow_bonanza",
+  "display": {
+    "icon": {
+      "id": "minecraft:bow",
+      "components": {
+        "minecraft:item_model": "structuresexpanded:golden_genesis"
+      }
+    },
+    "title": {
+      "text": "Golden Glory"
+    },
+    "description": {
+      "text": "Obtain Golden Genesis"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "golden_genesis": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bow",
+            "predicates": {
+              "minecraft:custom_data": "{\"structuresexpanded:golden_genesis\":1b}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

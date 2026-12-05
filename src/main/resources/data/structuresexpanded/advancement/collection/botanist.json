@@ -875,6 +875,16 @@
           }
         ]
       }
+    },
+    "red_water_lily": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "structuresexpanded:red_water_lily"
+          }
+        ]
+      }
     }
   }
 }

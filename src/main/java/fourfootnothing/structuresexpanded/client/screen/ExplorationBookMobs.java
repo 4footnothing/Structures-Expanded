@@ -30,6 +30,7 @@ import fourfootnothing.structuresexpanded.enchant.NoGravity;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
 import fourfootnothing.structuresexpanded.enchant.Takeoff;
+import fourfootnothing.structuresexpanded.item.GoldenGenesis;
 import fourfootnothing.structuresexpanded.item.SpawnEggs;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.minecraft.component.type.PotionContentsComponent;
@@ -157,10 +158,11 @@ final class ExplorationBookMobs {
                         "Throws TNT. Light the TNT on its back (flint and steel from behind, a burning arrow, Fire Aspect) to blow it up."),
                 mob("Mineshaft Zombie", SpawnEggs.MINESHAFT_ZOMBIE, "Mineshafts and mesa mineshafts (52% of the zombies there)", "20", BookData.lootRows(registries, "entities/mineshaft_zombie"),
                         "Gold all over, with glowing gold eyes. Gold armour and sword, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
-                mob("Mineshaft Skeleton", SpawnEggs.MINESHAFT_SKELETON, "Mineshafts and mesa mineshafts (52% of the skeletons there)", "20", BookData.lootRows(registries, "entities/mineshaft_skeleton"),
-                        "Gold bones, with glowing gold eyes. Gold armour, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
+                mob("Mineshaft Skeleton", SpawnEggs.MINESHAFT_SKELETON, "Mineshafts and mesa mineshafts (52% of the skeletons there)", "20", Stream.concat(BookData.lootRows(registries, "entities/mineshaft_skeleton").stream(),
+                        Stream.of(BookData.row(GoldenGenesis.create(), "Golden Genesis: 1 (1%)"))).toList(),
+                        "Gold bones, with glowing gold eyes. Gold armour, dropped like vanilla gear: 8.5% a piece. Shoots golden arrows from Golden Genesis. Its hits give Golden Touch."),
                 mob("Red Husk", SpawnEggs.RED_HUSK, "Red Desert Caves, badlands", "20", Stream.concat(BookData.lootRows(registries, "entities/red_husk").stream(),
-                        Stream.of(BookData.row(cerami, "Cerami: 0-2"))).toList(), "On top of a husk's drops." + LOOTING_COUNT),
+                        Stream.of(BookData.row(cerami, "Cerami: 0-2 (100%)"))).toList(), "On top of a husk's drops." + LOOTING_COUNT),
                 mob("Glow Berry Follower", Items.GLOW_BERRIES, "Glow Berry House (jungle, Lush Jungle, Montane Jungle)", "40", BookData.lootRows(registries, "entities/natures_followers_glow_berry"),
                         "Zombies of Nature's Followers. They glow."),
                 mob("Apple Follower", Items.APPLE, "Apple House (forest, Dense Forest)", "48", BookData.lootRows(registries, "entities/natures_followers_apple"),
@@ -172,28 +174,28 @@ final class ExplorationBookMobs {
                 mob("King's Baby Slime", Items.SLIME_BALL, "Thrown by the Slime King, 1-2 every 2.5 s (at most 10)", "1", List.of(),
                         "Small slimes that bite for 2 (others that size can't). A small slime's drops."),
                 mob("Spiderling", Items.SPIDER_SPAWN_EGG, "Let out by the Mother Spider, 6 at a time (at most 12)", "16", List.of(), "Spiders at 0.4 size with normal stats. A spider's drops."),
-                mob("Copper Skeleton", Items.SKELETON_SPAWN_EGG, "Summoned by Copperca", "20", List.of(new Row(List.of(DegradationArrows.arrow(10, 1)), Text.literal("Degradation Arrow (0:10): 1-2, 25%")),
-                        new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 8%"))), "Killed by a player."),
+                mob("Copper Skeleton", Items.SKELETON_SPAWN_EGG, "Summoned by Copperca", "20", List.of(new Row(List.of(DegradationArrows.arrow(10, 1)), Text.literal("Degradation Arrow (0:10): 1-2 (25%)")),
+                        new Row(List.of(DegradationArrows.arrow(30, 1)), Text.literal("Degradation Arrow (0:30): 1 (8%)"))), "Killed by a player."),
                 mob("Lancaster's Golem", Items.IRON_GOLEM_SPAWN_EGG, "Called out of Lancaster as he is hurt", "200", List.of(), "0.7x size, 1.3x damage. An iron golem's drops."),
                 mob("Alexnoseder's Scout Party", Items.PILLAGER_SPAWN_EGG, "Roaming plains, sunflower plains and dark forests", "Leader on a ravager: 3x, banner pillagers: 2x",
                         List.of(), "A leader on a ravager, 2 banner pillagers, 6 pillagers and 2 vindicators. Kill the leader and Alexnoseder sends a revenge raid to the next village."),
-                mob("Illusioner's Scout Party", Items.STRAY_SPAWN_EGG, "Roaming snowy biomes", "Pillager on a ravager: 4x", List.of(BookData.row(BookData.book(registries, Featherweight.KEY, 1), "Featherweight: 1")),
+                mob("Illusioner's Scout Party", Items.STRAY_SPAWN_EGG, "Roaming snowy biomes", "Pillager on a ravager: 4x", List.of(BookData.row(BookData.book(registries, Featherweight.KEY, 1), "Featherweight: 1 (100%)")),
                         "A pillager on a ravager, a banner evoker (its vexes become strays), 4 pillagers and a vindicator leader with 4 wolves. The evoker drops the book; killing it brings the Illusioner's revenge."),
-                mob("Parched", Items.SKELETON_SPAWN_EGG, "Deserts", "16", List.of(BookData.row(new ItemStack(Items.ARROW), "Arrow: 0-2"), BookData.row(new ItemStack(Items.BONE), "Bone: 0-2"),
-                        BookData.row(PotionContentsComponent.createStack(Items.TIPPED_ARROW, Potions.WEAKNESS), "Arrow of Weakness: 0-1")), "Backported from 1.21.11. Shoots Weakness arrows."),
-                mob("Camel Husk", Items.CAMEL_SPAWN_EGG, "Deserts (10% of husks ride one)", "32", List.of(BookData.row(new ItemStack(Items.ROTTEN_FLESH), "Rotten Flesh: 2-3")),
+                mob("Parched", Items.SKELETON_SPAWN_EGG, "Deserts", "16", List.of(BookData.row(new ItemStack(Items.ARROW), "Arrow: 0-2 (100%)"), BookData.row(new ItemStack(Items.BONE), "Bone: 0-2 (100%)"),
+                        BookData.row(PotionContentsComponent.createStack(Items.TIPPED_ARROW, Potions.WEAKNESS), "Arrow of Weakness: 0-1 (100%)")), "Backported from 1.21.11. Shoots Weakness arrows."),
+                mob("Camel Husk", Items.CAMEL_SPAWN_EGG, "Deserts (10% of husks ride one)", "32", List.of(BookData.row(new ItemStack(Items.ROTTEN_FLESH), "Rotten Flesh: 2-3 (100%)")),
                         "Backported from 1.21.11. An undead camel, ridden by a husk with a parched behind it."),
-                mob("Pillager", Items.PILLAGER_SPAWN_EGG, "Vanilla", "24", List.of(BookData.row(noGravity, "No Gravity: 2%"),
-                        BookData.row(BookData.book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED), "Quick Charge IV: 20%")),
+                mob("Pillager", Items.PILLAGER_SPAWN_EGG, "Vanilla", "24", List.of(BookData.row(noGravity, "No Gravity: 1 (2%)"),
+                        BookData.row(BookData.book(registries, Enchantments.QUICK_CHARGE, QuickChargeBooks.DROPPED), "Quick Charge IV: 1 (20%)")),
                         "Killed by a player. Quick Charge IV only from a pillager riding a ravager." + LOOTING),
-                mob("Skeleton", Items.SKELETON_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(noGravity, "No Gravity: 0.5%")),
+                mob("Skeleton", Items.SKELETON_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(noGravity, "No Gravity: 1 (0.5%)")),
                         "Killed by a player. Not strays, bogged or wither skeletons." + LOOTING),
-                mob("Witch", Items.WITCH_SPAWN_EGG, "Vanilla", "26", List.of(BookData.row(BookData.book(registries, Fertiliser.KEY, 1), "Fertilizer I: 1-3"), BookData.row(poison, "Poison: 2%")),
+                mob("Witch", Items.WITCH_SPAWN_EGG, "Vanilla", "26", List.of(BookData.row(BookData.book(registries, Fertiliser.KEY, 1), "Fertilizer I: 1-3 (100%)"), BookData.row(poison, "Poison: 1 (2%)")),
                         "Fertilizer: witches killed inside the Witches Tree." + LOOTING_COUNT + " Poison: any witch killed by a player." + LOOTING),
-                mob("Bogged", Items.BOGGED_SPAWN_EGG, "Vanilla", "16", List.of(BookData.row(poison, "Poison: 1%")), "Killed by a player." + LOOTING),
-                mob("Phantom", Items.PHANTOM_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(BookData.book(registries, Takeoff.KEY, 1), "Takeoff: 5%")), "Killed by a player." + LOOTING),
-                mob("Ghast", Items.GHAST_SPAWN_EGG, "Vanilla", "10", List.of(BookData.row(BookData.book(registries, Fireball.KEY, 1), "Fireball: 1%")), "Killed by a player." + LOOTING),
-                mob("Husk", Items.HUSK_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(cerami, "Cerami: 0-2")), "Only in desert biomes (desert, oasis, desert caves). Any killer." + LOOTING_COUNT)));
+                mob("Bogged", Items.BOGGED_SPAWN_EGG, "Vanilla", "16", List.of(BookData.row(poison, "Poison: 1 (1%)")), "Killed by a player." + LOOTING),
+                mob("Phantom", Items.PHANTOM_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(BookData.book(registries, Takeoff.KEY, 1), "Takeoff: 1 (5%)")), "Killed by a player." + LOOTING),
+                mob("Ghast", Items.GHAST_SPAWN_EGG, "Vanilla", "10", List.of(BookData.row(BookData.book(registries, Fireball.KEY, 1), "Fireball: 1 (1%)")), "Killed by a player." + LOOTING),
+                mob("Husk", Items.HUSK_SPAWN_EGG, "Vanilla", "20", List.of(BookData.row(cerami, "Cerami: 0-2 (100%)")), "Only in desert biomes (desert, oasis, desert caves). Any killer." + LOOTING_COUNT)));
         return mobs;
     }
 

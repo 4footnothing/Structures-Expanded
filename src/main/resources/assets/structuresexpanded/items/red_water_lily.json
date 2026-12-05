@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "structuresexpanded:item/red_water_lily",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -9321636
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      }
+    ]
+  }
+}
