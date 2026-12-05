@@ -7,8 +7,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
-import net.minecraft.util.math.noise.SimplexNoiseSampler;
-import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
@@ -27,8 +25,8 @@ import java.util.stream.Stream;
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
 // - montane jungle, alpine taiga, stony flats, coloured badlands: the footprints of our landforms (Mountains), top to
 //   bottom; vanilla's jungle on the montane's foothills where they stand over the land round them (not over rivers, beaches or the sea).
-// - lava pools (the stony flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.85 of the 64-block
-//   cells, in fields where a slow noise is high, the blob's middle within 0.72 of a stony flats' radius on flat ground: clusters of springs.
+// - lava pools (the stony flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.35 of the 64-block
+//   cells, the blob's middle within 0.72 of a stony flats' radius on flat ground: springs anywhere in the flats.
 // - dense forest, dense taiga, savanna grassland: slices of vanilla's own climate inside its forest / taiga / savanna, as a biome mod adds
 //   biomes to the climate table, so their edges follow the same humidity contours as vanilla's biomes (weirdness left alone: its 0 is
 //   where rivers run, slices by it hugged one bank): dense forest (forest's JSON, 48 tree tries a chunk) the humid side of forest
@@ -61,10 +59,8 @@ public final class ModBiomes {
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
     private static final long CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, LAVA_SALT = 0x1A7A9L, LUSH_SALT = 0x1B5C7L;
     private static final int FOOTHILL_RISE = 3; // the foothills are jungle where they stand this much over vanilla's ground
-    private static final SimplexNoiseSampler FIELDS = new SimplexNoiseSampler(new CheckedRandom(0xF1E1DL)); // where springs cluster
-    private static final double FIELD_SCALE = 200, FIELD_LEVEL = 0.2;
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
-    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.85F;
+    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.35F; // springs spread over the whole flats (fields of them kept to a few patches, often only by the rim)
     public static final int LAVA_CELL = 64; // lines up with chunks (LavaPoolsFeature)
     private static final int LAVA_MIN = 10, LAVA_MAX = 14;
     private static final double LAVA_RIM = 0.72; // the blob's middle this far out in the flats at most (their biome ends at 0.8)
@@ -203,7 +199,7 @@ public final class ModBiomes {
         return dry ? blob : null;
     }
 
-    // The lava pools of this block column's grid cell, or null: none there, outside the springs' fields, the blob's middle not well inside a
+    // The lava pools of this block column's grid cell, or null: none there, the blob's middle not well inside a
     // stony flats, or not on flat ground.
     @Nullable
     public static Blob lavaPools(int x, int z, MultiNoiseUtil.MultiNoiseSampler noise) {
@@ -212,10 +208,6 @@ public final class ModBiomes {
             return null;
         }
         Mountains.Mountain flats = Mountains.at(seed, noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.depth(), noise.weirdness(), blob.x(), blob.z());
-        double shift = (seed >>> 44) / 64.0; // each world its own fields
-        if (FIELDS.sample(blob.x() / FIELD_SCALE + shift, blob.z() / FIELD_SCALE - shift) < FIELD_LEVEL) {
-            return null;
-        }
         return flats != null && flats.kind() == Mountains.Kind.STONE_FLATS && flats.rim(blob.x(), blob.z()) < LAVA_RIM && flat(blob) ? blob : null;
     }
 

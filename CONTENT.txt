@@ -440,7 +440,7 @@
                                round it blends into it over the outer 45% of its radius, hills
                                sloping smoothly down into it; vanilla's water tables never stand over
                                its level where it reshapes land
-    Lava Pools ............... stony flats with lava pools
+    Lava Pools ............... stony flats with lava pools, scattered anywhere in the flats
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass (the driest savanna, 60% of its old size)
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga

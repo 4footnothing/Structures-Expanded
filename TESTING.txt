@@ -36,13 +36,13 @@
 [ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
 [ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
 [ ] Stony Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
-    NEW: they lie low like plains (y 63-77), never a raised mound; a hilly biome next to them (cherry grove, windswept hills) runs smoothly down into them;
+    NEW: 15% fewer of them; they lie low like plains (y 63-77), never a raised mound; a hilly biome next to them (cherry grove, windswept hills) runs smoothly down into them;
     NEW: hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
     no still water in stone shells over the flats; NEW: none over the hills pulled down round its outer ring either (y 70-90)
 [ ] NEW: F3 and /locate biome say structuresexpanded:stony_flats; no flats raising a mound out of the sea or slicing a mountain off
     (new world from world 351's seed: -3722 98 2270 looking north-west is vanilla land now)
 [ ] Stony Flats ores: mostly coal, iron, copper; no emerald ore
-[ ] Lava Pools: lava pools in the flats, NO orange mycena round them (vanilla lava lakes neither, above y 0)
+[ ] Lava Pools: lava pools in the flats, NEW: spread all through them (not only by the rim), NO orange mycena round them (vanilla lava lakes neither, above y 0)
 [ ] Coloured Badlands: mounds with coloured bands
 [ ] Oasis: sand and water in the desert, NEW: no magma blocks in its ponds
 [ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns;
