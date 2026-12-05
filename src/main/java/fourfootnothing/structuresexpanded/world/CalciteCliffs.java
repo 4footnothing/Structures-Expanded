@@ -8,21 +8,29 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-// Calcite cliffs (like the white cliffs of Dover): small blobs (radius 40-64, in 0.6 of the 448-block cells) on cold coasts, where vanilla's
-// land meets the sea in its cold temperature band (grass, not snow). Inside, the land is raised to a rolling top at y 92-108 that falls
-// sharply into the water where vanilla's ground estimate drops under sea level, and slopes down to vanilla's land over the inland rim.
+// Calcite cliffs (like the white cliffs of Dover): a strip along a warm coast (vanilla's warm temperature band, savanna / jungle climate), one
+// in 0.6 of the 1024-block cells where the cell's spot lies on a coast. The strip runs along the shoreline (found from vanilla's ground estimate:
+// where it crosses y 60 going inland), 300-460 blocks long and 90-120 deep. Inside, the land is raised to a rolling top at y 92-108 that falls
+// sharply into the water where vanilla's ground drops under sea level and slopes gently down to vanilla's land inland; its ends fade out too.
 // MountainDensity raises the terrain, ModBiomes lays the biome over the raised part, CalciteCliffsFeature turns all of it under the grass to calcite.
 public final class CalciteCliffs {
 
-    private static final int CELL = 448, MIN = 40, MAX = 64, TOP = 100;
+    private static final int CELL = 1024, MIN = 150, MAX = 230, TOP = 100; // radius: half the strip's length
     private static final float CHANCE = 0.6F;
     private static final long SALT = 0xCA1C17EL;
-    private static final double COLD = -0.15, FROZEN = -0.45; // vanilla's cold temperature band (under it: snowy)
+    private static final double WARM = 0.2, HOT = 0.55; // vanilla's warm temperature band (over it: desert)
     private static final double SHORE = 57, DROP = 3; // the face: vanilla's ground from 57 to 60 (just under sea level) rises to the top
-    private static final double RIM = 0.45; // the inland slope: the outer share of the radius
+    private static final double FACE = 20, INLAND_DROP = 0.4; // past this far inland, water (rivers, lakes) gets a slope instead of a face: wider by this a block
+    private static final double LINE = 60; // the shoreline: where vanilla's ground crosses this going inland
+    private static final double INLAND = 0.8, ENDS = 0.35, SEAWARD = 40; // the inland slope's share of the depth, the ends' share of the length, how far past the shoreline it may raise land
     private static final double COVER = 0.15; // the biome covers where the land is raised this much of the way
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
-    private static final Map<Long, Boolean> COASTS = new ConcurrentHashMap<>(); // whether each blob lies on a cold coast
+    private static final Map<Long, Coast> COASTS = new ConcurrentHashMap<>();
+    private static final Coast NONE = new Coast(0, 0, 0, 0, 0);
+
+    // A strip's shoreline point, its inland direction and depth (0: none).
+    private record Coast(double x, double z, double nx, double nz, double depth) {
+    }
 
     private CalciteCliffs() {
     }
@@ -30,14 +38,19 @@ public final class CalciteCliffs {
     // How far this column is raised to the cliffs' top, 0-1 (0: not at all). ground: vanilla's estimate of its ground here.
     public static double raise(long seed, DensityFunction temperature, DensityFunction depth, int x, int z, double ground) {
         ModBiomes.Blob blob = ModBiomes.blob(seed ^ SALT, x, z, CELL, CHANCE, MIN, MAX);
-        if (blob == null) {
+        if (blob == null || Math.abs(x - blob.x()) > MAX * 1.5 || Math.abs(z - blob.z()) > MAX * 1.5) {
             return 0;
         }
-        double ratio = blob.ratio(x, z);
-        if (ratio >= 1 || !coast(blob, temperature, depth)) {
+        Coast coast = coast(blob, temperature, depth);
+        if (coast.depth() <= 0) {
             return 0;
         }
-        return smooth((1 - ratio) / RIM) * smooth((ground - SHORE) / DROP);
+        double dx = x - coast.x(), dz = z - coast.z(), across = dx * coast.nx() + dz * coast.nz(), along = Math.abs(dz * coast.nx() - dx * coast.nz());
+        if (along >= blob.radius() || across >= coast.depth() || across <= -SEAWARD) {
+            return 0;
+        }
+        return smooth((blob.radius() - along) / (ENDS * blob.radius())) * smooth((coast.depth() - across) / (INLAND * coast.depth()))
+                * smooth((SEAWARD + across) / (SEAWARD / 2)) * smooth((ground - SHORE) / (DROP + Math.max(0, across - FACE) * INLAND_DROP));
     }
 
     // The cliffs' ground in this column, or 0 where they don't raise it.
@@ -55,24 +68,39 @@ public final class CalciteCliffs {
         return 64 + 128 * depth.sample(new DensityFunction.UnblendedNoisePos(x, 64, z));
     }
 
-    // In the cold band at its middle, with both sea and land round it (of 12 points at 0.8 of its radius, 3 or more of each).
-    private static boolean coast(ModBiomes.Blob blob, DensityFunction temperature, DensityFunction depth) {
-        Boolean coast = COASTS.get(blob.hash());
+    // The blob's coast, made once: warm at its middle, the ground's slope there gives the inland direction, the shoreline is where the ground
+    // crosses y 60 along it (within a quarter of the radius, so the strip stays inside its cell), with sea 48 blocks out from it and land 48 blocks in.
+    private static Coast coast(ModBiomes.Blob blob, DensityFunction temperature, DensityFunction depth) {
+        Coast coast = COASTS.get(blob.hash());
         if (coast == null) {
             if (COASTS.size() > 4096) {
-                COASTS.clear(); // shortcut: dropped wholesale, the blobs in use get checked again
+                COASTS.clear(); // shortcut: dropped wholesale, the blobs in use get worked out again
             }
-            double warmth = temperature.sample(new DensityFunction.UnblendedNoisePos(blob.x(), 0, blob.z()));
-            int sea = 0, land = 0;
-            for (int i = 0; i < 12; i++) {
-                double angle = i * Math.PI / 6, reach = blob.radius() * 0.8, ground = ground(depth, blob.x() + (int) (Math.cos(angle) * reach), blob.z() + (int) (Math.sin(angle) * reach));
-                sea += ground < SHORE - 4 ? 1 : 0;
-                land += ground > 64 ? 1 : 0;
-            }
-            coast = warmth >= FROZEN && warmth < COLD && sea >= 3 && land >= 3;
+            coast = find(blob, temperature, depth);
             COASTS.put(blob.hash(), coast);
         }
         return coast;
+    }
+
+    private static Coast find(ModBiomes.Blob blob, DensityFunction temperature, DensityFunction depth) {
+        double warmth = temperature.sample(new DensityFunction.UnblendedNoisePos(blob.x(), 0, blob.z()));
+        if (warmth < WARM || warmth >= HOT) {
+            return NONE;
+        }
+        int x = blob.x(), z = blob.z();
+        double gx = ground(depth, x + 32, z) - ground(depth, x - 32, z), gz = ground(depth, x, z + 32) - ground(depth, x, z - 32), length = Math.sqrt(gx * gx + gz * gz);
+        if (length < 2) {
+            return NONE; // flat: no clear coast
+        }
+        double nx = gx / length, nz = gz / length;
+        for (int t = -blob.radius() / 4; t <= blob.radius() / 4; t += 4) {
+            double sx = x + nx * t, sz = z + nz * t;
+            if (ground(depth, (int) (sx - nx * 4), (int) (sz - nz * 4)) < LINE && ground(depth, (int) sx, (int) sz) >= LINE) {
+                boolean sea = ground(depth, (int) (sx - nx * 48), (int) (sz - nz * 48)) < SHORE - 5, land = ground(depth, (int) (sx + nx * 48), (int) (sz + nz * 48)) > 63;
+                return sea && land ? new Coast(sx, sz, nx, nz, 90 + (blob.hash() >>> 8 & 15) * 2) : NONE;
+            }
+        }
+        return NONE;
     }
 
     private static double smooth(double t) {

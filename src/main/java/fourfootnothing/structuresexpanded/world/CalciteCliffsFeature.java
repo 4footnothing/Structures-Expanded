@@ -13,7 +13,7 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 // The calcite cliffs' rock, before anything grows: every raised column (CalciteCliffs) is calcite from its top down to y 40, but for its grass
-// on the flat; a column standing 3 or more over or under a neighbour (the face, the slopes' steps) is calcite to the top, so the cliffs show white.
+// on the flat; a column standing 3 or more over or under a neighbour (the face, the slopes' steps) is calcite to the top, so the cliffs show white. The beach's sandstone under them becomes diorite.
 public class CalciteCliffsFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int STEEP = 3, BOTTOM = 40;
@@ -45,7 +45,10 @@ public class CalciteCliffsFeature extends Feature<DefaultFeatureConfig> {
                     if (y == top && grass && state.isOf(Blocks.GRASS_BLOCK)) {
                         continue;
                     }
-                    if (state.isIn(BlockTags.DIRT) || state.isIn(BlockTags.BASE_STONE_OVERWORLD) || state.isIn(BlockTags.SAND) || state.isOf(Blocks.GRAVEL) || state.isOf(Blocks.CLAY)) {
+                    if (state.isOf(Blocks.SANDSTONE) || state.isOf(Blocks.SMOOTH_SANDSTONE)) {
+                        world.setBlockState(pos, Blocks.DIORITE.getDefaultState(), 2); // the beach's sandstone
+                        changed = true;
+                    } else if (state.isIn(BlockTags.DIRT) || state.isIn(BlockTags.BASE_STONE_OVERWORLD) || state.isIn(BlockTags.SAND) || state.isOf(Blocks.GRAVEL) || state.isOf(Blocks.CLAY)) {
                         world.setBlockState(pos, calcite, 2);
                         changed = true;
                     }

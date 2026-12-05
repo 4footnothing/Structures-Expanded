@@ -447,9 +447,11 @@
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
                                grass colour, no trees: oak bushes, alliums, pink and white
                                tulips, leptospermum, rare pumpkins
-    Calcite Cliffs ........... cold coasts (vanilla's cold band, where land meets the sea), radius
-                               40-64, rare: hills to y 92-108 falling sharply into the water,
-                               grass on top, calcite under it (white faces); birches 1-3 a chunk
+    Calcite Cliffs ........... warm coasts (vanilla's savanna / jungle temperature band), rare: a strip
+                               300-460 blocks along the shore, 90-120 deep, rising to y 92-108 and
+                               falling sharply into the sea, sloping gently down inland; grass on
+                               top, calcite under it (white faces), the beach's sandstone to
+                               diorite; birches 1-3 a chunk
     Oasis .................... sand and water in the desert (no magma blocks)
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
                                banks, sugar cane and lily pads, half plain like a small river; our
