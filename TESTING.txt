@@ -46,6 +46,9 @@
 [ ] Oasis: sand and water in the desert, NEW: no magma blocks in its ponds
 [ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns;
     NEW: none of our structures stands on one (no creek cut off by a straight dirt wall)
+    NEW: by a hill the valley climbs to its top (no stone wall 40 blocks out); no floating trees, vines or melons over a valley;
+    grass and leaves along a creek coloured like the land round it
+[ ] NEW: igloos on a slope sit on the ground (dirt filled under the low side of the floor), none floating
 [ ] Webbed caves: cobwebs only under ceilings, in floor corners or under other webs; spiders spawn there
 [ ] Desert caves: husks spawn in them (no sky needed); red desert caves: red husks
 [ ] Montane jungle: emerald ore above y 150
