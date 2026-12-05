@@ -1,21 +1,24 @@
 package fourfootnothing.structuresexpanded.world;
 
 import net.minecraft.util.dynamic.CodecHolder;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
-// and land over the stony flats' top is cut or pulled down (Mountain.shave).
+// and over the stony flats vanilla's land is blended towards their plains-like ground (flats()).
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
-// estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the shaving.
+// estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the flats.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
                               DensityFunction erosion, DensityFunction depth, DensityFunction ridges, boolean estimate) implements DensityFunction {
 
     // Vanilla gives the 20 blocks over its guessed surface local water tables walled in stone: guessed this far under the flats' top,
     // shaved-off hills are plain air (else they stand as stone shells full of water).
     private static final int ESTIMATE_DROP = 24;
+    private static final double GROUND_SLOPE = 0.035; // vanilla's density gains ~0.035 a block downwards near the ground (median round a flats; 0.01-0.05)
+    private static final int CAVE_ROOF = 4, CAVE_FADE = 12; // under the flats' ground the blend fades out between these depths
 
     private static final Map<Long, MountainDensity> BY_SEED = new ConcurrentHashMap<>(); // the overworld's, for Creeks
 
@@ -54,24 +57,41 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
 
     private double shape(double density, NoisePos pos) {
         int y = pos.blockY();
-        if (estimate) {
-            return y < Mountains.FLATS_LOWEST - ESTIMATE_DROP || y > Mountains.MAX_TOP ? density : shaved(density, pos, y);
-        }
-        if (y < Mountains.FLOOR || y > Mountains.MAX_TOP) {
+        if (y < Mountains.FLATS_FLOOR || y > Mountains.MAX_TOP) {
             return density;
         }
-        if (density > 0) {
-            return y < Mountains.FLATS_LOWEST ? density : shaved(density, pos, y);
-        }
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
-        double height = mountain == null ? 0 : mountain.height(pos.blockX(), pos.blockZ());
+        if (mountain == null) {
+            return density;
+        }
+        if (mountain.kind() == Mountains.Kind.STONE_FLATS) {
+            return flats(density, pos, y, mountain);
+        }
+        if (estimate || y < Mountains.FLOOR || density > 0) {
+            return density;
+        }
+        double height = mountain.height(pos.blockX(), pos.blockZ());
         return height > y && !mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? Math.min(1, (height - y) / 8) : density;
     }
 
-    // Solid ground over the stony flats is cut or pulled down (Mountain.shave).
-    private double shaved(double density, NoisePos pos, int y) {
-        Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
-        return mountain == null ? density : mountain.shave(density, pos.blockX(), y, pos.blockZ(), estimate ? ESTIMATE_DROP : 0);
+    // The stony flats: vanilla's density blended towards a plain one round their ground (Mountain.flatness), so the land's height moves smoothly
+    // from vanilla's to theirs, hills included. Under their ground (or vanilla's own guess of its ground, where lower: open air over low land is
+    // filled up) the blend fades out, so vanilla's caves stay. The estimate copy blends to 24 under their ground.
+    private double flats(double density, NoisePos pos, int y, Mountains.Mountain flats) {
+        double share = flats.flatness(pos.blockX(), pos.blockZ());
+        if (share <= 0) {
+            return density;
+        }
+        int drop = estimate ? ESTIMATE_DROP : 0;
+        double ground = flats.height(pos.blockX(), pos.blockZ()) - drop, below = ground - y;
+        if (below > CAVE_ROOF) {
+            double under = Math.min(ground, y + 128 * depth.sample(pos) - drop) - y; // vanilla's depth falls 1/128 a block, 0 about at its surface
+            if (under > CAVE_ROOF) {
+                double t = Math.min(1, (under - CAVE_ROOF) / CAVE_FADE);
+                share *= 1 - t * t * (3 - 2 * t);
+            }
+        }
+        return share <= 0 ? density : MathHelper.lerp(share, density, GROUND_SLOPE * below);
     }
 
     // The highest water table vanilla's aquifers may set at this aquifer point: the stony flats' top where they reshape the land, else no

@@ -17,9 +17,9 @@ import java.util.concurrent.ConcurrentHashMap;
 // rolling top at y 240-265, standing on foothills that rise from the land round it over 320 blocks to 55% of its top (jungle biome,
 // ModBiomes). Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so (snowy in vanilla's
 // coldest band).
-// Temperate or dry cold (windswept hills' climate): stony flats, land as flat as plains at y 66-84 coming down over 25-50% of the radius (higher land inside the
-// rim is cut down to it over the middle half and pulled down towards it further out, less towards the rim, MountainDensity), placed so its rim meets vanilla's windswept hills where the cell has them (always made then,
-// else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds up to y 125-160 over a rolling valley floor at y 70.
+// Temperate or dry cold (windswept hills' climate): stony flats, land rolling like plains round y 66-70: vanilla's land blended towards it, all
+// of it inside 55% of the radius, less and less out to the rim (MountainDensity), so the land round them runs smoothly into them; placed so its
+// rim meets vanilla's windswept hills where the cell has them (always made then, else in 30% of those cells). Desert-hot, 60%: coloured badlands, smooth mounds up to y 125-160 over a rolling valley floor at y 70.
 // The mountains and flats give way where vanilla has rivers and the sea (open()): a mountain (and the montane's foothills) sinks into valleys
 // along vanilla's rivers, 160-block sides, the flats' rim draws back from them; a mountain takes the spot of its cell with the least river
 // and sea under it, and isn't made if even that has a valley through its middle (it would stand in pieces).
@@ -30,21 +30,21 @@ public final class Mountains {
     public static final int FLOOR = 56;    // a mountain leaves the terrain under this alone (caves stay)
     public static final int MAX_TOP = 305; // room for trees under the build limit
     public static final int BIOME_HEIGHT = 90; // a mountain's biome covers the columns it reaches this high in
-    public static final int FLATS_LOWEST = 63; // under the lowest stony flats top: nothing to shave
+    public static final int FLATS_FLOOR = 20; // under this the stony flats leave vanilla's terrain alone (their ground, less the estimate's drop and the cave fade)
     private static final int CELL = 1536, MARGIN = 600, FOOT = 40, SHOULDER = 44, GRID = 8;
     private static final int VALLEY = 160, BANK = 48, BANK_FLOOR = 12, MOUNTAIN_TRIES = 16; // ramps: a mountain's valley sides, the flats' banks
     private static final double RIVER = 0.06, SEA = -0.15;
     private static final double MIDDLE_OPEN = 0.3; // a mountain whose middle is this open or more isn't made
     private static final double OPEN = 1.1; // how far a river or the sea pushes the flats' rim in (1: to the middle)
     private static final double FLATS_BIOME = 0.8;
-    private static final double GROUND_SLOPE = 0.035, MAX_PULL = 2; // vanilla's density gains ~0.035 a block downwards near the ground (median round a flats; 0.01-0.05): pulling c a block keeps 0.035 / (0.035 + c) of a hill
+    private static final double FLATS_BLEND = 0.45; // the stony flats blend vanilla's land into theirs over this outer share of the radius
     private static final int APRON = 320; // the montane's foothills, blocks past its rim
     private static final double APRON_SHARE = 0.55; // their height at the rim, of the montane's top
     private static final int EDGE = 280; // a landform reaches at most this far into a neighbouring cell (montane: 1.13 * 480 + 320 - MARGIN)
     private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
     private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
     private static final int FLATS_TRIES = 16, CACHE_SIZE = 4096;
-    private static final int MISFIT = 25; // blocks off the flats' top vanilla's land may lie...
+    private static final int MISFIT = 40; // blocks off the flats' top vanilla's land may lie...
     private static final double MISFIT_SHARE = 0.2; // ...over at most this share of their footprint (bad ones measured 0.37-0.45, the rest under 0.16)
     private static final Map<Long, Optional<Mountain>> CELLS = new ConcurrentHashMap<>(); // created once a cell: the flats' search is slow
     private static final long SALT = 0x4D4F554E54L;
@@ -60,8 +60,8 @@ public final class Mountains {
         Mountain mountain;
         final Mountain[] neighbours = new Mountain[9];
         final boolean[] known = new boolean[9];
-        final long[] columns = new long[256];
-        final double[] heights = new double[256];
+        final long[] columns = new long[256], flatColumns = new long[256];
+        final double[] heights = new double[256], flatness = new double[256];
     }
 
     // top: a mountain's highest ground.
@@ -109,21 +109,23 @@ public final class Mountains {
             return outline(blockX, blockZ);
         }
 
-        // Terrain density over the stony flats (MountainDensity; drop lowers their top, for vanilla's surface estimate): land over their ground is cut
-        // off over the middle half; further out it loses density in step with its height over their top, so a hill there keeps its shape squashed to
-        // about kept = smooth 0 -> 1 from half way to the rim of its height over the top (less on some sides) instead of being sliced flat. Both go by
-        // the rim without its draw-back from rivers (that moves it a long way in over a few blocks: cliffs); the draw-back only keeps height() out of valleys.
-        public double shave(double density, int blockX, int y, int blockZ, int drop) {
-            double base = top - drop, d = kind == Kind.STONE_FLATS && y > base ? outline(blockX, blockZ, false) : 1;
-            if (d >= 1) {
-                return density;
+        // How much of the stony flats' ground replaces vanilla's in this column, 0-1 (MountainDensity): all of it inside 55% of the rim (without its
+        // draw-back from rivers: that moves a long way in over a few blocks), smoothly less out to it, and none on vanilla's rivers (open()).
+        public double flatness(int blockX, int blockZ) {
+            if (kind != Kind.STONE_FLATS) {
+                return 0;
             }
-            if (d <= 0.5) {
-                double cap = Math.max(height(blockX, blockZ), top) - drop;
-                return y > cap ? Math.min(density, (cap - y) / 8) : density;
+            Last last = LAST.get();
+            if (last.mountain != this) {
+                return smooth((1 - outline(blockX, blockZ, false)) / FLATS_BLEND) * (1 - opening(blockX, blockZ));
             }
-            double kept = smooth((d - 0.5) / 0.5), pull = Math.min(MAX_PULL, GROUND_SLOPE * (1 - kept) / Math.max(kept, 0.01));
-            return density - pull * (1 + 0.4 * noise(blockX, blockZ, 220, 8)) * (y - base);
+            int slot = (blockX & 15) << 4 | blockZ & 15;
+            long column = ChunkPos.toLong(blockX, blockZ);
+            if (last.flatColumns[slot] != column) {
+                last.flatColumns[slot] = column;
+                last.flatness[slot] = smooth((1 - outline(blockX, blockZ, false)) / FLATS_BLEND) * (1 - opening(blockX, blockZ));
+            }
+            return last.flatness[slot];
         }
 
         // The stony flats' shave reaches within margin blocks of this column (to their outline's rim, rivers left out).
@@ -165,6 +167,10 @@ public final class Mountains {
         }
 
         private double shape(int blockX, int blockZ) {
+            if (kind == Kind.STONE_FLATS) {
+                // plains-like ground: a few blocks of rise and fall round their level (flatness() says how much of it the land takes)
+                return outline(blockX, blockZ, false) >= 1 ? 0 : top + 3 * noise(blockX, blockZ, 160, 2) + 1.2 * noise(blockX, blockZ, 40, 3) + 0.4 * noise(blockX, blockZ, 14, 4);
+            }
             double d = outline(blockX, blockZ);
             if (kind == Kind.MONTANE_JUNGLE) {
                 // foothills: rolling land rising from under the ground round it to 55% of the top at the rim, and the mountain standing on them
@@ -177,13 +183,6 @@ public final class Mountains {
             }
             if (d >= 1) {
                 return 0;
-            }
-            if (kind == Kind.STONE_FLATS) {
-                // ground as flat as plains (a block or two of rise and fall), from under the land at the rim up to it over the outer 25-50%
-                // (wider on some sides), rolling on the way down instead of one even ramp
-                double edge = smooth((1 - d) / (0.375 + 0.125 * noise(blockX, blockZ, 260, 10))), roll = 4 * edge * (1 - edge);
-                return FOOT + (top - FOOT + 1.5 * noise(blockX, blockZ, 90, 2) + 0.5 * noise(blockX, blockZ, 25, 3)) * edge
-                        + roll * (4 * noise(blockX, blockZ, 55, 11) + 1.5 * noise(blockX, blockZ, 20, 12));
             }
             if (kind == Kind.COLOURED_BADLANDS) {
                 // smooth mounds like vanilla's badlands hills where the field noise passes a threshold that rises towards the rim, each
@@ -247,6 +246,7 @@ public final class Mountains {
             last.mountain = cell(seed, cellX, cellZ, temperature, humidity, continents, erosion, depth, ridges);
             Arrays.fill(last.known, false);
             Arrays.fill(last.columns, ChunkPos.MARKER);
+            Arrays.fill(last.flatColumns, ChunkPos.MARKER);
         }
         int inX = blockX - cellX * CELL, inZ = blockZ - cellZ * CELL;
         int sideX = inX < EDGE ? -1 : inX >= CELL - EDGE ? 1 : 0, sideZ = inZ < EDGE ? -1 : inZ >= CELL - EDGE ? 1 : 0;
@@ -352,7 +352,7 @@ public final class Mountains {
                         z = tryZ;
                     }
                 }
-                int flatsTop = 66 + top * 3 / 2;
+                int flatsTop = 66 + top / 3; // near sea level, like plains
                 yield (best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE) && fits(x, z, size, flatsTop, depth) ? new Mountain(kind, x, z, size, flatsTop, shift, open(x, z, size, reach(kind, size), BANK, continents, erosion, ridges)) : null;
             }
             case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift, null) : null;
