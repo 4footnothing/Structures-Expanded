@@ -63,7 +63,7 @@ final class ExplorationBookItems {
                         fact("Dropped By", "Husks in desert biomes and red husks: 0-2 (+0-1 a Looting level). Desert and Mesa Ruins chests: 0-3."),
                         fact("Used For", "Cerami Bricks, the Cerami Upgrade, terracotta orange armour trims.")),
                 ore("Iridium", recipes, List.of(ModBlocks.IRIDIUM_ORE, ModBlocks.DEEPSLATE_IRIDIUM_ORE, ModBlocks.IRIDIUM),
-                        fact("Biomes", "Jungles (Lush Tops too), Montane Jungle and mangrove swamps."),
+                        fact("Biomes", "Jungles (Lush Jungle too), Montane Jungle and mangrove swamps."),
                         fact("Y Level", "-30 to 30 (in Montane Jungle mountains up to 260), clumps of 1-3. The deepslate kind in deepslate."),
                         fact("Mined", "1 iridium with an iron pickaxe or better (Fortune adds more)."), fact("Dropped By", "No mobs."),
                         fact("Used For", "The Iridium Upgrade I and II, jade green armour trims.")));

@@ -2,9 +2,8 @@
   "type": "structuresexpanded:flat_land",
   "biomes": [
     "minecraft:jungle",
-    "structuresexpanded:lush_tops_jungle",
-    "minecraft:bamboo_jungle",
-    "structuresexpanded:lush_tops_bamboo_jungle"
+    "structuresexpanded:lush_jungle",
+    "minecraft:bamboo_jungle"
   ],
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

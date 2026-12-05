@@ -110,7 +110,7 @@ const PALETTE = {
   [OURS + 'dense_forest']: '#023d12', [OURS + 'dense_taiga']: '#05403a', [OURS + 'montane_jungle']: '#2f4a05',
   [OURS + 'alpine_taiga']: '#6fa094', [OURS + 'lava_pools']: '#e8701a', [OURS + 'stony_flats']: '#a9a99d', [OURS + 'coloured_badlands']: '#b0261a',
   [OURS + 'oasis']: '#3cc43c', [OURS + 'creek']: '#5ab4ff', [OURS + 'webbed_caves']: '#d8d8e8', [OURS + 'desert_caves']: '#e8cc7e',
-  [OURS + 'red_desert_caves']: '#c25a2c', [OURS + 'lush_tops']: '#9be04a',
+  [OURS + 'red_desert_caves']: '#c25a2c', [OURS + 'lush_jungle']: '#9be04a',
 };
 const colourOf = id => PALETTE[id] ?? PALETTE[id.replace('minecraft:', '')] ??
   `hsl(${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 360} 60% 55%)`;

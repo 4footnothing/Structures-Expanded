@@ -66,7 +66,7 @@ final class ExplorationBookStructures {
     // A structure's biomes as the game names them; a whole biome tag gets a short name.
     private static String biomes(String id) {
         List<String> ids = biomeIds(id);
-        return ids.isEmpty() ? "Unknown" : ids.stream().map(ExplorationBookStructures::biomeName).distinct().collect(Collectors.joining(", ")); // the Lush Tops copies share one name
+        return ids.isEmpty() ? "Unknown" : ids.stream().map(ExplorationBookStructures::biomeName).distinct().collect(Collectors.joining(", "));
     }
 
     // start_height from the structure's file (a parade's balloons also spread by "vertical"). Without one it sits on the terrain, which sets

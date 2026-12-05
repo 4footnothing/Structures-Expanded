@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
 
 // The Book of Exploration's Flora, by kind: each plant, where it grows, what it crafts into, then those recipes. "Swamps" = swamp and
-// mangrove swamp, "jungles" = jungle, sparse jungle, bamboo jungle and Montane Jungle; their Lush Tops grow the same plants.
+// mangrove swamp, "jungles" = jungle, sparse jungle, bamboo jungle Montane Jungle and Lush Jungle.
 final class ExplorationBookFlora {
 
     private static final String SPARSE_NOTE = "Place one on a sparse block of the same kind to turn it back into full leaves.";
@@ -71,7 +71,7 @@ final class ExplorationBookFlora {
             new Kind("Vines and Moss", ModBlocks.SPANISH_MOSS, List.of(
                     new Plant("Spanish Moss", ModBlocks.SPANISH_MOSS, "Hanging from cave ceilings under every overworld biome.", "gray_dye_from_spanish_moss"),
                     new Plant("Moss Vines", ModBlocks.MOSS_VINES, "Lush caves."),
-                    new Plant("Bougainvillea", ModBlocks.BOUGAINVILLEA, "Mangrove swamps, lush caves and the moss patches of Lush Tops. A climbing vine.",
+                    new Plant("Bougainvillea", ModBlocks.BOUGAINVILLEA, "Mangrove swamps, lush caves and all over the Lush Jungle. A climbing vine.",
                             "pink_dye_from_bougainvillea"))));
 
     private ExplorationBookFlora() {

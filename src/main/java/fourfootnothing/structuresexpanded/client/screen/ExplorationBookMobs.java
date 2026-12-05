@@ -77,7 +77,7 @@ final class ExplorationBookMobs {
     private static List<Topic> bosses(RegistryWrapper.WrapperLookup registries) {
         String everyKill = "Dropped on every kill.";
         return List.of(
-                boss("Copperca", Items.SKELETON_SPAWN_EGG, "Copper Temple (jungle, bamboo jungle, Lush Tops)", "800", "5 (75%: orb shield and trials, then the rooftop; 50%; 25%: copper guards)",
+                boss("Copperca", Items.SKELETON_SPAWN_EGG, "Copper Temple (jungle, bamboo jungle, Lush Jungle)", "800", "5 (75%: orb shield and trials, then the rooftop; 50%; 25%: copper guards)",
                         Stream.concat(BookData.bossRows(CoppercaLoot.shown()).stream(), BookData.lootRows(registries, "copperca").stream()).toList(), "On top of a skeleton's drops, every kill."),
                 boss("Golem", Items.IRON_GOLEM_SPAWN_EGG, "Villager Compound (forest, windswept forest, Dense Forest)", health(StructureBosses.GOLEM), "2 (below 50%: frenzy, 2x speed, iron ring)",
                         drops(registries, GolemBoss.TAG), everyKill),
@@ -161,7 +161,7 @@ final class ExplorationBookMobs {
                         "Gold bones, with glowing gold eyes. Gold armour, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
                 mob("Red Husk", SpawnEggs.RED_HUSK, "Red Desert Caves, badlands", "20", Stream.concat(BookData.lootRows(registries, "entities/red_husk").stream(),
                         Stream.of(BookData.row(cerami, "Cerami: 0-2"))).toList(), "On top of a husk's drops." + LOOTING_COUNT),
-                mob("Glow Berry Follower", Items.GLOW_BERRIES, "Glow Berry House (jungle, Lush Tops, Montane Jungle)", "40", BookData.lootRows(registries, "entities/natures_followers_glow_berry"),
+                mob("Glow Berry Follower", Items.GLOW_BERRIES, "Glow Berry House (jungle, Lush Jungle, Montane Jungle)", "40", BookData.lootRows(registries, "entities/natures_followers_glow_berry"),
                         "Zombies of Nature's Followers. They glow."),
                 mob("Apple Follower", Items.APPLE, "Apple House (forest, Dense Forest)", "48", BookData.lootRows(registries, "entities/natures_followers_apple"),
                         "Zombies of Nature's Followers: slower, but hit 1.3x as hard."),

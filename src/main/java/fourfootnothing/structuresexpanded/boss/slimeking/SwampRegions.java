@@ -17,14 +17,12 @@ import java.util.OptionalLong;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-// One swamp biome as a whole: the swamp ground joined to a spot, followed on a 16-block grid over the biome source (swamp, mangrove swamp
-// and their Lush Tops copies). Named by its grid point furthest west (then north), so every spot in it gets the same name. Each grid
-// point's swamp is worked out once and kept.
+// One swamp biome as a whole: the swamp ground joined to a spot, followed on a 16-block grid over the biome source (swamp, mangrove swamp).
+// Named by its grid point furthest west (then north), so every spot in it gets the same name. Each grid point's swamp is worked out once and kept.
 final class SwampRegions {
 
     private static final int GRID = 16, SURFACE_Y = 64, MAX_POINTS = 8192; // shortcut: a swamp over ~1400 blocks across splits, never seen that big
-    private static final Set<RegistryKey<Biome>> SWAMPS = Set.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP,
-            ModBiomes.LUSH_TOPS.get(BiomeKeys.SWAMP), ModBiomes.LUSH_TOPS.get(BiomeKeys.MANGROVE_SWAMP));
+    private static final Set<RegistryKey<Biome>> SWAMPS = Set.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
     private static final int[][] STEPS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private static final Map<Long, Long> REGION = new ConcurrentHashMap<>(); // grid point -> its swamp's name
 

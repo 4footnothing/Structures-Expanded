@@ -24,7 +24,7 @@ public class ModFeatures {
     public static final PlantClumpFeature PLANT_CLUMP = new PlantClumpFeature();
     public static final GrassPatchFeature GRASS_PATCH = new GrassPatchFeature();
     public static final SettingToggleFeature SETTING_TOGGLE = new SettingToggleFeature();
-    public static final LushBushFeature LUSH_BUSH = new LushBushFeature();
+    public static final LushBushFeature LUSH_BUSH = new LushBushFeature(false), LUSH_JUNGLE_BUSH = new LushBushFeature(true);
     public static final RiverBedFeature RIVER_BED = new RiverBedFeature();
     public static final FrozenRiverIceFeature FROZEN_RIVER_ICE = new FrozenRiverIceFeature();
     public static final LilyPadColonyFeature LILY_PAD_COLONY = new LilyPadColonyFeature();
@@ -47,13 +47,13 @@ public class ModFeatures {
     public static final TrunkPlacerType<TemplateTrunkPlacer> TEMPLATE_TRUNK_PLACER = new TrunkPlacerType<>(TemplateTrunkPlacer.CODEC);
     public static final FoliagePlacerType<TemplateFoliagePlacer> TEMPLATE_FOLIAGE_PLACER = new FoliagePlacerType<>(TemplateFoliagePlacer.CODEC);
 
-    private static final List<RegistryKey<Biome>> SWAMPS = withLushTops(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
-    private static final List<RegistryKey<Biome>> JUNGLES = withLushTops(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE, ModBiomes.MONTANE_JUNGLE);
-    private static final List<RegistryKey<Biome>> LUSH_BUSH_BIOMES = Stream.concat(SWAMPS.stream(), JUNGLES.stream()).toList();
+    private static final List<RegistryKey<Biome>> SWAMPS = List.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP);
+    private static final List<RegistryKey<Biome>> JUNGLES = List.of(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE, ModBiomes.MONTANE_JUNGLE, ModBiomes.LUSH_JUNGLE);
+    private static final List<RegistryKey<Biome>> LUSH_BUSH_BIOMES = Stream.concat(SWAMPS.stream(), JUNGLES.stream()).filter(biome -> biome != ModBiomes.LUSH_JUNGLE).toList(); // it has its own, more of them
     private static final List<RegistryKey<Biome>> PLAINS = List.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS);
     private static final List<RegistryKey<Biome>> BIRCH_FORESTS = List.of(BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST);
     private static final List<RegistryKey<Biome>> OAK_FORESTS = List.of(BiomeKeys.FOREST, ModBiomes.DENSE_FOREST, BiomeKeys.DARK_FOREST);
-    private static final List<RegistryKey<Biome>> MANGROVES = withLushTops(BiomeKeys.MANGROVE_SWAMP);
+    private static final List<RegistryKey<Biome>> MANGROVES = List.of(BiomeKeys.MANGROVE_SWAMP);
     private static final List<RegistryKey<Biome>> SPRUCE_AND_SNOWY = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA,
             BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.GROVE, BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_SLOPES);
     private static final List<RegistryKey<Biome>> DESERTS = List.of(BiomeKeys.DESERT);
@@ -62,17 +62,12 @@ public class ModFeatures {
     private static final List<RegistryKey<Biome>> TAIGAS = List.of(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA, ModBiomes.ALPINE_TAIGA, ModBiomes.DENSE_TAIGA);
     private static final List<RegistryKey<Biome>> SAVANNAS = List.of(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA, ModBiomes.SAVANNA_GRASSLAND);
 
-    // These biomes and the Lush Tops copies of any of them (same JSON, so the same features).
-    @SafeVarargs
-    private static List<RegistryKey<Biome>> withLushTops(RegistryKey<Biome>... biomes) {
-        return Stream.of(biomes).flatMap(biome -> Stream.concat(Stream.of(biome), Stream.ofNullable(ModBiomes.LUSH_TOPS.get(biome)))).toList();
-    }
-
     public static void register() {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "plant_clump"), PLANT_CLUMP);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "grass_patch"), GRASS_PATCH); // used by the vanilla grass overrides
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "setting_toggle"), SETTING_TOGGLE); // our grass/trees or vanilla, per world setting
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lush_bush"), LUSH_BUSH);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lush_jungle_bush"), LUSH_JUNGLE_BUSH); // in the lush jungle's JSON
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "river_bed"), RIVER_BED);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "frozen_river_ice"), FROZEN_RIVER_ICE);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lily_pad_colony"), LILY_PAD_COLONY); // vanilla's swamp lily pads override
