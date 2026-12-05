@@ -250,6 +250,7 @@ final class ExplorationBookCrafting {
         for (String cut : List.of("cerami_brick_stairs", "cerami_brick_slab", "cerami_brick_wall")) {
             blocks.add(BookParts.recipes(List.of(recipe(registries, cut), recipe(registries, cut + "_from_cerami_bricks_stonecutting"))));
         }
+        blocks.add(BookParts.recipes(List.of(recipe(registries, "chiseled_cerami_bricks"), recipe(registries, "chiseled_cerami_bricks_from_cerami_bricks_stonecutting"))));
         for (String cut : List.of("cracked_stone_brick_stairs", "cracked_stone_brick_slab", "cracked_stone_brick_wall")) {
             blocks.add(BookParts.recipes(List.of(recipe(registries, cut), recipe(registries, cut + "_from_cracked_stone_bricks_stonecutting"))));
         }

@@ -482,7 +482,7 @@
     Spawns ........ desert sandstone, clumps of 3-6; many more in the Desert Caves' sandstone
     Mined ......... 1-3 Cerami (Fortune adds more), any pickaxe
     Smelting ...... the ore -> Cerami
-    Crafting ...... Cerami Bricks (+ stairs, slab, wall)
+    Crafting ...... Cerami Bricks (+ stairs, slab, wall, chiseled)
     Also from ..... husks in desert biomes (0-2), red husks (0-2), Desert and Mesa Ruins chests (0-3)
     Used for ...... Cerami Upgrade, terracotta orange armour trim
 
@@ -965,6 +965,7 @@
   BLOCKS
     Iceolite Block
     Cerami Bricks (+ stairs, slab, wall)
+    Chiseled Cerami Bricks (2 cerami brick slabs stacked, or stonecut from cerami bricks)
     Mosscerna wood set (log, wood, stripped, planks, stairs, slab, fence, gate, door, trapdoor, button)
     Cracked stone brick stairs, slab, wall
     Smooth stone stairs, wall

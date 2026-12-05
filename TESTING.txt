@@ -202,6 +202,8 @@
 --------------------------------------------------------------------------------
 [ ] Iceolite ore (snowy, y 0-30): drops Hardened Iceolite (Silk Touch: ore), smelts to Iceolite, 9 <-> block
 [ ] Cerami ore (desert sandstone, more in desert caves): 1-3 Cerami with Fortune, any pickaxe; Cerami Bricks set
+[ ] NEW: Chiseled Cerami Bricks: 2 cerami brick slabs stacked / stonecutter from cerami bricks, drops itself, pickaxe, in the creative tab after the cerami brick wall and in the book's Blocks
+[ ] NEW: textures: cerami bricks / ore in the cerami item's oranges, iceolite block (bevel + two shine streaks), hardened iceolite (original cluster, iceolite blues), iridium ore clusters moved
 [ ] Iridium ore + deepslate (jungles, Lush Jungle, mangrove swamps, y -30..30): iron pickaxe or better
 [ ] NEW: Iridium item: an angular faceted jade chunk (no longer resin-clump shaped)
 [ ] Miner / Ore Galore advancements count the new ores
