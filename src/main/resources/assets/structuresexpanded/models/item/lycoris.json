@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "structuresexpanded:block/lycoris",
-    "layer1": "structuresexpanded:block/lycoris_overlay"
+    "layer0": "structuresexpanded:block/lycoris"
   }
 }

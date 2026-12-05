@@ -1,7 +1,6 @@
 {
-  "parent": "structuresexpanded:block/lily_pad_flower",
+  "parent": "minecraft:block/cross",
   "textures": {
-    "cross": "structuresexpanded:block/lycoris",
-    "overlay": "structuresexpanded:block/lycoris_overlay"
+    "cross": "structuresexpanded:block/lycoris"
   }
 }

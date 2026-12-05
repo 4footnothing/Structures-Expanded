@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 // A world's terrain density with our mountains (Mountains) worked in: air under a mountain's height becomes solid (but for its caves),
-// and over the stony flats vanilla's land is blended towards their plains-like ground (flats()).
+// and over the stony flats vanilla's land is blended towards their plains-like ground (flats()); the calcite cliffs raise theirs (CalciteCliffs).
 // Put round the overworld's final density by NoiseConfigMixin, so heightmaps, structures and carvers all see them. A record: the chunk sampler caches by equals.
 // estimate: the copy round the density vanilla guesses the surface from (aquifers, surface rules), which only needs the flats.
 public record MountainDensity(DensityFunction inner, long seed, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
@@ -61,17 +61,18 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
             return density;
         }
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
-        if (mountain == null) {
-            return density;
-        }
-        if (mountain.kind() == Mountains.Kind.STONE_FLATS) {
+        if (mountain != null && mountain.kind() == Mountains.Kind.STONE_FLATS && mountain.flatness(pos.blockX(), pos.blockZ()) > 0) {
             return flats(density, pos, y, mountain);
         }
-        if (estimate || y < Mountains.FLOOR || density > 0) {
+        if (estimate || density > 0) {
             return density;
         }
-        double height = mountain.height(pos.blockX(), pos.blockZ());
-        return height > y && !mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? Math.min(1, (height - y) / 8) : density;
+        double height = mountain == null || y < Mountains.FLOOR ? 0 : mountain.height(pos.blockX(), pos.blockZ());
+        if (height > y) {
+            return mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? density : Math.min(1, (height - y) / 8);
+        }
+        double cliffs = CalciteCliffs.height(seed, temperature, depth, pos.blockX(), pos.blockZ(), y + 128 * depth.sample(pos)); // vanilla's ground, as in flats()
+        return cliffs > y ? Math.min(1, (cliffs - y) / 8) : density;
     }
 
     // The stony flats: vanilla's density blended towards a plain one round their ground (Mountain.flatness), so the land's height moves smoothly

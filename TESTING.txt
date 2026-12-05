@@ -217,7 +217,7 @@
 [ ] NEW: Bottle o' Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
     every level back; a used one saves nothing more (vanilla drop then); one inside a bundle / shulker does nothing
     NEW: named Bottle o' Safety (like Bottle o' Enchanting), both yellow names
-[ ] Copperca's Armour, Copper Helmet (Thorns X, no armour), Glow Berry / Apple Helmet effects and crowns
+[ ] Copper Guard Armour + Copper Guard Helmet (copper names, lore, no glint; attacker gets 1 s Degradation per piece worn, 4 s with all), Copper Helmet in old temples renamed when placed, Glow Berry / Apple Helmet effects and crowns
 [ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
 [ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
 [ ] Enderman Pearl (1.5x throw, no fall damage, no endermites), Portal Pearl (Overworld -> Nether -> End, sneak backwards,
@@ -276,7 +276,7 @@
   11. PLANTS
 --------------------------------------------------------------------------------
 [ ] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
-[ ] Bone meal: tall grass -> thick grass, lily pad -> lycoris / eichhornia / water lily; refused where there's no room
+[ ] Bone meal: tall grass -> thick grass, lily pad -> water hyacinths / white water lily / red water lily; refused where there's no room
 [ ] Orange mycena only beside lava, never above y 0 (40% fewer); pink mycena 25% rarer; only blue mycena in the deep dark; mycena glow; Spanish moss hangs from cave ceilings
 [ ] Settings "Custom Plants" off: none generate (new chunks)
 [ ] Botanist / Florist / Logger advancements count the new plants and logs
@@ -322,9 +322,9 @@
 --------------------------------------------------------------------------------
   13. BOOKS AND LOCATORS
 --------------------------------------------------------------------------------
-[ ] Book of Exploration (book in 8 dirt): every chapter opens, every page link / arrow works, no empty or cut-off pages
+[ ] Book of Exploration (NEW: book in 8 paper): every chapter opens, every page link / arrow works, no empty or cut-off pages
 [ ] New content appears in the book (structures, mobs, items, biomes, plants, drops pages)
-[ ] NEW: every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Water Plants;
+[ ] NEW: every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Flowers and Shrubs;
     both mycena stews on the mycena pages and Suspicious Stew; Long Road Carrot / Portal Pearl recipes
 [ ] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
 
@@ -351,6 +351,20 @@
 [ ] Two players: each sees bars and hears music; boss scaling counts both; kill credit / drops go right
 [ ] One player logs out mid-fight: the fight carries on for the other, ends when nobody is in range
 
+--------------------------------------------------------------------------------
+  16b. DEC 6 BATCH
+--------------------------------------------------------------------------------
+[ ] Locator books (all but Copper Temple) shaded like vanilla's enchanted book
+[ ] Book of Exploration recipe: a book in 8 paper
+[ ] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement
+[ ] Copperca Bow / Snow Piercer / Golden Genesis: a quick tap flashes pulling_0 like a vanilla bow
+[ ] Mineshaft zombie: no Lava Chicken; mineshaft mobs drop gold nuggets 1-5 once; book drop lines read "count (chance%)"
+[ ] No knockback: mineshaft mobs, Slime King + guard, The Withered, Golem, Raverphalas (Alexnoseder still takes it)
+[ ] No glint until enchanted (table or anvil): Alexnoseder's Blade, Pigticus's Axe, Snow Piercer, Indiana's Iron, Mushroom Mover, Nature's Sword
+[ ] Water Hyacinths / White Water Lily names, Red Water Lily (1 red dye), Lycoris on land in bunches of 2-6 (plains, forest, dense forest), potted lycoris
+[ ] Calcite Cliffs on cold coasts: white faces into the sea, grass on top, birches, Tourist counts it
+[ ] Game Explored (every vanilla structure) and No More To Explore (every structure) advancements
+[ ] Freeze: bosses never frozen; frozen mobs can't move or turn; frozen player can't look round; ice covers a sniffer
 --------------------------------------------------------------------------------
   17. BACKPORTED MOBS (delete when porting to 1.21.11+)
 --------------------------------------------------------------------------------

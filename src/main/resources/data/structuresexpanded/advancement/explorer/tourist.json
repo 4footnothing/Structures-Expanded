@@ -207,6 +207,22 @@
           }
         ]
       }
+    },
+    "calcite_cliffs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "structuresexpanded:calcite_cliffs"
+              }
+            }
+          }
+        ]
+      }
     }
   }
 }

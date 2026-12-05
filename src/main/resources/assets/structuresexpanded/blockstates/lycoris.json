@@ -1,21 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "structuresexpanded:block/lycoris"
-      },
-      {
-        "model": "structuresexpanded:block/lycoris",
-        "y": 90
-      },
-      {
-        "model": "structuresexpanded:block/lycoris",
-        "y": 180
-      },
-      {
-        "model": "structuresexpanded:block/lycoris",
-        "y": 270
-      }
-    ]
+    "": {
+      "model": "structuresexpanded:block/lycoris"
+    }
   }
 }

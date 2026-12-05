@@ -9,7 +9,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
-// A lily pad with a flower on it (eichhornia, water lily, lycoris). Made by using the flower on a lily pad (LilyPadFlowerItem); drops both again.
+// A lily pad with a flower on it (water hyacinths, white / red water lily). Made by using the flower on a lily pad (LilyPadFlowerItem); drops both again.
 // Everything else (floats on water, boats break it, walkable pad) is the vanilla lily pad.
 public class LilyPadFlowerBlock extends LilyPadBlock {
 

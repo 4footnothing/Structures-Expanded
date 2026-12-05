@@ -58,7 +58,7 @@ public class AdvancementLayout {
             // next to the tool branches (hoe, axe, sword, pickaxe above)
             "armour/getting_bulky", "armour/all_gear_accounted_for", "armour/on_to_display", "armour/lets_be_fashionable", "armour/tried_on_everything", "armour/matching_outfits", "armour/for_all_environments", "armour/prickly", "armour/pretty_solid", "armour/rock_solid", "armour/an_archers_nemesis",
             "bow/bow_bonanza", "bow/the_only_mob_in_the_sky_is_me", "bow/longbowman", "bow/attack_from_above", "bow/air_battle", "bow/kaboom", "bow/keep_clear", "bow/guess_gravity_does_exist",
-            "bow/is_this_a_better_bow", "bow/cluster_bomb", "bow/quick_charge", "bow/rapid_fire", "bow/devastator",
+            "bow/is_this_a_better_bow", "bow/cluster_bomb", "bow/quick_charge", "bow/rapid_fire", "bow/devastator", "bow/golden_glory",
             "fishing/lets_go_fishing", "fishing/caught_them_all", "fishing/rubbfish", "fishing/plenty_of_fish_in_the_sea", "fishing/buy_a_net",
             "fishing/ocean_cleanup", "fishing/what_type_of_fish_is_this", "fishing/flying_fish", "fishing/fishing_for_pigs", "fishing/caught_a_pig",
             "music/to_the_tune_of_music", "music/musicophile", "music/making_a_beat", "music/sampling_all_beats", "music/spread_the_music",
@@ -75,7 +75,7 @@ public class AdvancementLayout {
             "collector/encased_in_glass", "collector/tip_top", "collector/done_a_lot_of_reading",
             "explorer/explorer", "explorer/olympic_swimmer", "explorer/ultra_marathon", "explorer/mile_high_club",
             "explorer/row_row_row_your_boat", "explorer/giddy_up", "explorer/teleporter", "explorer/i_could_walk_500_miles",
-            "explorer/going_in_for_a_quick_dip", "explorer/rocket_man", "explorer/portal_gun", "explorer/taking_the_long_road", "explorer/rowing_across_the_channel", "explorer/tourist", "explorer/not_a_mirage", "explorer/in_a_thicket", "explorer/hot_hot_hot_springs", "explorer/its_not_as_hot_as_you_think", "explorer/cave_diver",
+            "explorer/going_in_for_a_quick_dip", "explorer/rocket_man", "explorer/portal_gun", "explorer/taking_the_long_road", "explorer/rowing_across_the_channel", "explorer/tourist", "explorer/game_explored", "explorer/no_more_to_explore", "explorer/not_a_mirage", "explorer/in_a_thicket", "explorer/hot_hot_hot_springs", "explorer/its_not_as_hot_as_you_think", "explorer/cave_diver",
             "other/robber", "other/plundered",
             "other/this_is_craftable", "other/safety_measures", "other/your_xp_is_safe", "other/couldve_lost_a_lot", "other/e_gap", "other/unlock_totem_recipe", "outpost/obtain_locator_book_outpost", "other/seeking_it_all", "other/half_the_name_of_the_game",
             "other/late_nights", "other/no_sleep_till_christmas");

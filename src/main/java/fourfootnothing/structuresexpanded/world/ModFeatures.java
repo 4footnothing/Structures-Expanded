@@ -39,6 +39,7 @@ public class ModFeatures {
     public static final OasisFeature OASIS = new OasisFeature();
     public static final LavaPoolsFeature LAVA_POOLS = new LavaPoolsFeature();
     public static final StoneFlatsFeature STONE_FLATS = new StoneFlatsFeature();
+    public static final CalciteCliffsFeature CALCITE_CLIFFS = new CalciteCliffsFeature();
     public static final BadlandsBandsFeature BADLANDS_BANDS = new BadlandsBandsFeature();
     public static final CreekFeature CREEK = new CreekFeature();
     public static final SavannaGrassFeature SAVANNA_GRASS = new SavannaGrassFeature();
@@ -83,6 +84,7 @@ public class ModFeatures {
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "lava_pools"), LAVA_POOLS); // in the lava pools JSON
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "stony_flats"), STONE_FLATS); // these five in their biomes' JSONs
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "badlands_bands"), BADLANDS_BANDS);
+        Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "calcite_cliffs"), CALCITE_CLIFFS); // in the calcite cliffs JSON
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "creek"), CREEK);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "desert_cave"), DESERT_CAVE);
         Registry.register(Registries.FEATURE, Identifier.of("structuresexpanded", "red_desert_cave"), RED_DESERT_CAVE);
@@ -97,6 +99,7 @@ public class ModFeatures {
         add("pink_grass_clump", PLAINS);
         add("lomandra_clump", BIRCH_FORESTS);
         add("dicksonia_clump", OAK_FORESTS);
+        add("lycoris_clump", List.of(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.FOREST, ModBiomes.DENSE_FOREST)); // bunches of 2-6
         add("yellow_bulb_grass_clump", BIRCH_FORESTS);
         add("waratah", MANGROVES); // grows on the mud
         add("small_dripleaf_clump", MANGROVES); // in shallow water by the land
@@ -114,7 +117,7 @@ public class ModFeatures {
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "snow_drift"))); // after vanilla's snow
         // creeks: in every chunk, not only the creek biome's, so their valleys (up to 40 blocks out) never stop at a chunk edge
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(ModBiomes.DENSE_FOREST, ModBiomes.DENSE_TAIGA,
-                ModBiomes.OASIS, ModBiomes.WEBBED_CAVES, ModBiomes.DESERT_CAVES, ModBiomes.RED_DESERT_CAVES, ModBiomes.SAVANNA_GRASSLAND, ModBiomes.COLD_PLAINS)), GenerationStep.Feature.RAW_GENERATION,
+                ModBiomes.OASIS, ModBiomes.WEBBED_CAVES, ModBiomes.DESERT_CAVES, ModBiomes.RED_DESERT_CAVES, ModBiomes.SAVANNA_GRASSLAND, ModBiomes.COLD_PLAINS, ModBiomes.CALCITE_CLIFFS)), GenerationStep.Feature.RAW_GENERATION,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", "creek")));
         add("cerami_ore", DESERTS, GenerationStep.Feature.UNDERGROUND_ORES); // clumps of 3-6 in the sandstone under the sand
         for (String iridium : List.of("iridium_ore", "deepslate_iridium_ore")) { // clumps of 1-3, y -30..30, in the warm biomes lush caves form under
@@ -127,7 +130,7 @@ public class ModFeatures {
         }
         add("thick_grass_patch", PLAINS); // big patches with thick grass in the middle, only in some areas (foliage noise); off with Natural Grass
         add("dry_grass_patch", DESERTS); // big, far apart; the Natural Grass setting turns them off
-        add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with eichhornia / water lilies / lycoris (not frozen rivers: ice forms after plants)
+        add("lily_pad_clump", List.of(BiomeKeys.RIVER)); // along the banks, some with water hyacinths / white / red water lilies (not frozen rivers: ice forms after plants)
         add("bougainvillea_patch", MANGROVES); // lush cave tops get theirs from LushBushFeature
         add("bougainvillea_lush_caves", List.of(BiomeKeys.LUSH_CAVES));
         add("sword_grass_clump", List.of(BiomeKeys.RIVER));

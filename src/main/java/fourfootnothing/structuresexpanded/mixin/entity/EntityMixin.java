@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
+import fourfootnothing.structuresexpanded.effect.ModEffects;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
@@ -30,6 +31,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+
+    // A frozen player (Freeze) can't turn.
+    @Inject(method = "changeLookDirection", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$frozenView(double cursorDeltaX, double cursorDeltaY, CallbackInfo ci) {
+        if ((Object) this instanceof PlayerEntity player && player.hasStatusEffect(ModEffects.FREEZE)) {
+            ci.cancel();
+        }
+    }
 
     @Shadow
     protected Vec3d movementMultiplier;

@@ -58,7 +58,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
         ItemGroupEvents.modifyEntriesEvent(CreativeTab.KEY).register(entries -> entries.addAll(ExplorationBookInfo.creativeTabStacks(entries.getContext().lookup())));
 
         // All plants are see-through; tinted stems take the biome's grass colour (tint index 0), Lomandra, Dicksonia, Waratah and Orange Weeds keep their own colours.
-        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.LOMANDRA, ModBlocks.DICKSONIA, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.WARATAH, ModBlocks.POTTED_WARATAH, ModBlocks.SWORD_GRASS, ModBlocks.BLUE_WEEDS, ModBlocks.ORANGE_WEEDS,
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.LOMANDRA, ModBlocks.DICKSONIA, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.WARATAH, ModBlocks.POTTED_WARATAH, ModBlocks.LYCORIS, ModBlocks.POTTED_LYCORIS, ModBlocks.SWORD_GRASS, ModBlocks.BLUE_WEEDS, ModBlocks.ORANGE_WEEDS,
                 ModBlocks.GREEN_LEPTOSPERMUM, ModBlocks.WHITE_LEPTOSPERMUM, ModBlocks.PINK_LEPTOSPERMUM, ModBlocks.THICK_DRY_GRASS, ModBlocks.BALL_BUSH, ModBlocks.THICK_GRASS);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> {
             if (tintIndex != 0) {
@@ -72,10 +72,10 @@ public class StructuresExpandedClient implements ClientModInitializer {
         }, ModBlocks.YELLOW_GRASS, ModBlocks.PINK_GRASS, ModBlocks.CATTAIL, ModBlocks.FICINIA, ModBlocks.SPARGANIUM, ModBlocks.YELLOW_BULB_GRASS, ModBlocks.SWORD_GRASS, ModBlocks.BLUE_WEEDS,
                 ModBlocks.GREEN_LEPTOSPERMUM, ModBlocks.WHITE_LEPTOSPERMUM, ModBlocks.PINK_LEPTOSPERMUM, ModBlocks.BALL_BUSH, ModBlocks.THICK_GRASS);
         // Lily pad flowers: pad and grey stems take whatever colour the game gives lily pads.
-        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT,
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.RED_WATER_LILY, ModBlocks.LILY_PAD_BUNCH, ModBlocks.BOUGAINVILLEA, ModBlocks.BOUGAINVILLEA_PLANT,
                 ModBlocks.SPANISH_MOSS, ModBlocks.SPANISH_MOSS_PLANT, ModBlocks.BROWN_ANTHRACOPHYLLUM, ModBlocks.YELLOW_ANTHRACOPHYLLUM, ModBlocks.BLUE_MYCENA, ModBlocks.BROWN_MYCENA, ModBlocks.ORANGE_MYCENA, ModBlocks.PINK_MYCENA, ModBlocks.MOSS_VINES, ModBlocks.LILY_PAD_STEM, ModBlocks.MOSSCERNA_TRAPDOOR, ModBlocks.MOSSCERNA_DOOR);
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 0 ? -1
-                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS, ModBlocks.LILY_PAD_BUNCH, ModBlocks.LILY_PAD_STEM);
+                : MinecraftClient.getInstance().getBlockColors().getColor(Blocks.LILY_PAD.getDefaultState(), world, pos, 0), ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.RED_WATER_LILY, ModBlocks.LILY_PAD_BUNCH, ModBlocks.LILY_PAD_STEM);
         BlockRenderLayerMap.putBlock(ModBlocks.ARENA_ICE, BlockRenderLayer.TRANSLUCENT); // like vanilla ice
         // Sparse leaves look and tint like the leaves they hang from.
         ModBlocks.SPARSE_LEAVES.forEach((leaves, sparse) -> {

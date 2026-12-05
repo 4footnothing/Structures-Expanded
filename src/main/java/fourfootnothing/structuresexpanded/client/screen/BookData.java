@@ -40,7 +40,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 // The Book of Exploration's readers: recipes (crafting grids, furnace and stonecutter steps), loot tables and advancements straight from
@@ -170,16 +169,19 @@ final class BookData {
 
     static List<Row> bossRows(List<StructureBossDrops.Shown> shown) {
         return shown.stream().map(drop -> new Row(List.of(drop.stack()), Text.literal(name(drop.stack()).getString() + ": "
-                + (drop.chance() < 1 ? new DecimalFormat("0.#").format(drop.chance() * 100) + "%"
-                : drop.min() == 0 && drop.max() == 1 ? "50%" : drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max())))).toList();
+                + amount(drop.min() == drop.max() ? String.valueOf(drop.min()) : drop.min() + "-" + drop.max(), drop.chance())))).toList();
+    }
+
+    // How many and how likely, as the Minecraft Wiki's loot tables give it (without Looting): "1-3 (100%)", "1 (2.5%)".
+    static String amount(String count, double chance) {
+        return (count.isEmpty() ? "1" : count) + " (" + new DecimalFormat("0.#").format(chance * 100) + "%)";
     }
 
     static Row row(ItemStack stack, String text) {
         return new Row(List.of(stack), Text.literal(text));
     }
 
-    // One row per pool of a loot table: its item(s), how many and how likely (random chance conditions, empty entries, a 0-1 count); a single item
-    // that may drop shows only its chance.
+    // One row per pool of a loot table: its item(s), how many and how likely (random chance conditions, empty entries).
     static List<Row> lootRows(RegistryWrapper.WrapperLookup registries, String table) {
         List<Row> rows = new ArrayList<>();
         JsonObject json = read("loot_table/" + table);
@@ -204,15 +206,8 @@ final class BookData {
                     }
                 }
             }
-            String count = lootCount(entries.getFirst().getAsJsonObject());
-            if (count.equals("0-1")) {
-                chance /= 2;
-                count = "";
-            }
             String what = entries.size() > 1 ? "One of " + entries.size() : name(stacks.getFirst()).getString();
-            String percent = chance < 1 ? new DecimalFormat("0.#").format(chance * 100) + "%" : "";
-            String amount = String.join(", ", Stream.of(count.equals("1") && !percent.isEmpty() ? "" : count, percent).filter(part -> !part.isEmpty()).toList());
-            rows.add(new Row(stacks, Text.literal(what + ": " + (amount.isEmpty() ? "1" : amount))));
+            rows.add(new Row(stacks, Text.literal(what + ": " + amount(lootCount(entries.getFirst().getAsJsonObject()), chance))));
         }
         return rows;
     }

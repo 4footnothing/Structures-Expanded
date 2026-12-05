@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
+import fourfootnothing.structuresexpanded.effect.ModEffects;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -23,6 +24,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MobEntity.class)
 public abstract class MobEntityMixin {
+
+    // Frozen (Freeze): no AI at all, so it can't even turn its head (Frozen holds it in place).
+    @Inject(method = "tickNewAi", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$frozen(CallbackInfo ci) {
+        if (((MobEntity) (Object) this).hasStatusEffect(ModEffects.FREEZE)) {
+            ci.cancel();
+        }
+    }
 
     // Structure bosses drop their own loot instead of the vanilla loot table.
     @Inject(method = "dropLoot", at = @At("HEAD"), cancellable = true)

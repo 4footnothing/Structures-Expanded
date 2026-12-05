@@ -38,7 +38,7 @@ public class OasisFeature extends Feature<DefaultFeatureConfig> {
     private static final double POOL = 0.42, MEADOW = 0.8; // parts of the radius
     private static final int SAND = 4, DEPTH = 8;
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(0x0A515L));
-    private static final Block[] FLOWERS = {ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS};
+    private static final Block[] FLOWERS = {ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.RED_WATER_LILY};
 
     public OasisFeature() {
         super(DefaultFeatureConfig.CODEC);

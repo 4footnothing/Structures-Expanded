@@ -11,7 +11,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Rarity;
 
-// The Book of Exploration (replaced the Books of Structures, Utility and Factions on Dec 2 2026): a book in 8 dirt, the recipe unlocked from
+// The Book of Exploration (replaced the Books of Structures, Utility and Factions on Dec 2 2026): a book in 8 paper, the recipe unlocked from
 // the start (advancement/root); the Factions advancement gives one. Using it opens client/screen/ExplorationBookScreen; nothing happens on the server.
 public class ExplorationBook {
 

@@ -2,6 +2,7 @@ package fourfootnothing.structuresexpanded.mixin.screen;
 
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
 import fourfootnothing.structuresexpanded.enchant.UnlockedLevels;
+import fourfootnothing.structuresexpanded.item.QuietGlint;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.enchantment.Enchantment;
@@ -63,6 +64,8 @@ public class AnvilScreenHandlerMixin {
             output.setStack(ItemStack.EMPTY);
             this.levelCost.set(0);
         }
+        QuietGlint.enchanted(output.getStack(), ((ScreenHandler) (Object) this).getSlot(0).getStack().getEnchantments()); // unique gear enchanted here glints
+
     }
 
     // The cap becomes the higher of the vanilla max and the levels put in (so a V stays V, but combining never goes above what you had).

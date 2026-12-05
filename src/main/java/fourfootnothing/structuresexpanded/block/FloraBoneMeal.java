@@ -14,10 +14,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 
 // Bone meal by hand: tall grass grows into thick grass and tall dry grass into thick dry grass (both need the block above free),
-// a lily pad gets a random lily pad flower (eichhornia, water lily, lycoris). Dispensers and Fertiliser boots don't do this.
+// a lily pad gets a random lily pad flower (water hyacinths, white / red water lily). Dispensers and Fertiliser boots don't do this.
 public class FloraBoneMeal {
 
-    private static final Block[] LILY_FLOWERS = {ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.LYCORIS};
+    private static final Block[] LILY_FLOWERS = {ModBlocks.EICHHORNIA, ModBlocks.WATER_LILY, ModBlocks.RED_WATER_LILY};
 
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {

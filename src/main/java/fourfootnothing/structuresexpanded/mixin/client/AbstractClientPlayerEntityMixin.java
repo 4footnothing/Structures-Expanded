@@ -1,7 +1,9 @@
 package fourfootnothing.structuresexpanded.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import fourfootnothing.structuresexpanded.item.GoldenGenesis;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -23,5 +25,11 @@ public abstract class AbstractClientPlayerEntityMixin {
         StatusEffectInstance speed = player.getStatusEffect(StatusEffects.SPEED);
         double value = original.call(player, attribute);
         return speed != null && speed.isInfinite() ? value / (1 + SPEED_PER_LEVEL * (speed.getAmplifier() + 1)) : value;
+    }
+
+    // Golden Genesis zooms in as fast as it draws.
+    @ModifyExpressionValue(method = "getFovMultiplier", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/AbstractClientPlayerEntity;getItemUseTime()I"))
+    private int structuresexpanded$goldenGenesisZoom(int ticks) {
+        return GoldenGenesis.drawn(((AbstractClientPlayerEntity) (Object) this).getActiveItem(), ticks);
     }
 }

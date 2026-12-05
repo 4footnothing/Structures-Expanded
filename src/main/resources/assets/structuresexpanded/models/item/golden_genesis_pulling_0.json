@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "structuresexpanded:item/golden_genesis_pulling_0"
+  }
+}

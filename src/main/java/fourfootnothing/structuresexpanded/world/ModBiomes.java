@@ -34,6 +34,7 @@ import java.util.stream.Stream;
 //   (over 0.23, towards old growth spruce); savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass) the driest
 //   savanna (the dry end of vanilla's driest humidity band, under -0.5); cold plains (plains' JSON with taiga's grass colour, its own
 //   plants) all of vanilla's plains in the cold temperature band (under -0.15, where its taigas are).
+// - calcite cliffs (birch forest's JSON with fewer trees, the calcite from CalciteCliffsFeature): the raised part of CalciteCliffs' blobs on cold coasts.
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
 //   landforms, at the surface.
@@ -48,9 +49,10 @@ public final class ModBiomes {
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stony_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
-            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools"), COLD_PLAINS = key("cold_plains"), LUSH_JUNGLE = key("lush_jungle");
+            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools"), COLD_PLAINS = key("cold_plains"), LUSH_JUNGLE = key("lush_jungle"),
+            CALCITE_CLIFFS = key("calcite_cliffs");
     private static final List<RegistryKey<Biome>> ALL_OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS, COLD_PLAINS, LUSH_JUNGLE);
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS, COLD_PLAINS, LUSH_JUNGLE, CALCITE_CLIFFS);
     private static final Set<RegistryKey<Biome>> JUNGLES = Set.of(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE); // the lush jungle's hosts
     private static final int LUSH_CELL = 256, LUSH_MIN = 20, LUSH_MAX = 34;
     private static final float LUSH_CHANCE = 0.5F;
@@ -121,6 +123,9 @@ public final class ModBiomes {
         RegistryEntry<Biome> landform = mountain != null && mountain.covers(blockX, blockZ) ? ours.get(LANDFORMS.get(mountain.kind())) : null;
         if (cave && (landform == null || (y << 2) < mountain.height(blockX, blockZ) - SURFACE)) {
             return biome; // vanilla's caves, but not at a landform's ground (the stony flats stand where vanilla had hills, so it thinks that's underground)
+        }
+        if (landform == null && ours.get(CALCITE_CLIFFS) != null && CalciteCliffs.covers(seed, noise.temperature(), noise.depth(), blockX, blockZ)) {
+            return ours.get(CALCITE_CLIFFS); // top to bottom, like a landform
         }
         if (landform != null) {
             Blob lava = landform == ours.get(STONE_FLATS) && ours.get(LAVA_POOLS) != null ? lavaPools(blockX, blockZ, noise) : null;
@@ -252,7 +257,7 @@ public final class ModBiomes {
 
     // A grid cell's blob: a circle whose rim waves in and out by a fifth, kept inside the cell. Null if the cell has none.
     @Nullable
-    private static Blob blob(long seed, int x, int z, int cell, float chance, int minRadius, int maxRadius) {
+    static Blob blob(long seed, int x, int z, int cell, float chance, int minRadius, int maxRadius) {
         int cellX = Math.floorDiv(x, cell), cellZ = Math.floorDiv(z, cell);
         long hash = seed ^ cellX * 341873128712L ^ cellZ * 132897987541L; // then splitmix64's finish
         hash = (hash ^ hash >>> 30) * 0xBF58476D1CE4E5B9L;

@@ -150,13 +150,13 @@
     Structure ..... Copper Temple
     Biomes ........ jungle, bamboo_jungle, *lush_jungle
     Drops ......... The Bow Of Copperca
-                    Copperca's Armour (chestplate, leggings, boots)
+                    Copper Guard Armour (chestplate, leggings, boots; 1 s Degradation to attackers per piece worn)
                     Normal skeleton drops
                     1,500 XP
 
   GOLEM
     Mob ........... Iron Golem
-    Stats ......... 1000 HP, 1.2x speed, 1.4x damage, 1.3x size
+    Stats ......... 1000 HP, 1.2x speed, 1.4x damage, 1.3x size, no knockback
     Phases ........ 2  (below 50%: frenzy, 2x speed, iron ring)
     Structure ..... Villager Compound
     Biomes ........ forest, windswept_forest, *dense_forest
@@ -179,7 +179,7 @@
 
   RAVERPHALAS
     Mob ........... Ravager
-    Stats ......... 600 HP, 2x damage, 2x attack speed, 1.3x size
+    Stats ......... 600 HP, 2x damage, 2x attack speed, 1.3x size, no knockback
     Phases ........ 1  (3x damage and attack speed if Alexnoseder dies)
     Structure ..... Illager Camp
     Biomes ........ dark_forest, plains, cold_plains
@@ -237,7 +237,7 @@
 
   THE WITHERED
     Mob ........... Wither Skeleton (full netherite)
-    Stats ......... 200 HP
+    Stats ......... 200 HP, no knockback
     Phases ........ 3  (60%, 30%)
     Structure ..... Vanilla Nether Fortress (rises after 50 wither skeleton kills in one fortress)
     Biomes ........ Nether (wherever fortresses are)
@@ -283,6 +283,7 @@
                     its boss bar reads "Slime King")
     Stats ......... King: 10 HP, 16 damage, can't be hurt while on his guard; bar "True Slime King"
                     once the guard dies. Guard: 1000 HP, 1.2x a slime's speed, 12 damage (3x a large slime)
+                    Neither takes knockback
     Phases ........ 5: the guard's 4 (250 HP each): each new one shrinks it (25%, then 50%, then 50%)
                     and splits off 4 large, 8 medium, then 12 small slimes; phase 4 1.5x faster;
                     then the king alone
@@ -325,17 +326,17 @@
 
   MINESHAFT ZOMBIE  (own mob)
     Stats ......... zombie stats, gold all over with glowing gold eyes, full gold armour + gold sword,
-                    hits give Golden Touch (0:05)
+                    hits give Golden Touch (0:05), no knockback
     Spawns ........ mineshafts and mesa mineshafts (52% of the zombies there)
     Drops ......... Zombie drops, 0-2 coal, 0-3 torches, gold nuggets / gold ingots / raw gold
                     Its gear (8.5% a piece)
 
   MINESHAFT SKELETON  (own mob)
-    Stats ......... skeleton stats, gold bones with glowing gold eyes, full gold armour, hits give
-                    Golden Touch (0:05)
+    Stats ......... skeleton stats, gold bones with glowing gold eyes, full gold armour, Golden Genesis
+                    (golden arrows), hits give Golden Touch (0:05), no knockback
     Spawns ........ mineshafts and mesa mineshafts (52% of the skeletons there)
     Drops ......... Arrows, bones, 0-2 coal, 0-3 torches, gold nuggets / gold ingots / raw gold
-                    Its armour (8.5% a piece)
+                    Its armour (8.5% a piece), Golden Genesis (1%)
 
   RED HUSK  (own mob)
     Stats ......... husk stats
@@ -446,6 +447,9 @@
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
                                grass colour, no trees: oak bushes, alliums, pink and white
                                tulips, leptospermum, rare pumpkins
+    Calcite Cliffs ........... cold coasts (vanilla's cold band, where land meets the sea), radius
+                               40-64, rare: hills to y 92-108 falling sharply into the water,
+                               grass on top, calcite under it (white faces); birches 1-3 a chunk
     Oasis .................... sand and water in the desert (no magma blocks)
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
                                banks, sugar cane and lily pads, half plain like a small river; our
@@ -518,8 +522,14 @@
 
   SNOW PIERCER  (bow)
     Enchantments .. Curse of Vanishing (can't take Infinity)
-    Does .......... freezes what it hits for 1 s, taking half damage meanwhile
+    Does .......... freezes what it hits for 1 s (never a boss), taking half damage meanwhile: held
+                    in ice round its whole body, it can't move or turn
     From .......... The Illusioner, every kill
+
+  GOLDEN GENESIS  (bow, own texture in gold ingot / raw gold colours)
+    Does .......... draws 50% faster than a bow; every arrow it shoots looks golden (spectral arrow
+                    texture); takes a bow's enchantments, no glint until enchanted
+    From .......... Mineshaft skeletons (1%; they all hold one)
 
   MUSHROOM MOVER  (own item and texture, a wooden sword's stats)
     Enchantments .. Knockback X, Unbreaking V, Curse of Vanishing
@@ -797,6 +807,8 @@
 
   FLOWERS AND SHRUBS
     Waratah .................. mangrove swamp (on the mud); can be potted ........ 1 red dye
+    Lycoris .................. plains, forest, dense forest (bunches of 2-6);
+                               can be potted ..................................... 1 red dye
     Green Leptospermum ....... taigas, snowy, windswept forest, cold plains ..... nothing
     White Leptospermum ....... taigas, snowy, windswept forest, cold plains ..... 1 white dye
     Pink Leptospermum ........ taigas, snowy, windswept forest, cold plains ..... 1 pink dye
@@ -808,10 +820,10 @@
   WATER PLANTS
     Cattail .................. swamps ........................................... nothing
     Sparganium ............... swamps ........................................... nothing
-    Eichhornia ............... rivers, with lily pads; bone meal on a lily pad .. 1 purple dye
-    Water Lily ............... rivers, with lily pads; bone meal on a lily pad .. 1 white dye
+    Water Hyacinths .......... rivers, with lily pads; bone meal on a lily pad .. 1 purple dye
+    White Water Lily ......... rivers, with lily pads; bone meal on a lily pad .. 1 white dye
+    Red Water Lily ........... rivers, with lily pads; bone meal on a lily pad .. 1 red dye
     Lily Pad Bunch ........... rivers, with lily pads ........................... nothing
-    Lycoris .................. river banks, with lily pads; bone meal on a lily pad 1 red dye
     Lily Pad Stem ............ under vanilla lily pads (not an item) ............ -
 
   CAVES
@@ -845,8 +857,9 @@
     Does .......... Unbreaking X, Thorns V
     From .......... Copperca, every kill
 
-  COPPER HELMET  (head)
-    Does .......... Thorns X, but no armour
+  COPPER GUARD HELMET  (head; was the Copper Helmet)
+    Does .......... Thorns X, but no armour; a Copper Guard piece (1 s Degradation to attackers),
+                    copper-coloured name, no glint until enchanted
     From .......... a barrel in the Copper Temple
 
   GLOW BERRY HELMET
@@ -940,7 +953,7 @@
     Does .......... chapters: Structures, Mobs (bosses, environmental mobs, factions), Items (ores, weapons
                     and gear, enchantments, potions, blocks, locator books, special items), Flora, Biomes,
                     Crafting (every recipe, brew and anvil combination)
-    From .......... crafted: a book in 8 dirt (no unlock needed); the Factions advancement gives one
+    From .......... crafted: a book in 8 paper (no unlock needed); the Factions advancement gives one
 
 --------------------------------------------------------------------------------
   9e. OTHER ITEMS AND BLOCKS
