@@ -34,7 +34,7 @@ import java.util.stream.Stream;
 //   (over 0.23, towards old growth spruce); savanna grassland (savanna's JSON without trees, SavannaGrassFeature's grass) the driest
 //   savanna (the dry end of vanilla's driest humidity band, under -0.5); cold plains (plains' JSON with taiga's grass colour, its own
 //   plants) all of vanilla's plains in the cold temperature band (under -0.15, where its taigas are).
-// - calcite cliffs (birch forest's JSON with fewer trees, the calcite from CalciteCliffsFeature): the raised part of CalciteCliffs' blobs on cold coasts.
+// - calcite cliffs (birch forest's JSON with fewer trees, the calcite from CalciteCliffsFeature): the raised part of CalciteCliffs' strips along warm coasts.
 // - oasis (desert's JSON, the pool from OasisFeature): blobs of radius 13-19 in 0.4 of the 384-block cells, over desert, at the surface.
 // - creek (river's JSON, cut by CreekFeature): along the Creeks lines (they run downhill into rivers and lakes) over any land but our
 //   landforms, at the surface.

@@ -354,7 +354,8 @@
 --------------------------------------------------------------------------------
   16b. DEC 6 BATCH
 --------------------------------------------------------------------------------
-[ ] Locator books (all but Copper Temple) shaded like vanilla's enchanted book
+[ ] Locator books (all but Copper Temple and Graveyard) lightly shaded like vanilla's enchanted book, no black patches; Graveyard is the user's texture
+[ ] Copperca bow: no glint until enchanted
 [ ] Book of Exploration recipe: a book in 8 paper
 [ ] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement
 [ ] Copperca Bow / Snow Piercer / Golden Genesis: a quick tap flashes pulling_0 like a vanilla bow
@@ -362,7 +363,7 @@
 [ ] No knockback: mineshaft mobs, Slime King + guard, The Withered, Golem, Raverphalas (Alexnoseder still takes it)
 [ ] No glint until enchanted (table or anvil): Alexnoseder's Blade, Pigticus's Axe, Snow Piercer, Indiana's Iron, Mushroom Mover, Nature's Sword
 [ ] Water Hyacinths / White Water Lily names, Red Water Lily (1 red dye), Lycoris on land in bunches of 2-6 (plains, forest, dense forest), potted lycoris
-[ ] Calcite Cliffs on cold coasts: white faces into the sea, grass on top, birches, Tourist counts it
+[ ] Calcite Cliffs on warm coasts: long strips along the shore, white faces into the sea, gentle slope inland, diorite for sandstone, grass on top, birches, Tourist counts it
 [ ] Game Explored (every vanilla structure) and No More To Explore (every structure) advancements
 [ ] Freeze: bosses never frozen; frozen mobs can't move or turn; frozen player can't look round; ice covers a sniffer
 --------------------------------------------------------------------------------

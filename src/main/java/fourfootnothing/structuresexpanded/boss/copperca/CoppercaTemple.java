@@ -148,6 +148,7 @@ public final class CoppercaTemple {
                 Text.literal("Knocks away the uninvited.").styled(style -> style.withItalic(false)))));
         bow.set(DataComponentTypes.RARITY, Rarity.EPIC);
         bow.set(DataComponentTypes.ITEM_MODEL, Structuresexpanded.id("copperca_bow"));
+        bow.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false); // shines once enchanted again (QuietGlint)
         enchant(bow, enchantments, Enchantments.INFINITY, 1, Enchantments.POWER, 10, Enchantments.PUNCH, 5, Enchantments.VANISHING_CURSE, 1);
         copperca.equipStack(EquipmentSlot.MAINHAND, bow);
         copperca.equipStack(EquipmentSlot.FEET, armour(Items.LEATHER_BOOTS, enchantments));
