@@ -450,7 +450,8 @@
     Oasis .................... sand and water in the desert (no magma blocks)
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
                                banks, sugar cane and lily pads, half plain like a small river; our
-                               structures never stand on one
+                               structures never stand on one; grass and leaves keep the colours of
+                               the land round them
     Lush Tops ................ swamp, mangrove swamp, jungle, sparse jungle or bamboo jungle land over
                                lush caves: looks like the biome it covers, with moss + azalea patches
                                (/locate biome structuresexpanded:lush_tops finds any of them)

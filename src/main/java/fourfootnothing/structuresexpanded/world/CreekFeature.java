@@ -24,16 +24,18 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.minecraft.world.gen.noise.NoiseConfig;
 
 import java.util.List;
 
-// The creeks (Creeks, biome creek): in raw generation, once every overworld chunk (ModFeatures), every column of it on or by a creek is cut:
-// water 1-2 deep up to sea level (y 62) on a bed of mud, clay, gravel, sand and dirt, then banks climbing back up to the ground (1 block
-// a block for 2 blocks, then 0.7: a valley through higher ground, closing round a creek's dry head too); mud on the low banks in patches. Then, as rivers have them: sea grass, lily pads,
-// sugar cane on the banks at the water's level, sword grass (short grass without Custom Plants) along the water. A plain creek (Creeks.Hit) is a small
-// vanilla river: a bed of sand, gravel, clay and dirt, no mud, lily pads or sugar cane. Only where the ground
-// stands over the water; never in or by a structure. Plants a neighbour chunk already grew on a cut column go with it. The _WG
-// heightmaps are brought up to date, the later features place by them.
+// The creeks (Creeks, biome creek), in two goes. cut(): right after a chunk's surface is laid (NoiseChunkGeneratorMixin), before any chunk round
+// it grows plants or trees into it, every column on or by a creek is cut: water 1-2 deep up to sea level (y 62) on a bed of mud, clay, gravel,
+// sand and dirt, then banks climbing back up to the ground (1 block a block for 2 blocks, then 0.7, steeper where the land is high so they
+// meet it by REACH: a valley, closing round a creek's dry head too); mud on the low banks in patches. generate() (raw generation, every
+// overworld chunk, ModFeatures), once caves are carved: caves beside or under the water are plugged with dirt, then, as rivers have them:
+// sea grass, lily pads, sugar cane on the banks at the water's level, sword grass (short grass without Custom Plants) along the water.
+// A plain creek (Creeks.Hit) is a small vanilla river: a bed of sand, gravel, clay and dirt, no mud, lily pads or sugar cane. Only where the
+// ground stands over the water; never in or by a structure. The _WG heightmaps are brought up to date, the later features place by them.
 public class CreekFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int STRUCTURE_GAP = 3, NONE = Integer.MIN_VALUE;
@@ -45,79 +47,119 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
         super(DefaultFeatureConfig.CODEC);
     }
 
+    public static void cut(ChunkRegion region, Chunk chunk, NoiseConfig noiseConfig) {
+        ChunkPos cp = chunk.getPos();
+        Creeks.Land land = land(noiseConfig);
+        List<BlockBox> structures = null; // looked up once a column needs cutting (most chunks have no creek)
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int i = 0; i < 256; i++) {
+            int x = cp.getStartX() + (i >> 4), z = cp.getStartZ() + (i & 15);
+            Creeks.Hit hit = Creeks.find(land, x, z);
+            double distance = hit.distance(), wet = wet(hit);
+            int top = region.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
+            int cut = cut(distance - wet, top);
+            if (distance >= Creeks.REACH || top < Creeks.WATER_TOP || distance >= wet && cut >= top) { // ground at y 62 is dry: cut it, or it walls the creek off
+                continue;
+            }
+            if (structures == null) {
+                structures = StructureClearance.pieceBoxes(region, cp);
+            }
+            if (nearStructure(structures, x, z, top)) {
+                continue;
+            }
+            BlockState surface = region.getBlockState(pos.set(x, top, z));
+            if (distance < wet) { // water: 2 deep in the middle half, 1 at the sides
+                int bed = bed(distance, wet);
+                for (int y = top; y > bed; y--) {
+                    region.setBlockState(pos.setY(y), (y > Creeks.WATER_TOP ? Blocks.AIR : Blocks.WATER).getDefaultState(), 2);
+                }
+                double kind = 0.5 + 0.5 * NOISE.sample(x / 7.0, z / 7.0);
+                Block[] beds = hit.plain() ? PLAIN_BED : BED;
+                region.setBlockState(pos.setY(bed), beds[Math.min(beds.length - 1, (int) (kind * beds.length))].getDefaultState(), 2);
+            } else { // bank: the ground stepped down towards the water, its own top block kept (mud in patches low down)
+                for (int y = top; y > cut; y--) {
+                    region.setBlockState(pos.setY(y), Blocks.AIR.getDefaultState(), 2);
+                }
+                boolean mud = !hit.plain() && cut <= Creeks.WATER_TOP + 1 && NOISE.sample(x / 9.0 + 40.5, z / 9.0) > 0.25;
+                region.setBlockState(pos.setY(cut), mud ? Blocks.MUD.getDefaultState()
+                        : surface.isIn(BlockTags.DIRT) || surface.isIn(BlockTags.SAND) ? surface : Blocks.GRASS_BLOCK.getDefaultState(), 2);
+            }
+            for (Heightmap.Type type : new Heightmap.Type[] {Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG}) {
+                chunk.getHeightmap(type).trackUpdate(x & 15, top, z & 15, region.getBlockState(pos.set(x, top, z)));
+            }
+        }
+    }
+
     @Override
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunk = new ChunkPos(context.getOrigin());
-        long seed = ModBiomes.seed();
-        MultiNoiseUtil.MultiNoiseSampler noise = world.toServerWorld().getChunkManager().getNoiseConfig().getMultiNoiseSampler();
-        Creeks.Land land = new Creeks.Land(seed, noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness());
-        List<BlockBox> structures = null; // looked up once a column needs cutting (most chunks have no creek)
-        Chunk own = world.getChunk(chunk.x, chunk.z);
+        Creeks.Land land = land(world.toServerWorld().getChunkManager().getNoiseConfig());
+        List<BlockBox> structures = null;
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        int[] bed = new int[256], bank = new int[256]; // per column: the water's bed, or the cut bank's top (NONE: untouched)
+        int[] bed = new int[256], bank = new int[256]; // per column: the water's bed, or the bank's top (NONE: no creek)
         boolean[] plain = new boolean[256];
-        boolean changed = false;
+        boolean any = false;
         for (int i = 0; i < 256; i++) {
             int x = chunk.getStartX() + (i >> 4), z = chunk.getStartZ() + (i & 15);
             bed[i] = bank[i] = NONE;
             Creeks.Hit hit = Creeks.find(land, x, z);
+            double distance = hit.distance(), wet = wet(hit);
             plain[i] = hit.plain();
-            double distance = hit.distance(), width = hit.halfWidth();
-            int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
-            double wet = width >= 0.5 ? width : 0; // a dry head has no water, but the valley still closes round it
-            int cut = Creeks.WATER_TOP + bank(distance - wet);
-            if (distance >= Creeks.REACH || top < Creeks.WATER_TOP || distance >= wet && cut >= top) { // ground at y 62 is dry: cut it, or it walls the creek off
+            if (distance >= Creeks.REACH) {
                 continue;
             }
             if (structures == null) {
                 structures = world instanceof ChunkRegion region ? StructureClearance.pieceBoxes(region, chunk) : List.of();
             }
+            int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;
             if (nearStructure(structures, x, z, top)) {
                 continue;
             }
-            int highest = top; // the column's top before the cut, plants included
-            for (BlockState above; !(above = world.getBlockState(pos.set(x, highest + 1, z))).isAir() && above.getFluidState().isEmpty()
-                    && above.getCollisionShape(world, pos).isEmpty(); highest++) {
-                world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2); // grass, flowers: they'd float
+            if (distance >= wet) {
+                bank[i] = top;
+                continue;
             }
-            BlockState surface = world.getBlockState(pos.set(x, top, z));
-            changed = true;
-            if (distance < wet) { // water: 2 deep in the middle half, 1 at the sides
-                bed[i] = Creeks.WATER_TOP - (distance < wet / 2 ? 2 : 1);
-                for (int y = top; y > bed[i]; y--) {
-                    world.setBlockState(pos.setY(y), (y > Creeks.WATER_TOP ? Blocks.AIR : Blocks.WATER).getDefaultState(), 2);
-                }
-                double kind = 0.5 + 0.5 * NOISE.sample(x / 7.0, z / 7.0);
-                Block[] beds = plain[i] ? PLAIN_BED : BED;
-                world.setBlockState(pos.setY(bed[i]), beds[Math.min(beds.length - 1, (int) (kind * beds.length))].getDefaultState(), 2);
-                for (Direction side : Direction.Type.HORIZONTAL) { // a cave beside or under the water would drain it
-                    for (int y = bed[i] + 1; y <= Creeks.WATER_TOP; y++) {
-                        if (world.isAir(pos.set(x, y, z).move(side))) {
-                            world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
-                        }
+            int b = bed(distance, wet);
+            if (!world.getBlockState(pos.set(x, b + 1, z)).isOf(Blocks.WATER) || world.getBlockState(pos.setY(b)).isOf(Blocks.WATER)) {
+                continue; // not cut (low ground, a lake): leave it
+            }
+            bed[i] = b;
+            any = true;
+            for (Direction side : Direction.Type.HORIZONTAL) { // a cave beside or under the water would drain it
+                for (int y = b + 1; y <= Creeks.WATER_TOP; y++) {
+                    if (world.isAir(pos.set(x, y, z).move(side))) {
+                        world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
                     }
                 }
-                if (world.isAir(pos.set(x, bed[i] - 1, z))) {
-                    world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
-                }
-            } else { // bank: the ground stepped down towards the water, its own top block kept (mud in patches low down)
-                bank[i] = cut;
-                for (int y = top; y > bank[i]; y--) {
-                    world.setBlockState(pos.setY(y), Blocks.AIR.getDefaultState(), 2);
-                }
-                boolean mud = !plain[i] && bank[i] <= Creeks.WATER_TOP + 1 && NOISE.sample(x / 9.0 + 40.5, z / 9.0) > 0.25;
-                world.setBlockState(pos.setY(bank[i]), mud ? Blocks.MUD.getDefaultState()
-                        : surface.isIn(BlockTags.DIRT) || surface.isIn(BlockTags.SAND) ? surface : Blocks.GRASS_BLOCK.getDefaultState(), 2);
             }
-            for (Heightmap.Type type : new Heightmap.Type[] {Heightmap.Type.WORLD_SURFACE_WG, Heightmap.Type.OCEAN_FLOOR_WG}) {
-                own.getHeightmap(type).trackUpdate(x & 15, highest, z & 15, world.getBlockState(pos.set(x, highest, z)));
+            if (world.isAir(pos.set(x, b - 1, z))) {
+                world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 2);
             }
         }
-        if (changed) {
+        if (any) {
             plant(world, chunk, bed, bank, plain, context.getRandom(), world.toServerWorld().getGameRules().getBoolean(StructureSettings.CUSTOM_PLANTS));
         }
-        return changed;
+        return any;
+    }
+
+    private static Creeks.Land land(NoiseConfig config) {
+        MultiNoiseUtil.MultiNoiseSampler noise = config.getMultiNoiseSampler();
+        return new Creeks.Land(ModBiomes.seed(), noise.depth(), noise.temperature(), noise.humidity(), noise.continentalness(), noise.erosion(), noise.weirdness());
+    }
+
+    private static double wet(Creeks.Hit hit) {
+        return hit.halfWidth() >= 0.5 ? hit.halfWidth() : 0; // a dry head has no water, but the valley still closes round it
+    }
+
+    private static int bed(double distance, double wet) {
+        return Creeks.WATER_TOP - (distance < wet / 2 ? 2 : 1);
+    }
+
+    // The bank's top this many blocks past the water: the bank slope, or a straight climb to the column's own ground at REACH if that's steeper.
+    private static int cut(double past, int top) {
+        double rise = past <= STEEP ? past : STEEP + (past - STEEP) * SLOPE;
+        return Creeks.WATER_TOP + (int) Math.max(rise, (top - Creeks.WATER_TOP) * Math.max(0, past) / Creeks.REACH);
     }
 
     private static void plant(StructureWorldAccess world, ChunkPos chunk, int[] bed, int[] bank, boolean[] plain, Random random, boolean customPlants) {
@@ -153,11 +195,6 @@ public class CreekFeature extends Feature<DefaultFeatureConfig> {
                 }
             }
         }
-    }
-
-    // How far over the water a bank this many blocks past it stands.
-    private static int bank(double past) {
-        return (int) (past <= STEEP ? past : STEEP + (past - STEEP) * SLOPE);
     }
 
     // A water column of this chunk lies within reach (in each direction, the chunk's own columns only).
