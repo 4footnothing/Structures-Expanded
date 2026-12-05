@@ -36,6 +36,7 @@
 [ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
 [ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
 [ ] Stony Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
+    NEW: they lie low like plains (y 63-77), never a raised mound; a hilly biome next to them (cherry grove, windswept hills) runs smoothly down into them;
     NEW: hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
     no still water in stone shells over the flats; NEW: none over the hills pulled down round its outer ring either (y 70-90)
 [ ] NEW: F3 and /locate biome say structuresexpanded:stony_flats; no flats raising a mound out of the sea or slicing a mountain off

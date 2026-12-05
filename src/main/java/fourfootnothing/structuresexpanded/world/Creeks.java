@@ -34,14 +34,15 @@ public final class Creeks {
     }
 
     // The land a world's creeks follow: vanilla's height estimate (its depth function falls 1/128 a block and is 0 about at the surface),
-    // or our landform's height where higher.
+    // or our landform's height where higher (the stony flats: blended into it as their terrain is).
     public record Land(long seed, DensityFunction depth, DensityFunction temperature, DensityFunction humidity, DensityFunction continents,
                        DensityFunction erosion, DensityFunction ridges) {
 
         public double ground(int x, int z) {
             double estimate = 64 + 128 * depth.sample(new DensityFunction.UnblendedNoisePos(x, 64, z));
             Mountains.Mountain mountain = Mountains.at(seed, temperature, humidity, continents, erosion, depth, ridges, x, z);
-            return mountain == null ? estimate : Math.max(estimate, mountain.height(x, z));
+            return mountain == null ? estimate : mountain.kind() == Mountains.Kind.STONE_FLATS ? MathHelper.lerp(mountain.flatness(x, z), estimate, mountain.height(x, z))
+                    : Math.max(estimate, mountain.height(x, z));
         }
 
         // Neither snowy nor desert-hot (vanilla's temperature bands).

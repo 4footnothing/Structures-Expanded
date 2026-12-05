@@ -437,10 +437,10 @@
     Montane Jungle ........... jungle mountains with jungle foothills; emerald ore over y 150
     Stony Flats .............. flat rocky land, hot springs; only grass and bushes, no flowers;
                                ores mostly coal, iron, copper (extra veins), no emeralds;
-                               ground at y 66-84, coming down over 25-50% of its radius in rolling
-                               steps; hills round it cut down over its middle half and
-                               settled lower further out (less towards its rim), keeping their shape;
-                               vanilla's water tables never stand over its top where it reshapes land
+                               ground rolling like plains round y 66-70 (near sea level); the land
+                               round it blends into it over the outer 45% of its radius, hills
+                               sloping smoothly down into it; vanilla's water tables never stand over
+                               its level where it reshapes land
     Lava Pools ............... stony flats with lava pools
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass (the driest savanna, 60% of its old size)
