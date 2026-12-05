@@ -10,8 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // Calcite cliffs (like the white cliffs of Dover): a strip along a warm coast (vanilla's warm temperature band, savanna / jungle climate), one
 // in 0.6 of the 1024-block cells where the cell's spot lies on a coast. The strip runs along the shoreline (found from vanilla's ground estimate:
-// where it crosses y 60 going inland), 300-460 blocks long and 90-120 deep. Inside, the land is raised to a rolling top at y 92-108 that falls
-// sharply into the water where vanilla's ground drops under sea level and slopes gently down to vanilla's land inland; its ends fade out too.
+// where it crosses y 60 going inland), 300-460 blocks long and 130-170 deep. Inside, the land is raised to a rolling top at y 92-108 that falls
+// steeply into the water where vanilla's ground drops under sea level and slopes gently down to vanilla's land inland; its ends fade out too.
 // MountainDensity raises the terrain, ModBiomes lays the biome over the raised part, CalciteCliffsFeature turns all of it under the grass to calcite.
 public final class CalciteCliffs {
 
@@ -19,10 +19,10 @@ public final class CalciteCliffs {
     private static final float CHANCE = 0.6F;
     private static final long SALT = 0xCA1C17EL;
     private static final double WARM = 0.2, HOT = 0.55; // vanilla's warm temperature band (over it: desert)
-    private static final double SHORE = 57, DROP = 3; // the face: vanilla's ground from 57 to 60 (just under sea level) rises to the top
+    private static final double SHORE = 57, DROP = 7; // the face: vanilla's ground from 57 to 64 rises to the top (3 made a sheer wall)
     private static final double FACE = 20, INLAND_DROP = 0.4; // past this far inland, water (rivers, lakes) gets a slope instead of a face: wider by this a block
     private static final double LINE = 60; // the shoreline: where vanilla's ground crosses this going inland
-    private static final double INLAND = 0.8, ENDS = 0.35, SEAWARD = 40; // the inland slope's share of the depth, the ends' share of the length, how far past the shoreline it may raise land
+    private static final double INLAND = 0.9, ENDS = 0.35, SEAWARD = 40; // the inland slope's share of the depth, the ends' share of the length, how far past the shoreline it may raise land
     private static final double COVER = 0.15; // the biome covers where the land is raised this much of the way
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final Map<Long, Coast> COASTS = new ConcurrentHashMap<>();
@@ -97,7 +97,7 @@ public final class CalciteCliffs {
             double sx = x + nx * t, sz = z + nz * t;
             if (ground(depth, (int) (sx - nx * 4), (int) (sz - nz * 4)) < LINE && ground(depth, (int) sx, (int) sz) >= LINE) {
                 boolean sea = ground(depth, (int) (sx - nx * 48), (int) (sz - nz * 48)) < SHORE - 5, land = ground(depth, (int) (sx + nx * 48), (int) (sz + nz * 48)) > 63;
-                return sea && land ? new Coast(sx, sz, nx, nz, 90 + (blob.hash() >>> 8 & 15) * 2) : NONE;
+                return sea && land ? new Coast(sx, sz, nx, nz, 130 + (blob.hash() >>> 8 & 15) * 8 / 3) : NONE;
             }
         }
         return NONE;
