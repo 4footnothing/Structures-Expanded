@@ -42,6 +42,7 @@ public final class Mountains {
     private static final double APRON_SHARE = 0.55; // their height at the rim, of the montane's top
     private static final int EDGE = 280; // a landform reaches at most this far into a neighbouring cell (montane: 1.13 * 480 + 320 - MARGIN)
     private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
+    private static final float FLATS_KEEP = 0.85F; // of the stony flats that would be made, this share is (15% fewer, Dec 5)
     private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
     private static final int FLATS_TRIES = 16, CACHE_SIZE = 4096;
     private static final int MISFIT = 40; // blocks off the flats' top vanilla's land may lie...
@@ -353,7 +354,7 @@ public final class Mountains {
                     }
                 }
                 int flatsTop = 66 + top / 3; // near sea level, like plains
-                yield (best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE) && fits(x, z, size, flatsTop, depth) ? new Mountain(kind, x, z, size, flatsTop, shift, open(x, z, size, reach(kind, size), BANK, continents, erosion, ridges)) : null;
+                yield (best <= WINDSWEPT_BAND || random.nextFloat() < FLATS_CHANCE) && fits(x, z, size, flatsTop, depth) && random.nextFloat() < FLATS_KEEP ? new Mountain(kind, x, z, size, flatsTop, shift, open(x, z, size, reach(kind, size), BANK, continents, erosion, ridges)) : null;
             }
             case COLOURED_BADLANDS -> random.nextFloat() < BADLANDS_CHANCE ? new Mountain(kind, x, z, 260 + radius * 4 / 3, 125 + top * 3, shift, null) : null;
         };
