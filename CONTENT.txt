@@ -28,7 +28,6 @@
 
   KEY
     *biome     one of our own biomes (others are vanilla)
-    *lush_tops the Lush Tops copy of that biome (see 3. Biomes)
     1.5x       compared with the vanilla mob it is based on
     Bosses     +10% max health per player (max +100%), +2% damage per player;
                never get into boats or minecarts, take no lead, never go through portals
@@ -39,7 +38,7 @@
 ================================================================================
 
   MONUMENTS
-    Copper Temple ............ jungle, bamboo_jungle, *lush_tops  (ring placement, like strongholds)
+    Copper Temple ............ jungle, bamboo_jungle, *lush_jungle  (ring placement, like strongholds)
     Ice Spire ................ ice_spikes  (ring placement; jagged ice peaks, like frozen
                                oceans' icebergs, stand 42-140 blocks round it)
 
@@ -50,7 +49,7 @@
     Mushroom House ........... dark_forest
     Graveyard ................ birch_forest, old_growth_birch_forest
     Lone Grave ............... birch_forest, old_growth_birch_forest
-    Witches Tree ............. swamp, *lush_tops  (its whole outline in the swamp)
+    Witches Tree ............. swamp  (its whole outline in the swamp)
     Spiders Nest ........... windswept_hills, windswept_gravelly_hills, windswept_forest,
                                windswept_savanna  (underground, the top level with the ground;
                                only spiders spawn inside; deeper chests hold better loot,
@@ -59,7 +58,7 @@
     Skeleton Skull ........... soul_sand_valley  (Nether)
 
   NATURE'S FOLLOWERS
-    Glow Berry House ......... jungle, *lush_tops, *montane_jungle
+    Glow Berry House ......... jungle, *lush_jungle, *montane_jungle
     Apple House .............. forest, *dense_forest
 
   HOMES
@@ -85,14 +84,14 @@
     Cherry Tent .............. cherry_grove
     Desert Tent .............. desert
     Ice Tent ................. snowy_plains, snowy_slopes, snowy_taiga, grove, *alpine_taiga
-    Jungle Tent .............. jungle, sparse_jungle, *lush_tops, *montane_jungle
+    Jungle Tent .............. jungle, sparse_jungle, *lush_jungle, *montane_jungle
     Mesa Tent ................ badlands, wooded_badlands, eroded_badlands, *coloured_badlands
 
   RUINS
-    Copper Temple Ruins ...... jungle, bamboo_jungle, *lush_tops
+    Copper Temple Ruins ...... jungle, bamboo_jungle, *lush_jungle
     Beach Ruins .............. beach
     Desert Ruins ............. desert
-    Jungle Ruins ............. jungle, sparse_jungle, *lush_tops, *montane_jungle
+    Jungle Ruins ............. jungle, sparse_jungle, *lush_jungle, *montane_jungle
     Mesa Ruins ............... badlands, eroded_badlands, *coloured_badlands
     Plains Ruins ............. plains, forest, birch_forest, old_growth_birch_forest, *dense_forest
     Taiga Ruins .............. taiga, old_growth_pine_taiga, snowy_taiga, snowy_slopes,
@@ -100,7 +99,7 @@
 
   WELLS
     Plains Well .............. plains, sunflower_plains
-    Jungle Well .............. jungle, sparse_jungle, bamboo_jungle, *lush_tops
+    Jungle Well .............. jungle, sparse_jungle, bamboo_jungle, *lush_jungle
     Savannah Well ............ savanna, savanna_plateau, windswept_savanna, *savanna_grassland
     Snow Well ................ snowy_plains, snowy_taiga, ice_spikes
     Taiga Well ............... taiga, old_growth_pine_taiga, old_growth_spruce_taiga, *dense_taiga
@@ -116,13 +115,13 @@
     Trading Boats ............ every ocean
 
   UNDERGROUND DUNGEONS  (y -50 to 50, a spot every 9x9 chunks; magma cube y 8-100, every 18x18)
-    Bogged Dungeon ........... mangrove_swamp, *lush_tops
+    Bogged Dungeon ........... mangrove_swamp
     Guardian Dungeon ......... every ocean
     Husk Dungeon ............. desert, badlands, wooded_badlands, eroded_badlands, *coloured_badlands
     Magma Cube Dungeon ....... every Nether biome
     Silverfish Dungeon ....... stony_peaks, stony_shore, windswept_gravelly_hills
     Skeleton Dungeon ......... pale_garden, *stony_flats, *lava_pools
-    Slime Dungeon ............ swamp, *lush_tops
+    Slime Dungeon ............ swamp
     Spider Dungeon ........... dripstone_caves, *webbed_caves, *stony_flats, *lava_pools
     Stray Dungeon ............ snowy_plains, snowy_slopes, snowy_taiga
 
@@ -130,7 +129,7 @@
     Birch Log ................ birch_forest, old_growth_birch_forest
     Cherry Log ............... cherry_grove
     Dark Oak Log ............. dark_forest
-    Jungle Log ............... jungle, sparse_jungle, *lush_tops
+    Jungle Log ............... jungle, sparse_jungle, *lush_jungle
     Oak Log .................. plains, forest, *dense_forest
     Savannah Log ............. savanna, savanna_plateau, *savanna_grassland
     Taiga Log ................ taiga, old_growth_spruce_taiga, *dense_taiga
@@ -149,7 +148,7 @@
     Stats ......... 800 HP
     Phases ........ 5  (75%: orb shield + trials, then rooftop; 50%: phase 4; 25%: copper guards)
     Structure ..... Copper Temple
-    Biomes ........ jungle, bamboo_jungle, *lush_tops
+    Biomes ........ jungle, bamboo_jungle, *lush_jungle
     Drops ......... The Bow Of Copperca
                     Copperca's Armour (chestplate, leggings, boots)
                     Normal skeleton drops
@@ -303,7 +302,7 @@
                     where they land (6 damage, no splitting)
     Summoned ...... once per swamp, when players have killed 50 slimes in it: the guard drops out of
                     the sky with him on top
-    Biomes ........ swamp, mangrove_swamp, *lush_tops (their swamp copies)
+    Biomes ........ swamp, mangrove_swamp
     Drops ......... 8-32 slime balls, 12-24 slime blocks, 8-12 gold ingots (when the king dies)
 
 --------------------------------------------------------------------------------
@@ -346,7 +345,7 @@
   GLOW BERRY FOLLOWER  (zombie)
     Stats ......... 40 HP, glows
     Structure ..... Glow Berry House
-    Biomes ........ jungle, *lush_tops, *montane_jungle
+    Biomes ........ jungle, *lush_jungle, *montane_jungle
     Drops ......... Moss, leaves, bone meal, 2-8 glow berries
                     Fertilizer book (5%), Nature's Wrath book (2%), Support book (0.1%)
                     Nature's Sword (1%), Glow Berry Helmet (1%)
@@ -452,9 +451,10 @@
                                banks, sugar cane and lily pads, half plain like a small river; our
                                structures never stand on one; grass and leaves keep the colours of
                                the land round them
-    Lush Tops ................ swamp, mangrove swamp, jungle, sparse jungle or bamboo jungle land over
-                               lush caves: looks like the biome it covers, with moss + azalea patches
-                               (/locate biome structuresexpanded:lush_tops finds any of them)
+    Lush Jungle .............. small patches (radius 20-34) inside jungle, sparse jungle and bamboo
+                               jungle: the jungle's plants and mobs plus lots of azalea trees (1 in 20
+                               with a beehive), moss + moss carpets, azalea bushes and saplings,
+                               bougainvillea; bees spawn
 
   CAVES
     Webbed Caves ............. caves full of cobwebs (only spiders 75%, cave spiders 20%,
@@ -487,7 +487,7 @@
     Used for ...... Cerami Upgrade, terracotta orange armour trim
 
   IRIDIUM ORE / DEEPSLATE IRIDIUM ORE
-    Spawns ........ jungles (Lush Tops too) and mangrove swamps, y -30 to 30, clumps of 1-3;
+    Spawns ........ jungles (Lush Jungle too) and mangrove swamps, y -30 to 30, clumps of 1-3;
                     montane jungle mountains up to y 260
     Mined ......... 1 Iridium (Fortune adds more), iron pickaxe or better
     Smelting ...... the ore -> 1 Iridium
@@ -781,8 +781,8 @@
 ================================================================================
   8. PLANTS
 ================================================================================
-  ("Swamps" = swamp, mangrove swamp; "jungles" = jungle, sparse jungle, bamboo jungle, montane jungle;
-   Lush Tops copies of these grow the same plants)
+  ("Swamps" = swamp, mangrove swamp; "jungles" = jungle, sparse jungle, bamboo jungle, montane jungle,
+   lush jungle)
 
   GRASSES
     Yellow Grass ............. swamps ........................................... 1 yellow dye

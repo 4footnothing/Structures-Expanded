@@ -54,7 +54,6 @@
 		"world.CommandManagerMixin",
 		"world.ExplosionImplMixin",
 		"world.LocateCommandMixin",
-		"world.MaterialRulesMixin",
 		"entity.FireworkRocketEntityMixin",
 		"screen.ForgingScreenHandlerAccessor",
 		"block.FarmlandBlockMixin",

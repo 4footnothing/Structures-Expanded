@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 // Swamps, mangrove swamps and jungles above lush caves: a ragged moss patch with one to three low azalea bushes (plain and flowering leaves)
 // and a few azalea and flowering azalea saplings around them, sometimes an azalea tree. Every block follows the ground, nothing floats.
+// anywhere: the lush jungle's (any column of it, no lush caves needed).
 public class LushBushFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int PATCH_RADIUS = 3;
@@ -31,8 +32,11 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
     private static final float BOUGAINVILLEA_CHANCE = 0.2F; // patches that also try a bougainvillea vine
     private static final RegistryKey<ConfiguredFeature<?, ?>> BOUGAINVILLEA = RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, Identifier.of("structuresexpanded", "bougainvillea"));
 
-    public LushBushFeature() {
+    private final boolean anywhere;
+
+    public LushBushFeature(boolean anywhere) {
         super(DefaultFeatureConfig.CODEC);
+        this.anywhere = anywhere;
     }
 
     @Override
@@ -43,7 +47,7 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
             return false; // Custom Plants turned off for this world
         }
         BlockPos centre = ground(world, context.getOrigin());
-        if (centre == null || !lushCavesBelow(world, centre)) {
+        if (centre == null || !anywhere && !lushCavesBelow(world, centre)) {
             return false;
         }
         moss(world, random, centre);

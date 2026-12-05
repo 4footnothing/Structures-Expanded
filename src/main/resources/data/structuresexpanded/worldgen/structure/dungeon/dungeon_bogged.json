@@ -1,8 +1,7 @@
 {
   "type": "structuresexpanded:enclosed_dungeon",
   "biomes": [
-    "minecraft:mangrove_swamp",
-    "structuresexpanded:lush_tops_mangrove_swamp"
+    "minecraft:mangrove_swamp"
   ],
   "step": "underground_structures",
   "terrain_adaptation": "none",

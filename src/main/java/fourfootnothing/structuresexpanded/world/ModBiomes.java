@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 // Our biomes (data/.../worldgen/biome). Vanilla picks biomes from climate noise, where a small, rare biome can't be asked for, so they
@@ -44,24 +43,23 @@ import java.util.stream.Stream;
 //   caves under the badlands, blobs of radius 16-32 in 0.45 of the 288-block cells, block y -16 and up (DesertCaveFeature fades them out
 //   below y 8); webbed caves elsewhere, radius 12-24
 //   in a quarter of the 320-block cells.
-// - lush tops: copies of swamp, mangrove swamp and the three jungles (same JSON, named Lush Tops) at the surface where vanilla would put
-//   lush caves under the column (its own pick with the depth moved into the caves' range), over any of them, ours laid over them included.
+// - lush jungle (jungle's JSON with azalea trees, moss, azalea bushes, bougainvillea, bees): blobs of radius 20-34 in half of the 256-block
+//   cells, at the surface, inside vanilla's jungle, sparse jungle and bamboo jungle (the montane's jungle foothills too).
 public final class ModBiomes {
 
     public static final RegistryKey<Biome> DENSE_FOREST = key("dense_forest"), WEBBED_CAVES = key("webbed_caves"), MONTANE_JUNGLE = key("montane_jungle"),
             ALPINE_TAIGA = key("alpine_taiga"), OASIS = key("oasis"), DENSE_TAIGA = key("dense_taiga"), STONE_FLATS = key("stony_flats"),
             COLOURED_BADLANDS = key("coloured_badlands"), CREEK = key("creek"), DESERT_CAVES = key("desert_caves"), RED_DESERT_CAVES = key("red_desert_caves"),
-            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools"), COLD_PLAINS = key("cold_plains");
-    // parent -> its Lush Tops copy
-    public static final Map<RegistryKey<Biome>, RegistryKey<Biome>> LUSH_TOPS = Stream.of(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP, BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE,
-            BiomeKeys.BAMBOO_JUNGLE).collect(Collectors.toUnmodifiableMap(parent -> parent, parent -> key("lush_tops_" + parent.getValue().getPath())));
-    private static final List<RegistryKey<Biome>> OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
-            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS, COLD_PLAINS);
-    private static final List<RegistryKey<Biome>> ALL_OURS = Stream.concat(OURS.stream(), LUSH_TOPS.values().stream()).toList();
+            SAVANNA_GRASSLAND = key("savanna_grassland"), LAVA_POOLS = key("lava_pools"), COLD_PLAINS = key("cold_plains"), LUSH_JUNGLE = key("lush_jungle");
+    private static final List<RegistryKey<Biome>> ALL_OURS = List.of(DENSE_FOREST, WEBBED_CAVES, MONTANE_JUNGLE, ALPINE_TAIGA, OASIS, DENSE_TAIGA, STONE_FLATS,
+            COLOURED_BADLANDS, CREEK, DESERT_CAVES, RED_DESERT_CAVES, SAVANNA_GRASSLAND, LAVA_POOLS, COLD_PLAINS, LUSH_JUNGLE);
+    private static final Set<RegistryKey<Biome>> JUNGLES = Set.of(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE); // the lush jungle's hosts
+    private static final int LUSH_CELL = 256, LUSH_MIN = 20, LUSH_MAX = 34;
+    private static final float LUSH_CHANCE = 0.5F;
     private static final List<RegistryKey<Biome>> BORROWED = List.of(BiomeKeys.JUNGLE); // vanilla's, laid over other spots too
     private static final Map<Mountains.Kind, RegistryKey<Biome>> LANDFORMS = Map.of(Mountains.Kind.MONTANE_JUNGLE, MONTANE_JUNGLE, Mountains.Kind.ALPINE_TAIGA, ALPINE_TAIGA, Mountains.Kind.STONE_FLATS, STONE_FLATS, Mountains.Kind.COLOURED_BADLANDS, COLOURED_BADLANDS);
     private static final Set<RegistryKey<Biome>> BADLANDS = Set.of(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS, COLOURED_BADLANDS);
-    private static final long CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, LAVA_SALT = 0x1A7A9L;
+    private static final long CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, LAVA_SALT = 0x1A7A9L, LUSH_SALT = 0x1B5C7L;
     private static final int FOOTHILL_RISE = 3; // the foothills are jungle where they stand this much over vanilla's ground
     private static final SimplexNoiseSampler FIELDS = new SimplexNoiseSampler(new CheckedRandom(0xF1E1DL)); // where springs cluster
     private static final double FIELD_SCALE = 200, FIELD_LEVEL = 0.2;
@@ -71,7 +69,6 @@ public final class ModBiomes {
     private static final int LAVA_MIN = 10, LAVA_MAX = 14;
     private static final double LAVA_RIM = 0.72; // the blob's middle this far out in the flats at most (their biome ends at 0.8)
     private static final long CAVE_TOP = MultiNoiseUtil.toLong(0.2F), CAVE_BOTTOM = MultiNoiseUtil.toLong(0.9F); // the depth range of lush and dripstone caves
-    private static final long CAVE_MIDDLE = MultiNoiseUtil.toLong(0.55F); // where lush tops ask vanilla what lies below
     private static final int DRY_BOTTOM = -16; // the desert caves' lowest block
     private static final int SURFACE = 16; // a landform's biome reaches this far under its ground over vanilla's cave biomes
     public static final ThreadLocal<Boolean> NO_CREEKS = ThreadLocal.withInitial(() -> false); // the ring structure search (StructurePlacementCalculatorMixin): tracing creeks there took ~15 s of a world load
@@ -157,8 +154,8 @@ public final class ModBiomes {
         boolean dry = (desert || badlands) && y >= DRY_BOTTOM >> 2 && ours.get(desert ? DESERT_CAVES : RED_DESERT_CAVES) != null
                 && inBlob(seed ^ DESERT_CAVES_SALT ^ (desert ? 0 : 1), x << 2, z << 2, 288, 0.45F, 16, 32);
         boolean webbed = !dry && ours.get(WEBBED_CAVES) != null && inBlob(seed ^ CAVES_SALT, x << 2, z << 2, 320, 0.25F, 12, 24);
-        RegistryEntry<Biome> lushTop = surface.getKey().map(LUSH_TOPS::get).map(ours::get).orElse(null);
-        if (!(oasis || creek || dry || webbed || lushTop != null)) {
+        boolean lush = in(surface, JUNGLES) && ours.get(LUSH_JUNGLE) != null && inBlob(seed ^ LUSH_SALT, blockX, blockZ, LUSH_CELL, LUSH_CHANCE, LUSH_MIN, LUSH_MAX);
+        if (!(oasis || creek || dry || webbed || lush)) {
             return surface;
         }
         MultiNoiseUtil.NoiseValuePoint point = noise.sample(x, y, z);
@@ -170,8 +167,7 @@ public final class ModBiomes {
             if (creek) {
                 return ours.get(CREEK);
             }
-            return lushTop != null && vanilla.apply(new MultiNoiseUtil.NoiseValuePoint(point.temperatureNoise(), point.humidityNoise(),
-                    point.continentalnessNoise(), point.erosionNoise(), CAVE_MIDDLE, point.weirdnessNoise())).matchesKey(BiomeKeys.LUSH_CAVES) ? lushTop : surface;
+            return lush ? ours.get(LUSH_JUNGLE) : surface;
         }
         if (dry) {
             return ours.get(desert ? DESERT_CAVES : RED_DESERT_CAVES);

@@ -19,7 +19,7 @@ import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
 // from every structure's file, so it can't fall behind), its mobs and anything else found there.
 final class ExplorationBookBiomes {
 
-    // ids: the biome and any copies of it (Lush Tops).
+    // ids: the biome and any copies of it.
     private record Biome(String name, Item icon, List<String> ids, String about, String mobs, @Nullable String found) {
     }
 
@@ -39,9 +39,8 @@ final class ExplorationBookBiomes {
             biome("Oasis", Items.SAND, "oasis", "Sand and water in the middle of a desert.", "A desert's.", null),
             biome("Creek", Items.WATER_BUCKET, "creek", "Creeks that run downhill from low land into a river, lake or the sea.", "Those of the land round it.",
                     "Half have mud banks, sugar cane and lily pads; the others are plain, like a small river."),
-            new Biome("Lush Tops", Items.MOSS_BLOCK, ids("lush_tops_swamp", "lush_tops_mangrove_swamp", "lush_tops_jungle", "lush_tops_sparse_jungle", "lush_tops_bamboo_jungle"),
-                    "Swamp, mangrove swamp or jungle land over lush caves. It looks like the biome it covers, with moss and azalea patches.",
-                    "Those of the biome it covers.", "Bougainvillea on the moss patches, and the plants and ores of the biome it covers."));
+            biome("Lush Jungle", Items.MOSS_BLOCK, "lush_jungle", "Small patches inside jungles, thick with azalea trees, moss and azalea bushes.",
+                    "The jungle's, and bees.", "Azalea trees (now and then with a beehive), moss and moss carpets, azalea bushes and saplings, bougainvillea, and the jungle's plants and ores."));
 
     private static final List<Biome> UNDERGROUND = List.of(
             biome("Webbed Caves", Items.COBWEB, "webbed_caves", "Caves full of cobwebs.", "Only spiders (75%), cave spiders (20%) and spider jockeys (5%).", null),

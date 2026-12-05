@@ -6,10 +6,7 @@
   ],
   "downfall": 0.9,
   "effects": {
-    "dry_foliage_color": 8082228,
     "fog_color": 12638463,
-    "foliage_color": 9285927,
-    "grass_color_modifier": "swamp",
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2,
@@ -22,15 +19,15 @@
           "max_delay": 24000,
           "min_delay": 12000,
           "replace_current_music": false,
-          "sound": "minecraft:music.overworld.swamp"
+          "sound": "minecraft:music.overworld.jungle"
         },
         "weight": 1
       }
     ],
     "music_volume": 1,
-    "sky_color": 7907327,
-    "water_color": 3832426,
-    "water_fog_color": 5077600
+    "sky_color": 7842047,
+    "water_color": 4159204,
+    "water_fog_color": 329011
   },
   "features": [
     [],
@@ -42,8 +39,6 @@
       "minecraft:amethyst_geode"
     ],
     [
-      "minecraft:fossil_upper",
-      "minecraft:fossil_lower",
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
     ],
@@ -76,8 +71,9 @@
       "minecraft:ore_lapis_buried",
       "minecraft:ore_copper",
       "minecraft:underwater_magma",
-      "minecraft:disk_grass",
-      "minecraft:disk_clay"
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
     ],
     [],
     [
@@ -85,13 +81,22 @@
       "minecraft:spring_lava"
     ],
     [
+      "structuresexpanded:lush_jungle_moss",
+      "structuresexpanded:lush_jungle_azalea_trees",
+      "structuresexpanded:lush_jungle_bush",
+      "structuresexpanded:lush_jungle_bougainvillea",
       "minecraft:glow_lichen",
-      "minecraft:trees_mangrove",
-      "minecraft:patch_grass_normal",
-      "minecraft:patch_dead_bush",
-      "minecraft:patch_waterlily",
-      "minecraft:seagrass_swamp",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:bamboo_light",
+      "minecraft:trees_jungle",
+      "minecraft:flower_warm",
+      "minecraft:patch_grass_jungle",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_pumpkin",
+      "minecraft:patch_sugar_cane",
+      "minecraft:patch_firefly_bush_near_water",
+      "minecraft:vines",
+      "minecraft:patch_melon"
     ],
     [
       "minecraft:freeze_top_layer"
@@ -111,10 +116,52 @@
     "axolotls": [],
     "creature": [
       {
-        "type": "minecraft:frog",
-        "maxCount": 5,
-        "minCount": 2,
+        "type": "minecraft:sheep",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:pig",
+        "maxCount": 4,
+        "minCount": 4,
         "weight": 10
+      },
+      {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:cow",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 8
+      },
+      {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:parrot",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 40
+      },
+      {
+        "type": "minecraft:panda",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 1
+      },
+      {
+        "type": "minecraft:bee",
+        "maxCount": 3,
+        "minCount": 2,
+        "weight": 8
       }
     ],
     "misc": [],
@@ -141,7 +188,7 @@
         "type": "minecraft:skeleton",
         "maxCount": 4,
         "minCount": 4,
-        "weight": 70
+        "weight": 100
       },
       {
         "type": "minecraft:creeper",
@@ -168,16 +215,10 @@
         "weight": 5
       },
       {
-        "type": "minecraft:slime",
-        "maxCount": 1,
+        "type": "minecraft:ocelot",
+        "maxCount": 3,
         "minCount": 1,
-        "weight": 1
-      },
-      {
-        "type": "minecraft:bogged",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 30
+        "weight": 2
       }
     ],
     "underground_water_creature": [
@@ -188,15 +229,8 @@
         "weight": 10
       }
     ],
-    "water_ambient": [
-      {
-        "type": "minecraft:tropical_fish",
-        "maxCount": 8,
-        "minCount": 8,
-        "weight": 25
-      }
-    ],
+    "water_ambient": [],
     "water_creature": []
   },
-  "temperature": 0.8
+  "temperature": 0.95
 }

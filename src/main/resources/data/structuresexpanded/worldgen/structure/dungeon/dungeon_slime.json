@@ -1,8 +1,7 @@
 {
   "type": "structuresexpanded:enclosed_dungeon",
   "biomes": [
-    "minecraft:swamp",
-    "structuresexpanded:lush_tops_swamp"
+    "minecraft:swamp"
   ],
   "step": "underground_structures",
   "terrain_adaptation": "none",
