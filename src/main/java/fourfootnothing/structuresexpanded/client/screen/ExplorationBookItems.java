@@ -52,11 +52,11 @@ final class ExplorationBookItems {
     private static List<Topic> ores(RegistryWrapper.WrapperLookup registries) {
         Map<String, List<Page>> recipes = ExplorationBookCrafting.ores(registries);
         return List.of(
-                ore("Iceolite", recipes, List.of(ModBlocks.ICEOLITE_ORE, ModBlocks.HARDENED_ICEOLITE, ModBlocks.ICEOLITE, ModBlocks.ICEOLITE_BLOCK),
+                ore("Iceolite", recipes, List.of(ModBlocks.ICEOLITE_ORE, ModBlocks.HARDENED_ICEOLITE, ModBlocks.ICEOLITE),
                         fact("Biomes", "Snowy biomes."), fact("Y Level", "0 to 30, veins of about 3-7."),
                         fact("Mined", "Drops hardened iceolite (Silk Touch: the ore). Smelt either into iceolite."),
                         fact("Dropped By", "The Illusioner's Pupil: 8-12. The Illusioner: 12-48. Lancaster sells 4 for an emerald."),
-                        fact("Used For", "Ice Spire Locator, Freezing Arrows, Iceolite Block, Ice Walker, copying the Iceolite Upgrade, deep blue armour trims.")),
+                        fact("Used For", "Ice Spire Locator, Freezing Arrows, Ice Walker, copying the Iceolite Upgrade, deep blue armour trims.")),
                 ore("Cerami", recipes, List.of(ModBlocks.CERAMI_ORE, ModBlocks.CERAMI),
                         fact("Biomes", "Deserts, in the sandstone under the sand; many more in the Desert Caves."), fact("Y Level", "In the desert's sandstone, clumps of 3-6."),
                         fact("Mined", "1-3 cerami with any pickaxe (Fortune adds more)."),

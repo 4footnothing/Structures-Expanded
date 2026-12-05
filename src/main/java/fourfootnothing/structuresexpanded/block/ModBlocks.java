@@ -70,20 +70,6 @@ public class ModBlocks {
                     .requiresTool()
     );
 
-    private static final RegistryKey<Block> ICEOLITE_BLOCK_KEY = RegistryKey.of(
-            RegistryKeys.BLOCK, Identifier.of("structuresexpanded", "iceolite_block")
-    );
-    private static final RegistryKey<Item> ICEOLITE_BLOCK_ITEM_KEY = RegistryKey.of(
-            RegistryKeys.ITEM, Identifier.of("structuresexpanded", "iceolite_block")
-    );
-
-    public static final Block ICEOLITE_BLOCK = new Block(
-            AbstractBlock.Settings.create()
-                    .registryKey(ICEOLITE_BLOCK_KEY)
-                    .strength(5.0f, 6.0f)
-                    .requiresTool()
-    );
-
     public static final Item HARDENED_ICEOLITE = new Item(new Item.Settings().registryKey(HARDENED_ICEOLITE_KEY));
     public static final Item ICEOLITE = new Item(new Item.Settings().registryKey(ICEOLITE_KEY)
             .trimMaterial(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of("structuresexpanded", "iceolite")))); // data/structuresexpanded/trim_material/iceolite
@@ -207,16 +193,11 @@ public class ModBlocks {
         Registry.register(Registries.ITEM, ICEOLITE_ORE_ITEM_KEY,
                 new BlockItem(ICEOLITE_ORE, new Item.Settings().registryKey(ICEOLITE_ORE_ITEM_KEY)));
 
-        Registry.register(Registries.BLOCK, ICEOLITE_BLOCK_KEY, ICEOLITE_BLOCK);
-        Registry.register(Registries.ITEM, ICEOLITE_BLOCK_ITEM_KEY,
-                new BlockItem(ICEOLITE_BLOCK, new Item.Settings().registryKey(ICEOLITE_BLOCK_ITEM_KEY)));
-
         Registry.register(Registries.ITEM, HARDENED_ICEOLITE_KEY, HARDENED_ICEOLITE);
         Registry.register(Registries.ITEM, ICEOLITE_KEY, ICEOLITE);
         // Iceolite in the creative tabs, next to diamond's.
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.DEEPSLATE_DIAMOND_ORE, ICEOLITE_ORE, CERAMI_ORE, IRIDIUM_ORE, DEEPSLATE_IRIDIUM_ORE));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
-            entries.addAfter(Items.DIAMOND_BLOCK, ICEOLITE_BLOCK);
             entries.addAfter(Items.CRACKED_STONE_BRICKS, CRACKED_STONE_BRICK_STAIRS, CRACKED_STONE_BRICK_SLAB, CRACKED_STONE_BRICK_WALL);
             entries.addAfter(Items.SMOOTH_STONE, SMOOTH_STONE_STAIRS);
             entries.addAfter(Items.SMOOTH_STONE_SLAB, SMOOTH_STONE_WALL);

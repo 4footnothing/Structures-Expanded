@@ -234,7 +234,7 @@ final class ExplorationBookCrafting {
     // Each ore's smelting (furnace, then blast furnace) and crafting, keyed by ore.
     static Map<String, List<Page>> ores(RegistryWrapper.WrapperLookup registries) {
         Map<String, List<Page>> ores = new LinkedHashMap<>();
-        ores.put("Iceolite", Stream.of("iceolite_ore_smelting", "iceolite_smelting", "iceolite_ore_blasting", "iceolite_blasting", "iceolite_block", "iceolite_block_uncrafting")
+        ores.put("Iceolite", Stream.of("iceolite_ore_smelting", "iceolite_smelting", "iceolite_ore_blasting", "iceolite_blasting")
                 .map(id -> recipe(registries, id)).toList());
         ores.put("Cerami", Stream.of("cerami_ore_smelting", "cerami_ore_blasting", "cerami_bricks").map(id -> recipe(registries, id)).toList());
         ores.put("Iridium", Stream.of("iridium_from_smelting_iridium_ore", "iridium_from_smelting_deepslate_iridium_ore", "iridium_from_blasting_iridium_ore",
@@ -245,7 +245,6 @@ final class ExplorationBookCrafting {
     // A topic per block: its crafting recipe, then its stonecutter one if it has one.
     static List<Topic> blocks(RegistryWrapper.WrapperLookup registries) {
         List<Topic> blocks = new ArrayList<>();
-        blocks.add(BookParts.recipes(List.of(recipe(registries, "iceolite_block"), recipe(registries, "iceolite_block_uncrafting"))));
         blocks.add(BookParts.recipes(List.of(recipe(registries, "cerami_bricks"))));
         for (String cut : List.of("cerami_brick_stairs", "cerami_brick_slab", "cerami_brick_wall")) {
             blocks.add(BookParts.recipes(List.of(recipe(registries, cut), recipe(registries, cut + "_from_cerami_bricks_stonecutting"))));

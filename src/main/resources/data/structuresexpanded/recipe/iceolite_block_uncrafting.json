@@ -1,5 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": ["structuresexpanded:iceolite_block"],
-  "result": { "id": "structuresexpanded:iceolite", "count": 9 }
-}
