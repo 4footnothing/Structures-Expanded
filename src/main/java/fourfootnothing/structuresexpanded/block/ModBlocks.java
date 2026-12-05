@@ -163,6 +163,7 @@ public class ModBlocks {
             AbstractBlock.Settings.copy(CERAMI_BRICKS));
     public static final Block CERAMI_BRICK_SLAB = registerPlant("cerami_brick_slab", SlabBlock::new, AbstractBlock.Settings.copy(CERAMI_BRICKS));
     public static final Block CERAMI_BRICK_WALL = registerPlant("cerami_brick_wall", WallBlock::new, AbstractBlock.Settings.copy(CERAMI_BRICKS).solid());
+    public static final Block CHISELED_CERAMI_BRICKS = registerPlant("chiseled_cerami_bricks", Block::new, AbstractBlock.Settings.copy(CERAMI_BRICKS));
     // Stairs, slab and wall of vanilla's cracked stone bricks, stairs and wall of smooth stone (its slab is vanilla's).
     public static final Block CRACKED_STONE_BRICK_STAIRS = registerPlant("cracked_stone_brick_stairs", settings -> new StairsBlock(Blocks.CRACKED_STONE_BRICKS.getDefaultState(), settings),
             AbstractBlock.Settings.copy(Blocks.CRACKED_STONE_BRICKS));
@@ -219,7 +220,7 @@ public class ModBlocks {
             entries.addAfter(Items.CRACKED_STONE_BRICKS, CRACKED_STONE_BRICK_STAIRS, CRACKED_STONE_BRICK_SLAB, CRACKED_STONE_BRICK_WALL);
             entries.addAfter(Items.SMOOTH_STONE, SMOOTH_STONE_STAIRS);
             entries.addAfter(Items.SMOOTH_STONE_SLAB, SMOOTH_STONE_WALL);
-            entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL);
+            entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL, CHISELED_CERAMI_BRICKS);
             entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_LOG, STRIPPED_MOSSCERNA_WOOD, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE,
                     MOSSCERNA_DOOR, MOSSCERNA_TRAPDOOR, MOSSCERNA_BUTTON);
         });
