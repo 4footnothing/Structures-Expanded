@@ -473,7 +473,6 @@
     Spawns ........ snowy biomes, y 0 to 30, veins of about 3-7
     Mined ......... drops Hardened Iceolite (Silk Touch: the ore itself)
     Smelting ...... the ore or Hardened Iceolite -> Iceolite
-    Crafting ...... 9 Iceolite <-> Iceolite Block
     Also from ..... The Illusioner's Pupil (8-12), The Illusioner (12-48), Lancaster (4 for an emerald)
     Used for ...... Ice Spire Locator, Freezing Arrows, Ice Walker potion, Iceolite Upgrade,
                     deep blue armour trim
@@ -963,7 +962,6 @@
     Suspicious Stew .......... bowl + blue mycena + brown mycena
 
   BLOCKS
-    Iceolite Block
     Cerami Bricks (+ stairs, slab, wall)
     Chiseled Cerami Bricks (2 cerami brick slabs stacked, or stonecut from cerami bricks)
     Mosscerna wood set (log, wood, stripped, planks, stairs, slab, fence, gate, door, trapdoor, button)
