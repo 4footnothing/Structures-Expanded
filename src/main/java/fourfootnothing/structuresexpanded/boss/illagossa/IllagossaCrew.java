@@ -29,7 +29,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -121,15 +121,13 @@ public class IllagossaCrew {
 
     static void tickWorld(ServerWorld world) {
         boolean check = world.getTime() % CHECK_INTERVAL == 0;
-        Iterator<Map.Entry<UUID, ServerWorld>> it = CREW.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<UUID, ServerWorld> entry = it.next();
+        for (Map.Entry<UUID, ServerWorld> entry : List.copyOf(CREW.entrySet())) { // a copy: checkOnBoard can load the ship's chunks, whose crew join CREW
             if (entry.getValue() != world) {
                 continue;
             }
             UUID id = entry.getKey();
             if (!(world.getEntity(id) instanceof MobEntity mob) || !mob.isAlive()) {
-                it.remove(); // died or unloaded (loading again re-adds it)
+                CREW.remove(id); // died or unloaded (loading again re-adds it)
                 SHIPS.remove(id);
                 DECKS.remove(id);
                 FLIGHTS.remove(id);

@@ -352,6 +352,7 @@
 [ ] NEW: fight effects made of blocks (Copperca slams, the Illusioner's ice arms, cubes) are dark at night / in shade like real blocks;
     glowing blocks still glow
 [ ] NEW: Copper Guard / Snow Piercer / Golden Genesis effect lines gold, the other lore lines purple, enchantments grey
+[ ] NEW: no crash near an illager airship whose crew fly back on board (crew loading in while they are checked)
 [ ] NEW: a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
 [ ] NEW: Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
     the king's death drops one (book drop page lists it), wearable on a player's head (3D crown), flat icon in the inventory
