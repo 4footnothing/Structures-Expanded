@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -83,6 +84,11 @@ public abstract class EntityMixin {
         Entity entity = (Entity) (Object) this;
         if (entity instanceof SlimeEntity guard && SlimeKingBoss.isGuard(guard) && guard.getWorld() instanceof ServerWorld world) {
             SlimeKingBelly.swallow(world, guard, projectile); // gone into his belly: nothing left to hit or bounce
+            cir.setReturnValue(ProjectileDeflection.SIMPLE);
+        } else if (SlimeCrown.absorbs(entity, projectile)) {
+            if (entity.getWorld() instanceof ServerWorld world) {
+                SlimeCrown.absorb(world, (PlayerEntity) entity, projectile);
+            }
             cir.setReturnValue(ProjectileDeflection.SIMPLE);
         } else if (StructureBosses.deflectsProjectiles(entity)) {
             if (entity.getWorld() instanceof ServerWorld world) {

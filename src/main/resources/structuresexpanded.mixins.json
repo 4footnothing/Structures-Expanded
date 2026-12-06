@@ -25,6 +25,7 @@
 		"screen.AnvilResetMixin",
 		"screen.AnvilAdvancementsMixin",
 		"screen.EnchantmentScreenHandlerMixin",
+		"item.LoreComponentMixin",
 		"item.BlockItemMixin",
 		"item.BowItemMixin",
 		"item.CrossbowItemMixin",

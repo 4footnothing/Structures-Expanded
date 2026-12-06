@@ -25,6 +25,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -33,7 +34,10 @@ import org.apache.commons.lang3.function.TriConsumer;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -58,6 +62,8 @@ public final class SmithingUpgrade {
     public static final SmithingUpgrade IRIDIUM_2 = new SmithingUpgrade("iridium_upgrade_2", Iridium.LIFE_STEAL, 1, stack -> EquipmentSlot.MAINHAND,
             "iridium", List.of("sword", "axe"), "emerald", IRIDIUM);
     private static final List<SmithingUpgrade> ALL = List.of(ICEOLITE, CERAMI, CERAMI_2, IRIDIUM, IRIDIUM_2);
+    private static final Map<SmithingUpgrade, Integer> STAR_COLORS = Map.of(ICEOLITE, 0x6EC8F0, CERAMI, 0xF28C28, IRIDIUM, 0x4CD964); // blue, orange, green
+    private static final String ORDER = "structuresexpanded:upgrade_order"; // families in the order they were first applied (their stars' order)
 
     public final Item item;
     final RecipeSerializer<SmithingUpgradeRecipe> serializer;
@@ -98,8 +104,39 @@ public final class SmithingUpgrade {
 
     ItemStack upgrade(ItemStack base) {
         ItemStack upgraded = base.copyWithCount(1);
-        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, upgraded, nbt -> nbt.putBoolean(mark(), true));
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, upgraded, nbt -> {
+            nbt.putBoolean(mark(), true);
+            String order = nbt.getString(ORDER, ""), family = family().name;
+            if (!List.of(order.split(",")).contains(family)) {
+                nbt.putString(ORDER, order.isEmpty() ? family : order + "," + family);
+            }
+        });
         return upgraded;
+    }
+
+    private SmithingUpgrade family() {
+        return requires == null ? this : requires;
+    }
+
+    // A star per upgrade after the item's name (client tooltip): grouped by family, families in the order they were first applied
+    // (items upgraded before the order was kept: iceolite, cerami, iridium). Null if none.
+    @Nullable
+    public static Text stars(ItemStack stack) {
+        NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
+        if (data == null || ALL.stream().noneMatch(upgrade -> upgrade.isUpgraded(stack))) {
+            return null;
+        }
+        List<SmithingUpgrade> families = new ArrayList<>();
+        for (String name : data.copyNbt().getString(ORDER, "").split(",")) {
+            STAR_COLORS.keySet().stream().filter(family -> family.name.equals(name)).findFirst().ifPresent(families::add);
+        }
+        STAR_COLORS.keySet().stream().sorted(Comparator.comparingInt(ALL::indexOf)).filter(family -> !families.contains(family)).forEach(families::add);
+        MutableText stars = Text.literal(" ");
+        for (SmithingUpgrade family : families) {
+            long count = ALL.stream().filter(upgrade -> upgrade.family() == family && upgrade.isUpgraded(stack)).count();
+            stars.append(Text.literal("★".repeat((int) count)).styled(style -> style.withColor(STAR_COLORS.get(family))));
+        }
+        return stars;
     }
 
     private String mark() {

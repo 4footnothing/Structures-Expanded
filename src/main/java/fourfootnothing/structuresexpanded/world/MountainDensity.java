@@ -71,7 +71,7 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
         if (height > y) {
             return mountain.cave(pos.blockX(), y, pos.blockZ(), height) ? density : Math.min(1, (height - y) / 8);
         }
-        double cliffs = CalciteCliffs.height(seed, temperature, depth, pos.blockX(), pos.blockZ(), y + 128 * depth.sample(pos)); // vanilla's ground, as in flats()
+        double cliffs = CalciteCliffs.height(seed, temperature, depth, pos.blockX(), pos.blockZ(), () -> y + 128 * depth.sample(pos)); // vanilla's ground, as in flats(): only sampled near a cliff
         return cliffs > y ? Math.min(1, (cliffs - y) / 8) : density;
     }
 

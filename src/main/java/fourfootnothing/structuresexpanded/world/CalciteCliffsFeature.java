@@ -39,8 +39,8 @@ public class CalciteCliffsFeature extends Feature<DefaultFeatureConfig> {
         boolean changed = false;
         for (int x = chunk.getStartX(); x <= chunk.getEndX(); x++) {
             for (int z = chunk.getStartZ(); z <= chunk.getEndZ(); z++) {
-                double ground = CalciteCliffs.ground(density.depth(), x, z);
-                if (CalciteCliffs.raise(density.seed(), density.temperature(), density.depth(), x, z, ground) <= 0) {
+                int cx = x, cz = z;
+                if (CalciteCliffs.raise(density.seed(), density.temperature(), density.depth(), x, z, () -> CalciteCliffs.ground(density.depth(), cx, cz)) <= 0) {
                     continue;
                 }
                 int top = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z) - 1;

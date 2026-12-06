@@ -61,7 +61,7 @@ public class StructureBossDrops {
 
     private static final String BLADE_OF_ALEXNOSEDER = """
             {"id":"minecraft:iron_sword","components":{"minecraft:custom_name":[{"text":"The Blade of Alexnoseder","italic":false,"color":"red"}],\
-            "minecraft:lore":[[{"text":"Used in his campaigns across the villagers great plains.","italic":false}]],"minecraft:rarity":"epic",\
+            "minecraft:lore":[[{"text":"Used in his campaigns across the villagers great plains.","italic":false}],[{"text":"Roaming Red Illagers no longer fight you.","italic":false,"color":"gold"}]],"minecraft:rarity":"epic",\
             "minecraft:item_model":"structuresexpanded:alexnoseder_sword",\
             "minecraft:attribute_modifiers":[{"type":"minecraft:attack_damage","id":"minecraft:base_attack_damage","amount":5.0,"operation":"add_value","slot":"mainhand"},\
             {"type":"minecraft:attack_speed","id":"minecraft:base_attack_speed","amount":-2.769,"operation":"add_value","slot":"mainhand"}],\
@@ -69,7 +69,7 @@ public class StructureBossDrops {
 
     private static final String PIGTICUS_AXE = """
             {"id":"minecraft:golden_axe","components":{"minecraft:custom_name":[{"text":"Pigticus's Axe","italic":false,"color":"dark_red"}],\
-            "minecraft:lore":[[{"text":"Whoever controls it, wields imaginable loot on kills. ","italic":false}]],"minecraft:rarity":"epic",\
+            "minecraft:lore":[[{"text":"Whoever controls it, wields imaginable loot on kills. ","italic":false}],[{"text":"Drops various amounts of gold on kills.","italic":false,"color":"gold"}]],"minecraft:rarity":"epic",\
             "minecraft:item_model":"structuresexpanded:pigticus_axe",\
             "minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:looting":10,"minecraft:unbreaking":3,"minecraft:vanishing_curse":1,"structuresexpanded:axe_throw":1},\
             "minecraft:custom_data":{"structuresexpanded:no_mending":true}}}""";

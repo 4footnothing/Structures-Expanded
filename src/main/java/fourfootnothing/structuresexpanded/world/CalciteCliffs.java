@@ -6,6 +6,7 @@ import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 import java.util.Map;
+import java.util.function.DoubleSupplier;
 import java.util.concurrent.ConcurrentHashMap;
 
 // Calcite cliffs (like the white cliffs of Dover): a strip along a warm coast (vanilla's warm temperature band, savanna / jungle climate), one
@@ -36,7 +37,7 @@ public final class CalciteCliffs {
     }
 
     // How far this column is raised to the cliffs' top, 0-1 (0: not at all). ground: vanilla's estimate of its ground here.
-    public static double raise(long seed, DensityFunction temperature, DensityFunction depth, int x, int z, double ground) {
+    public static double raise(long seed, DensityFunction temperature, DensityFunction depth, int x, int z, DoubleSupplier ground) { // ground: sampled only inside a strip (costly)
         ModBiomes.Blob blob = ModBiomes.blob(seed ^ SALT, x, z, CELL, CHANCE, MIN, MAX);
         if (blob == null || Math.abs(x - blob.x()) > MAX * 1.5 || Math.abs(z - blob.z()) > MAX * 1.5) {
             return 0;
@@ -50,17 +51,17 @@ public final class CalciteCliffs {
             return 0;
         }
         return smooth((blob.radius() - along) / (ENDS * blob.radius())) * smooth((coast.depth() - across) / (INLAND * coast.depth()))
-                * smooth((SEAWARD + across) / (SEAWARD / 2)) * smooth((ground - SHORE) / (DROP + Math.max(0, across - FACE) * INLAND_DROP));
+                * smooth((SEAWARD + across) / (SEAWARD / 2)) * smooth((ground.getAsDouble() - SHORE) / (DROP + Math.max(0, across - FACE) * INLAND_DROP));
     }
 
     // The cliffs' ground in this column, or 0 where they don't raise it.
-    public static double height(long seed, DensityFunction temperature, DensityFunction depth, int x, int z, double ground) {
+    public static double height(long seed, DensityFunction temperature, DensityFunction depth, int x, int z, DoubleSupplier ground) {
         double raise = raise(seed, temperature, depth, x, z, ground);
-        return raise <= 0 ? 0 : MathHelper.lerp(raise, ground, TOP + 6 * NOISE.sample(x / 70.0, z / 70.0) + 2 * NOISE.sample(x / 23.0, z / 23.0));
+        return raise <= 0 ? 0 : MathHelper.lerp(raise, ground.getAsDouble(), TOP + 6 * NOISE.sample(x / 70.0, z / 70.0) + 2 * NOISE.sample(x / 23.0, z / 23.0));
     }
 
     public static boolean covers(long seed, DensityFunction temperature, DensityFunction depth, int x, int z) {
-        return raise(seed, temperature, depth, x, z, ground(depth, x, z)) > COVER;
+        return raise(seed, temperature, depth, x, z, () -> ground(depth, x, z)) > COVER;
     }
 
     // Vanilla's estimate of the ground here (its depth function is 0 about at its surface, falling 1/128 a block).

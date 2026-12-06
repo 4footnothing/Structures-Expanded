@@ -28,6 +28,9 @@ import fourfootnothing.structuresexpanded.client.screen.ExplorationBookScreen;
 import fourfootnothing.structuresexpanded.item.CreativeTab;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
+import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
@@ -64,6 +67,12 @@ public class StructuresExpandedClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(TakeoffClient::tick);
         ExplorationBookScreen.register();
+        ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> { // upgrade stars after the name
+            Text stars = SmithingUpgrade.stars(stack);
+            if (stars != null && !lines.isEmpty()) {
+                lines.set(0, lines.getFirst().copy().append(stars));
+            }
+        });
         ItemGroupEvents.modifyEntriesEvent(CreativeTab.KEY).register(entries -> entries.addAll(ExplorationBookInfo.creativeTabStacks(entries.getContext().lookup())));
 
         // All plants are see-through; tinted stems take the biome's grass colour (tint index 0), Lomandra, Dicksonia, Waratah and Orange Weeds keep their own colours.

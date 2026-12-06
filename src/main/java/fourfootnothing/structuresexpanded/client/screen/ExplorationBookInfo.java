@@ -58,7 +58,7 @@ public final class ExplorationBookInfo {
             "minecraft:lore":[{"text":"Worn by the cursed guards of the Copper Temple","italic":false},{"text":"Gives Degradation to whoever hits you.","italic":false,"color":"gold"}],"minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:thorns":10}}}""";
     private static final String INDIANAS_IRON = """
             {"id":"structuresexpanded:indianas_iron","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
-            "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false}],\
+            "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false,"color":"gold"}],\
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:fortune":5,"minecraft:efficiency":5}}}""";
     private static final String MUSHROOM_MOVER = """
             {"id":"structuresexpanded:mushroom_mover","components":{"minecraft:custom_name":{"text":"","extra":[{"text":"Mushroom","italic":false,"color":"dark_red"},\
@@ -67,7 +67,7 @@ public final class ExplorationBookInfo {
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:knockback":10,"minecraft:unbreaking":5}}}""";
     private static final String HAROLDS_HOE = """
             {"id":"minecraft:golden_hoe","components":{"minecraft:custom_name":{"text":"Harold's Hoe","italic":false,"color":"gold"},"minecraft:rarity":"epic",\
-            "minecraft:lore":[{"text":"Passed down 15 generations of farmers.","italic":false},{"text":"Grants more fruitful harvests.","italic":false}],\
+            "minecraft:lore":[{"text":"Passed down 15 generations of farmers.","italic":false},{"text":"Grants more fruitful harvests.","italic":false,"color":"gold"}],\
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:efficiency":5,"minecraft:fortune":5,"minecraft:unbreaking":3,"structuresexpanded:food_fortune":3}}}""";
 
     private static final String FOLLOWER = "entities/natures_followers_glow_berry";
@@ -101,7 +101,7 @@ public final class ExplorationBookInfo {
                 new Info("Golden Genesis", GoldenGenesis.create(), "Mineshaft skeletons: 1% (they all hold one).",
                         "A gold bow that draws 50% faster than a normal bow. Every arrow it shoots looks golden. Takes a bow's enchantments."),
                 new Info("Slime Crown", new ItemStack(SlimeCrown.ITEM), "The Slime King, on every kill.",
-                        "The crown he and his guard wear. Goes on your head like a helmet (no armour)."),
+                        "The crown he and his guard wear. Worn on your head: +1 armour, 210 durability, only Mending and Unbreaking. Slimes leave you alone unless you hit them, and other people's projectiles heal you 1 HP instead of hurting."),
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "An iron pickaxe's stats, Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",

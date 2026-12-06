@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.mixin.entity;
 
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import fourfootnothing.structuresexpanded.effect.ModEffects;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -70,10 +71,11 @@ public abstract class MobEntityMixin {
         }
     }
 
-    // A scout party (members, wolves, strays) never goes after itself; Alexnoseder's army spares a player carrying his blade.
+    // A scout party (members, wolves, strays) never goes after itself; Alexnoseder's army spares a player carrying his blade, slimes one in the Slime Crown.
     @Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$scoutPeace(LivingEntity target, CallbackInfo ci) {
-        if (ScoutParties.sameParty((MobEntity) (Object) this, target) || AlexnosederBlade.spares((MobEntity) (Object) this, target)) {
+        if (ScoutParties.sameParty((MobEntity) (Object) this, target) || AlexnosederBlade.spares((MobEntity) (Object) this, target)
+                || SlimeCrown.spares((MobEntity) (Object) this, target)) {
             ci.cancel();
         }
     }

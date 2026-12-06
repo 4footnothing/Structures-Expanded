@@ -353,6 +353,12 @@
     glowing blocks still glow
 [ ] NEW: Copper Guard / Snow Piercer / Golden Genesis effect lines gold, the other lore lines purple, enchantments grey
 [ ] NEW: no crash near an illager airship whose crew fly back on board (crew loading in while they are checked)
+[ ] NEW: chunks load as fast as you fly (calcite cliffs only sample vanilla's ground near a cliff strip)
+[ ] NEW: Slime Crown on the guard sits 2 px down into its head, the true king's crown where it was; the king sits on the guard (no gap)
+[ ] NEW: Slime Crown on a player sits 2 px lower; +1 armour, 210 durability, enchanting table / anvil only gives Mending / Unbreaking
+[ ] NEW: wearing the crown, slimes ignore you until you hit one; a skeleton's arrow heals 1 HP (hearts), your own arrows still hit nothing odd
+[ ] NEW: perk lines gold (Blade of Alexnoseder, Pigticus's Axe, Indiana's Iron, Harold's Hoe, Slime Crown, Copper Guard, Snow Piercer, Golden Genesis); flavour lore purple
+[ ] NEW: upgrade stars after a name: cerami orange, iridium green, iceolite blue, in the order applied (cerami, iridium, cerami II -> 2 orange 1 green)
 [ ] NEW: a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
 [ ] NEW: Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
     the king's death drops one (book drop page lists it), wearable on a player's head (3D crown), flat icon in the inventory
