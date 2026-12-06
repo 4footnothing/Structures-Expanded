@@ -43,7 +43,7 @@ import java.util.UUID;
 // The Slime King's Guard (slime, tag slime_king_guard, no name, its bar reads "Slime King"): rises in a swamp once players kill 50 slimes in it
 // (SlimeKingSummoning), the true Slime King (a small slime, tag slime_king, 10 HP, 16 damage, immortal while he rides it) on top. Its death
 // leaves him alone with a full "True Slime King" bar; his death drops the loot. Neither bounces on slime blocks (EntityMixin); projectiles
-// sink into the guard (SlimeKingBelly); every 24 s he enrages the slimes near him (SlimeKingEnrage).
+// sink into the guard and heal him (SlimeKingBelly); every 24 s he enrages the slimes near him (SlimeKingEnrage).
 // The guard: 1000 HP, a large slime at 2x size (StructureBosses.SLIME_GUARD), 1.2x a slime's speed, 3x a large slime's damage (12). Four phases of 250 HP (a quarter each with player scaling); each new one shrinks him
 // (by 25%, then 50%, then 50%) and splits slimes off him (4 large, 8 medium, 12 small). All phases: every 5th jump goes 3x as high and falls
 // twice as fast, and its landing shakes the ground (Raverphalas's slam, 11x11 at his full size, smaller as he shrinks); water under him
@@ -63,6 +63,7 @@ public class SlimeKingBoss {
     private static final double[] SHRINK = {1, 0.75, 0.375, 0.1875}; // of his 2x: 25%, then 50%, then 50% off
     private static final int SLAM_REACH = 5, BIG_JUMP_EVERY = 5; // 11x11 at his full 2x size
     private static final double BIG_JUMP = 0.61, FALL_GRAVITY = 0.08; // ~2.4 blocks, 3x his 0.8 hops (0.73 measured 3.4); falls with twice a mob's gravity
+    private static final float FEED_HEAL = 0.01F; // of his max health, per swallowed projectile
     private static final float SLAM_DAMAGE = 4, RING_DAMAGE = 2, METEOR_DAMAGE = 6;
     private static final double SLAM_PUSH = 0.9, SLAM_LIFT = 0.45, RING_SPEED = 0.5, BOMB_SPEED = 0.9, METEOR_RADIUS = 3.5;
     private static final Identifier SHRINK_ID = Structuresexpanded.id("slime_king_shrink"), SQUISH_ID = Structuresexpanded.id("slime_king_squish"),
@@ -181,7 +182,6 @@ public class SlimeKingBoss {
         }
         if (boss == null) {
             FIGHTS.remove(id);
-            SlimeKingBelly.end(id, world);
             SlimeKingEnrage.end(id);
         }
     }
@@ -189,7 +189,6 @@ public class SlimeKingBoss {
     public static void clear() {
         FIGHTS.clear();
         CROWNS.clear();
-        SlimeKingBelly.clear();
         SlimeKingEnrage.clear();
         SlimeKingSummoning.clear();
         SlimeKingWater.clear();
@@ -230,7 +229,6 @@ public class SlimeKingBoss {
             shape(boss, phase);
         }
         SlimeKingWater.tick(boss, world);
-        SlimeKingBelly.tick(boss, world);
         tickThrown(boss, world, fight);
         jumps(boss, world, fight);
         if (fight.squish > 0 && --fight.squish == 0) {
@@ -291,6 +289,18 @@ public class SlimeKingBoss {
             fight.big = false;
             slam(boss, world);
         }
+    }
+
+    // A swallowed projectile (SlimeKingBelly): 1% of his max health back, never past the top of the phase he is in. True if he healed.
+    static boolean feed(SlimeEntity boss) {
+        Fight fight = FIGHTS.get(boss.getUuid());
+        int phase = Math.max(healthPhase(boss), fight == null ? 0 : fight.phase); // his phase only moves on while he fights: the deeper of the two
+        float cap = boss.getMaxHealth() * (5 - phase) / 4F - (phase > 1 ? 0.01F : 0); // just under the line, or healthPhase reads the phase before
+        if (boss.getHealth() >= cap) {
+            return false;
+        }
+        boss.setHealth(Math.min(cap, boss.getHealth() + boss.getMaxHealth() * FEED_HEAL));
+        return true;
     }
 
     private static int healthPhase(SlimeEntity boss) {

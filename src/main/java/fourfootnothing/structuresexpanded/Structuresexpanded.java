@@ -22,6 +22,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.DegradationArrows;
 import fourfootnothing.structuresexpanded.boss.illagercamp.CampCleared;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.command.BossPhaseCommand;
+import fourfootnothing.structuresexpanded.command.ModSummonCommand;
 import fourfootnothing.structuresexpanded.command.DebugCommand;
 import fourfootnothing.structuresexpanded.command.HelpCommand;
 import fourfootnothing.structuresexpanded.effect.BadDealer;
@@ -188,6 +189,7 @@ public class Structuresexpanded implements ModInitializer {
 		MusicDiscs.register();
 		HelpCommand.register();
 		BossPhaseCommand.register();
+		ModSummonCommand.register();
 		DebugCommand.register();
 	}
 

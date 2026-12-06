@@ -39,7 +39,7 @@ public abstract class ChunkGeneratorMixin {
                                               NoiseConfig noise, StructureTemplateManager templates, long seed, Chunk chunk, ChunkPos pos, ChunkSectionPos section,
                                               RegistryKey<World> world, Operation<Boolean> original, @Local(argsOnly = true) RegistryEntry<StructureSet> set,
                                               @Local(argsOnly = true) StructurePlacementCalculator calculator) {
-        if (SameTypeSpacing.tooClose(generator, set, entry.structure(), calculator, noise, chunk, pos)) {
+        if (SameTypeSpacing.tooClose(generator, set.value(), entry.structure(), calculator, noise, chunk, pos)) {
             return false;
         }
         return original.call(generator, entry, accessor, registries, noise, templates, seed, chunk, pos, section, world);

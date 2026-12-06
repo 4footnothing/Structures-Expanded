@@ -2,7 +2,7 @@
   "parent": "structuresexpanded:collector/collector",
   "display": {
     "icon": {
-      "id": "minecraft:white_banner"
+      "id": "minecraft:brush"
     },
     "title": {
       "text": "Express Yourself"

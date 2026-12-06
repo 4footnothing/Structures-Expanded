@@ -12,6 +12,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 import java.util.List;
 
@@ -49,11 +50,16 @@ public final class CopperGuard {
     public static ItemStack helmet(ItemStack old) {
         ItemStack stack = old.copy();
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Copper Guard Helmet").styled(style -> style.withItalic(false).withColor(COLOR)));
-        stack.set(DataComponentTypes.LORE, new LoreComponent(List.of(Text.literal("Worn by the cursed guards of the Copper Temple").styled(style -> style.withItalic(false).withColor(0xAAAAAA)))));
+        stack.set(DataComponentTypes.LORE, new LoreComponent(List.of(lore("Worn by the cursed guards of the Copper Temple"), lore("Gives Degradation to whoever hits you."))));
         stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
         NbtCompound data = new NbtCompound();
         data.putBoolean(KEY, true);
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(data));
         return stack;
+    }
+
+    // lore's own dark purple, not italic
+    private static Text lore(String line) {
+        return Text.literal(line).styled(style -> style.withItalic(false).withColor(Formatting.DARK_PURPLE));
     }
 }

@@ -69,7 +69,7 @@ public class AdvancementLayout {
             "enchanter/enchanter", "enchanter/enchanted_kit", "enchanter/sir_enchantalot", "enchanter/xp_throw_away", "enchanter/losing_lapis", "enchanter/rare_perk",
             "tinkerer/tinkerer", "tinkerer/used_up", "tinkerer/denied", "tinkerer/bypassed", "tinkerer/expensive_work", "tinkerer/keep_on_banging_away", "tinkerer/prized_possession",
             "collector/collector", "collector/tools", "collector/first_part_of_the_game", "collector/timber", "combat/a_symbol_of_war",
-            "collector/flora_and_fauna", "collection/flower_power", "collection/botanist", "collector/gotta_catch_them_all", "collector/in_the_bucket_you_go",
+            "collector/flora_and_fauna", "collection/flower_power", "collection/botanist", "collector/gotta_catch_them_all", "collector/ride_till_i_cant_no_more", "collector/in_the_bucket_you_go",
             "collector/for_a_museum", "collector/art_collection", "collector/clay_making", "collector/express_yourself", "collector/flying_the_flag",
             "armour/never_wear_the_same_piece_twice", "music/disc_diving", "collector/lets_get_colourful", "collector/buffs_and_debuffs", "collector/bottle_top_bill",
             "collector/encased_in_glass", "collector/tip_top", "collector/done_a_lot_of_reading",

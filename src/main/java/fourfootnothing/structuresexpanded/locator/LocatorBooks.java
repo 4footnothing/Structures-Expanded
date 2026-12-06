@@ -46,13 +46,16 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 // Items that list the 1-3 nearest structures of their kind (coordinates + distance; setting or /structuresexpanded locator). A book is known by its
 // item, not its name, so a renamed book can't pass for one.
-// The search replays structure placement (StructureMap.locate) ring by ring outwards on a background thread, so the server never stalls.
-// Fast Structure Search setting: each ring is checked on several threads and checked spots are remembered until the server stops.
+// The search replays structure placement (StructureMap.locate) ring by ring outwards on a background thread, so the server never stalls; spots
+// where the book's structure can't start (its biome) are skipped without laying out the set's other structures, which took minutes (Dec 6).
+// Fast Structure Search setting: each ring is checked on a few low-priority threads (a quarter of the cores: chunk generation and the client
+// keep the rest) and checked spots are remembered until the server stops.
 // All 11 are in the creative Tools & Utilities tab.
 public class LocatorBooks {
 
@@ -78,10 +81,16 @@ public class LocatorBooks {
 
     private static final int MAX_RADIUS = 8000; // blocks searched at most
     private static final int COOLDOWN = 40;
+    private static final int RING_BATCH = 3; // rings checked together: a ring's few slow spots (layouts) kept the other threads idle
     private static final Set<UUID> SEARCHING = ConcurrentHashMap.newKeySet(); // one search per player at a time
-    private static final ForkJoinPool POOL = new ForkJoinPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 2));
+    private static final ForkJoinPool POOL = new ForkJoinPool(Math.max(1, Runtime.getRuntime().availableProcessors() / 4), pool -> {
+        ForkJoinWorkerThread thread = ForkJoinPool.defaultForkJoinWorkerThreadFactory.newThread(pool);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    }, null, false);
 
-    private record Spot(ServerWorld world, StructureSet set, long chunk) {
+    // paths: the book's structures (a spot's result only says whether one of them is there)
+    private record Spot(ServerWorld world, StructureSet set, long chunk, Set<String> paths) {
     }
 
     private static final Map<Spot, Optional<StructureMap.Found>> SEEN = new ConcurrentHashMap<>(); // placement never changes within a world
@@ -101,8 +110,8 @@ public class LocatorBooks {
         BOOKS.forEach(book -> Registry.register(Registries.ITEM, Structuresexpanded.id(book.id()), book.item()));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> SEEN.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                CommandManager.literal(Structuresexpanded.MOD_ID).requires(source -> source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("locator")
+                CommandManager.literal(Structuresexpanded.MOD_ID)
+                        .then(CommandManager.literal("locator").requires(source -> source.hasPermissionLevel(2))
                                 .executes(context -> {
                                     int results = context.getSource().getServer().getGameRules().getInt(StructureSettings.LOCATOR_RESULTS);
                                     context.getSource().sendFeedback(() -> Text.literal("Locator books list the nearest " + results + " structures"), false);
@@ -184,6 +193,7 @@ public class LocatorBooks {
             });
         }, "Locator book");
         thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
         thread.start();
     }
 
@@ -194,7 +204,7 @@ public class LocatorBooks {
         List<StructureMap.Found> found = new ArrayList<>();
         Comparator<StructureMap.Found> byDistance = Comparator.comparingDouble(f -> distance(from, f));
         for (StructureSet set : sets) {
-            Function<ChunkPos, StructureMap.Found> check = chunk -> fast ? remembered(world, calculator, set, chunk) : locate(world, calculator, set, chunk);
+            Function<ChunkPos, StructureMap.Found> check = chunk -> fast ? remembered(world, calculator, set, chunk, paths) : locate(world, calculator, set, chunk, paths);
             if (set.placement() instanceof ConcentricRingsStructurePlacement rings) { // a set number per world (Copper Temple, ice spire): every slot nearest first, no MAX_RADIUS
                 List<ChunkPos> slots = new ArrayList<>(calculator.getPlacementPositions(rings));
                 slots.sort(Comparator.comparingDouble(chunk -> Math.hypot(chunk.getCenterX() - from.getX(), chunk.getCenterZ() - from.getZ())));
@@ -213,15 +223,18 @@ public class LocatorBooks {
             RandomSpreadStructurePlacement placement = (RandomSpreadStructurePlacement) set.placement();
             int spacing = placement.getSpacing(), cellBlocks = spacing * 16;
             int cellX = Math.floorDiv(from.getX() >> 4, spacing), cellZ = Math.floorDiv(from.getZ() >> 4, spacing);
-            for (int ring = 0; ring <= MAX_RADIUS / cellBlocks + 1; ring++) {
+            int last = MAX_RADIUS / cellBlocks + 1, batch = fast ? RING_BATCH : 1;
+            for (int ring = 0; ring <= last; ring += batch) {
                 if (found.size() >= results && (ring - 1) * cellBlocks > distance(from, found.get(results - 1))) {
                     break;
                 }
                 List<ChunkPos> cells = new ArrayList<>();
-                for (int dx = -ring; dx <= ring; dx++) {
-                    for (int dz = -ring; dz <= ring; dz++) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) == ring) {
-                            cells.add(placement.getStartChunk(seed, (cellX + dx) * spacing, (cellZ + dz) * spacing));
+                for (int r = ring; r < ring + batch && r <= last; r++) {
+                    for (int dx = -r; dx <= r; dx++) {
+                        for (int dz = -r; dz <= r; dz++) {
+                            if (Math.max(Math.abs(dx), Math.abs(dz)) == r) {
+                                cells.add(placement.getStartChunk(seed, (cellX + dx) * spacing, (cellZ + dz) * spacing));
+                            }
                         }
                     }
                 }
@@ -234,13 +247,13 @@ public class LocatorBooks {
         return found.subList(0, Math.min(results, found.size()));
     }
 
-    // locate, remembered per world + set + chunk (any of the set's structures, so books sharing a set reuse it too).
+    // locate, remembered per world + set + chunk + book.
     @Nullable
-    private static StructureMap.Found remembered(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk) {
-        Spot spot = new Spot(world, set, chunk.toLong());
+    private static StructureMap.Found remembered(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk, Set<String> paths) {
+        Spot spot = new Spot(world, set, chunk.toLong(), paths);
         Optional<StructureMap.Found> result = SEEN.get(spot);
         if (result == null) {
-            result = Optional.ofNullable(locate(world, calculator, set, chunk));
+            result = Optional.ofNullable(locate(world, calculator, set, chunk, paths));
             if (world.getServer().isRunning()) { // a search outliving its server mustn't keep that world in memory
                 SEEN.put(spot, result);
             }
@@ -249,11 +262,11 @@ public class LocatorBooks {
     }
 
     @Nullable
-    private static StructureMap.Found locate(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk) {
+    private static StructureMap.Found locate(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk, Set<String> paths) {
         try {
-            return StructureMap.locate(world, calculator, set, chunk);
+            return StructureMap.locate(world, calculator, set, chunk, paths::contains);
         } catch (RuntimeException e) {
-            return StructureMap.locate(world, calculator, set, chunk); // a template cache filling up on another thread: once more
+            return StructureMap.locate(world, calculator, set, chunk, paths::contains); // a template cache filling up on another thread: once more
         }
     }
 

@@ -54,7 +54,7 @@ public final class ExplorationBookInfo {
             {"id":"minecraft:player_head","components":{"minecraft:profile":{"properties":[{"name":"textures","value":\
             "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzczYmEwMDYwZTM3MzE3NzA1ODM5MzcyN2M4YjM2MGU2OTE2MTAzOWM4ZmFjMTZjOTM3MGI3NWQ0MWVlZDczMiJ9fX0="}]},\
             "minecraft:custom_name":{"text":"Copper Guard Helmet","italic":false,"color":"#B87333"},\
-            "minecraft:lore":[{"text":"Worn by the cursed guards of the Copper Temple","italic":false,"color":"gray"}],"minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:thorns":10}}}""";
+            "minecraft:lore":[{"text":"Worn by the cursed guards of the Copper Temple","italic":false},{"text":"Gives Degradation to whoever hits you.","italic":false}],"minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:thorns":10}}}""";
     private static final String INDIANAS_IRON = """
             {"id":"structuresexpanded:indianas_iron","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
             "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false}],\

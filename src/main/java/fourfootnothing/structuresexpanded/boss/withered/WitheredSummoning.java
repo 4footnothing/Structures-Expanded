@@ -36,7 +36,7 @@ import java.util.UUID;
 
 // Players kill 50 wither skeletons inside one nether fortress (counted per fortress, saved with the world) and The Withered rises there,
 // once per fortress: the fog goes black (Darkness) for everyone near, a black and grey spiral turns, and he's built inside it piece by piece.
-class WitheredSummoning {
+public class WitheredSummoning {
 
     private static final int KILLS = 50, SPAWNED = -1;
     private static final int APPEAR = 40, PIECE_GAP = 10, DONE = APPEAR + PIECE_GAP * (WitheredBoss.SLOTS.length + 1);
@@ -173,6 +173,15 @@ class WitheredSummoning {
         }
         CoppercaDisplays.playSound(world, entrance.pos, "entity.wither_skeleton.ambient", 2F, 0.5F);
         return true;
+    }
+
+    // /structuresexpanded summon boss withered: standing there ready to fight, no rising.
+    public static void summon(ServerWorld world, Vec3d pos, @Nullable PlayerEntity facing) {
+        MobEntity boss = spawn(world, pos, facing);
+        if (boss != null) {
+            boss.setAiDisabled(false);
+            boss.setInvulnerable(false);
+        }
     }
 
     @Nullable

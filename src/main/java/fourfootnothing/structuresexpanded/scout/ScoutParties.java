@@ -69,7 +69,7 @@ import java.util.Set;
 // across any faction member (24 blocks, every SEEN_INTERVAL, overworld).
 // Killing Alexnoseder's leader gives Alexnoseder's Revenge, killing the Illusioner's evoker gives Illusioner's Revenge (RevengeRaids).
 // The spawning helpers here (illager, leashWolves, spot, surface) are shared with the revenge raids.
-// Testing: /structuresexpanded scout <alexnoseder|illusioner> spawns one 8 blocks in front of you, any biome.
+// Testing: /structuresexpanded summon scout <alexnoseder|illusioner> (command/ModSummonCommand) spawns one 8 blocks in front of you, any biome.
 public class ScoutParties {
 
     public static final String TAG = "scout_party";
@@ -107,11 +107,6 @@ public class ScoutParties {
             {"pattern":"minecraft:flower","color":"black"},{"pattern":"minecraft:border","color":"gray"},{"pattern":"minecraft:border","color":"blue"}]}}""";
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                CommandManager.literal(Structuresexpanded.MOD_ID).requires(source -> source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("scout")
-                                .then(CommandManager.literal("alexnoseder").executes(context -> spawnCommand(context.getSource(), true)))
-                                .then(CommandManager.literal("illusioner").executes(context -> spawnCommand(context.getSource(), false))))));
         ServerTickEvents.END_SERVER_TICK.register(ScoutParties::tick);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !sameParty(entity, source.getAttacker())); // no friendly fire
         ScoutEvoker.register();
@@ -197,7 +192,7 @@ public class ScoutParties {
                 entry -> entry.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false)).hasChildren();
     }
 
-    private static int spawnCommand(ServerCommandSource source, boolean alexnoseder) {
+    public static int spawnCommand(ServerCommandSource source, boolean alexnoseder) {
         ServerWorld world = source.getWorld();
         Vec3d ahead = source.getPosition().add(Vec3d.fromPolar(0, source.getRotation().y).multiply(8)); // 8 blocks the way you face
         BlockPos centre = surface(world, (int) Math.floor(ahead.x), (int) Math.floor(ahead.z));

@@ -29,9 +29,9 @@ public final class SameTypeSpacing {
     private SameTypeSpacing() {
     }
 
-    public static boolean tooClose(ChunkGenerator generator, RegistryEntry<StructureSet> set, RegistryEntry<Structure> structure,
+    public static boolean tooClose(ChunkGenerator generator, StructureSet set, RegistryEntry<Structure> structure,
                                    StructurePlacementCalculator calculator, NoiseConfig noise, HeightLimitView world, ChunkPos pos) {
-        if (!(set.value().placement() instanceof RandomSpreadStructurePlacement spread)
+        if (!(set.placement() instanceof RandomSpreadStructurePlacement spread)
                 || !structure.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false)) {
             return false;
         }
@@ -46,7 +46,7 @@ public final class SameTypeSpacing {
                 int gapX = other.x - pos.x, gapZ = other.z - pos.z;
                 boolean first = other.x < pos.x || other.x == pos.x && other.z < pos.z;
                 if (first && gapX * gapX + gapZ * gapZ < spacing * spacing && spread.shouldGenerate(calculator, other.x, other.z)
-                        && pick(generator, set.value(), seed, noise, world, other) == structure) {
+                        && pick(generator, set, seed, noise, world, other) == structure) {
                     return true;
                 }
             }

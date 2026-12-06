@@ -287,7 +287,8 @@
     Phases ........ 5: the guard's 4 (250 HP each): each new one shrinks it (25%, then 50%, then 50%)
                     and splits off 4 large, 8 medium, then 12 small slimes; phase 4 1.5x faster;
                     then the king alone
-    Attacks ....... projectiles do the guard no harm: it swallows them (seen inside for 15 s);
+    Attacks ....... projectiles do the guard no harm: it swallows them (gone at once), each healing it 1% of its
+                    max health, never past the top of its phase;
                     slime blocks neither bounce nor slow either of them;
                     the king: every 24 s every slime within 10 blocks is enraged (30% faster, 20% more
                     damage, for good);
@@ -948,7 +949,7 @@
     Graveyard ..... bones, rotten flesh, birch logs, iron shovel + book and quill (unlocked by Out and About)
     Spiders Nest  string, cobweb, spider eyes, coarse dirt, fermented spider eye + book and quill
                     (unlocked by Out and About)
-    Does .......... lists the nearest structures of its kind, with coordinates and distance
+    Does .......... lists the nearest structure of its kind (1-3 with Locator Results, default 1), with coordinates and distance
     From .......... crafted; Lancaster sells two; Illagossa drops the Illager Camp one,
                     the Illusioner's Pupil the Ice Spire one
 

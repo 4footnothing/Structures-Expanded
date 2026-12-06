@@ -1,0 +1,53 @@
+{
+  "parent": "structuresexpanded:collector/flora_and_fauna",
+  "display": {
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "text": "Ride Till I Cant No More"
+    },
+    "description": {
+      "text": "Ride every mob that can be ridden"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "donkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "mule": {
+      "trigger": "minecraft:impossible"
+    },
+    "skeleton_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "camel": {
+      "trigger": "minecraft:impossible"
+    },
+    "llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "trader_llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "strider": {
+      "trigger": "minecraft:impossible"
+    },
+    "happy_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "camel_husk": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

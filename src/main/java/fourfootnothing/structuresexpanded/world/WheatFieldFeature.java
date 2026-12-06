@@ -102,7 +102,7 @@ public class WheatFieldFeature extends Feature<DefaultFeatureConfig> {
         return HOMES.computeIfAbsent(new Key(seed, middle.toLong()), key -> {
             RegistryEntry<StructureSet> set = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE_SET).getOrThrow(FARMERS_HOMES);
             RegistryEntry<Structure> home = set.value().structures().getFirst().structure();
-            if (SameTypeSpacing.tooClose(manager.getChunkGenerator(), set, home, manager.getStructurePlacementCalculator(), manager.getNoiseConfig(), world, middle)) {
+            if (SameTypeSpacing.tooClose(manager.getChunkGenerator(), set.value(), home, manager.getStructurePlacementCalculator(), manager.getNoiseConfig(), world, middle)) {
                 return false;
             }
             StructureStart start = home.value().createStructureStart(home, world.toServerWorld().getRegistryKey(), world.getRegistryManager(), manager.getChunkGenerator(),

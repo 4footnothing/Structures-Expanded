@@ -7,7 +7,8 @@
     Mark each line: [x] works, [!] broken (write what happened under it), [-] skipped.
     Worldgen only shows in NEW chunks: use a new world (or fly far out) for sections 1-2.
     Useful commands (op): /locate structure structuresexpanded:<id>, /locate biome structuresexpanded:<id>,
-      /structuresexpanded map mod, /structuresexpanded biomemap, /structuresexpanded bossphase <boss> <phase>,
+      /structuresexpanded map structure modded, /structuresexpanded map biome, /structuresexpanded bossphase <boss> <phase>,
+      /structuresexpanded summon <scout|boss|mob> <name>,
       /structuresexpanded debug on (tick time, chunk generation, boss phase on screen).
     Fight bosses in SURVIVAL: creative players don't start fights and ignore every lock.
     Logs: run\logs\latest.log. Search it for "ERROR", "Exception" and "structuresexpanded" after each session.
@@ -27,7 +28,7 @@
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
 --------------------------------------------------------------------------------
-[ ] /structuresexpanded biomemap opens a web page with surface, underground and deep layers
+[ ] /structuresexpanded map biome opens a web page with surface, underground and deep layers
 [ ] NEW: biome map: picking a biome outlines it (dark + white edge, same width at any zoom) and only slightly fades the rest
 [ ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stony Flats, Lava Pools,
     Coloured Badlands, Savanna Grassland, Cold Plains, Oasis, Creek, Lush Jungle
@@ -160,7 +161,7 @@
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)
 [ ] Kill 50 slimes in one swamp: the guard drops out of the sky (once per swamp, saved)
-[ ] Guard swallows projectiles (seen inside 15 s); the king can't be hurt until the guard dies, then "True Slime King" bar
+[ ] NEW: Guard swallows projectiles (gone at once, nothing floats inside), each heals it 1%, never back into the phase before (phase 3 stops just under 50%); the king can't be hurt until the guard dies, then "True Slime King" bar
 [ ] 4 guard phases shrinking it and splitting off slimes; every 5th jump a high slam; water under it turns to slime blocks
 [ ] Enrages nearby slimes every 24 s; biting baby slimes, slime ball rings, baby bombs, falling slimes; drops when the king dies
 
@@ -193,7 +194,7 @@
 [ ] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
 [ ] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
 [ ] Copper skeletons / guards, Lancaster's golems
-[ ] Scout parties: /structuresexpanded scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
+[ ] Scout parties: /structuresexpanded summon scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
 [ ] Vanilla mobs with extra drops (CONTENT.txt 2c)
 [ ] No phantoms on a player with Insomniac
 
@@ -217,7 +218,7 @@
 [ ] NEW: Bottle o' Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
     every level back; a used one saves nothing more (vanilla drop then); one inside a bundle / shulker does nothing
     NEW: named Bottle o' Safety (like Bottle o' Enchanting), both yellow names
-[ ] Copper Guard Armour + Copper Guard Helmet (copper names, lore, no glint; attacker gets 1 s Degradation per piece worn, 4 s with all), Copper Helmet in old temples renamed when placed, Glow Berry / Apple Helmet effects and crowns
+[ ] Copper Guard Armour + Copper Guard Helmet (copper names, purple lore that says attackers get Degradation, no glint; attacker gets 1 s Degradation per piece worn, 4 s with all), Copper Helmet in old temples renamed when placed, Glow Berry / Apple Helmet effects and crowns
 [ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
 [ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
 [ ] Enderman Pearl (1.5x throw, no fall damage, no endermites), Portal Pearl (Overworld -> Nether -> End, sneak backwards,
@@ -278,6 +279,7 @@
 [ ] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
 [ ] Bone meal: tall grass -> thick grass, lily pad -> water hyacinths / white water lily / red water lily; refused where there's no room
 [ ] Orange mycena only beside lava, never above y 0 (40% fewer); pink mycena 25% rarer; only blue mycena in the deep dark; mycena glow; Spanish moss hangs from cave ceilings
+[ ] NEW: red and brown mushrooms on the ground under dark forest trees (new chunks)
 [ ] Settings "Custom Plants" off: none generate (new chunks)
 [ ] Botanist / Florist / Logger advancements count the new plants and logs
 
@@ -314,6 +316,8 @@
     Buffs & Debuffs (comes with any of its children): Bottle Top Bill (72: all 61 survival potions, the 5 chest potions, honey, dragon's
     breath, bottle o' enchanting, ominous bottle, both Bottles o' Safety), Encased In Glass (204: those + splash and lingering of every
     potion), Tip Top (66 tipped arrows, chest potions' included); luck counts nowhere
+[ ] NEW: Ride Till I Cant No More (saddle, under Flora And Fauna): sit on a horse, donkey, mule, skeleton horse, camel, llama, trader llama,
+    pig, strider, happy ghast and camel husk; Express Yourself's icon is a brush
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 [ ] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,
@@ -327,13 +331,20 @@
 [ ] NEW: every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Flowers and Shrubs;
     both mycena stews on the mycena pages and Suspicious Stew; Long Road Carrot / Portal Pearl recipes
 [ ] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
+[ ] NEW: a new world's books list just the nearest (Locator Results 1); a search takes seconds, not minutes, and moving round while it
+    runs doesn't stutter or stop new chunks loading; the spot it gives really has the structure (it skips spots on creeks, like generation)
 
 --------------------------------------------------------------------------------
   14. COMMANDS
 --------------------------------------------------------------------------------
 [ ] /structuresexpanded help lists every command (click puts it in chat)
-[ ] map <mod|vanilla|all|group|structure> [size], biomemap [size], locator, scout, bossphase (every boss), debug on|off
-[ ] /summon rules: Copperca, cage piglins, Pupil, Illagossa, Illusioner only inside their own structure with none alive
+[ ] NEW: a non-op can use /structuresexpanded help (lists only help); every other subcommand is ops only (not even suggested)
+[ ] map structure <all|vanilla|modded|group|structure> [size], map biome [size], locator, summon, bossphase (every boss), debug on|off
+[ ] NEW: summon scout <alexnoseder|illusioner>, summon mob <each>, summon boss <each>: Golem, Lancaster, The Withered, Mother Spider,
+    Slime King anywhere; Copperca, Alexnoseder, Raverphalas, alexnoseder_and_raverphalas (he climbs on), the four cage piglins, Pupil,
+    Illagossa, The Illusioner only inside their own structure once its boss is dead (refused while it lives, and again after one is summoned)
+[ ] /summon rules: the same bosses (Alexnoseder and Raverphalas too now) only inside their own structure with none alive
+[ ] NEW: debug on: /locate structure and /locate biome (and eyes of ender, explorer maps) post "[debug] Structure search (...) took N ms"
 
 --------------------------------------------------------------------------------
   15. SETTINGS
@@ -355,6 +366,7 @@
   16b. DEC 6 BATCH
 --------------------------------------------------------------------------------
 [ ] Locator books (all but Copper Temple and Graveyard) lightly shaded like vanilla's enchanted book, no black patches; Graveyard shows the user's texture (its model pointed at the vanilla book), mushroom house / husks hold without dark patches
+[ ] NEW: husks hold / mushroom house locators: no near-black ribbon top or dark pixel on the cover's top edge
 [ ] Copperca bow: no glint until enchanted
 [ ] Book of Exploration recipe: a book in 8 paper
 [ ] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement

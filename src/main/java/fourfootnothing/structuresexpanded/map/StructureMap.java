@@ -4,6 +4,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.command.DebugCommand;
+import fourfootnothing.structuresexpanded.structure.CreekClearance;
+import fourfootnothing.structuresexpanded.structure.FlatLandStructure;
+import fourfootnothing.structuresexpanded.structure.SameTypeSpacing;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
@@ -24,6 +27,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
+import net.minecraft.world.World;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
@@ -48,18 +52,19 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
-// /structuresexpanded map <mod | vanilla | all | group | structure> [size]: works out where structures generate in this world
+// /structuresexpanded map structure <modded | vanilla | all | group | structure> [size]: works out where structures generate in this world
 // (size x size blocks around 0 0, default 50k) and writes an interactive HTML map (hover for the structure, filter by group or structure).
-// mod = ours, vanilla = Minecraft's (shown as the "vanilla" section), all = both, to compare them.
+// modded = ours, vanilla = Minecraft's (shown as the "vanilla" section), all = both, to compare them.
 // Uses the game's own placement: every candidate chunk of each structure set (stronghold rings too), its exclusion zones and frequency,
 // the weighted pick with retries, and each structure's biome + terrain checks, so it matches real generation.
 // It doesn't know about chunks that were already generated before a datapack change.
 public class StructureMap {
 
     private static final int SIZE = 50_000, MIN_SIZE = 1_000, MAX_SIZE = 100_000; // side of the square around 0 0, in blocks
-    private static final String MOD = "mod", VANILLA = "vanilla", ALL = "all";
+    private static final String MOD = "modded", VANILLA = "vanilla", ALL = "all";
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
 
     public record Found(int x, int z, String id) {
@@ -67,9 +72,9 @@ public class StructureMap {
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                CommandManager.literal(Structuresexpanded.MOD_ID).requires(source -> source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("map")
-                                .then(CommandManager.argument("filter", StringArgumentType.greedyString())
+                CommandManager.literal(Structuresexpanded.MOD_ID)
+                        .then(CommandManager.literal("map").requires(source -> source.hasPermissionLevel(2))
+                                .then(CommandManager.literal("structure").then(CommandManager.argument("filter", StringArgumentType.greedyString())
                                         .suggests((context, builder) -> {
                                             builder.suggest(MOD);
                                             builder.suggest(VANILLA);
@@ -82,7 +87,7 @@ public class StructureMap {
                                             });
                                             return builder.buildFuture();
                                         })
-                                        .executes(StructureMap::start)))));
+                                        .executes(StructureMap::start))))));
     }
 
     private static int start(CommandContext<ServerCommandSource> context) {
@@ -146,7 +151,7 @@ public class StructureMap {
                     return;
                 }
                 jobs.add(() -> {
-                    Found result = locate(world, calculator, set.value(), chunk);
+                    Found result = locate(world, calculator, set.value(), chunk, path -> matches(path, filter));
                     if (result != null && result.id() != null && matches(result.id(), filter)) { // null: another mod's, in a vanilla set
                         found.add(result);
                     }
@@ -217,48 +222,97 @@ public class StructureMap {
         });
     }
 
-    // Which of the set's structures generates at this candidate chunk, if any (same steps as ChunkGenerator.setStructureStarts).
+    // Which of the set's structures generates at this candidate chunk, if any (the steps of ChunkGenerator.setStructureStarts, with our
+    // SameTypeSpacing and CreekClearance). Only the wanted structures matter (null for any other): a spot none of them can start at
+    // (FlatLandStructure.mayStart: biome) is skipped before laying anything out. The pick order doesn't depend on what fails, so it's drawn first:
+    // a wanted structure is tried before the ones ahead of it, which only get laid out (one of them would take the spot) when it fits.
     @Nullable
-    public static Found locate(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk) {
+    public static Found locate(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk, Predicate<String> wanted) {
         if (!set.placement().shouldGenerate(calculator, chunk.x, chunk.z)) {
             return null; // exclusion zone or frequency
         }
-        List<StructureSet.WeightedEntry> entries = new ArrayList<>(set.structures());
-        if (entries.size() == 1) {
-            return tryStart(world, calculator, entries.getFirst(), chunk);
+        List<StructureSet.WeightedEntry> order = pickOrder(set, calculator.getStructureSeed(), chunk);
+        if (order.stream().noneMatch(entry -> wanted(entry, wanted) && mayStart(world, calculator, entry, chunk))) {
+            return null;
+        }
+        Found[] found = new Found[order.size()];
+        boolean[] tried = new boolean[order.size()];
+        IntFunction<Found> start = i -> {
+            if (!tried[i]) {
+                tried[i] = true;
+                found[i] = tryStart(world, calculator, set, order.get(i), chunk);
+            }
+            return found[i];
+        };
+        for (int k = 0; k < order.size(); k++) {
+            if (!wanted(order.get(k), wanted) || start.apply(k) == null) {
+                continue;
+            }
+            for (int i = 0; i < k; i++) {
+                if (start.apply(i) != null) {
+                    return null; // an earlier pick (not wanted: those were tried already) takes the spot
+                }
+            }
+            return found[k];
+        }
+        return null;
+    }
+
+    // The order setStructureStarts tries the set's structures in at this spot (one random draw by weight after another).
+    private static List<StructureSet.WeightedEntry> pickOrder(StructureSet set, long seed, ChunkPos chunk) {
+        List<StructureSet.WeightedEntry> left = new ArrayList<>(set.structures());
+        if (left.size() == 1) {
+            return left;
         }
         ChunkRandom random = new ChunkRandom(new CheckedRandom(0L));
-        random.setCarverSeed(calculator.getStructureSeed(), chunk.x, chunk.z);
-        int totalWeight = entries.stream().mapToInt(StructureSet.WeightedEntry::weight).sum();
-        while (!entries.isEmpty()) {
+        random.setCarverSeed(seed, chunk.x, chunk.z);
+        int totalWeight = left.stream().mapToInt(StructureSet.WeightedEntry::weight).sum();
+        List<StructureSet.WeightedEntry> order = new ArrayList<>();
+        while (!left.isEmpty()) {
             int pick = random.nextInt(totalWeight), index = 0;
-            for (StructureSet.WeightedEntry entry : entries) {
+            for (StructureSet.WeightedEntry entry : left) {
                 pick -= entry.weight();
                 if (pick < 0) {
                     break;
                 }
                 index++;
             }
-            StructureSet.WeightedEntry entry = entries.get(index);
-            Found result = tryStart(world, calculator, entry, chunk);
-            if (result != null) {
-                return result;
-            }
-            entries.remove(index);
-            totalWeight -= entry.weight();
+            totalWeight -= left.get(index).weight();
+            order.add(left.remove(index));
         }
-        return null;
+        return order;
+    }
+
+    private static boolean ours(RegistryEntry<Structure> structure) {
+        return structure.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false);
+    }
+
+    private static boolean wanted(StructureSet.WeightedEntry entry, Predicate<String> wanted) {
+        String path = path(entry.structure());
+        return path != null && wanted.test(path);
+    }
+
+    private static boolean mayStart(ServerWorld world, StructurePlacementCalculator calculator, StructureSet.WeightedEntry entry, ChunkPos chunk) {
+        if (!(entry.structure().value() instanceof FlatLandStructure flat)) {
+            return true; // vanilla jigsaws check their biome before their layout anyway
+        }
+        ChunkGenerator generator = world.getChunkManager().getChunkGenerator();
+        return flat.mayStart(new Structure.Context(world.getRegistryManager(), generator, generator.getBiomeSource(), calculator.getNoiseConfig(),
+                world.getServer().getStructureTemplateManager(), calculator.getStructureSeed(), chunk, world, flat.getValidBiomes()::contains));
     }
 
     @Nullable
-    private static Found tryStart(ServerWorld world, StructurePlacementCalculator calculator, StructureSet.WeightedEntry entry, ChunkPos chunk) {
+    private static Found tryStart(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, StructureSet.WeightedEntry entry, ChunkPos chunk) {
         Structure structure = entry.structure().value();
         ChunkGenerator generator = world.getChunkManager().getChunkGenerator();
+        if (SameTypeSpacing.tooClose(generator, set, entry.structure(), calculator, calculator.getNoiseConfig(), world, chunk)) {
+            return null;
+        }
         Predicate<RegistryEntry<net.minecraft.world.biome.Biome>> biomes = structure.getValidBiomes()::contains;
         StructureStart start = structure.createStructureStart(entry.structure(), world.getRegistryKey(), world.getRegistryManager(),
                 generator, generator.getBiomeSource(), calculator.getNoiseConfig(), world.getServer().getStructureTemplateManager(),
                 calculator.getStructureSeed(), chunk, 0, world, biomes);
-        if (!start.hasChildren()) {
+        if (!start.hasChildren() || world.getRegistryKey() == World.OVERWORLD && ours(entry.structure()) && CreekClearance.onCreek(start, calculator.getNoiseConfig())) {
             return null;
         }
         BlockPos centre = start.getBoundingBox().getCenter();

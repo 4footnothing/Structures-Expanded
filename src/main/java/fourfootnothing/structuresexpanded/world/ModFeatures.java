@@ -140,6 +140,8 @@ public class ModFeatures {
                     RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", mushroom)));
         }
         add("blue_mycena_caves", List.of(BiomeKeys.DEEP_DARK)); // the deep dark's only mycena
+        add("dark_forest_brown_mushroom", List.of(BiomeKeys.DARK_FOREST)); // vanilla's own patches land on the canopy there (MOTION_BLOCKING): these use the ground under it
+        add("dark_forest_red_mushroom", List.of(BiomeKeys.DARK_FOREST));
         List<RegistryKey<Biome>> leptospermum = Stream.concat(SPRUCE_AND_SNOWY.stream(), Stream.of(ModBiomes.COLD_PLAINS)).toList();
         add("green_leptospermum_patch", leptospermum); // clumps like the grass patches, green commonest
         add("white_leptospermum_patch", leptospermum);

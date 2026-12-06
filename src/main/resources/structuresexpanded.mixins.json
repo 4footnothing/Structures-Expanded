@@ -53,6 +53,8 @@
 		"world.ChunkGenerationStepMixin",
 		"world.ChunkRegionMixin",
 		"world.CommandManagerMixin",
+		"world.LocateBiomeTimingMixin",
+		"world.LocateStructureTimingMixin",
 		"world.ExplosionImplMixin",
 		"world.LocateCommandMixin",
 		"entity.FireworkRocketEntityMixin",

@@ -13,7 +13,7 @@ import java.util.List;
 
 // The Collector branch (claude-notes/gen_collector_dec5.js writes it). Collector, Tools, Flora And Fauna, For A Museum, Express Yourself and Buffs & Debuffs
 // come with the first advancement done anywhere under them (checked every second, so ones done before count too). Gotta Catch Them All:
-// each mob type held on the player's lead (every second). Art Collection: each painting kind the player hangs (DecorationItemMixin; a broken
+// each mob type held on the player's lead (every second). Ride Till I Cant No More: each mob type the player sits on (every second). Art Collection: each painting kind the player hangs (DecorationItemMixin; a broken
 // painting always drops as a plain one, so the kinds can't be collected as items).
 public final class CollectorAdvancements {
 
@@ -35,6 +35,9 @@ public final class CollectorAdvancements {
     private static void tick(ServerPlayerEntity player) {
         for (MobEntity mob : player.getWorld().getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(LEAD), mob -> mob.getLeashHolder() == player)) {
             ProgressAdvancements.grant(player, "collector/gotta_catch_them_all", EntityType.getId(mob.getType()).getPath());
+        }
+        if (player.getVehicle() instanceof MobEntity mount) {
+            ProgressAdvancements.grant(player, "collector/ride_till_i_cant_no_more", EntityType.getId(mount.getType()).getPath());
         }
         AdvancementManager manager = player.getServer().getAdvancementLoader().getManager();
         for (String group : GROUPS) {

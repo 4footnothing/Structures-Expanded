@@ -37,7 +37,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-// /structuresexpanded biomemap [size]: the biomes of this world (size x size blocks around 0 0, default 20k), ours included, as an
+// /structuresexpanded map biome [size]: the biomes of this world (size x size blocks around 0 0, default 20k), ours included, as an
 // interactive HTML map with three layers to switch between: the surface, underground (y 16: lush, dripstone, webbed and desert caves)
 // and deep (y -48: the deep dark). Asks the world's biome source itself, one sample per pixel of at most 1600 x 1600.
 public class BiomeMap {
@@ -49,10 +49,11 @@ public class BiomeMap {
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                CommandManager.literal(Structuresexpanded.MOD_ID).requires(source -> source.hasPermissionLevel(2))
-                        .then(CommandManager.literal("biomemap").executes(context -> start(context, SIZE))
-                                .then(CommandManager.argument("size", IntegerArgumentType.integer(MIN_SIZE, MAX_SIZE))
-                                        .executes(context -> start(context, IntegerArgumentType.getInteger(context, "size")))))));
+                CommandManager.literal(Structuresexpanded.MOD_ID)
+                        .then(CommandManager.literal("map").requires(source -> source.hasPermissionLevel(2))
+                                .then(CommandManager.literal("biome").executes(context -> start(context, SIZE))
+                                        .then(CommandManager.argument("size", IntegerArgumentType.integer(MIN_SIZE, MAX_SIZE))
+                                                .executes(context -> start(context, IntegerArgumentType.getInteger(context, "size"))))))));
     }
 
     private static int start(CommandContext<ServerCommandSource> context, int size) {

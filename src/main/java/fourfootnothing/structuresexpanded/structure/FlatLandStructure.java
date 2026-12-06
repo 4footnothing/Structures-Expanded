@@ -203,6 +203,12 @@ public final class FlatLandStructure extends Structure {
         return Optional.of(new StructurePosition(position, Either.right(pieces)));
     }
 
+    // The cheap first check of a search (StructureMap.locate): false when it can't start at this chunk whatever the terrain (wrong biome or a skipped
+    // crowded spot), so the search needn't lay anything out there. A searching structure looks round the chunk, so it may always.
+    public boolean mayStart(Structure.Context context) {
+        return this.searchRadius > 0 || biomeAllows(context, new BlockPos(context.chunkPos().getStartX(), 0, context.chunkPos().getStartZ()));
+    }
+
     // (0, 0), then for a searching structure every 16-block step within the radius, nearest first.
     private static List<BlockPos> offsets(int radius) {
         List<BlockPos> offsets = new ArrayList<>();

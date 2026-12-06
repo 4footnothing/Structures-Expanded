@@ -86,12 +86,12 @@ public class BossPhaseCommand {
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            LiteralArgumentBuilder<ServerCommandSource> command = CommandManager.literal("bossphase");
+            LiteralArgumentBuilder<ServerCommandSource> command = CommandManager.literal("bossphase").requires(source -> source.hasPermissionLevel(2));
             for (Boss boss : BOSSES) {
                 command.then(CommandManager.literal(boss.name()).then(CommandManager.argument("phase", IntegerArgumentType.integer(1, boss.phases()))
                         .executes(context -> set(context.getSource(), boss, IntegerArgumentType.getInteger(context, "phase")))));
             }
-            dispatcher.register(CommandManager.literal(Structuresexpanded.MOD_ID).requires(source -> source.hasPermissionLevel(2)).then(command));
+            dispatcher.register(CommandManager.literal(Structuresexpanded.MOD_ID).then(command));
         });
     }
 

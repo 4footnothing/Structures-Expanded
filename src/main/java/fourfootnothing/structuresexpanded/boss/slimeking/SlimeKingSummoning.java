@@ -16,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
@@ -132,6 +133,16 @@ public class SlimeKingSummoning {
         world.spawnEntity(guard);
         crown(guard, world);
         CoppercaDisplays.playSound(world, guard.getPos(), "entity.slime.jump", 3F, 0.3F);
+    }
+
+    // /structuresexpanded summon boss slime_king: the guard with the king on it, right there.
+    public static void summon(ServerWorld world, Vec3d pos) {
+        SlimeEntity guard = slime(world, SlimeKingBoss.GUARD_TAG, 4);
+        if (guard != null) {
+            guard.refreshPositionAndAngles(pos.x, pos.y, pos.z, world.getRandom().nextFloat() * 360, 0);
+            world.spawnEntity(guard);
+            crown(guard, world);
+        }
     }
 
     // The true Slime King climbs onto his guard: a loose one close by, else a new one.

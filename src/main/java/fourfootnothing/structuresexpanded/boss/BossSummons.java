@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTempleRestore;
+import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
@@ -20,9 +21,9 @@ import net.minecraft.world.gen.structure.Structure;
 
 import java.util.List;
 
-// Bosses whose fight is built around their structure can only be /summon'ed inside that structure once it's cleared
-// (none of its bosses alive) (mixin/world/SummonCommandMixin). Golem, Alexnoseder, Raverphalas, The Withered, the Mother Spider and Lancaster can go anywhere
-// (off his ship Lancaster finds no containers, so he just trades and fights).
+// Bosses whose fight is built around their structure can only be summoned (/summon: mixin/world/SummonCommandMixin; /structuresexpanded summon boss:
+// command/ModSummonCommand) inside that structure once it's cleared (none of its bosses alive). Golem, The Withered, the Mother Spider, the Slime King
+// and Lancaster can go anywhere (off his ship Lancaster finds no containers, so he just trades and fights).
 public class BossSummons {
 
     private record Home(String tag, RegistryKey<Structure> structure, String name) {
@@ -36,6 +37,8 @@ public class BossSummons {
             new Home(NetherCageBosses.PIGTICUS_TAG, NetherCageBosses.CAGE, "Nether Cage"),
             new Home(PupilBoss.TAG, PupilArena.TOWER, "Snow Tower"),
             new Home(IllagossaBoss.TAG, IllagossaBoss.SHIP, "Illager Airship"),
+            new Home(IllagerCampBosses.ALEXNOSEDER_TAG, IllagerCampBosses.CAMP, "Illager Camp"),
+            new Home(IllagerCampBosses.RAVERPHALAS_TAG, IllagerCampBosses.CAMP, "Illager Camp"),
             new Home(IllusionerBoss.TAG, IllusionerBoss.SPIRE, "Ice Spire"));
 
     // Called by /summon before the entity is added: throws (the command fails with this message) outside a cleared home structure.

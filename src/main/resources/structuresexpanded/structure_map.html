@@ -118,7 +118,7 @@ const colours = ids.map(id => {
 
 document.getElementById('meta').textContent =
   `Seed ${DATA.seed} · ${n.toLocaleString()} structures · ${(DATA.radius * 2).toLocaleString()} × ${(DATA.radius * 2).toLocaleString()} blocks` +
-  ({ all: ' · Structures Expanded + vanilla', mod: ' · Structures Expanded', vanilla: ' · vanilla' }[DATA.filter] ?? ` · ${DATA.filter}`);
+  ({ all: ' · Structures Expanded + vanilla', modded: ' · Structures Expanded', vanilla: ' · vanilla' }[DATA.filter] ?? ` · ${DATA.filter}`);
 
 // ---------- sidebar ----------
 const list = document.getElementById('list');
