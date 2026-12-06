@@ -542,7 +542,8 @@
     Stats ......... +1 armour, 210 durability; only Mending and Unbreaking
     Does .......... worn on the head, a 3D gold crown. Slimes (not magma cubes) don't target or
                     hurt the wearer unless the wearer hit them; projectiles from anyone else are
-                    caught and heal 1 HP instead (own projectiles don't)
+                    caught and heal 1 HP instead (own projectiles don't). Each caught projectile costs
+                    3 durability when it heals, 1 at full health
     Perks ......... "Slimes no longer fight you.", "Projectiles do no harm and heal you +1 HP."
     From .......... the Slime King, every kill
 
@@ -929,8 +930,9 @@
   9c. SMITHING TEMPLATES
 --------------------------------------------------------------------------------
 
-  Each upgrade puts a star after the item's name: iceolite blue, cerami orange, iridium green
-  (a II adds a second of its colour); colours in the order the item first got them.
+  Each upgrade puts a star (✪) after the item's name, and over the name shown above the hotbar:
+  iceolite blue, cerami orange, iridium green (a II adds a second of its colour); colours in the
+  order the item first got them.
 
   ICEOLITE UPGRADE
     Does .......... armour or elytra + hardened iceolite: +1 Armor Toughness

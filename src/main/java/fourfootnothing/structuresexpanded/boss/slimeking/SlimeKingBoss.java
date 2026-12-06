@@ -205,6 +205,9 @@ public class SlimeKingBoss {
             king.setSize(1, false);
             king.setHealth(king.getMaxHealth());
         }
+        if (!onGuard(king)) {
+            SlimeKingWater.tick(king, world); // on his own he walks on water and lava too
+        }
         SlimeKingEnrage.tick(king, world, engaged || (onGuard(king) && StructureBosses.isEngaged(king.getVehicle())));
     }
 

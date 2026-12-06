@@ -131,10 +131,10 @@ public final class SmithingUpgrade {
             STAR_COLORS.keySet().stream().filter(family -> family.name.equals(name)).findFirst().ifPresent(families::add);
         }
         STAR_COLORS.keySet().stream().sorted(Comparator.comparingInt(ALL::indexOf)).filter(family -> !families.contains(family)).forEach(families::add);
-        MutableText stars = Text.literal(" ");
+        MutableText stars = Text.empty();
         for (SmithingUpgrade family : families) {
             long count = ALL.stream().filter(upgrade -> upgrade.family() == family && upgrade.isUpgraded(stack)).count();
-            stars.append(Text.literal("★".repeat((int) count)).styled(style -> style.withColor(STAR_COLORS.get(family))));
+            stars.append(Text.literal("✪".repeat((int) count)).styled(style -> style.withColor(STAR_COLORS.get(family))));
         }
         return stars;
     }

@@ -359,6 +359,10 @@
 [ ] NEW: wearing the crown, slimes ignore you until you hit one; a skeleton's arrow heals 1 HP (hearts), your own arrows still hit nothing odd
 [ ] NEW: perk lines gold (Blade of Alexnoseder, Pigticus's Axe, Indiana's Iron, Harold's Hoe, Slime Crown, Copper Guard, Snow Piercer, Golden Genesis); flavour lore purple
 [ ] NEW: upgrade stars after a name: cerami orange, iridium green, iceolite blue, in the order applied (cerami, iridium, cerami II -> 2 orange 1 green)
+[ ] NEW: Slime Crown: a heal costs 3 durability, a catch at full health 1
+[ ] NEW: the true king's crown sits at the guard crown's level (2 px down)
+[ ] NEW: upgrade stars (✪) show over the item name above the hotbar when switching to it
+[ ] NEW: Slime King / guard take no lava damage, don't burn, and lava under them turns to slime blocks (back to lava 3 s after)
 [ ] NEW: a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
 [ ] NEW: Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
     the king's death drops one (book drop page lists it), wearable on a player's head (3D crown), flat icon in the inventory

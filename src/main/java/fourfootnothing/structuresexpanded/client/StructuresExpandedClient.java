@@ -70,7 +70,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> { // upgrade stars after the name
             Text stars = SmithingUpgrade.stars(stack);
             if (stars != null && !lines.isEmpty()) {
-                lines.set(0, lines.getFirst().copy().append(stars));
+                lines.set(0, lines.getFirst().copy().append(" ").append(stars));
             }
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeTab.KEY).register(entries -> entries.addAll(ExplorationBookInfo.creativeTabStacks(entries.getContext().lookup())));

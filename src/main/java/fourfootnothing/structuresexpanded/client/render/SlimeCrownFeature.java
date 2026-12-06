@@ -13,8 +13,6 @@ import net.minecraft.client.util.math.MatrixStack;
 // (the cube is 8 pixels, like a head; its bottom at y 24/16 in model space stands in for the neck).
 public class SlimeCrownFeature extends FeatureRenderer<SlimeEntityRenderState, SlimeEntityModel> {
 
-    private static final float KING_LIFT = 2 / 16F;
-
     public SlimeCrownFeature(FeatureRendererContext<SlimeEntityRenderState, SlimeEntityModel> context) {
         super(context);
     }
@@ -25,7 +23,7 @@ public class SlimeCrownFeature extends FeatureRenderer<SlimeEntityRenderState, S
             return;
         }
         matrices.push();
-        matrices.translate(0, state.size <= 1 ? 1.5F - KING_LIFT : 1.5F, 0); // the true king's (small) crown sits 2 pixels higher than a head's
+        matrices.translate(0, 1.5F, 0);
         HeadFeatureRenderer.translate(matrices, HeadFeatureRenderer.HeadTransformation.DEFAULT);
         state.headItemRenderState.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
         matrices.pop();
