@@ -543,7 +543,7 @@
     Does .......... worn on the head, a 3D gold crown. Slimes (not magma cubes) don't target or
                     hurt the wearer unless the wearer hit them; projectiles from anyone else are
                     caught and heal 1 HP instead (own projectiles don't). Each caught projectile costs
-                    3 durability when it heals, 1 at full health
+                    4 durability when it heals, 2 at full health; it goes before Deflection
     Perks ......... "Slimes no longer fight you.", "Projectiles do no harm and heal you +1 HP."
     From .......... the Slime King, every kill
 
@@ -691,7 +691,8 @@
 
   DEFLECTION
     Goes on ....... chestplates
-    Does .......... projectiles bounce off you
+    Does .......... projectiles bounce off you (no heal), 1 chestplate durability a bounce; a worn
+                    Slime Crown catches them first and takes the durability instead
     From .......... Alexnoseder The Great, Illagossa
 
   RESISTANCE
@@ -932,7 +933,9 @@
 
   Each upgrade puts a star (✪) after the item's name, and over the name shown above the hotbar:
   iceolite blue, cerami orange, iridium green (a II adds a second of its colour); colours in the
-  order the item first got them.
+  order the item first got them. The stat line it raises ends in the same colour with the bonus,
+  e.g. "2 Attack Speed (+0.4 Attack Speed)"; a stat the item only has from the upgrade (Life Steal,
+  leather's toughness) is coloured whole.
 
   ICEOLITE UPGRADE
     Does .......... armour or elytra + hardened iceolite: +1 Armor Toughness

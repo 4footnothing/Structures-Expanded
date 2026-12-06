@@ -20,6 +20,7 @@ import fourfootnothing.structuresexpanded.naturesfollowers.NaturesFollowers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -103,6 +104,7 @@ public abstract class EntityMixin {
                 && !(projectile.getOwner() instanceof LivingEntity owner && CoppercaOrbitEvents.isCopperca(owner))) {
             if (player.getWorld() instanceof ServerWorld world) {
                 AlexnosederTotemShield.block(world, player, projectile); // same totem as Alexnoseder
+                player.getEquippedStack(EquipmentSlot.CHEST).damage(1, player, EquipmentSlot.CHEST); // 1 durability a bounce (the Slime Crown, checked first, takes it instead)
             }
             cir.setReturnValue(ProjectileDeflection.SIMPLE);
         }

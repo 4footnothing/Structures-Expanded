@@ -46,7 +46,7 @@ public final class SlimeCrown {
             .component(DataComponentTypes.LORE, new LoreComponent(List.of(line("Worn by the Slime King and his guard.", Formatting.DARK_PURPLE),
                     line("Slimes no longer fight you.", Formatting.GOLD), line("Projectiles do no harm and heal you +1 HP.", Formatting.GOLD)))));
     private static final float HEAL = 1;
-    private static final int DEFLECT_COST = 1, HEAL_COST = 3; // durability per caught projectile: 3 when it heals, 1 at full health
+    private static final int CATCH_COST = 2, HEAL_COST = 4; // durability per caught projectile: 4 when it heals, 2 at full health
 
     private SlimeCrown() {
     }
@@ -86,7 +86,7 @@ public final class SlimeCrown {
     public static void absorb(ServerWorld world, PlayerEntity player, ProjectileEntity projectile) {
         projectile.discard();
         boolean heals = player.getHealth() < player.getMaxHealth();
-        player.getEquippedStack(EquipmentSlot.HEAD).damage(heals ? HEAL_COST : DEFLECT_COST, player, EquipmentSlot.HEAD);
+        player.getEquippedStack(EquipmentSlot.HEAD).damage(heals ? HEAL_COST : CATCH_COST, player, EquipmentSlot.HEAD);
         CoppercaDisplays.playSound(world, player.getPos(), "minecraft:entity.slime.squish_small", 0.8F, 1.2F);
         if (heals) {
             player.heal(HEAL);

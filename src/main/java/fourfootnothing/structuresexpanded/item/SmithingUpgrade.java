@@ -9,6 +9,7 @@ import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -149,7 +150,8 @@ public final class SmithingUpgrade {
         for (SmithingUpgrade upgrade : ALL) {
             EquipmentSlot counts = upgrade.slotOf.apply(stack);
             if (counts != null && (slot == counts || slot == AttributeModifierSlot.forEquipmentSlot(counts)) && upgrade.isUpgraded(stack)) {
-                wrapped = new Bump(wrapped, counts, upgrade);
+                double total = ALL.stream().filter(other -> other.attribute.equals(upgrade.attribute) && other.isUpgraded(stack)).mapToDouble(other -> other.amount).sum();
+                wrapped = new Bump(wrapped, counts, upgrade, total);
             }
         }
         @SuppressWarnings("unchecked")
@@ -163,7 +165,7 @@ public final class SmithingUpgrade {
             if (!bump.done) {
                 bump.done = true;
                 bump.pass(bump.upgrade.attribute, new EntityAttributeModifier(Structuresexpanded.id(bump.upgrade.name + "_" + bump.slot.getName()), bump.upgrade.amount,
-                        EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifiersComponent.Display.getDefault());
+                        EntityAttributeModifier.Operation.ADD_VALUE), new Shown(AttributeModifiersComponent.Display.getDefault(), null, bump.upgrade.color()));
             }
             reader = bump.reader;
         }
@@ -176,12 +178,14 @@ public final class SmithingUpgrade {
         private final Object reader;
         private final EquipmentSlot slot;
         private final SmithingUpgrade upgrade;
+        private final double total; // every upgrade of this attribute on the item (I + II)
         private boolean done;
 
-        Bump(Object reader, EquipmentSlot slot, SmithingUpgrade upgrade) {
+        Bump(Object reader, EquipmentSlot slot, SmithingUpgrade upgrade, double total) {
             this.reader = reader;
             this.slot = slot;
             this.upgrade = upgrade;
+            this.total = total;
         }
 
         @Override
@@ -193,7 +197,11 @@ public final class SmithingUpgrade {
         public void accept(RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, AttributeModifiersComponent.Display display) {
             if (!done && attribute.equals(upgrade.attribute) && modifier.operation() == EntityAttributeModifier.Operation.ADD_VALUE) {
                 done = true;
+                boolean own = modifier.value() != 0; // leather's toughness is a hidden 0: then the line is all upgrade, coloured whole
                 modifier = new EntityAttributeModifier(modifier.id(), modifier.value() + upgrade.amount, modifier.operation());
+                if (!(display instanceof Shown)) { // the first (outermost) bump names the whole bonus
+                    display = new Shown(display, !own ? null : Text.literal(" (+" + AttributeModifiersComponent.DECIMAL_FORMAT.format(total) + " ").append(Text.translatable(attribute.value().getTranslationKey())).append(")"), upgrade.color());
+                }
             }
             pass(attribute, modifier, display);
         }
@@ -205,6 +213,23 @@ public final class SmithingUpgrade {
                 ((BiConsumer) reader).accept(attribute, modifier);
             }
         }
+    }
+
+    // A modifier's tooltip line with the upgrade's colour: the bonus after a raised line, or the whole line when it is all upgrade.
+    private record Shown(AttributeModifiersComponent.Display inner, @Nullable Text suffix, int color) implements AttributeModifiersComponent.Display {
+        @java.lang.Override // Display has its own Override
+        public Type getType() {
+            return inner.getType();
+        }
+
+        @java.lang.Override // Display has its own Override
+        public void addTooltip(Consumer<Text> consumer, @Nullable PlayerEntity player, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
+            inner.addTooltip(line -> consumer.accept(suffix == null ? line.copy().withColor(color) : line.copy().append(suffix.copy().withColor(color))), player, attribute, modifier);
+        }
+    }
+
+    private int color() {
+        return STAR_COLORS.get(family());
     }
 
     // Shown like the netherite upgrade: the item is a Smithing Template, the line under it says which.
