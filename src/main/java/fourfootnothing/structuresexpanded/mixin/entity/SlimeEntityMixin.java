@@ -3,7 +3,11 @@ package fourfootnothing.structuresexpanded.mixin.entity;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,6 +26,13 @@ public abstract class SlimeEntityMixin {
     @ModifyExpressionValue(method = "remove", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/mob/SlimeEntity;getSize()I", ordinal = 0))
     private int structuresexpanded$kingDoesNotSplit(int size) {
         return SlimeKingBoss.isGuardOrKing((SlimeEntity) (Object) this) ? 1 : size; // guard or king
+    }
+
+    // A crowned slime's rider sits on its crown's band, not hidden inside it (SlimeCrown).
+    @ModifyReturnValue(method = "getPassengerAttachmentPos", at = @At("RETURN"))
+    private Vec3d structuresexpanded$crownRider(Vec3d pos, Entity passenger, EntityDimensions dimensions, float scale) {
+        double lift = SlimeCrown.riderLift((SlimeEntity) (Object) this, dimensions.height());
+        return lift == 0 ? pos : pos.add(0, lift, 0);
     }
 
     @ModifyReturnValue(method = "canAttack", at = @At("RETURN"))

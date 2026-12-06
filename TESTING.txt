@@ -341,9 +341,20 @@
 [ ] NEW: a non-op can use /structuresexpanded help (lists only help); every other subcommand is ops only (not even suggested)
 [ ] map structure <all|vanilla|modded|group|structure> [size], map biome [size], locator, summon, bossphase (every boss), debug on|off
 [ ] NEW: summon scout <alexnoseder|illusioner>, summon mob <each>, summon boss <each>: Golem, Lancaster, The Withered, Mother Spider,
-    Slime King anywhere; Copperca, Alexnoseder, Raverphalas, alexnoseder_and_raverphalas (he climbs on), the four cage piglins, Pupil,
+    Slime King, Alexnoseder, Raverphalas, alexnoseder_and_raverphalas (he climbs on), each cage piglin anywhere; Copperca, Pupil,
     Illagossa, The Illusioner only inside their own structure once its boss is dead (refused while it lives, and again after one is summoned)
-[ ] /summon rules: the same bosses (Alexnoseder and Raverphalas too now) only inside their own structure with none alive
+[ ] /summon rules: the same four only inside their own structure with none alive
+[ ] NEW: kill Copperca, mine parts of the temple (walls, floor, a looted chest, an unlooted chest), summon him: every block is back, the
+    looted chest still empty, the mined chest back empty, the unlooted one still full; no template mobs / armour stands come back. Same for the
+    snow tower, illager airship, ice spire
+[ ] NEW: a summoned Lancaster on his airship opens no chests (no emerald markers); a summoned piglin inside a nether cage just fights
+    (no perch, no lock), the cage's own four ignore it and a cage victory doesn't kill it
+[ ] NEW: fight effects made of blocks (Copperca slams, the Illusioner's ice arms, cubes) are dark at night / in shade like real blocks;
+    glowing blocks still glow
+[ ] NEW: Copper Guard / Snow Piercer / Golden Genesis effect lines gold, the other lore lines purple, enchantments grey
+[ ] NEW: a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
+[ ] NEW: Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
+    the king's death drops one (book drop page lists it), wearable on a player's head (3D crown), flat icon in the inventory
 [ ] NEW: debug on: /locate structure and /locate biome (and eyes of ender, explorer maps) post "[debug] Structure search (...) took N ms"
 
 --------------------------------------------------------------------------------

@@ -19,6 +19,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SlimeEntity;
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ItemStackParticleEffect;
@@ -199,6 +200,7 @@ public class SlimeKingBoss {
         if (!(mob instanceof SlimeEntity king)) {
             return;
         }
+        SlimeCrown.wear(king);
         if (king.getSize() != 1) { // /summon
             king.setSize(1, false);
             king.setHealth(king.getMaxHealth());
@@ -211,6 +213,7 @@ public class SlimeKingBoss {
         if (!(mob instanceof SlimeEntity boss)) {
             return;
         }
+        SlimeCrown.wear(boss);
         if (boss.getSize() != 4) { // /summon: made the large slime it is, at full health
             boss.setSize(4, false);
             boss.setHealth(boss.getMaxHealth());

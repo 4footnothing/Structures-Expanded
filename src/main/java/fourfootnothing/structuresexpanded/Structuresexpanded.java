@@ -37,6 +37,7 @@ import fourfootnothing.structuresexpanded.enchant.NoGravity;
 import fourfootnothing.structuresexpanded.enchant.Takeoff;
 import fourfootnothing.structuresexpanded.item.CopperGuard;
 import fourfootnothing.structuresexpanded.item.SnowPiercer;
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import fourfootnothing.structuresexpanded.backport.Backports;
 import fourfootnothing.structuresexpanded.enchant.QuickChargeBooks;
 import fourfootnothing.structuresexpanded.enchant.ShieldEnchants;
@@ -184,6 +185,7 @@ public class Structuresexpanded implements ModInitializer {
 		PortalPearl.register();
 		Insomniac.register();
 		UniqueWeapons.register();
+		SlimeCrown.register();
 		BottleOSafety.register();
 		PigticusGold.register();
 		MusicDiscs.register();

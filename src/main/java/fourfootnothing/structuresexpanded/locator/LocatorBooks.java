@@ -80,7 +80,7 @@ public class LocatorBooks {
     );
 
     private static final int MAX_RADIUS = 8000; // blocks searched at most
-    private static final int COOLDOWN = 40;
+    private static final int COOLDOWN = 40, SEARCH_HOLD = 72000; // greyed out while it searches (an hour at most), then the short cooldown
     private static final int RING_BATCH = 3; // rings checked together: a ring's few slow spots (layouts) kept the other threads idle
     private static final Set<UUID> SEARCHING = ConcurrentHashMap.newKeySet(); // one search per player at a time
     private static final ForkJoinPool POOL = new ForkJoinPool(Math.max(1, Runtime.getRuntime().availableProcessors() / 4), pool -> {
@@ -141,7 +141,7 @@ public class LocatorBooks {
                 player.sendMessage(Text.literal("Still searching...").formatted(Formatting.GRAY), true);
                 return ActionResult.SUCCESS;
             }
-            player.getItemCooldownManager().set(stack, COOLDOWN);
+            player.getItemCooldownManager().set(stack, SEARCH_HOLD);
             player.sendMessage(Text.literal("Searching...").formatted(Formatting.GRAY), true);
             search(serverWorld, serverPlayer, book);
             return ActionResult.SUCCESS;
@@ -187,6 +187,7 @@ public class LocatorBooks {
             server.execute(() -> {
                 ServerPlayerEntity online = server.getPlayerManager().getPlayer(id);
                 if (online != null) {
+                    online.getItemCooldownManager().set(new ItemStack(book.item()), COOLDOWN);
                     DebugCommand.report(online.getCommandSource(), book.name() + " search", took);
                     report(online, book, result, from);
                 }

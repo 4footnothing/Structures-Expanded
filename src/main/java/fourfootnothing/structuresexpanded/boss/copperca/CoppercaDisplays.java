@@ -6,8 +6,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.Brightness;
 import net.minecraft.entity.decoration.DisplayEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.LightType;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BundleS2CPacket;
@@ -57,7 +60,6 @@ public final class CoppercaDisplays {
     private static final int MAX_BUNDLE = 4000;
 
     private static final Quaternionf NO_ROTATION = new Quaternionf();
-    private static final Brightness FULL_BRIGHT = new Brightness(15, 15);
 
     // Every tag used on fight displays, and the displays currently in use (for the orphan sweep).
     private static final Set<String> TAGS = new HashSet<>();
@@ -75,7 +77,7 @@ public final class CoppercaDisplays {
     public static UUID summonBlock(ServerWorld world, Vec3d pos, BlockState state, String tag, AffineTransformation transform, int teleportTicks) {
         DisplayEntity.BlockDisplayEntity display = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, world);
         display.setBlockState(state);
-        return spawn(world, display, pos, tag, transform, teleportTicks);
+        return spawn(world, display, pos, tag, transform, teleportTicks, state.getLuminance() > 0);
     }
 
     // Block display scaled and offset (no spin).
@@ -87,14 +89,14 @@ public final class CoppercaDisplays {
     public static UUID summonItem(ServerWorld world, Vec3d pos, Item item, String tag, float size) {
         DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
         display.setItemStack(new ItemStack(item));
-        return spawn(world, display, pos, tag, transform(cube(size), NO_OFFSET, 0.0), 1);
+        return spawn(world, display, pos, tag, transform(cube(size), NO_OFFSET, 0.0), 1, glows(item));
     }
 
     // Item display with a custom transformation (item models are centred on the position).
     public static UUID summonItem(ServerWorld world, Vec3d pos, ItemStack stack, String tag, AffineTransformation transform, int teleportTicks) {
         DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
         display.setItemStack(stack);
-        return spawn(world, display, pos, tag, transform, teleportTicks);
+        return spawn(world, display, pos, tag, transform, teleportTicks, glows(stack.getItem()));
     }
 
     // Lightning rod centred on pos with its tip pointing along direction.
@@ -102,10 +104,23 @@ public final class CoppercaDisplays {
         return summonBlock(world, pos, Blocks.LIGHTNING_ROD.getDefaultState(), tag, rodTransform(direction, 1.0F), 1);
     }
 
-    private static UUID spawn(ServerWorld world, DisplayEntity display, Vec3d pos, String tag, AffineTransformation transform, int teleportTicks) {
+    private static boolean glows(Item item) {
+        return item instanceof BlockItem block && block.getBlock().getDefaultState().getLuminance() > 0;
+    }
+
+    // Lit by the world where it appears (sky light dims at night through the lightmap), not full bright; glowing blocks keep their glow.
+    private static Brightness light(ServerWorld world, Vec3d pos, boolean glows) {
+        BlockPos at = BlockPos.ofFloored(pos);
+        if (world.getBlockState(at).isOpaqueFullCube()) {
+            at = at.up(); // sunk into the ground: the light over it
+        }
+        return new Brightness(glows ? 15 : world.getLightLevel(LightType.BLOCK, at), world.getLightLevel(LightType.SKY, at));
+    }
+
+    private static UUID spawn(ServerWorld world, DisplayEntity display, Vec3d pos, String tag, AffineTransformation transform, int teleportTicks, boolean glows) {
         display.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
         display.addCommandTag(tag);
-        display.setBrightness(FULL_BRIGHT);
+        display.setBrightness(light(world, pos, glows));
         display.setTeleportDuration(teleportTicks);
         display.setTransformation(transform);
         world.spawnEntity(display);

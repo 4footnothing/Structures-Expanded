@@ -16,7 +16,7 @@ public abstract class SummonCommandMixin {
     // Structure-bound bosses only come out inside their own cleared structure (BossSummons).
     @WrapOperation(method = "summon", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;spawnNewEntityAndPassengers(Lnet/minecraft/entity/Entity;)Z"))
     private static boolean structuresexpanded$structureBosses(ServerWorld world, Entity entity, Operation<Boolean> original) throws CommandSyntaxException {
-        BossSummons.check(world, entity);
+        BossSummons.prepare(world, entity);
         return original.call(world, entity);
     }
 }

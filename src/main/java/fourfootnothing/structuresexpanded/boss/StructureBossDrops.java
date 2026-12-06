@@ -14,6 +14,7 @@ import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
 import fourfootnothing.structuresexpanded.enchant.Featherweight;
@@ -118,7 +119,7 @@ public class StructureBossDrops {
                     SnowPiercer.STACK)),
             Map.entry(MotherSpiderBoss.TAG, new Loot(List.of(new Drop(Items.STRING, 2, 8), new Drop(Items.COBWEB, 7, 16), new Drop(Items.SPIDER_EYE, 3, 6),
                     new Drop(Items.FERMENTED_SPIDER_EYE, 0, 2)), List.of(new Books(StrongLegs.KEY, 1, 1, 1), new Books(Enchantments.BANE_OF_ARTHROPODS, 5, 1, 1)), POISON_SPLASH)),
-            Map.entry(SlimeKingBoss.TAG, new Loot(List.of(new Drop(Items.SLIME_BALL, 8, 32), new Drop(Items.SLIME_BLOCK, 12, 24), new Drop(Items.GOLD_INGOT, 8, 12)), List.of(), null))
+            Map.entry(SlimeKingBoss.TAG, new Loot(List.of(new Drop(Items.SLIME_BALL, 8, 32), new Drop(Items.SLIME_BLOCK, 12, 24), new Drop(Items.GOLD_INGOT, 8, 12), new Drop(SlimeCrown.ITEM, 1, 1)), List.of(), null))
     );
 
     // Bosses that also drop a locator book: Illagossa the Illager Camp's, the Illusioner's Pupil the Ice Spire's (its recipe unlocks on

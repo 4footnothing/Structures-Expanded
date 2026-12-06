@@ -50,7 +50,7 @@ public final class CopperGuard {
     public static ItemStack helmet(ItemStack old) {
         ItemStack stack = old.copy();
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Copper Guard Helmet").styled(style -> style.withItalic(false).withColor(COLOR)));
-        stack.set(DataComponentTypes.LORE, new LoreComponent(List.of(lore("Worn by the cursed guards of the Copper Temple"), lore("Gives Degradation to whoever hits you."))));
+        stack.set(DataComponentTypes.LORE, new LoreComponent(List.of(lore("Worn by the cursed guards of the Copper Temple", Formatting.DARK_PURPLE), lore("Gives Degradation to whoever hits you.", Formatting.GOLD))));
         stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
         NbtCompound data = new NbtCompound();
         data.putBoolean(KEY, true);
@@ -58,8 +58,8 @@ public final class CopperGuard {
         return stack;
     }
 
-    // lore's own dark purple, not italic
-    private static Text lore(String line) {
-        return Text.literal(line).styled(style -> style.withItalic(false).withColor(Formatting.DARK_PURPLE));
+    // lore dark purple, special effects gold; not italic
+    private static Text lore(String line, Formatting color) {
+        return Text.literal(line).styled(style -> style.withItalic(false).withColor(color));
     }
 }

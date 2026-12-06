@@ -41,7 +41,7 @@ import java.util.stream.Stream;
 
 // /structuresexpanded summon <scout | boss | mob> <name> (ops), at the command's spot:
 // scout: a scout party (ScoutParties, 8 blocks ahead). boss: the entity its structure's template places (name, gear, tags), The Withered and the Slime King
-// from their own code; the structure-bound ones only inside their own cleared structure (BossSummons). mob: the mod's other mobs (our entity types, the
+// from their own code; the structure-bound ones only inside their own cleared structure, which is rebuilt (BossSummons). mob: the mod's other mobs (our entity types, the
 // backports, Nature's Followers).
 public final class ModSummonCommand {
 
@@ -131,7 +131,7 @@ public final class ModSummonCommand {
             List<Entity> entities = new ArrayList<>();
             for (String tag : tags) {
                 Entity entity = load(world, templateEntity(world, template, tag), source);
-                BossSummons.check(world, entity);
+                BossSummons.prepare(world, entity);
                 entities.add(entity);
             }
             entities.forEach(world::spawnNewEntityAndPassengers);

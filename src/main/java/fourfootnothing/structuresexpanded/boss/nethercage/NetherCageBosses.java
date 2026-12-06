@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
+import fourfootnothing.structuresexpanded.boss.BossSummons;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -329,7 +330,8 @@ public class NetherCageBosses {
         }
         Perch perch = piglin.getAttached(PERCH);
         BlockPos at = perch != null ? perch.pos() : piglin.getBlockPos();
-        StructureStart start = world.getStructureAccessor().getStructureContaining(at, entry -> entry.matchesKey(CAGE));
+        StructureStart start = BossSummons.standalone(piglin) ? StructureStart.DEFAULT // summoned: no cage, even inside one
+                : world.getStructureAccessor().getStructureContaining(at, entry -> entry.matchesKey(CAGE));
         if (!start.hasChildren()) {
             NO_CAGE.add(id);
             return null;
@@ -422,7 +424,7 @@ public class NetherCageBosses {
 
     // Victory: every other mob in the outpost dies too (players' tamed pets are spared).
     private static void killTheRest(ServerWorld world, Cage cage) {
-        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, Box.from(cage.box), mob -> mob.isAlive()
+        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, Box.from(cage.box), mob -> mob.isAlive() && !BossSummons.standalone(mob)
                 && !(mob instanceof Tameable pet && pet.getOwnerReference() != null))) {
             CoppercaDisplays.particle(world, ParticleTypes.SOUL_FIRE_FLAME, mob.getX(), mob.getBodyY(0.5), mob.getZ(), 12, 0.3, 0.5, 0.3, 0.05);
             mob.kill(world);

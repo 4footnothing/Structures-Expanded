@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.lancaster;
 
+import fourfootnothing.structuresexpanded.boss.BossSummons;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -276,7 +277,8 @@ public class LancasterShip {
 
     // The ship's containers with something in them, poorest first.
     private static Lock scan(WanderingTraderEntity lancaster, ServerWorld world) {
-        StructureStart start = world.getStructureAccessor().getStructureContaining(lancaster.getBlockPos(), entry -> entry.matchesKey(AIRSHIP));
+        StructureStart start = BossSummons.standalone(lancaster) ? StructureStart.DEFAULT // summoned: no ship of his own, even aboard one
+                : world.getStructureAccessor().getStructureContaining(lancaster.getBlockPos(), entry -> entry.matchesKey(AIRSHIP));
         if (!start.hasChildren()) {
             return new Lock(new BlockBox(lancaster.getBlockPos()), List.of(), 0, List.of());
         }

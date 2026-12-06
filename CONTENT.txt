@@ -280,7 +280,8 @@
 
   SLIME KING  (mini boss)
     Mob ........... Slime (small, size 1) riding the Slime King's Guard (slime, large at 2x; no name,
-                    its boss bar reads "Slime King")
+                    its boss bar reads "Slime King"); both wear a Slime Crown, he sits on the guard's
+                    crown band
     Stats ......... King: 10 HP, 16 damage, can't be hurt while on his guard; bar "True Slime King"
                     once the guard dies. Guard: 1000 HP, 1.2x a slime's speed, 12 damage (3x a large slime)
                     Neither takes knockback
@@ -305,7 +306,7 @@
     Summoned ...... once per swamp, when players have killed 50 slimes in it: the guard drops out of
                     the sky with him on top
     Biomes ........ swamp, mangrove_swamp
-    Drops ......... 8-32 slime balls, 12-24 slime blocks, 8-12 gold ingots (when the king dies)
+    Drops ......... 8-32 slime balls, 12-24 slime blocks, 8-12 gold ingots, a Slime Crown (when the king dies)
 
 --------------------------------------------------------------------------------
   2b. OTHER MOBS
@@ -534,6 +535,10 @@
     Does .......... draws 50% faster than a bow; every arrow it shoots looks golden (spectral arrow
                     texture); takes a bow's enchantments, no glint until enchanted
     From .......... Mineshaft skeletons (1%; they all hold one)
+
+  SLIME CROWN  (own item and texture, head slot)
+    Does .......... worn on the head, a 3D gold crown; no armour
+    From .......... the Slime King, every kill
 
   MUSHROOM MOVER  (own item and texture, a wooden sword's stats)
     Enchantments .. Knockback X, Unbreaking V, Curse of Vanishing

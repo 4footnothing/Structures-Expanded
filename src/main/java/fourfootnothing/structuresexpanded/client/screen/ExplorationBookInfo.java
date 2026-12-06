@@ -17,6 +17,7 @@ import fourfootnothing.structuresexpanded.item.GoldenGenesis;
 import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.item.LongRoadCarrot;
 import fourfootnothing.structuresexpanded.item.PortalPearl;
+import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import fourfootnothing.structuresexpanded.item.SmithingUpgrade;
 import fourfootnothing.structuresexpanded.potion.ModPotions;
 import fourfootnothing.structuresexpanded.item.UniqueWeapons;
@@ -54,7 +55,7 @@ public final class ExplorationBookInfo {
             {"id":"minecraft:player_head","components":{"minecraft:profile":{"properties":[{"name":"textures","value":\
             "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzczYmEwMDYwZTM3MzE3NzA1ODM5MzcyN2M4YjM2MGU2OTE2MTAzOWM4ZmFjMTZjOTM3MGI3NWQ0MWVlZDczMiJ9fX0="}]},\
             "minecraft:custom_name":{"text":"Copper Guard Helmet","italic":false,"color":"#B87333"},\
-            "minecraft:lore":[{"text":"Worn by the cursed guards of the Copper Temple","italic":false},{"text":"Gives Degradation to whoever hits you.","italic":false}],"minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:thorns":10}}}""";
+            "minecraft:lore":[{"text":"Worn by the cursed guards of the Copper Temple","italic":false},{"text":"Gives Degradation to whoever hits you.","italic":false,"color":"gold"}],"minecraft:enchantment_glint_override":false,"minecraft:enchantments":{"minecraft:thorns":10}}}""";
     private static final String INDIANAS_IRON = """
             {"id":"structuresexpanded:indianas_iron","components":{"minecraft:custom_name":{"text":"Indiana's Iron","italic":false,"color":"gray"},\
             "minecraft:lore":[{"text":"Used by the once famous adventurer to mine for treasure.","italic":false},{"text":"Improves mined rewards.","italic":false}],\
@@ -99,6 +100,8 @@ public final class ExplorationBookInfo {
                         "A bow. Whatever it hits is frozen in ice for 1 second, taking half damage meanwhile (not while Heated Up, not bosses). Tipped arrows add their own effect. Curse of Vanishing, no Infinity."),
                 new Info("Golden Genesis", GoldenGenesis.create(), "Mineshaft skeletons: 1% (they all hold one).",
                         "A gold bow that draws 50% faster than a normal bow. Every arrow it shoots looks golden. Takes a bow's enchantments."),
+                new Info("Slime Crown", new ItemStack(SlimeCrown.ITEM), "The Slime King, on every kill.",
+                        "The crown he and his guard wear. Goes on your head like a helmet (no armour)."),
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "An iron pickaxe's stats, Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",

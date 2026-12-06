@@ -109,7 +109,7 @@ final class ExplorationBookMobs {
                         health(StructureBosses.SLIME_GUARD) + " (his guard), then " + health(StructureBosses.SLIME_KING),
                         "5 (his guard's 4 of 250 health each: it shrinks and splits off 4 large, 8 medium, then 12 small slimes; then the True Slime King alone)",
                         drops(registries, SlimeKingBoss.TAG),
-                        everyKill + " A small slime riding his huge guard, which can't be hurt by projectiles (it swallows them, each healing it 1% of its health, never past the top of its phase) and can't hurt him until it dies;"
+                        everyKill + " A small crowned slime riding on the crown of his huge guard, which can't be hurt by projectiles (it swallows them, each healing it 1% of its health, never past the top of its phase) and can't hurt him until it dies;"
                                 + " he hits for 16. The guard: 1.2x a slime's speed; every 5th jump goes 3x as high, falls twice as fast and slams the ground"
                                 + " (11x11, smaller as it shrinks); water turns to slime blocks under it; it throws biting baby slimes, then rings of slowing slime balls"
                                 + " (phase 2), bursts of bursting babies (Weakness II, phase 3), and drops 4 large slimes from the sky (phase 4, 1.5x faster)."

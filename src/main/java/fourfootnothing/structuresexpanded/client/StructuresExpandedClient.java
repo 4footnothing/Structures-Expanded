@@ -15,6 +15,10 @@ import fourfootnothing.structuresexpanded.underground.TntMiners;
 import fourfootnothing.structuresexpanded.client.render.TntMinerZombieRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.render.entity.SlimeEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import fourfootnothing.structuresexpanded.client.render.SlimeCrownFeature;
 import fourfootnothing.structuresexpanded.backport.Backports;
 import fourfootnothing.structuresexpanded.client.render.CamelHuskRenderer;
 import fourfootnothing.structuresexpanded.client.render.ParchedRenderer;
@@ -53,6 +57,11 @@ public class StructuresExpandedClient implements ClientModInitializer {
         EntityRendererRegistry.register(Backports.PARCHED, ParchedRenderer::new);
         EntityRendererRegistry.register(Backports.CAMEL_HUSK, CamelHuskRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ParchedRenderer.LAYER, ParchedRenderer::texturedModelData);
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof SlimeEntityRenderer slime) {
+                helper.register((FeatureRenderer) new SlimeCrownFeature(slime)); // raw: the helper's T can't be captured here, the renderer is a slime's
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(TakeoffClient::tick);
         ExplorationBookScreen.register();
         ItemGroupEvents.modifyEntriesEvent(CreativeTab.KEY).register(entries -> entries.addAll(ExplorationBookInfo.creativeTabStacks(entries.getContext().lookup())));

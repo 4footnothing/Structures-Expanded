@@ -27,7 +27,7 @@ public final class GoldenGenesis {
     public static ItemStack create() {
         ItemStack stack = new ItemStack(Items.BOW);
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Golden Genesis").styled(style -> style.withItalic(false).withColor(Formatting.GOLD)));
-        stack.set(DataComponentTypes.LORE, new LoreComponent(List.of(Text.literal("Draws 50% faster.").styled(style -> style.withItalic(false).withColor(Formatting.GRAY)))));
+        stack.set(DataComponentTypes.LORE, new LoreComponent(List.of(Text.literal("Draws 50% faster.").styled(style -> style.withItalic(false).withColor(Formatting.GOLD)))));
         stack.set(DataComponentTypes.ITEM_MODEL, Structuresexpanded.id("golden_genesis"));
         NbtCompound data = new NbtCompound();
         data.putBoolean(KEY, true);

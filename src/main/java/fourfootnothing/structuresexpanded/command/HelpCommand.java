@@ -27,7 +27,7 @@ public class HelpCommand {
             new Entry("/structuresexpanded locator [1|2|3]", "/structuresexpanded locator ", "how many nearest structures locator books list (default 1)"),
             new Entry("/structuresexpanded summon scout <alexnoseder|illusioner>", "/structuresexpanded summon scout ", "spawn a scout party in front of you"),
             new Entry("/structuresexpanded summon boss <boss>", "/structuresexpanded summon boss ",
-                    "summon a boss where you stand: Copperca, Alexnoseder, Raverphalas (or both), the nether cage piglins, the Pupil, Illagossa and The Illusioner only inside their own structure once its boss is dead; Golem, Lancaster, The Withered, the Mother Spider and the Slime King anywhere"),
+                    "summon a boss where you stand: Copperca, the Pupil, Illagossa and The Illusioner only inside their own structure once its boss is dead (its blocks are put back, not its loot or mobs); the rest anywhere (Lancaster with no ship chests, the piglins each on their own)"),
             new Entry("/structuresexpanded summon mob <mob>", "/structuresexpanded summon mob ", "summon one of the mod's other mobs where you stand"),
             new Entry("/structuresexpanded bossphase <boss> <phase>", "/structuresexpanded bossphase ", "put the nearest boss (within 45 blocks) in that phase, for testing: copperca, golem, alexnoseder, raverphalas, nether_cage, pupil, lancaster, illagossa, illusioner, withered, mother_spider, slime_king (5 = the true king)"),
             new Entry("/structuresexpanded debug [on|off]", "/structuresexpanded debug ", "show how many ms commands and searches take, with live server tick time, chunk generation and boss phase + HP (default off, resets on restart)"));
