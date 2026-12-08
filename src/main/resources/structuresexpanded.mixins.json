@@ -95,7 +95,6 @@
 		"world.PoolStructurePieceAccessor",
 		"world.SinglePoolElementAccessor",
 		"world.StructureMixin",
-		"world.IglooPieceMixin",
 		"world.NoiseChunkGeneratorMixin",
 		"world.StructureTemplateManagerMixin",
 		"world.StructureTemplateAccessor",

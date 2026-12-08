@@ -15,7 +15,6 @@ public final class AdvancementView {
 
     private static int width = VANILLA_WIDTH, height = VANILLA_HEIGHT;
     private static float zoom = 1.0F;
-    public static boolean zooming; // the tab's move() is keeping the page's middle in place while zooming, not a drag
 
     public static void resize(int screenWidth, int screenHeight) {
         width = Math.max(VANILLA_WIDTH, screenWidth - 2 * MARGIN_X);

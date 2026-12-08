@@ -45,6 +45,20 @@ public final class Creeks {
                     : Math.max(estimate, mountain.height(x, z));
         }
 
+        // A line with a point whose valley (REACH round it) would cut into a calcite cliff: the cut carved whole cliffs into funnels.
+        private boolean cliffs(List<double[]> points) {
+            for (double[] point : points) {
+                int x = (int) Math.floor(point[0]), z = (int) Math.floor(point[1]);
+                for (int[] d : new int[][] {{0, 0}, {REACH, 0}, {-REACH, 0}, {0, REACH}, {0, -REACH}}) {
+                    int px = x + d[0], pz = z + d[1];
+                    if (CalciteCliffs.raise(seed, temperature, depth, px, pz, () -> CalciteCliffs.ground(depth, px, pz)) > 0) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         // Neither snowy nor desert-hot (vanilla's temperature bands).
         private boolean mild(double x, double z) {
             double warmth = temperature.sample(new DensityFunction.UnblendedNoisePos((int) x, 0, (int) z));
@@ -155,14 +169,14 @@ public final class Creeks {
                 continue;
             }
             List<double[]> main = downhill(land, x, z, shift(land.seed()));
-            if (main == null) {
+            if (main == null || land.cliffs(main)) {
                 continue;
             }
             List<Line> lines = new ArrayList<>();
             lines.add(Line.of(main));
             for (int b = random.nextInt(3); b > 0; b--) {
                 List<double[]> branch = branch(land, main, random);
-                if (branch != null) {
+                if (branch != null && !land.cliffs(branch)) {
                     lines.add(Line.of(branch));
                 }
             }

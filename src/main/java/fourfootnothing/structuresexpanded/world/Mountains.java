@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 // The landforms of the montane jungle, alpine taiga, stony flats and coloured badlands biomes: at most one per 1536-block grid cell
-// (nine in ten cells try), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
+// (nine in ten cells try, the montane jungle 99 in 100), picked by the climate at its middle, which must be inland. Jungle-warm and humid: a long uneven climb to a
 // rolling top at y 240-265, standing on foothills that rise from the land round it over 320 blocks to 55% of its top (jungle biome,
 // ModBiomes). Cold and humid: a massif with broad peaks and crests like vanilla's jagged peaks, up to y 290 or so (snowy in vanilla's
 // coldest band).
@@ -41,7 +41,7 @@ public final class Mountains {
     private static final int APRON = 320; // the montane's foothills, blocks past its rim
     private static final double APRON_SHARE = 0.55; // their height at the rim, of the montane's top
     private static final int EDGE = 280; // a landform reaches at most this far into a neighbouring cell (montane: 1.13 * 480 + 320 - MARGIN)
-    private static final float CHANCE = 0.9F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
+    private static final float CHANCE = 0.9F, MONTANE_CHANCE = 0.99F, FLATS_CHANCE = 0.3F, BADLANDS_CHANCE = 0.6F;
     private static final float FLATS_KEEP = 0.85F; // of the stony flats that would be made, this share is (15% fewer, Dec 5)
     private static final double WINDSWEPT_EROSION = 0.5, WINDSWEPT_BAND = 0.05; // vanilla's windswept hills' erosion band: 0.45-0.55
     private static final int FLATS_TRIES = 16, CACHE_SIZE = 4096;
@@ -288,7 +288,7 @@ public final class Mountains {
         hash = (hash ^ hash >>> 30) * 0xBF58476D1CE4E5B9L;
         hash = (hash ^ hash >>> 27) * 0x94D049BB133111EBL;
         hash ^= hash >>> 31;
-        if ((hash & 0xFFFF) >= CHANCE * 0x10000) {
+        if ((hash & 0xFFFF) >= MONTANE_CHANCE * 0x10000) {
             return null;
         }
         long key = seed * 31 + ChunkPos.toLong(cellX, cellZ);
@@ -314,7 +314,7 @@ public final class Mountains {
         Random random = Random.create(hash);
         int room = CELL - 2 * MARGIN, x = cellX * CELL + MARGIN + random.nextInt(room), z = cellZ * CELL + MARGIN + random.nextInt(room);
         Kind kind = kind(x, z, temperature, humidity, continents);
-        if (kind == null) {
+        if (kind == null || kind != Kind.MONTANE_JUNGLE && (hash & 0xFFFF) >= CHANCE * 0x10000) { // the montane tries in 99% of its cells, the rest in 90%
             return null;
         }
         int radius = random.nextInt(81), top = random.nextInt(13); // the jungle's and alpine's draws first, as before the other kinds

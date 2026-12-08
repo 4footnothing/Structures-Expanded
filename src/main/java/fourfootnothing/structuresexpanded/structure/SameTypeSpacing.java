@@ -23,7 +23,7 @@ import java.util.List;
 // nearly every spot of the dungeon set picks the husk hold). Before a spot tries one (ChunkGeneratorMixin), the set's 8 neighbouring
 // spots closer than that are worked out the way vanilla picks: its weighted order, the first whose biome fits (the biome at the spot's
 // surface, an estimate of the structure's own check). If one of them would get the same structure and comes first (west, then north),
-// this spot skips it and goes on to its next pick. /locate loads the chunk's starts before it reports one, so it agrees.
+// this spot skips it and goes on to its next pick. Tents may stand close together (asked Dec 8). /locate loads the chunk's starts before it reports one, so it agrees.
 public final class SameTypeSpacing {
 
     private SameTypeSpacing() {
@@ -32,7 +32,7 @@ public final class SameTypeSpacing {
     public static boolean tooClose(ChunkGenerator generator, StructureSet set, RegistryEntry<Structure> structure,
                                    StructurePlacementCalculator calculator, NoiseConfig noise, HeightLimitView world, ChunkPos pos) {
         if (!(set.placement() instanceof RandomSpreadStructurePlacement spread)
-                || !structure.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false)) {
+                || !structure.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID) && !key.getValue().getPath().startsWith("tent/")).orElse(false)) {
             return false;
         }
         int spacing = spread.getSpacing(), cellX = Math.floorDiv(pos.x, spacing), cellZ = Math.floorDiv(pos.z, spacing);

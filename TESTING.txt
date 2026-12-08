@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.42 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.43 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -17,78 +17,80 @@
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
-[ ] NEW: a new world gets past 0% within a few seconds (the Copper Temple / ice spire ring search used to take ~29 s)
-[ ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
 [ ] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
 [ ] The advancement criteria self-check at start logs no problems
 [ ] Save and quit mid boss fight, rejoin: no leftover displays / orbs / boss bars; the boss is there at full or kept health
 [ ] Quit to title and open a DIFFERENT world: no boss bar, music, fight effects or locks carried over
 [ ] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
 [ ] Two players on a server: boss bars, music and books work for both (see section 16)
+[x ] a new world gets past 0% within a few seconds (the Copper Temple / ice spire ring search used to take ~29 s)
+[x ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
 
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
 --------------------------------------------------------------------------------
-[ ] NEW: biome map: picking a biome outlines it (dark + white edge, same width at any zoom) and only slightly fades the rest
-[ ] NEW: Savanna Grassland patches about 40% smaller than before (biome map, surface layer)
-[ ] NEW: F3 and /locate biome say structuresexpanded:stony_flats; no flats raising a mound out of the sea or slicing a mountain off
+[ ] NEW: no creek runs through or within 40 blocks of a calcite cliff (no funnel cut down into a cliff)
+[ ] NEW: Montane Jungle and Calcite Cliffs about 10% more common (biome map); igloos back to vanilla (may float on slopes again)
+[ x] biome map: picking a biome outlines it (dark + white edge, same width at any zoom) and only slightly fades the rest
+[ x] Savanna Grassland patches about 40% smaller than before (biome map, surface layer)
+[ x] F3 and /locate biome say structuresexpanded:stony_flats; no flats raising a mound out of the sea or slicing a mountain off
     (new world from world 351's seed: -3722 98 2270 looking north-west is vanilla land now)
-[ ] NEW: iceolite (a cut gem), hardened iceolite (frosted lumps), cerami (a cracked ceramic fragment), iridium ore + deepslate (teal clusters) look like vanilla items / ores
-[ ] NEW: Lush Jungle: small patches only inside jungles (F3 / /locate biome structuresexpanded:lush_jungle), thick with azalea trees, moss, carpets,
+[ x] iceolite (a cut gem), hardened iceolite (frosted lumps), cerami (a cracked ceramic fragment), iridium ore + deepslate (teal clusters) look like vanilla items / ores
+[ x] Lush Jungle: small patches only inside jungles (F3 / /locate biome structuresexpanded:lush_jungle), thick with azalea trees, moss, carpets,
     azalea bushes and saplings, bougainvillea; now and then a bee nest on an azalea tree; bees; jungle trees and mobs too; Tourist needs it
-[ ] NEW: igloos on a slope sit on the ground (dirt filled under the low side of the floor), none floating
-[ ] /structuresexpanded map biome opens a web page with surface, underground and deep layers
-[ ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stony Flats, Lava Pools,
+[x ] /structuresexpanded map biome opens a web page with surface, underground and deep layers
+[x ] Every surface biome appears somewhere: Dense Forest, Dense Taiga, Alpine Taiga, Montane Jungle, Stony Flats, Lava Pools,
     Coloured Badlands, Savanna Grassland, Cold Plains, Oasis, Creek, Lush Jungle
-[ ] Every cave biome appears: Webbed Caves, Desert Caves, Red Desert Caves
-[ ] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
-[ ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
-[ ] Stony Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
-    NEW: 15% fewer of them; they lie low like plains (y 63-77), never a raised mound; a hilly biome next to them (cherry grove, windswept hills) runs smoothly down into them;
-    NEW: hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
-    no still water in stone shells over the flats; NEW: none over the hills pulled down round its outer ring either (y 70-90)
-[ ] Stony Flats ores: mostly coal, iron, copper; no emerald ore
-[ ] Lava Pools: lava pools in the flats, NEW: spread all through them (not only by the rim), NO orange mycena round them (vanilla lava lakes neither, above y 0)
-[ ] Coloured Badlands: mounds with coloured bands
-[ ] Oasis: sand and water in the desert, NEW: no magma blocks in its ponds
-[ ] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns;
-    NEW: none of our structures stands on one (no creek cut off by a straight dirt wall)
-    NEW: by a hill the valley climbs to its top (no stone wall 40 blocks out); no floating trees, vines or melons over a valley;
+[x ] Every cave biome appears: Webbed Caves, Desert Caves, Red Desert Caves
+[ x] Montane jungle / alpine taiga: real mountains, steep sides stone, alpine tops snow, jungle foothills, no walls at cell edges
+[x ] Mountains sink into river valleys and stop at the sea instead of cutting rivers off
+[x ] Stony Flats: flat rock with hot springs; hills round them slope down to the flats (no cliffs or floating shelves);
+    15% fewer of them; they lie low like plains (y 63-77), never a raised mound; a hilly biome next to them (cherry grove, windswept hills) runs smoothly down into them;
+    hills near them settle lower in their own shape (no sliced-off mounds, no small steep cut slopes); some flats stand higher (up to y 84);
+    no still water in stone shells over the flats; none over the hills pulled down round its outer ring either (y 70-90)
+[ x] Stony Flats ores: mostly coal, iron, copper; no emerald ore
+[ x] Lava Pools: lava pools in the flats, spread all through them (not only by the rim), NO orange mycena round them (vanilla lava lakes neither, above y 0)
+[ x] Coloured Badlands: mounds with coloured bands
+[ x] Oasis: sand and water in the desert, no magma blocks in its ponds
+[ x] Creeks: run downhill into a river, lake or the sea; water never flows; no water hanging over air; no plants floating over cut columns;
+    none of our structures stands on one (no creek cut off by a straight dirt wall)
+    by a hill the valley climbs to its top (no stone wall 40 blocks out); no floating trees, vines or melons over a valley;
     grass and leaves along a creek coloured like the land round it
-[ ] Webbed caves: cobwebs only under ceilings, in floor corners or under other webs; spiders spawn there
-[ ] Desert caves: husks spawn in them (no sky needed); red desert caves: red husks
-[ ] Montane jungle: emerald ore above y 150
-[ ] Trees keep off built parts of homes, ruins, tents, wells, watchtowers, graves, and off whole other structures
-[ ] Settings "Custom World Generation" off: grass, trees and river beds generate like vanilla (new world)
+[ x] Webbed caves: cobwebs only under ceilings, in floor corners or under other webs; spiders spawn there
+[ x] Desert caves: husks spawn in them (no sky needed); red desert caves: red husks
+[ x] Montane jungle: emerald ore above y 150
+[ x] Trees keep off built parts of homes, ruins, tents, wells, watchtowers, graves, and off whole other structures
+[ x] Settings "Custom World Generation" off: grass, trees and river beds generate like vanilla (new world)
 
 --------------------------------------------------------------------------------
   2. STRUCTURES (locate each, then check)
 --------------------------------------------------------------------------------
   For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
   chests have loot, no trees growing through it, mobs inside as built.
-[ ] NEW: Plains Ruins come in 5 kinds (/structuresexpanded map structure or a few /locate): the two new ones generate on the ground
+[ ] NEW: Neighbouring spots of a biome-specific set don't give the same structure twice in a row, except tents: two tents may stand
+    close together (often a different variant)
+[ x] Plains Ruins come in 5 kinds (/structuresexpanded map structure or a few /locate): the two new ones generate on the ground
     in plains / forests; one has a horse and an armour stand, the other a weaponsmith you can trade with
-[ ] NEW: the new plains ruins' chests have loot (not empty); the armoury chest has iron, leather / chainmail / iron armour, stone /
+[ x] the new plains ruins' chests have loot (not empty); the armoury chest has iron, leather / chainmail / iron armour, stone /
     iron swords and axes, bows, crossbows, shields, never diamond or better
-[ ] Monuments: Copper Temple, Ice Spire (ice peaks 42-140 blocks round it)
-[ ] Outposts: Illager Camp, Villager Compound, Husks Hold, Mushroom House, Graveyard, Lone Grave, Witches Tree, Spiders Nest,
+[ x] Monuments: Copper Temple, Ice Spire (ice peaks 42-140 blocks round it)
+[ x] Outposts: Illager Camp, Villager Compound, Husks Hold, Mushroom House, Graveyard, Lone Grave, Witches Tree, Spiders Nest,
     Nether Cage, Skeleton Skull
-[ ] Nature's Followers: Glow Berry House, Apple House (their zombies in follower gear)
-[ ] Homes: Cleric's, Farmer's (wheat fields round it), Fisherman's (on the beach), Weaponsmith's
-[ ] Towers: Plains, Snow, Docking, Nether Spire (NEW: every third piglin has a shield + gold sword, used like the graveyard's)
-[ ] Watchtowers: Oak, Spruce
-[ ] Tents: Plains, Cherry, Desert, Ice, Jungle, Mesa
-[ ] Ruins: Copper Temple, Beach, Desert, Jungle, Mesa, Plains (birch leaves in birch forests), Taiga
-[ ] Wells: Plains, Jungle, Savannah, Snow, Taiga
-[ ] Air: Hot Air Balloons, Balloon Parade, Illager Airship, Trading Airship (dropped lower over our mountains, not inside them)
-[ ] Water: Rafts, Trading Boats
-[ ] Underground dungeons (y -50..50): Bogged, Guardian, Husk, Magma Cube (Nether), Silverfish, Skeleton, Slime, Spider, Stray
-[ ] Fallen logs: Birch, Cherry, Dark Oak, Jungle, Oak, Savannah, Taiga
-[ ] Neighbouring spots of a biome-specific set don't give the same structure twice in a row
-[ ] Graveyard: one undead rises at a time while you're inside; killing it fills and marks its grave chest; unfilled chests won't open;
-    all 18 = No Room for the Dead; NEW: zombies of graves 6, 9, 12, 15 raise a shield when you are close, lower it to swing,
+[ x] Nature's Followers: Glow Berry House, Apple House (their zombies in follower gear)
+[x ] Homes: Cleric's, Farmer's (wheat fields round it), Fisherman's (on the beach), Weaponsmith's
+[ x] Towers: Plains, Snow, Docking, Nether Spire (every third piglin has a shield + gold sword, used like the graveyard's)
+[ x] Watchtowers: Oak, Spruce
+[ x] Tents: Plains, Cherry, Desert, Ice, Jungle, Mesa
+[ x] Ruins: Copper Temple, Beach, Desert, Jungle, Mesa, Plains (birch leaves in birch forests), Taiga
+[x ] Wells: Plains, Jungle, Savannah, Snow, Taiga
+[ x] Air: Hot Air Balloons, Balloon Parade, Illager Airship, Trading Airship (dropped lower over our mountains, not inside them)
+[ x] Water: Rafts, Trading Boats
+[ x] Underground dungeons (y -50..50): Bogged, Guardian, Husk, Magma Cube (Nether), Silverfish, Skeleton, Slime, Spider, Stray
+[ x] Fallen logs: Birch, Cherry, Dark Oak, Jungle, Oak, Savannah, Taiga
+[ x] Graveyard: one undead rises at a time while you're inside; killing it fills and marks its grave chest; unfilled chests won't open;
+    all 18 = No Room for the Dead; zombies of graves 6, 9, 12, 15 raise a shield when you are close, lower it to swing,
     an axe hit knocks it down for 5 s (break sound), a fist doesn't; a lone grave's dead rises when you come within 6 blocks
-[ ] Settings "entity amount" lower: fewer plain structure mobs, but bosses / named / tagged mobs are never removed
+[ x] Settings "entity amount" lower: fewer plain structure mobs, but bosses / named / tagged mobs are never removed
 [ x] airships (new chunks): trees grow under them, no bare ship-shaped patch on the ground (an airship generated before a restart can still
     leave chunks near it bare)
 
@@ -116,25 +118,25 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
-[ ] /summon fails outside the temple or while a Copperca lives there
 [ ] Phase 2 (75%): orb shield + trials, then phase 3 moves to the stone brick rooftop over the dome
 [ ] Phase 4 (50%): projectiles don't hurt him; phase 5 (25%): four copper guards circle the temple, slam attacks
 [ ] Copper skeleton minions, degradation arrows, music; temple restored after the fight; ripple copper never left behind
 [ ] Drops The Bow Of Copperca, Copperca's Armour, The Potion Of Copperca
+[ x] /summon fails outside the temple or while a Copperca lives there
 [ x] Copperca comes out already in his gear (new Copper Temple, /structuresexpanded summon boss copperca, /summon skeleton{Tags:["copperca"]}
     in a cleared temple): never a plain skeleton first
 [ x] Copperca killed in phase 4 (/structuresexpanded bossphase copperca 4, then a one-shot) dies once: no tilted Copperca left running about,
     boss bar gone, loot once
   GOLEM (Villager Compound, 1000 HP)
-[ ] NEW: a lead can't be put on him (an ordinary iron golem still takes one)
-[ ] Below 50%: frenzy (2x speed), iron ring; anvils / throws; projectiles bounce off with a clang
-[ ] Victory music after the kill; drops iron ingots + Protection V books
+[ x] a lead can't be put on him (an ordinary iron golem still takes one)
+[ x] Below 50%: frenzy (2x speed), iron ring; anvils / throws; projectiles bounce off with a clang
+[x] Victory music after the kill; drops iron ingots + Protection V books
   ALEXNOSEDER + RAVERPHALAS (Illager Camp)
-[ ] Alexnoseder rides Raverphalas (remounts if knocked off); arrow rain; totem shield bounces projectiles
-[ ] Alexnoseder survives his first death with a totem (not /kill or the void)
-[ ] Raverphalas roar and rampage; projectiles bounce off him below half health
-[ ] Partner dies: the other gets x1.5 stats (3x damage); drops: Blade of Alexnoseder, saddle, Blast Protection V books
-[ ] No building in the camp while either lives
+[ x] Alexnoseder rides Raverphalas (remounts if knocked off); arrow rain; totem shield bounces projectiles
+[ x] Alexnoseder survives his first death with a totem (not /kill or the void)
+[ x] Raverphalas roar and rampage; projectiles bounce off him below half health
+[ x] Partner dies: the other gets x1.5 stats (3x damage); drops: Blade of Alexnoseder, saddle, Blast Protection V books
+[ x] No building in the camp while either lives
   NETHER CAGE PIGLINS (Porky, Piggy, Pigspeare, Pigticus)
 [ ] NEW: a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
 [ ] NEW: pistons can't move the cage's blocks (or the 2 round it) until all four die
@@ -143,19 +145,19 @@
 [ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [ ] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
-[ ] Reach ring lifts you up; ice circle arena; roof taken down and rebuilt afterwards
-[ ] Clones, ice balls / beams / rain, water pillars / wave, minions; the ice hand grabs players who leave
-[ ] Only melee hurts it, not through a shield; double damage while its ice ball is down
-[ ] Tower and circle can't be broken, built on or exploded while it lives; death animation; ice drops
+[ x] Reach ring lifts you up; ice circle arena; roof taken down and rebuilt afterwards
+[ x] Clones, ice balls / beams / rain, water pillars / wave, minions; the ice hand grabs players who leave
+[ x] Only melee hurts it, not through a shield; double damage while its ice ball is down
+[ x] Tower and circle can't be broken, built on or exploded while it lives; death animation; ice drops
   LANCASTER (Trading Airship, 200 HP)
-[ ] Rerolled trades, always Negotiator and locator books; ship chests open every 3 trades with him
-[ ] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
-[ ] /summon works anywhere (the ship lock only applies on his own ship)
+[ x] Rerolled trades, always Negotiator and locator books; ship chests open every 3 trades with him
+[ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
+[ x] /summon works anywhere (the ship lock only applies on his own ship)
   ILLAGOSSA (Illager Airship, 400 HP, 4 phases)
-[ ] TNT, thrown axes, flown-in vindicators + vexes, crew dragged back aboard
 [ ] Cannons on the blackstone barrel tips, also shoot players climbing the sides
 [ ] Healing scout airships every 30 s (18 s later); the glowing cannon shoots them down
 [ ] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator
+[ x] TNT, thrown axes, flown-in vindicators + vexes, crew dragged back aboard
   THE WITHERED (Nether fortress, 200 HP, 3 phases)
 [ ] Rises after 50 wither skeleton kills in one fortress, only once per fortress (saved over restarts)
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
@@ -195,10 +197,10 @@
 --------------------------------------------------------------------------------
   6. OTHER MOBS
 --------------------------------------------------------------------------------
-[ ] NEW: an Alexnoseder scout party and an Illusioner one within 24 blocks fight each other, the Illusioner party's wolves too
+[ x] an Alexnoseder scout party and an Illusioner one within 24 blocks fight each other, the Illusioner party's wolves too
     (summon one of each: /structuresexpanded summon scout ...); a party still never fights itself
-[ ] Vanilla mobs with extra drops (CONTENT.txt 2c)
-[ ] No phantoms on a player with Insomniac
+[ x] Vanilla mobs with extra drops (CONTENT.txt 2c)
+[ x] No phantoms on a player with Insomniac
 [ x] Miner Zombies (5 pickaxe kinds, headlamp), TNT Miner Zombie, Mineshaft Zombie / Skeleton (Golden Touch hits)
 [ x] seal yourself in stone near a miner zombie: it digs to you a block at a time (cracks shown, stone ~0.4 s with iron),
     stairs up / down when you are higher / lower; not with mobGriefing off, not in a guarded boss structure; its pickaxe never wears
@@ -226,12 +228,12 @@
 --------------------------------------------------------------------------------
   8. WEAPONS, ARMOUR, ITEMS
 --------------------------------------------------------------------------------
-[ ] NEW: The Bow Of Copperca (a new kill): no Punch among its enchantments, gold perk line "Deals large amount of damage and knocks
+[ x] The Bow Of Copperca (a new kill): no Punch among its enchantments, gold perk line "Deals large amount of damage and knocks
     away enemies on full charge."; a full charge knocks a mob far (Punch V), a weaker shot only as far as the Punch I / II put on it;
     an older bow shows the new perk line; Copperca's own arrows still knock you back, his phase 3 rods don't
-[ ] NEW: Mushroom Mover: gold perk line "Knocks attackers away." (the Mushroom House's too, no "Keeps intruders away."); a mob or
+[ x] Mushroom Mover: gold perk line "Knocks attackers away." (the Mushroom House's too, no "Keeps intruders away."); a mob or
     player that hits you while you hold it is knocked away
-[ ] NEW: creative inventory: Structures Expanded tab (copper ingot) beside Spawn Eggs on the first page (on page 2 while the Operator
+[ x] creative inventory: Structures Expanded tab (copper ingot) beside Spawn Eggs on the first page (on page 2 while the Operator
     Utilities tab shows): every item of ours, our enchantments' books, our potions, the boss weapons and other component-made items
 [ x] mosscerna is gone: no mosscerna blocks in the creative tabs, the book's Blocks / Crafting, recipes or Keep On Carving (the other woods
     still count); its files are in "extra content/mosscerna" (not in the game)
@@ -307,10 +309,8 @@
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
 --------------------------------------------------------------------------------
-[ ] NEW: Colours!, Spread The Music and Express Yourself have their advancements on a ring round them (a gap where their own
-    line comes in); no icons overlap
-[ ] NEW: zoom in / out: the stone gradient zooms with the tree and the copper ingot stays on its middle (cobblestone / mossy border);
-    dragging moves the gradient with the tree
+[ ] NEW: zoom in / out: the stone gradient scales with the tree like a picture (smaller tiles zoomed out), no tile changes its stone
+    while zooming, no ghosting or flicker; the copper ingot stays on its middle; dragging moves it with the tree (Dec 8: it changed and ghosted)
 [ ] Recent ones grant correctly and NOT before every condition is met:
     Orange You Glad, The Purple Perp, PINK! (pink axolotl on a lead), Bright White (polar bear + snow fox on leads),
     Flying Fish (pull a flying mob; NEW: now under What Type Of Fish Is This?, Come Here is gone), Faster Farming (Replant hoe),
@@ -329,8 +329,10 @@
     Dumb Deal now under it); Might Just Settle In (sleep in a home); Here Piggy Piggy Piggy needs the 4 cage piglins too; Food For
     Thought (Food Fortune hoe); Home Garden = plant every crop, Time For Harvest = harvest every grown crop; Wrong Environment (plant
     a crop in the Nether), Not The Wrong Environment? (harvest a grown one there, hydrated farmland icon)
-[ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
-[ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
+[ x] Colours!, Spread The Music and Express Yourself have their advancements on a ring round them (a gap where their own
+    line comes in); no icons overlap
+[ x] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
+[ x] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
 [ x] Our tab opens: circle layout (back to the original circle, not the compact one), no icons overlapping, every line clearly from its parent, background steady while zooming, pan keys work
 [ x] XP reward per advancement (ring round the root, x1 / x2 / x4 for task / goal / challenge, then 25% off)
 [ x] Collector branch off the root: Collector / Tools / Flora And Fauna / For A Museum / Express Yourself come within a second of any
@@ -400,27 +402,27 @@
 --------------------------------------------------------------------------------
   15. SETTINGS
 --------------------------------------------------------------------------------
-[ ] NEW: Video Settings > Cloud Height goes up to 640; 320 when no config file has saved it yet
 [ ] Settings screen opens (World Generation, Flora, Optimisation); values save with the world (game rules)
 [ ] Custom World Generation, Natural Grass, Tree Variants, Sparse Leaves, Custom Plants: off = vanilla in new chunks
 [ ] Entity amount, Paintings, Item Frames, Armor Stands: fewer structure entities, bosses / named mobs kept
 [ ] Fast Search, Locator Results
+[ x] Video Settings > Cloud Height goes up to 640; 320 when no config file has saved it yet
 
 --------------------------------------------------------------------------------
   16. MUSIC, CLIENT, MULTIPLAYER
 --------------------------------------------------------------------------------
-[ ] NEW: no music in a cleared Copper Temple after Copperca dies (his fight music still plays)
 [ ] Jukebox tunes and note block changes play
 [ ] Two players: each sees bars and hears music; boss scaling counts both; kill credit / drops go right
 [ ] One player logs out mid-fight: the fight carries on for the other, ends when nobody is in range
+[ x] no music in a cleared Copper Temple after Copperca dies (his fight music still plays)
 [ x] Boss music fades in / out client-side, stops after the fight and on quitting; Pigstep near the cage; Tears in the spire
 
 --------------------------------------------------------------------------------
   16b. DEC 6 BATCH
 --------------------------------------------------------------------------------
-[ ] NEW: No glint until enchanted (table, anvil or /enchant): Alexnoseder's Blade, Pigticus's Axe, Snow Piercer, Indiana's Iron,
+[ x] No glint until enchanted (table, anvil or /enchant): Alexnoseder's Blade, Pigticus's Axe, Snow Piercer, Indiana's Iron,
     Mushroom Mover, Nature's Sword (Dec 8: /enchant gave no glint, fixed)
-[ ] Locator books (all but Copper Temple and Graveyard) lightly shaded like vanilla's enchanted book, no black patches; Graveyard shows the user's texture (its model pointed at the vanilla book), mushroom house / husks hold without dark patches
+[ x] Locator books (all but Copper Temple and Graveyard) lightly shaded like vanilla's enchanted book, no black patches; Graveyard shows the user's texture (its model pointed at the vanilla book), mushroom house / husks hold without dark patches
 [ x] husks hold / mushroom house locators: no near-black ribbon top or dark pixel on the cover's top edge
 [ x] Slime Crown worn: the Slime King, his guard and his babies / meteors still target and hurt you; a slime you hit keeps hurting you while it chases you
 [ x] Slime Crown worn: Copperca's arrows / boss shots hurt, a friend's pearl, bobber, XP bottle and healing splash potion get through, a poison splash is caught, a trident bounces back
@@ -441,8 +443,8 @@
 --------------------------------------------------------------------------------
   17. BACKPORTED MOBS (delete when porting to 1.21.11+)
 --------------------------------------------------------------------------------
-[ ] Parched spawns, sounds, drops, counts for kill advancements
-[ ] Camel husk (+ jockey) spawns, sounds, drops
+[ x] Parched spawns, sounds, drops, counts for kill advancements
+[ x] Camel husk (+ jockey) spawns, sounds, drops
 
 --------------------------------------------------------------------------------
   18. KNOWN LIMITS (not fixed on purpose)

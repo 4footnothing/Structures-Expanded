@@ -45,8 +45,6 @@ public abstract class AdvancementTabMixin {
     private int maxPanY;
     @Shadow
     private boolean initialized;
-    @Unique
-    private double structuresexpanded$scrollX, structuresexpanded$scrollY; // our background's scroll, page pixels: drags only, so zooming never moves it
 
     @ModifyConstant(method = {"render", "drawWidgetTooltip"}, constant = @Constant(intValue = 234))
     private int structuresexpanded$pageWidth(int width) {
@@ -70,17 +68,15 @@ public abstract class AdvancementTabMixin {
     }
 
     // Our tab's background: a gradient of stone kinds over the tree, centred on its root icon, stone above and deepslate below (AdvancementBackground).
-    // The tiles scroll with drags only (vanilla's follow the tree's origin, which zooming moves too); each takes its band from the spot of the tree
-    // under it, so the gradient pans and zooms with the tree and the copper ingot stays on its middle.
+    // Drawn once, in the tree's own space (vanilla's tiles stay 16 px and only follow the origin), so it pans and zooms with the tree.
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIFFIIII)V"))
     private void structuresexpanded$background(DrawContext context, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int width, int height,
                                                int textureWidth, int textureHeight, Operation<Void> original) {
         if (root.getAdvancementEntry().id().equals(Structuresexpanded.id("root"))) {
-            int col = (x - MathHelper.floor(originX) % 16) / 16, row = (y - MathHelper.floor(originY) % 16) / 16; // vanilla's tile index (from -1)
-            int scrollX = MathHelper.floor(structuresexpanded$scrollX), scrollY = MathHelper.floor(structuresexpanded$scrollY);
-            x = Math.floorMod(scrollX, 16) + 16 * col;
-            y = Math.floorMod(scrollY, 16) + 16 * row;
-            texture = AdvancementBackground.tile(col - Math.floorDiv(scrollX, 16), row - Math.floorDiv(scrollY, 16), structuresexpanded$depth((y + 8) / AdvancementView.zoom() - originY));
+            if (x - MathHelper.floor(originX) % 16 == -16 && y - MathHelper.floor(originY) % 16 == -16) { // vanilla's first tile
+                AdvancementBackground.draw(context, originX, originY, AdvancementView.zoom(), AdvancementView.pageWidth(), AdvancementView.pageHeight(), this::structuresexpanded$depth);
+            }
+            return;
         }
         original.call(context, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
@@ -119,13 +115,9 @@ public abstract class AdvancementTabMixin {
             return;
         }
         float zoom = AdvancementView.zoom();
-        double halfWidth = AdvancementView.pageWidth() / (2.0 * zoom), halfHeight = AdvancementView.pageHeight() / (2.0 * zoom), oldX = originX, oldY = originY;
+        double halfWidth = AdvancementView.pageWidth() / (2.0 * zoom), halfHeight = AdvancementView.pageHeight() / (2.0 * zoom);
         originX = MathHelper.clamp(originX + offsetX / zoom, halfWidth - maxPanX, halfWidth - minPanX);
         originY = MathHelper.clamp(originY + offsetY / zoom, halfHeight - maxPanY, halfHeight - minPanY);
-        if (!AdvancementView.zooming) {
-            structuresexpanded$scrollX += (originX - oldX) * zoom; // as far as the tree moved on screen
-            structuresexpanded$scrollY += (originY - oldY) * zoom;
-        }
     }
 
     @Redirect(method = "drawWidgetTooltip", at = @At(value = "INVOKE",

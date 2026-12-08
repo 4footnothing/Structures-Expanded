@@ -99,9 +99,7 @@ public abstract class AdvancementsScreenMixin {
     @Unique
     private void structuresexpanded$zoom(double steps) {
         float kept = 1 - 1 / AdvancementView.zoomBy(steps); // 1 - new / old
-        AdvancementView.zooming = true;
         selectedTab.move(AdvancementView.pageWidth() / 2.0 * kept, AdvancementView.pageHeight() / 2.0 * kept);
-        AdvancementView.zooming = false;
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)

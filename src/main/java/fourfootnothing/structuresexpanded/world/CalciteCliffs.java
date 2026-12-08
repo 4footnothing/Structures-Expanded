@@ -10,14 +10,14 @@ import java.util.function.DoubleSupplier;
 import java.util.concurrent.ConcurrentHashMap;
 
 // Calcite cliffs (like the white cliffs of Dover): a strip along a warm coast (vanilla's warm temperature band, savanna / jungle climate), one
-// in 0.6 of the 1024-block cells where the cell's spot lies on a coast. The strip runs along the shoreline (found from vanilla's ground estimate:
+// in 0.66 of the 1024-block cells where the cell's spot lies on a coast. The strip runs along the shoreline (found from vanilla's ground estimate:
 // where it crosses y 60 going inland), 300-460 blocks long and 130-170 deep. Inside, the land is raised to a rolling top at y 92-108 that falls
 // steeply into the water where vanilla's ground drops under sea level and slopes gently down to vanilla's land inland; its ends fade out too.
 // MountainDensity raises the terrain, ModBiomes lays the biome over the raised part, CalciteCliffsFeature turns all of it under the grass to calcite.
 public final class CalciteCliffs {
 
     private static final int CELL = 1024, MIN = 150, MAX = 230, TOP = 100; // radius: half the strip's length
-    private static final float CHANCE = 0.6F;
+    private static final float CHANCE = 0.66F;
     private static final long SALT = 0xCA1C17EL;
     private static final double WARM = 0.2, HOT = 0.55; // vanilla's warm temperature band (over it: desert)
     private static final double SHORE = 57, DROP = 7; // the face: vanilla's ground from 57 to 64 rises to the top (3 made a sheer wall)
