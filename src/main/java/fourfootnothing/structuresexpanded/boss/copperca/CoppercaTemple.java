@@ -37,6 +37,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.loot.LootTable;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
@@ -46,9 +47,9 @@ import net.minecraft.util.math.Vec3d;
 import java.util.List;
 import java.util.Optional;
 
-// The Copper Temple jobs that were .mcfunction files from the mod's datapack days, every tick:
-// - a fresh Copperca (template tags copperca + copperca_new, or any skeleton named "Copperca") gets its temple zone (an endless
-//   area effect cloud tagged copper_temple_zone), its gear, 800 HP and its loot table;
+// The Copper Temple's jobs, every tick:
+// - a fresh Copperca (a skeleton tagged copperca, as the template saves him, or named "Copperca"; fresh = not yet on his loot table)
+//   gets its temple zone (an endless area effect cloud tagged copper_temple_zone, where he stands), its gear, 800 HP and its loot table;
 // - once at 75% health a teal and copper firework bursts over it with a thunder crack;
 // - players within 45 of a zone are tagged copper_fatigue (TempleDegradation), and lose it away from every zone; a zone with no
 //   Copperca within 128 is removed;
@@ -59,7 +60,8 @@ public final class CoppercaTemple {
 
     public static final String ZONE_TAG = "copper_temple_zone", CLEARED_TAG = "copper_temple_cleared", IN_CLEARED_TAG = "in_cleared_temple";
     static final String FIREWORK_TAG = "copperca_firework_done";
-    private static final String NAME = "Copperca", NEW_TAG = "copperca_new";
+    private static final String NAME = "Copperca", OLD_NEW_TAG = "copperca_new"; // the datapack's set-up trigger, left on older templates' Coppercas
+    private static final RegistryKey<LootTable> LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("copperca"));
     private static final double FATIGUE_RANGE = 45, ZONE_LIFE_RANGE = 128, CLEARED_RANGE = 96, FIREWORK_SHARE = 0.75;
     private static final float HEALTH = 800;
     private static final int TEAL = 43690, COPPER = 12088115;
@@ -90,7 +92,8 @@ public final class CoppercaTemple {
     static void tick(ServerWorld world, List<? extends SkeletonEntity> coppercas) {
         for (SkeletonEntity copperca : coppercas) {
             copperca.addCommandTag(CoppercaOrbitEvents.COPPERCA_TAG);
-            if (copperca.removeCommandTag(NEW_TAG)) {
+            copperca.removeCommandTag(OLD_NEW_TAG);
+            if (!copperca.getLootTableKey().filter(LOOT::equals).isPresent()) { // equip() sets it, so this runs once
                 AreaEffectCloudEntity zone = new AreaEffectCloudEntity(world, copperca.getX(), copperca.getY(), copperca.getZ());
                 zone.setDuration(-1); // forever
                 zone.setWaitTime(-1);
@@ -160,7 +163,7 @@ public final class CoppercaTemple {
         head.set(DataComponentTypes.PROFILE, new ProfileComponent(Optional.empty(), Optional.empty(), properties));
         enchant(head, enchantments, Enchantments.THORNS, 10);
         copperca.equipStack(EquipmentSlot.HEAD, head);
-        ((MobEntityAccessor) copperca).structuresexpanded$setLootTable(Optional.of(RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("copperca"))));
+        ((MobEntityAccessor) copperca).structuresexpanded$setLootTable(Optional.of(LOOT));
         copperca.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(HEALTH);
         copperca.setHealth(HEALTH);
     }
