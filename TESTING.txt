@@ -396,7 +396,7 @@
 [ ] NEW: boss summon rebuild: a standing lectern / sign / chest keeps what players did to it; a mined chest / lectern / jukebox comes back empty
 [ ] NEW: Copperca fight displays that move (shards, orbs) take the light of where they are, not where they appeared
 [ ] NEW: new Copper Temple: Copperca stands exactly in the middle (where the 4 middle blocks meet), in every rotation
-[ ] NEW: new Copper Temple: Copperca has his bow, teal armour, head, 800 HP and the Degradation zone (no copperca_new tag left on him); /summon skeleton{Tags:["copperca"]} in a cleared temple does the same; an existing temple's Copperca isn't re-equipped
+[ ] NEW: new Copper Temple: Copperca has his bow, teal armour, head, 800 HP and the Degradation zone (no copperca_new tag left on him); /summon skeleton{Tags:["copperca"]} in a cleared temple does the same; an existing temple's Copperca isn't re-equipped; a skeleton name-tagged "Copperca" stays a normal skeleton
 [ ] Copperca bow: no glint until enchanted
 [ ] Book of Exploration recipe: a book in 8 paper
 [ ] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement

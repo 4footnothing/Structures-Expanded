@@ -48,7 +48,7 @@ import java.util.List;
 import java.util.Optional;
 
 // The Copper Temple's jobs, every tick:
-// - a fresh Copperca (a skeleton tagged copperca, as the template saves him, or named "Copperca"; fresh = not yet on his loot table)
+// - a fresh Copperca (a skeleton tagged copperca, as the template saves him; fresh = not yet on his loot table)
 //   gets its temple zone (an endless area effect cloud tagged copper_temple_zone, where he stands), its gear, 800 HP and its loot table;
 // - once at 75% health a teal and copper firework bursts over it with a thunder crack;
 // - players within 45 of a zone are tagged copper_fatigue (TempleDegradation), and lose it away from every zone; a zone with no
@@ -83,9 +83,9 @@ public final class CoppercaTemple {
         ServerLifecycleEvents.SERVER_STARTED.register(CoppercaTemple::dropOldData);
     }
 
-    // A skeleton the per-tick Copperca scan should take (CoppercaOrbitEvents): tagged, or named Copperca by hand.
+    // A skeleton the per-tick Copperca scan should take (CoppercaOrbitEvents): tagged (a name tag alone doesn't make one).
     static boolean isCopperca(SkeletonEntity skeleton) {
-        return skeleton.getCommandTags().contains(CoppercaOrbitEvents.COPPERCA_TAG) || skeleton.getCustomName() != null && skeleton.getCustomName().getString().equals(NAME);
+        return skeleton.getCommandTags().contains(CoppercaOrbitEvents.COPPERCA_TAG);
     }
 
     // Every tick per world, with its Coppercas (CoppercaOrbitEvents.serverTick).
