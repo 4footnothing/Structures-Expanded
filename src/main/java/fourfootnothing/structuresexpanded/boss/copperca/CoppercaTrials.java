@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -12,11 +15,13 @@ import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -24,6 +29,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -74,6 +80,19 @@ public class CoppercaTrials {
     private enum Stage { DRAG, RISE, RUN, SLAM }
 
     private static class Volley {
+        static final Codec<Volley> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.listOf().fieldOf("ends").forGetter(volley -> volley.lines.stream().flatMap(Arrays::stream).toList()),
+                Codec.INT.fieldOf("warn").forGetter(volley -> volley.warn),
+                Codec.INT.fieldOf("age").forGetter(volley -> volley.age)
+        ).apply(instance, (ends, warn, age) -> {
+            Volley volley = new Volley(warn);
+            for (int i = 0; i + 1 < ends.size(); i += 2) {
+                volley.lines.add(new Vec3d[] {ends.get(i), ends.get(i + 1)});
+            }
+            volley.age = age;
+            return volley;
+        }));
+
         final List<Vec3d[]> lines = new ArrayList<>();
         final int warn;
         int age = 0;
@@ -84,7 +103,20 @@ public class CoppercaTrials {
     }
 
     private static class Shot {
-        final UUID displayId;
+        static final Codec<Shot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("pos").forGetter(shot -> shot.pos),
+                Vec3d.CODEC.fieldOf("dir").forGetter(shot -> shot.dir),
+                Codec.DOUBLE.fieldOf("length").forGetter(shot -> shot.length),
+                Codec.DOUBLE.fieldOf("travelled").forGetter(shot -> shot.travelled),
+                SavedList.UUIDS.fieldOf("hit").forGetter(shot -> shot.hit)
+        ).apply(instance, (pos, dir, length, travelled, hit) -> {
+            Shot shot = new Shot(null, pos, dir, length); // its rod is made again (CoppercaTrials.load)
+            shot.travelled = travelled;
+            shot.hit.addAll(hit);
+            return shot;
+        }));
+
+        UUID displayId;
         final Vec3d dir;
         final double length;
         final Set<UUID> hit = new HashSet<>();
@@ -100,9 +132,23 @@ public class CoppercaTrials {
     }
 
     private record Drag(UUID playerId, Vec3d from, Vec3d to) {
+        static final Codec<Drag> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("player").forGetter(Drag::playerId),
+                Vec3d.CODEC.fieldOf("from").forGetter(Drag::from),
+                Vec3d.CODEC.fieldOf("to").forGetter(Drag::to)
+        ).apply(instance, Drag::new));
     }
 
     private static class Summon {
+        static final Codec<Summon> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.listOf().fieldOf("spots").forGetter(summon -> List.of(summon.spots)),
+                Codec.INT.fieldOf("age").forGetter(summon -> summon.age)
+        ).apply(instance, (spots, age) -> {
+            Summon summon = new Summon(spots.toArray(Vec3d[]::new));
+            summon.age = age;
+            return summon;
+        }));
+
         final Vec3d[] spots;
         int age = 0;
 
@@ -111,7 +157,36 @@ public class CoppercaTrials {
         }
     }
 
-    private static class Trial {
+    static class Trial {
+        static final Codec<Trial> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().fieldOf("ints").forGetter(trial -> List.of(trial.number, trial.stage.ordinal(), trial.stageAge, trial.age, trial.step, trial.gap,
+                        trial.endWait, trial.hidden ? 1 : 0)),
+                Vec3d.CODEC.fieldOf("centre").forGetter(trial -> trial.centre),
+                Codec.DOUBLE.listOf().fieldOf("doubles").forGetter(trial -> List.of(trial.rotation, trial.topY)),
+                SavedList.UUIDS.fieldOf("participants").forGetter(trial -> trial.participants),
+                Drag.CODEC.listOf().fieldOf("drags").forGetter(trial -> trial.drags),
+                Shot.CODEC.listOf().fieldOf("shots").forGetter(trial -> trial.shots),
+                Volley.CODEC.optionalFieldOf("volley").forGetter(trial -> Optional.ofNullable(trial.volley)),
+                Summon.CODEC.optionalFieldOf("summon").forGetter(trial -> Optional.ofNullable(trial.summon))
+        ).apply(instance, (ints, centre, doubles, participants, drags, shots, volley, summon) -> {
+            Trial trial = new Trial(ints.get(0), centre);
+            trial.stage = Stage.values()[ints.get(1)];
+            trial.stageAge = ints.get(2);
+            trial.age = ints.get(3);
+            trial.step = ints.get(4);
+            trial.gap = ints.get(5);
+            trial.endWait = ints.get(6);
+            trial.hidden = ints.get(7) == 1;
+            trial.rotation = doubles.get(0);
+            trial.topY = doubles.get(1);
+            trial.participants.addAll(participants);
+            trial.drags.addAll(drags);
+            trial.shots.addAll(shots);
+            trial.volley = volley.orElse(null);
+            trial.summon = summon.orElse(null);
+            return trial;
+        }));
+
         final int number;
         final Vec3d centre;
         final Set<UUID> participants = new HashSet<>();
@@ -190,6 +265,24 @@ public class CoppercaTrials {
             enforceWall(world, trial);
         }
         tickShots(world, copperca, trial);
+    }
+
+    static Optional<Trial> save(UUID id) {
+        return Optional.ofNullable(trials.get(id));
+    }
+
+    // A saved trial: its rods in flight made again.
+    static void load(ServerWorld world, UUID id, Trial trial) {
+        trial.shots.forEach(shot -> shot.displayId = CoppercaDisplays.summonRod(world, shot.pos, shot.dir, ROD_TAG));
+        trials.put(id, trial);
+    }
+
+    // He unloaded: his trial stays saved on him (hidden, if it hid him), its rods go.
+    static void forget(ServerWorld world, UUID id) {
+        Trial trial = trials.remove(id);
+        if (trial != null) {
+            discardShots(world, trial);
+        }
     }
 
     // Server stopping: a hidden Copperca shows again as he loads (CoppercaHiddenGear).

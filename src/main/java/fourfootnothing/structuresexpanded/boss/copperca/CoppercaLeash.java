@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -12,6 +14,7 @@ import net.minecraft.util.math.Vec3d;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Keeps Copperca in his temple: if he leaves, he flies back to his spawn (orb trail, can't be hurt during the flight).
@@ -25,6 +28,19 @@ public class CoppercaLeash {
     private static final double TRAIL_SPACING = 0.25;
 
     private static class Flight {
+        static final Codec<Flight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("from").forGetter(flight -> flight.from),
+                Vec3d.CODEC.fieldOf("to").forGetter(flight -> flight.to),
+                Vec3d.CODEC.fieldOf("last").forGetter(flight -> flight.last),
+                Codec.INT.fieldOf("duration").forGetter(flight -> flight.duration),
+                Codec.INT.fieldOf("age").forGetter(flight -> flight.age)
+        ).apply(instance, (from, to, last, duration, age) -> {
+            Flight flight = new Flight(from, to, duration);
+            flight.last = last;
+            flight.age = age;
+            return flight;
+        }));
+
         final Vec3d from;
         final Vec3d to;
         final int duration;
@@ -37,6 +53,14 @@ public class CoppercaLeash {
             this.duration = duration;
             this.last = from;
         }
+    }
+
+    // His saved fight (CoppercaSave): his spawn and a flight home under way.
+    record Saved(Optional<Vec3d> spawn, Optional<Flight> flight) {
+        static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.optionalFieldOf("spawn").forGetter(Saved::spawn),
+                Flight.CODEC.optionalFieldOf("flight").forGetter(Saved::flight)
+        ).apply(instance, Saved::new));
     }
 
     private static final Map<UUID, Vec3d> spawnPoints = new HashMap<>(); // Copperca -> where he first spawned
@@ -84,6 +108,15 @@ public class CoppercaLeash {
         if (flight != null) {
             land(copperca, flight);
         }
+    }
+
+    static Saved save(UUID id) {
+        return new Saved(Optional.ofNullable(spawnPoints.get(id)), Optional.ofNullable(flights.get(id)));
+    }
+
+    static void load(UUID id, Saved saved) {
+        saved.spawn().ifPresent(spawn -> spawnPoints.put(id, spawn));
+        saved.flight().ifPresent(flight -> flights.put(id, flight));
     }
 
     public static void clear(UUID coppercaId) {

@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
@@ -15,16 +17,19 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.DisplayEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -32,6 +37,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Phase 5: a guard (template copper_temple/copper_temple_guard, block displays) rises behind each side of the temple while screens
@@ -69,7 +75,24 @@ public class CoppercaGuards {
     private record Part(UUID id, List<BlockState> levels, Vector3f offset) {
     }
 
-    private static final class Guard {
+    static final class Guard {
+        static final Codec<Guard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("angle").forGetter(guard -> guard.angle),
+                Codec.INT.fieldOf("level").forGetter(guard -> guard.level),
+                Vec3d.CODEC.fieldOf("at").forGetter(guard -> guard.at),
+                Vec3d.CODEC.optionalFieldOf("from").forGetter(guard -> Optional.ofNullable(guard.from)),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("target").forGetter(guard -> Optional.ofNullable(guard.target)),
+                Vec3d.CODEC.optionalFieldOf("slam_at").forGetter(guard -> Optional.ofNullable(guard.slamAt))
+        ).apply(instance, (angle, level, at, from, target, slamAt) -> {
+            Guard guard = new Guard(angle); // its blocks are made again (CoppercaGuards.load)
+            guard.level = level;
+            guard.at = at;
+            guard.from = from.orElse(null);
+            guard.target = target.orElse(null);
+            guard.slamAt = slamAt.orElse(null);
+            return guard;
+        }));
+
         final List<Part> parts = new ArrayList<>();
         UUID root;
         double angle;
@@ -84,8 +107,21 @@ public class CoppercaGuards {
         }
     }
 
-    private static final class Group {
-        final ServerWorld world;
+    static final class Group {
+        static final Codec<Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("centre").forGetter(group -> group.centre),
+                Guard.CODEC.listOf().fieldOf("guards").forGetter(group -> group.guards),
+                Codec.INT.fieldOf("age").forGetter(group -> group.age),
+                Codec.INT.fieldOf("timer").forGetter(group -> group.timer)
+        ).apply(instance, (centre, guards, age, timer) -> {
+            Group group = new Group(null, centre);
+            group.guards.addAll(guards);
+            group.age = age;
+            group.timer = timer;
+            return group;
+        }));
+
+        ServerWorld world;
         final Vec3d centre; // the middle of the rooftop
         final List<Guard> guards = new ArrayList<>();
         int age, timer;
@@ -97,6 +133,9 @@ public class CoppercaGuards {
     }
 
     private static final Map<UUID, Group> groups = new HashMap<>(); // Copperca -> his guards
+    // A guard's giant block (data: its weathering), saved in flight.
+    private static final BossProjectiles.Kind SHOT = BossProjectiles.kind("copperca_guard_block", (world, owner, player, impact, data) -> {
+    }, (world, owner, impact, data) -> smash(world, owner, impact, SHOT_LEVELS.get(data.getInt("level", 0))));
 
     static {
         CoppercaDisplays.registerTag(TAG);
@@ -104,38 +143,44 @@ public class CoppercaGuards {
 
     public static void register() {
         PayloadTypeRegistry.playS2C().register(CoppercaShakePayload.ID, CoppercaShakePayload.CODEC);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            groups.values().forEach(CoppercaGuards::remove);
-            groups.clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> groups.clear()); // after the world saved his fight (their displays aren't saved)
     }
 
     // Phase 5 starts. Without a rooftop (summoned outside a temple) there's no temple to circle.
     public static void start(ServerWorld world, LivingEntity copperca) {
         Vec3d top = CoppercaRooftop.top(copperca.getUuid());
-        StructureTemplate template = world.getStructureTemplateManager().getTemplate(TEMPLATE).orElse(null);
-        if (top == null || template == null) {
+        List<StructureTemplate.StructureBlockInfo> blocks = blocks(world);
+        if (top == null || blocks == null) {
             return;
         }
-        List<StructureTemplate.StructureBlockInfo> blocks = ((StructureTemplateAccessor) template).structuresexpanded$getBlockInfoLists().getFirst().getAll()
-                .stream().filter(info -> !info.state().isAir() && !info.state().isOf(Blocks.STRUCTURE_VOID)).toList();
         Group group = new Group(world, top);
         for (int i = 0; i < GUARDS; i++) {
-            group.guards.add(build(world, group, blocks, i));
+            Guard guard = new Guard(i * 2 * Math.PI / GUARDS);
+            guard.at = spot(group, guard, RISE_FROM);
+            build(world, blocks, guard);
+            group.guards.add(guard);
         }
         groups.put(copperca.getUuid(), group);
         CoppercaDisplays.playSound(world, top, "minecraft:entity.warden.dig", 4F, 0.6F);
         shake(world, top, RISE_TICKS, RISE_SHAKE);
     }
 
-    private static Guard build(ServerWorld world, Group group, List<StructureTemplate.StructureBlockInfo> blocks, int index) {
-        Guard guard = new Guard(index * 2 * Math.PI / GUARDS);
-        guard.at = spot(group, guard, RISE_FROM);
+    // The guard template's blocks (null if it's missing).
+    @Nullable
+    private static List<StructureTemplate.StructureBlockInfo> blocks(ServerWorld world) {
+        StructureTemplate template = world.getStructureTemplateManager().getTemplate(TEMPLATE).orElse(null);
+        return template == null ? null : ((StructureTemplateAccessor) template).structuresexpanded$getBlockInfoLists().getFirst().getAll()
+                .stream().filter(info -> !info.state().isAir() && !info.state().isOf(Blocks.STRUCTURE_VOID)).toList();
+    }
+
+    // Its blocks where it is, as weathered as its level.
+    private static void build(ServerWorld world, List<StructureTemplate.StructureBlockInfo> blocks, Guard guard) {
         Entity root = null;
         for (StructureTemplate.StructureBlockInfo info : blocks) {
             BlockPos block = info.pos().subtract(CORE);
             Vector3f offset = new Vector3f(block.getX() - 0.5F, block.getY(), block.getZ() - 0.5F);
-            UUID id = CoppercaDisplays.summonBlock(world, guard.at, info.state(), TAG, facing(offset, guard.angle), 1);
+            List<BlockState> levels = levels(info.state());
+            UUID id = CoppercaDisplays.summonBlock(world, guard.at, levels.get(guard.level), TAG, facing(offset, guard.angle), 1);
             DisplayEntity display = (DisplayEntity) world.getEntity(id);
             display.setBrightness(null); // lit by the world, not full bright
             display.setDisplayWidth(VIEW_WIDTH);
@@ -146,9 +191,40 @@ public class CoppercaGuards {
             } else {
                 display.startRiding(root, true);
             }
-            guard.parts.add(new Part(id, levels(info.state()), offset));
+            guard.parts.add(new Part(id, levels, offset));
         }
-        return guard;
+    }
+
+    static Optional<Group> save(UUID copperca) {
+        return Optional.ofNullable(groups.get(copperca));
+    }
+
+    // A saved group: the guards made again where they were (each once its spot is loaded).
+    static void load(ServerWorld world, UUID copperca, Group group) {
+        group.world = world;
+        groups.put(copperca, group);
+        buildMissing(world, group);
+    }
+
+    private static void buildMissing(ServerWorld world, Group group) {
+        List<StructureTemplate.StructureBlockInfo> blocks = null;
+        for (Guard guard : group.guards) {
+            if (guard.parts.isEmpty() && world.shouldTickEntityAt(BlockPos.ofFloored(guard.at))) {
+                blocks = blocks == null ? blocks(world) : blocks;
+                if (blocks == null) {
+                    return;
+                }
+                build(world, blocks, guard);
+            }
+        }
+    }
+
+    // He unloaded: his guards stay saved on him.
+    static void forget(UUID copperca) {
+        Group group = groups.remove(copperca);
+        if (group != null) {
+            remove(group);
+        }
     }
 
     // A block's place in the guard, turned so the template's south face (its face) looks at the temple's middle from this orbit angle.
@@ -176,6 +252,7 @@ public class CoppercaGuards {
         if (group == null) {
             return;
         }
+        buildMissing(world, group);
         if (++group.age <= RISE_TICKS) {
             rise(world, group);
             return;
@@ -208,7 +285,7 @@ public class CoppercaGuards {
         } else if (step == 0) {
             boom(world, group, active);
         } else if (step >= BOOM_TICKS && step < SHOTS_TICKS && (step - BOOM_TICKS) % SHOT_TICKS == 0) {
-            shoot(world, group, active, copperca.getUuid());
+            shoot(world, group, active, copperca);
         }
     }
 
@@ -291,7 +368,7 @@ public class CoppercaGuards {
         RaverphalasRoar.popAround(world, ground, SLAM_POP_RADIUS);
         for (ServerPlayerEntity player : StructureBosses.fighters(world, at, SLAM_RADIUS + SLAM_ABOVE)) {
             if (Math.hypot(player.getX() - at.x, player.getZ() - at.z) <= SLAM_RADIUS && Math.abs(player.getY() - at.y) < SLAM_ABOVE) {
-                player.damage(world, source(world, owner), SLAM_DAMAGE);
+                player.damage(world, source(world, world.getEntity(owner)), SLAM_DAMAGE);
             }
         }
         shake(world, at, BOOM_SHAKE_TICKS * 2, SLAM_SHAKE);
@@ -327,8 +404,10 @@ public class CoppercaGuards {
     }
 
     // A giant copper block as weathered as the guard at a random player's feet; the shot weathers the guard.
-    private static void shoot(ServerWorld world, Group group, Guard guard, UUID owner) {
+    private static void shoot(ServerWorld world, Group group, Guard guard, LivingEntity owner) {
         BlockState shot = SHOT_LEVELS.get(guard.level);
+        NbtCompound data = new NbtCompound();
+        data.putInt("level", guard.level);
         setLevel(world, guard, Math.max(0, guard.level - 1));
         List<ServerPlayerEntity> players = StructureBosses.fighters(world, group.centre, TARGET_RANGE);
         if (players.isEmpty()) {
@@ -341,13 +420,11 @@ public class CoppercaGuards {
         }
         CoppercaDisplays.playSound(world, from, "minecraft:entity.firework_rocket.large_blast", 4F, 0.5F);
         UUID block = BossProjectiles.summonBlock(world, from, shot, BLOCK_SIZE);
-        BossProjectiles.launch(world, block, true, BLOCK_SIZE, BLOCK_SPIN, from, BossProjectiles.aim(from, to, FLIGHT, GRAVITY), GRAVITY,
-                (w, player, impact) -> {
-                }, (w, impact) -> smash(w, owner, impact, shot));
+        BossProjectiles.launch(world, SHOT, owner, data, block, BLOCK_SIZE, BLOCK_SPIN, from, BossProjectiles.aim(from, to, FLIGHT, GRAVITY), GRAVITY, false);
     }
 
     // Everyone close is hit (the block is 3 wide, more than the projectile's own hit check) and the ground bounces.
-    private static void smash(ServerWorld world, UUID owner, Vec3d at, BlockState shot) {
+    private static void smash(ServerWorld world, @Nullable Entity owner, Vec3d at, BlockState shot) {
         BlockPos ground = BlockPos.ofFloored(at);
         world.syncWorldEvent(WorldEvents.SMASH_ATTACK, ground.down(), 750);
         CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, shot), at.x, at.y + 0.5, at.z, 40, 1.2, 0.5, 1.2, 0.2);
@@ -360,8 +437,8 @@ public class CoppercaGuards {
         shake(world, at, BOOM_SHAKE_TICKS, BOOM_SHAKE);
     }
 
-    private static DamageSource source(ServerWorld world, UUID owner) {
-        return world.getEntity(owner) instanceof LivingEntity copperca ? world.getDamageSources().mobAttack(copperca) : world.getDamageSources().magic();
+    private static DamageSource source(ServerWorld world, @Nullable Entity owner) {
+        return owner instanceof LivingEntity copperca ? world.getDamageSources().mobAttack(copperca) : world.getDamageSources().magic();
     }
 
     private static Vec3d spot(Group group, Guard guard, double height) {

@@ -38,7 +38,7 @@ public abstract class EntityMixin {
     // Fight displays (and the Illusioner's copies) are made again from their fight's saved state (BossSaves): never written with a chunk, so no stale copy comes back.
     @Inject(method = "saveSelfData", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$noFightDisplays(net.minecraft.storage.WriteView view, CallbackInfoReturnable<Boolean> cir) {
-        if (CoppercaDisplays.isFightDisplay((Entity) (Object) this) || IllusionerBoss.isCopy((Entity) (Object) this)) {
+        if (CoppercaDisplays.isFightDisplay((Entity) (Object) this) || IllusionerBoss.isCopy((Entity) (Object) this) || CoppercaOrbitEvents.isOrb((Entity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }

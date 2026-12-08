@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.53 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.54 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -118,6 +118,12 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
+[ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
+[ ] NEW: saved fight: quit during the phase 3 rise (rods appearing) or with the rooftop spreading: rejoin, it goes on (rods count, slam, rooftop finishes, you go up)
+[ ] NEW: saved fight: quit in phase 5 (guards circling / weathering / slamming, a guard block in the air, sky rods falling, a crush closing, orb shards flying): rejoin, all of it back where it was
+[ ] NEW: saved fight: rejoin while he is paused: he and his skeletons stand frozen and can't be hurt until you are within 45 blocks
+[ ] NEW: LAN / server: one player leaves mid-fight, nobody else near: he freezes until they are back; everyone walking away (all online) still resets him
 [ ] Phase 2 (75%): orb shield + trials, then phase 3 moves to the stone brick rooftop over the dome
 [ ] Phase 4 (50%): projectiles don't hurt him; phase 5 (25%): four copper guards circle the temple, slam attacks
 [ ] Copper skeleton minions, degradation arrows, music; temple restored after the fight; ripple copper never left behind

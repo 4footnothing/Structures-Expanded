@@ -58,6 +58,11 @@ public class CoppercaMusic {
         }
     }
 
+    // A saved fight loaded: his music plays again (his player scaling was saved on him).
+    static void engage(ServerWorld world, LivingEntity copperca) {
+        engaged.put(copperca.getUuid(), new Boss(world.getRegistryKey(), copperca.getPos()));
+    }
+
     public static boolean isEngaged(UUID coppercaId) {
         return engaged.containsKey(coppercaId);
     }

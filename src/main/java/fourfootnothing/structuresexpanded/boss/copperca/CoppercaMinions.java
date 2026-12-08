@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -11,8 +13,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Phase 1 (once engaged): 5 copper skeletons, phases 4-5: 6, one lot at a time: the next comes once the interval (15s / 10s) is over
@@ -37,7 +41,19 @@ public class CoppercaMinions {
                     + "properties:[{name:\"textures\",value:\"eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzczYmEwMDYwZTM3MzE3NzA1ODM5MzcyN2M4YjM2MGU2OTE2MTAzOWM4ZmFjMTZjOTM3MGI3NWQ0MWVlZDczMiJ9fX0=\"}]}";
     private static final String LEATHER = "count:1,components:{dyed_color:" + LEATHER_COLOR + "}";
 
-    private static class Summoner {
+    static class Summoner {
+        static final Codec<Summoner> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("timer").forGetter(summoner -> summoner.timer),
+                Codec.INT.fieldOf("cast").forGetter(summoner -> summoner.castAge),
+                Vec3d.CODEC.listOf().fieldOf("spots").forGetter(summoner -> summoner.spots == null ? List.of() : List.of(summoner.spots))
+        ).apply(instance, (timer, cast, spots) -> {
+            Summoner summoner = new Summoner();
+            summoner.timer = timer;
+            summoner.castAge = cast;
+            summoner.spots = spots.isEmpty() ? null : spots.toArray(Vec3d[]::new);
+            return summoner;
+        }));
+
         int timer = 0;
         int castAge = -1;
         Vec3d[] spots;
@@ -88,6 +104,14 @@ public class CoppercaMinions {
             spawnMinion(world, copperca.getPos(), spot);
         }
         CoppercaDisplays.playSound(world, copperca.getPos(), "minecraft:entity.evoker.prepare_summon", 1.0F, 1.0F);
+    }
+
+    static Optional<Summoner> save(UUID id) {
+        return Optional.ofNullable(summoners.get(id));
+    }
+
+    static void load(UUID id, Summoner summoner) {
+        summoners.put(id, summoner);
     }
 
     public static void clear(UUID coppercaId) {

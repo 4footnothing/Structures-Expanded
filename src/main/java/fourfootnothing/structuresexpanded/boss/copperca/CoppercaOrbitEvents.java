@@ -1,6 +1,9 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.LoadedEntities;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -43,6 +46,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -123,11 +127,50 @@ public class CoppercaOrbitEvents {
     private static final double HELIX_RADIUS = 1.1;
     private static final int HELIX_POINTS = 14;
 
-    // Fight resets (full heal, back to phase 1) once no player has been within boss bar range for this long.
-    private static final double WATCH_RANGE = 45.0;
-    private static final int UNWATCHED_RESET_TICKS = 100;
 
-    private static class OrbitData {
+    static class OrbitData {
+        // ints: each orb's hits (-1 = gone), each orb's flight, absorbed, intro, attack timer / age / bursts left; its displays and orbs made again (load)
+        static final Codec<OrbitData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().fieldOf("ints").forGetter(data -> {
+                    List<Integer> ints = new ArrayList<>();
+                    for (ArmorStandEntity stand : data.blocks) {
+                        ints.add(stand == null || stand.isRemoved() ? -1 : hitCounts.getOrDefault(stand.getUuid(), 0));
+                    }
+                    for (int age : data.flyAge) {
+                        ints.add(age);
+                    }
+                    ints.addAll(List.of(data.absorbed, data.introAge, data.attackTimer, data.attackAge, data.attackBurstsLeft));
+                    return ints;
+                }),
+                Codec.DOUBLE.listOf().fieldOf("doubles").forGetter(data -> List.of(data.angle, data.cubeYaw, data.attackYaw)),
+                Vec3d.CODEC.listOf().fieldOf("starts").forGetter(data -> {
+                    List<Vec3d> starts = new ArrayList<>();
+                    for (int i = 0; i < 3; i++) {
+                        starts.add(data.flyStart[i] == null ? Vec3d.ZERO : data.flyStart[i]);
+                        starts.add(data.settleStart[i] == null ? Vec3d.ZERO : data.settleStart[i]);
+                    }
+                    return starts;
+                })
+        ).apply(instance, (ints, doubles, starts) -> {
+            OrbitData data = new OrbitData();
+            for (int i = 0; i < 3; i++) {
+                data.hits[i] = ints.get(i);
+                data.flyAge[i] = ints.get(3 + i);
+                data.flyStart[i] = starts.get(2 * i).equals(Vec3d.ZERO) ? null : starts.get(2 * i);
+                data.settleStart[i] = starts.get(2 * i + 1).equals(Vec3d.ZERO) ? null : starts.get(2 * i + 1);
+            }
+            data.absorbed = ints.get(6);
+            data.introAge = ints.get(7);
+            data.attackTimer = ints.get(8);
+            data.attackAge = ints.get(9);
+            data.attackBurstsLeft = ints.get(10);
+            data.angle = doubles.get(0);
+            data.cubeYaw = doubles.get(1);
+            data.attackYaw = doubles.get(2);
+            return data;
+        }));
+
+        final int[] hits = {-1, -1, -1}; // read from a save: the orbs to make again
         final ArmorStandEntity[] blocks = new ArmorStandEntity[3];
         final int[] flyAge = {-1, -1, -1}; // -1 = still orbiting
         final Vec3d[] flyStart = new Vec3d[3];
@@ -146,7 +189,22 @@ public class CoppercaOrbitEvents {
         double attackYaw = 0.0;
     }
 
-    private static class Transition {
+    static class Transition {
+        static final Codec<Transition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("start").forGetter(tr -> tr.start),
+                Codec.INT.listOf().fieldOf("ints").forGetter(tr -> List.of(tr.age, tr.rodsSpawned, tr.lastRodAge, tr.slamming ? 1 : 0, tr.slamAge)),
+                Codec.DOUBLE.fieldOf("top").forGetter(tr -> tr.topY)
+        ).apply(instance, (start, ints, top) -> {
+            Transition tr = new Transition(start);
+            tr.age = ints.get(0);
+            tr.rodsSpawned = ints.get(1);
+            tr.lastRodAge = ints.get(2);
+            tr.slamming = ints.get(3) == 1;
+            tr.slamAge = ints.get(4);
+            tr.topY = top;
+            return tr;
+        }));
+
         final Vec3d start;
         int age = 0;
         int rodsSpawned = 0;
@@ -183,7 +241,16 @@ public class CoppercaOrbitEvents {
     private static final Map<UUID, Long> lastOrbHit = new HashMap<>();         // player -> tick of last orb hit
     private static final Map<UUID, Vec3d> arrowLastPos = new HashMap<>();      // player arrow -> position last tick
     private static final List<Shockwave> shockwaves = new ArrayList<>();
-    private static final Map<UUID, Long> lastWatched = new HashMap<>();          // Copperca -> world time a player last had him loaded
+
+    // His saved fight (CoppercaSave): phase flags (shield broken, phase 4, phase 5), shield, phase 3+ orb attack, phase 3 animation.
+    record Saved(List<Integer> flags, Optional<OrbitData> shield, Optional<OrbitData> late, Optional<Transition> transition) {
+        static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().fieldOf("flags").forGetter(Saved::flags),
+                OrbitData.CODEC.optionalFieldOf("shield").forGetter(Saved::shield),
+                OrbitData.CODEC.optionalFieldOf("late").forGetter(Saved::late),
+                Transition.CODEC.optionalFieldOf("transition").forGetter(Saved::transition)
+        ).apply(instance, Saved::new));
+    }
 
     static {
         CoppercaDisplays.registerTag(INTRO_DISPLAY_TAG);
@@ -211,20 +278,22 @@ public class CoppercaOrbitEvents {
         CoppercaRooftop.register();
         CoppercaGuards.register();
         CoppercaMusic.register();
+        CoppercaSave.register();
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             CoppercaRipple.revertAll(); // never leave ripple copper behind
             CoppercaBossBar.clear();
             ArrowTrailEvents.clearAll();
             CoppercaDeathAnimation.clearAll();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { // after the world saved his fight (CoppercaSave reads it off these)
             CoppercaRodRing.clearAll();
-            CoppercaShards.clearAll();
             CoppercaMusic.clearAll();
+            CoppercaSave.clearAll();
             clearAll();
         });
     }
 
-    // Server stopping: no fight kept for the next world. Rejoining without closing the game is like a restart: he resets as he
-    // loads and the orphan sweep takes his orbs and displays (the old world's orb entities would never move or count again).
+    // Server stopped: nothing kept for the next world (his fight is saved on him and put back as he loads).
     private static void clearAll() {
         activeOrbits.clear();
         phaseThreeAttacks.clear();
@@ -238,7 +307,6 @@ public class CoppercaOrbitEvents {
         lastOrbHit.clear();
         arrowLastPos.clear();
         shockwaves.clear();
-        lastWatched.clear();
         CoppercaLeash.clearAll();
         CoppercaMinions.clearAll();
         CoppercaTrials.clearAll();
@@ -278,6 +346,7 @@ public class CoppercaOrbitEvents {
             CoppercaCrush.worldTick(world);
             CoppercaRipple.tick(world);
             CoppercaRooftop.worldTick(world);
+            CoppercaSave.tickWorld(world);
             if (sweep) {
                 sweepOrphans(world);
             }
@@ -305,11 +374,104 @@ public class CoppercaOrbitEvents {
         CoppercaLeash.clear(uuid);
         CoppercaMinions.clear(uuid);
         CoppercaTrials.clear(world, uuid);
-        CoppercaSkyDrops.clear(uuid);
-        CoppercaCrush.clear(uuid);
+        CoppercaSkyDrops.clear(world, uuid);
+        CoppercaCrush.clear(world, uuid);
+        CoppercaShards.clear(world, uuid);
         CoppercaMusic.onBossDeath(uuid);
         CoppercaRodRing.remove(world, uuid);
+        CoppercaSave.ended(world, copperca);
         copperca.setInvulnerable(false);
+    }
+
+    // He unloaded: his fight stays saved on him (CoppercaSave), nothing of it kept here; its displays and orbs go.
+    static void forget(ServerWorld world, UUID uuid) {
+        OrbitData shield = activeOrbits.remove(uuid);
+        if (shield != null) {
+            removeOrbitBlocks(world, shield);
+        }
+        OrbitData attack = phaseThreeAttacks.remove(uuid);
+        if (attack != null) {
+            CoppercaDisplays.discard(world, attack.attackOrb);
+        }
+        transitions.remove(uuid);
+        shieldBroken.remove(uuid);
+        phaseFour.remove(uuid);
+        phaseFive.remove(uuid);
+        CoppercaGuards.forget(uuid);
+        CoppercaTempleRestore.clear(uuid);
+        CoppercaLeash.clear(uuid);
+        CoppercaMinions.clear(uuid);
+        CoppercaTrials.forget(world, uuid);
+        CoppercaSkyDrops.forget(uuid);
+        CoppercaCrush.forget(uuid);
+        CoppercaMusic.onBossDeath(uuid);
+        CoppercaRodRing.remove(world, uuid);
+        CoppercaRooftop.forget(uuid);
+    }
+
+    static Saved save(UUID uuid) {
+        return new Saved(List.of(shieldBroken.contains(uuid) ? 1 : 0, phaseFour.contains(uuid) ? 1 : 0, phaseFive.contains(uuid) ? 1 : 0),
+                Optional.ofNullable(activeOrbits.get(uuid)), Optional.ofNullable(phaseThreeAttacks.get(uuid)), Optional.ofNullable(transitions.get(uuid)));
+    }
+
+    // A saved fight: its phase back, the shield's orbs and the displays of what was under way made again.
+    static void load(ServerWorld world, LivingEntity copperca, Saved saved) {
+        UUID uuid = copperca.getUuid();
+        if (saved.flags().get(0) == 1) {
+            shieldBroken.add(uuid);
+        }
+        if (saved.flags().get(1) == 1) {
+            phaseFour.add(uuid);
+        }
+        if (saved.flags().get(2) == 1) {
+            phaseFive.add(uuid);
+        }
+        saved.shield().ifPresent(data -> {
+            rebuild(world, copperca, data, true);
+            activeOrbits.put(uuid, data);
+        });
+        saved.late().ifPresent(data -> {
+            rebuild(world, copperca, data, false);
+            phaseThreeAttacks.put(uuid, data);
+        });
+        saved.transition().ifPresent(tr -> transitions.put(uuid, tr));
+    }
+
+    private static void rebuild(ServerWorld world, LivingEntity copperca, OrbitData data, boolean shield) {
+        Vec3d feet = copperca.getPos();
+        if (shield && data.introAge >= 0 && data.introAge < INTRO_FLASH_TICK) { // the beam, already shot up after its first tick
+            float height = data.introAge >= 1 ? BEAM_HEIGHT : 0.01F;
+            data.beamOuter = CoppercaDisplays.summonBlock(world, feet, Blocks.CYAN_STAINED_GLASS.getDefaultState(), INTRO_DISPLAY_TAG,
+                    new float[] {BEAM_OUTER_WIDTH, height, BEAM_OUTER_WIDTH}, new float[] {-BEAM_OUTER_WIDTH / 2, 0.0F, -BEAM_OUTER_WIDTH / 2});
+            data.beamInner = CoppercaDisplays.summonBlock(world, feet, Blocks.OXIDIZED_COPPER.getDefaultState(), INTRO_DISPLAY_TAG,
+                    new float[] {BEAM_INNER_WIDTH, height, BEAM_INNER_WIDTH}, new float[] {-BEAM_INNER_WIDTH / 2, 0.0F, -BEAM_INNER_WIDTH / 2});
+        }
+        if (shield && data.introAge >= INTRO_FLASH_TICK && data.introAge < INTRO_SPLIT_TICK) { // the spinning cube
+            data.introBlock = CoppercaDisplays.summonItem(world, feet.add(0, copperca.getHeight() + INTRO_BLOCK_HEIGHT, 0), Items.OXIDIZED_COPPER, INTRO_DISPLAY_TAG, INTRO_CUBE_SIZE);
+            CoppercaDisplays.animateItem(world, data.introBlock, INTRO_CUBE_SIZE, data.cubeYaw, 0);
+        }
+        if (data.attackAge >= 0) {
+            data.attackOrb = CoppercaDisplays.summonItem(world, feet.add(0, copperca.getHeight() + 1.2, 0), Items.COPPER_BLOCK, ATTACK_TAG, ATTACK_ORB_SIZE);
+            CoppercaDisplays.animateItem(world, data.attackOrb, ATTACK_ORB_SIZE, data.attackYaw, 0);
+        }
+        for (int i = 0; i < 3; i++) {
+            if (data.hits[i] < 0) {
+                continue;
+            }
+            ArmorStandEntity stand = orb(world, copperca, i, data.hits[i]);
+            if (data.introAge >= 0) {
+                stand.addCommandTag(INTRO_TAG);
+            }
+            if (data.flyAge[i] >= 0) {
+                stand.addCommandTag(FLYING_TAG);
+            }
+            data.blocks[i] = stand;
+        }
+    }
+
+    // His orbit armour stands: never saved with their chunk (EntityMixin), his saved fight makes them again.
+    public static boolean isOrb(Entity entity) {
+        return entity instanceof ArmorStandEntity && entity.getCommandTags().contains(ORBIT_TAG);
     }
 
     // Leftover displays, orbs and death stand-ins (e.g. after a restart mid-fight).
@@ -372,7 +534,7 @@ public class CoppercaOrbitEvents {
 
     // No damage at all: shield up, phase 3 animation or flying home.
     public static boolean isInvulnerablePhase(LivingEntity entity) {
-        return isShieldActive(entity) || isTransitioning(entity) || CoppercaLeash.isReturning(entity);
+        return isShieldActive(entity) || isTransitioning(entity) || CoppercaLeash.isReturning(entity) || isCopperca(entity) && BossSaves.isPaused(entity.getUuid());
     }
 
     // Starts the shield now (also called by the damage mixin when a hit would cross 50%).
@@ -535,13 +697,12 @@ public class CoppercaOrbitEvents {
         UUID uuid = copperca.getUuid();
         if (copperca.isRemoved() || !copperca.isAlive()) {
             cleanup(world, copperca);
-            lastWatched.remove(uuid);
+            return;
+        }
+        if (CoppercaSave.tick(world, copperca)) { // paused, or reset: nobody near
             return;
         }
         CoppercaRooftop.tick(world, copperca);
-        if (resetIfUnwatched(world, copperca)) {
-            return;
-        }
         // Fire resistance, only re-applied when missing (refreshing it every tick also reset his invisibility).
         if (!copperca.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
             copperca.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, StatusEffectInstance.INFINITE, 0, false, false));
@@ -638,36 +799,14 @@ public class CoppercaOrbitEvents {
         }
     }
 
-    // Nobody within boss bar range for 5s (or he was unloaded): heal to full and restart from phase 1.
-    private static boolean resetIfUnwatched(ServerWorld world, SkeletonEntity copperca) {
-        boolean watched = false;
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            if (!player.isSpectator() && player.squaredDistanceTo(copperca) <= WATCH_RANGE * WATCH_RANGE) {
-                watched = true;
-                break;
-            }
-        }
-        long now = world.getTime();
-        Long last = lastWatched.get(copperca.getUuid());
-        boolean away = last == null || now - last > UNWATCHED_RESET_TICKS;
-        if (watched) {
-            lastWatched.put(copperca.getUuid(), now);
-        }
-        if (!away || !hasFightProgress(copperca)) {
-            return false;
-        }
-        resetFight(world, copperca);
-        return true;
-    }
-
-    private static boolean hasFightProgress(SkeletonEntity copperca) {
+    static boolean hasFightProgress(SkeletonEntity copperca) {
         UUID uuid = copperca.getUuid();
         return copperca.getHealth() < copperca.getMaxHealth() || activeOrbits.containsKey(uuid) || shieldBroken.contains(uuid)
                 || transitions.containsKey(uuid) || CoppercaTrials.isActive(uuid)
                 || (copperca.hasNoGravity() || copperca.isAiDisabled()) && !CoppercaLeash.isReturning(copperca); // frozen by a flight home a restart cut short
     }
 
-    private static void resetFight(ServerWorld world, SkeletonEntity copperca) {
+    static void resetFight(ServerWorld world, SkeletonEntity copperca) {
         UUID uuid = copperca.getUuid();
         cleanup(world, copperca); // orbs, trials (shows him again), ring, attacks, flight home, boss music
         CoppercaRooftop.reset(world, copperca);
@@ -684,6 +823,7 @@ public class CoppercaOrbitEvents {
             }
         }
         copperca.removeCommandTag(CoppercaTemple.FIREWORK_TAG); // 75% firework can play again
+        CoppercaHiddenGear.restore(copperca); // a saved trial that hid him
     }
 
     private static void extinguishOrbs() {
@@ -701,22 +841,27 @@ public class CoppercaOrbitEvents {
     private static OrbitData startOrbit(ServerWorld world, LivingEntity copperca) {
         OrbitData data = new OrbitData();
         for (int i = 0; i < 3; i++) {
-            ArmorStandEntity stand = new ArmorStandEntity(EntityType.ARMOR_STAND, world);
-            stand.setPosition(copperca.getX(), copperca.getY(), copperca.getZ());
-            stand.setInvisible(true);
-            stand.setNoGravity(true);
-            stand.equipStack(EquipmentSlot.HEAD, new ItemStack(WEATHER_STAGES[0]));
-            stand.addCommandTag(ORBIT_TAG);
-            stand.extinguish();
-            world.spawnEntity(stand);
-            // Marker = no invisible body: arrows don't bounce off the space under the block.
-            CoppercaDisplays.run(world, stand.getPos(), "data merge entity " + stand.getUuid() + " {Marker:1b}");
-            hitCounts.put(stand.getUuid(), 0);
-            orbOwner.put(stand.getUuid(), copperca.getUuid());
-            orbSlot.put(stand.getUuid(), ORB_ARMOR_SLOTS[i]);
-            data.blocks[i] = stand;
+            data.blocks[i] = orb(world, copperca, i, 0);
         }
         return data;
+    }
+
+    // Orb for this armour slot, as weathered as its hits.
+    private static ArmorStandEntity orb(ServerWorld world, LivingEntity copperca, int slot, int hits) {
+        ArmorStandEntity stand = new ArmorStandEntity(EntityType.ARMOR_STAND, world);
+        stand.setPosition(copperca.getX(), copperca.getY(), copperca.getZ());
+        stand.setInvisible(true);
+        stand.setNoGravity(true);
+        stand.equipStack(EquipmentSlot.HEAD, new ItemStack(WEATHER_STAGES[Math.min(hits, WEATHER_STAGES.length - 1)]));
+        stand.addCommandTag(ORBIT_TAG);
+        stand.extinguish();
+        world.spawnEntity(stand);
+        // Marker = no invisible body: arrows don't bounce off the space under the block.
+        CoppercaDisplays.run(world, stand.getPos(), "data merge entity " + stand.getUuid() + " {Marker:1b}");
+        hitCounts.put(stand.getUuid(), hits);
+        orbOwner.put(stand.getUuid(), copperca.getUuid());
+        orbSlot.put(stand.getUuid(), ORB_ARMOR_SLOTS[slot]);
+        return stand;
     }
 
     private static void removeOrbitBlocks(ServerWorld world, OrbitData data) {
@@ -1059,7 +1204,7 @@ public class CoppercaOrbitEvents {
         if (data.attackAge < ATTACK_DURATION) {
             return;
         }
-        CoppercaShards.burst(world, pos, ATTACK_SHARDS, 0.0, 0.2, true);
+        CoppercaShards.burst(world, pos, ATTACK_SHARDS, 0.0, 0.2, true, copperca.getUuid());
         if (data.attackBurstsLeft > 1) { // another burst to come: keep spinning for a second
             data.attackBurstsLeft--;
             data.attackAge = ATTACK_DURATION - SECOND_BURST_DELAY;

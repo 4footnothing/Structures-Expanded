@@ -1,7 +1,10 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossArenas;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -30,6 +33,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -74,13 +78,58 @@ public class CoppercaRooftop {
         }
     }
 
+    // His saved fight (CoppercaSave): the rooftop's spread and stains; its cells are PLACED.
+    record Saved(Vec3d floor, Vec3d top, List<BlockPos> stained, List<Integer> stainAges, List<Integer> ints) {
+        static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("floor").forGetter(Saved::floor),
+                Vec3d.CODEC.fieldOf("top").forGetter(Saved::top),
+                BlockPos.CODEC.listOf().fieldOf("stained").forGetter(Saved::stained),
+                Codec.INT.listOf().fieldOf("stain_ages").forGetter(Saved::stainAges),
+                Codec.INT.listOf().fieldOf("ints").forGetter(Saved::ints)
+        ).apply(instance, Saved::new));
+    }
+
     private static final Map<UUID, Rooftop> rooftops = new HashMap<>(); // Copperca -> his rooftop
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            rooftops.values().forEach(rooftop -> takeDown(rooftop.world, rooftop.cells, rooftop.floor));
-            rooftops.clear();
-        });
+        // A living Copperca's rooftop stays (his fight is saved on him); a beaten one's goes now.
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> rooftops.values().stream().filter(rooftop -> rooftop.removeIn >= 0)
+                .forEach(rooftop -> takeDown(rooftop.world, rooftop.cells, rooftop.floor)));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> rooftops.clear());
+    }
+
+    static Optional<Saved> save(UUID copperca) {
+        Rooftop rooftop = rooftops.get(copperca);
+        if (rooftop == null || rooftop.removeIn >= 0) {
+            return Optional.empty();
+        }
+        List<BlockPos> stained = List.copyOf(rooftop.stained.keySet());
+        return Optional.of(new Saved(rooftop.floor, rooftop.top, stained, stained.stream().map(rooftop.stained::get).toList(),
+                List.of(rooftop.age, rooftop.next, rooftop.raised ? 1 : 0)));
+    }
+
+    static void load(ServerWorld world, LivingEntity copperca, Saved saved) {
+        List<BlockPos> cells = copperca.getAttached(PLACED);
+        BlockBox area = cells == null ? null : BlockBox.encompassPositions(cells).orElse(null);
+        if (area == null) {
+            return;
+        }
+        Rooftop rooftop = new Rooftop(world, saved.floor(), saved.top(), cells, area);
+        for (int i = 0; i < saved.stained().size(); i++) {
+            rooftop.stained.put(saved.stained().get(i), saved.stainAges().get(i));
+        }
+        rooftop.age = saved.ints().get(0);
+        rooftop.next = saved.ints().get(1);
+        rooftop.raised = saved.ints().get(2) == 1;
+        rooftops.put(copperca.getUuid(), rooftop);
+    }
+
+    // He unloaded: his rooftop stays saved on him (a beaten one is still taken down).
+    static void forget(UUID copperca) {
+        Rooftop rooftop = rooftops.get(copperca);
+        if (rooftop != null && rooftop.removeIn < 0) {
+            rooftops.remove(copperca);
+        }
     }
 
     // The slam: starts laying the floor. Summoned outside a temple the fight just stays on the ground.
@@ -180,7 +229,7 @@ public class CoppercaRooftop {
         while (iterator.hasNext()) {
             Map.Entry<UUID, Rooftop> entry = iterator.next();
             Rooftop rooftop = entry.getValue();
-            if (rooftop.world != world) {
+            if (rooftop.world != world || rooftop.removeIn < 0 && BossSaves.isPaused(entry.getKey())) {
                 continue;
             }
             weather(world, rooftop);

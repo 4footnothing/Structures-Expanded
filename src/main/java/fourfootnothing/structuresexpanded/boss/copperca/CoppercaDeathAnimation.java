@@ -103,7 +103,7 @@ public class CoppercaDeathAnimation {
             if (death.age < BURST_TICK) {
                 continue;
             }
-            CoppercaShards.burst(world, middle, SHARD_COUNT, 0.25, 0.55, false);
+            CoppercaShards.burst(world, middle, SHARD_COUNT, 0.25, 0.55, false, null);
             spawnXp(world, middle, XP_BURST_ORBS, XP_BURST_ORB); // big burst, like the Ender Dragon
             CoppercaLoot.drop(world, middle);
             CoppercaRooftop.defeated(death.boss);

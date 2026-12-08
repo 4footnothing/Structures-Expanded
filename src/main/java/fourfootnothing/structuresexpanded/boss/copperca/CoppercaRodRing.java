@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -21,6 +24,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Phase 3: ring of 10 lightning rods around Copperca. Each rod arrow uses one; when empty, rods return one per 0.5s after 2s.
@@ -60,8 +64,20 @@ public class CoppercaRodRing {
         }
     }
 
-    private static class Ring {
-        final ServerWorld world;
+    static class Ring {
+        static final Codec<Ring> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().fieldOf("ints").forGetter(ring -> List.of(ring.count, ring.recharging ? 1 : 0, ring.rechargeTimer)),
+                Codec.DOUBLE.fieldOf("angle").forGetter(ring -> ring.angle)
+        ).apply(instance, (ints, angle) -> {
+            Ring ring = new Ring(null);
+            ring.count = ints.get(0);
+            ring.recharging = ints.get(1) == 1;
+            ring.rechargeTimer = ints.get(2);
+            ring.angle = angle;
+            return ring;
+        }));
+
+        ServerWorld world;
         final UUID[] rods = new UUID[MAX_RODS];
         int count = 0;
         boolean recharging = false;
@@ -85,6 +101,21 @@ public class CoppercaRodRing {
 
     public static boolean has(UUID coppercaId) {
         return rings.containsKey(coppercaId);
+    }
+
+    static Optional<Ring> save(UUID id) {
+        return Optional.ofNullable(rings.get(id));
+    }
+
+    // A saved ring: its rods made again where they were.
+    static void load(ServerWorld world, LivingEntity copperca, Ring ring) {
+        int count = ring.count;
+        ring.world = world;
+        ring.count = 0;
+        rings.put(copperca.getUuid(), ring);
+        for (int i = 0; i < count; i++) {
+            spawnRod(world, copperca, null, 1.0F);
+        }
     }
 
     // Empty ring; the phase 3 animation adds the rods one by one.
@@ -165,6 +196,9 @@ public class CoppercaRodRing {
                 discardAll(ring);
                 iterator.remove();
                 continue;
+            }
+            if (BossSaves.isPaused(entry.getKey())) {
+                continue; // his fight waits for its players
             }
             tickShooting(world, copperca, ring);
 

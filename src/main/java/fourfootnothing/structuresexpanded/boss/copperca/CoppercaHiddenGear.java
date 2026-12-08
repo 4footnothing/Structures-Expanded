@@ -28,7 +28,8 @@ public class CoppercaHiddenGear {
 
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (!(entity instanceof LivingEntity copperca) || !CoppercaOrbitEvents.isCopperca(copperca) || CoppercaTrials.isActive(copperca.getUuid())) {
+            if (!(entity instanceof LivingEntity copperca) || !CoppercaOrbitEvents.isCopperca(copperca) || CoppercaTrials.isActive(copperca.getUuid())
+                    || CoppercaSave.hidden(copperca)) { // a saved trial hid him: it goes on
                 return;
             }
             if (copperca.hasAttached(HIDDEN)) {

@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -8,6 +11,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -20,6 +24,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -39,6 +44,19 @@ public class CoppercaSkyDrops {
     private static final Vec3d DOWN = new Vec3d(0, -1, 0);
 
     private static class Column {
+        static final Codec<Column> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("floor").forGetter(column -> column.floor),
+                SavedList.UUIDS.fieldOf("hit").forGetter(column -> column.hit),
+                Codec.DOUBLE.fieldOf("fallen").forGetter(column -> column.fallen),
+                Codec.BOOL.fieldOf("done").forGetter(column -> column.done)
+        ).apply(instance, (floor, hit, fallen, done) -> {
+            Column column = new Column(floor); // its rod is made again as it goes on
+            column.hit.addAll(hit);
+            column.fallen = fallen;
+            column.done = done;
+            return column;
+        }));
+
         final Vec3d floor;
         final Set<UUID> hit = new HashSet<>();
         UUID rodId;
@@ -51,20 +69,31 @@ public class CoppercaSkyDrops {
     }
 
     private static class Drop {
-        final ServerWorld world;
-        final UUID coppercaId;
+        static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("owner").forGetter(drop -> Optional.ofNullable(drop.coppercaId)),
+                Column.CODEC.listOf().fieldOf("columns").forGetter(drop -> drop.columns),
+                Codec.INT.fieldOf("age").forGetter(drop -> drop.age),
+                Codec.BOOL.fieldOf("fired").forGetter(drop -> drop.fired)
+        ).apply(instance, (owner, columns, age, fired) -> {
+            Drop drop = new Drop(owner.orElse(null));
+            drop.columns.addAll(columns);
+            drop.age = age;
+            drop.fired = fired;
+            return drop;
+        }));
+
+        UUID coppercaId; // null once his fight ended: it finishes on its own
         final List<Column> columns = new ArrayList<>();
         int age = 0;
         boolean fired = false;
 
-        Drop(ServerWorld world, UUID coppercaId) {
-            this.world = world;
+        Drop(UUID coppercaId) {
             this.coppercaId = coppercaId;
         }
     }
 
     private static final Map<UUID, Integer> timers = new HashMap<>(); // Copperca -> ticks since last drop
-    private static final List<Drop> drops = new ArrayList<>();
+    private static final SavedList<Drop> DROPS = new SavedList<>("copperca_sky_drops", Drop.CODEC); // saved: they wait while his fight is paused
 
     static {
         CoppercaDisplays.registerTag(ROD_TAG);
@@ -90,7 +119,7 @@ public class CoppercaSkyDrops {
             if (!CoppercaDisplays.isFighter(player) || !area.contains(player.getBlockPos())) {
                 continue;
             }
-            Drop drop = new Drop(world, copperca.getUuid());
+            Drop drop = new Drop(copperca.getUuid());
             BlockPos centre = player.getBlockPos();
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -103,17 +132,17 @@ public class CoppercaSkyDrops {
                     drop.columns.add(new Column(new Vec3d(x, floorY(world, x, player.getY(), z), z)));
                 }
             }
-            drops.add(drop);
+            DROPS.of(world).add(drop);
             CoppercaDisplays.playSound(world, player.getPos(), "minecraft:block.trial_spawner.about_to_spawn_item", 1.0F, 1.4F);
         }
     }
 
     // Every tick per world: draws lines and moves rods.
     public static void worldTick(ServerWorld world) {
-        Iterator<Drop> iterator = drops.iterator();
+        Iterator<Drop> iterator = DROPS.of(world).iterator();
         while (iterator.hasNext()) {
             Drop drop = iterator.next();
-            if (drop.world != world) {
+            if (drop.coppercaId != null && SavedList.waits(world, drop.coppercaId)) {
                 continue;
             }
             drop.age++;
@@ -144,6 +173,9 @@ public class CoppercaSkyDrops {
                     continue;
                 }
                 anyFalling = true;
+                if (column.rodId == null) { // read from a save
+                    column.rodId = CoppercaDisplays.summonRod(world, column.floor.add(0, DROP_HEIGHT - column.fallen, 0), DOWN, ROD_TAG);
+                }
                 double step = Math.min(FALL_SPEED, DROP_HEIGHT - column.fallen);
                 Vec3d from = column.floor.add(0, DROP_HEIGHT - column.fallen, 0);
                 column.fallen += step;
@@ -166,13 +198,31 @@ public class CoppercaSkyDrops {
         }
     }
 
-    public static void clear(UUID coppercaId) {
+    // His fight ended: drops under way finish on their own.
+    public static void clear(ServerWorld world, UUID coppercaId) {
         timers.remove(coppercaId);
+        DROPS.of(world).stream().filter(drop -> coppercaId.equals(drop.coppercaId)).forEach(drop -> drop.coppercaId = null);
+    }
+
+    // He unloaded: his drops wait for him (saved).
+    static void forget(UUID coppercaId) {
+        timers.remove(coppercaId);
+    }
+
+    static int timer(UUID coppercaId) {
+        return timers.getOrDefault(coppercaId, 0);
+    }
+
+    static void load(UUID coppercaId, int timer) {
+        timers.put(coppercaId, timer);
+    }
+
+    static void register() {
+        // loads the class at startup: saved drops are read with the world
     }
 
     static void clearAll() {
         timers.clear();
-        drops.clear(); // displays are swept as orphans
     }
 
     // Top of the first solid block at or below y (up to 6 down).
@@ -206,7 +256,7 @@ public class CoppercaSkyDrops {
                 continue;
             }
             column.hit.add(player.getUuid());
-            Entity copperca = world.getEntity(drop.coppercaId);
+            Entity copperca = drop.coppercaId == null ? null : world.getEntity(drop.coppercaId);
             DamageSource source = copperca instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().magic();
             player.damage(world, source, DAMAGE);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, POISON_TICKS, POISON_LEVEL));

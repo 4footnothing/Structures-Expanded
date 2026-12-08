@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -10,6 +13,7 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.Vec3d;
 
@@ -18,6 +22,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Phase 4: every 12s copper outlines follow each player on both sides for 2s, then two blocks hover 1s and slam together (Slowness II 3s).
@@ -39,7 +44,21 @@ public class CoppercaCrush {
     private static final List<Vec3d> OUTLINE_POINTS = outlinePoints(BLOCK_SIZE / 2.0);
 
     private static class Crush {
-        final ServerWorld world;
+        static final Codec<Crush> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("owner").forGetter(crush -> Optional.ofNullable(crush.owner)),
+                Uuids.INT_STREAM_CODEC.fieldOf("player").forGetter(crush -> crush.playerId),
+                Codec.INT.fieldOf("age").forGetter(crush -> crush.age),
+                Vec3d.CODEC.optionalFieldOf("centre").forGetter(crush -> Optional.ofNullable(crush.centre)),
+                Vec3d.CODEC.optionalFieldOf("side").forGetter(crush -> Optional.ofNullable(crush.side))
+        ).apply(instance, (owner, player, age, centre, side) -> {
+            Crush crush = new Crush(owner.orElse(null), player); // its blocks are made again as it goes on
+            crush.age = age;
+            crush.centre = centre.orElse(null);
+            crush.side = side.orElse(null);
+            return crush;
+        }));
+
+        UUID owner; // his Copperca, null once that fight ended
         final UUID playerId;
         int age = 0;
         Vec3d centre; // fixed once the blocks appear
@@ -47,14 +66,14 @@ public class CoppercaCrush {
         UUID leftBlock;
         UUID rightBlock;
 
-        Crush(ServerWorld world, UUID playerId) {
-            this.world = world;
+        Crush(UUID owner, UUID playerId) {
+            this.owner = owner;
             this.playerId = playerId;
         }
     }
 
     private static final Map<UUID, Integer> timers = new HashMap<>(); // Copperca -> ticks since last crush
-    private static final List<Crush> crushes = new ArrayList<>();
+    private static final SavedList<Crush> CRUSHES = new SavedList<>("copperca_crushes", Crush.CODEC);
 
     static {
         CoppercaDisplays.registerTag(DISPLAY_TAG);
@@ -75,20 +94,24 @@ public class CoppercaCrush {
         BlockBox area = CoppercaTempleRestore.getTempleArea(world, copperca).expand(2);
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (CoppercaDisplays.isFighter(player) && area.contains(player.getBlockPos())) {
-                crushes.add(new Crush(world, player.getUuid()));
+                CRUSHES.of(world).add(new Crush(copperca.getUuid(), player.getUuid()));
             }
         }
     }
 
     // Every tick per world.
     public static void worldTick(ServerWorld world) {
-        Iterator<Crush> iterator = crushes.iterator();
+        Iterator<Crush> iterator = CRUSHES.of(world).iterator();
         while (iterator.hasNext()) {
             Crush crush = iterator.next();
-            if (crush.world != world) {
+            if (crush.owner != null && SavedList.waits(world, crush.owner)) {
                 continue;
             }
             crush.age++;
+            if (crush.age > OUTLINE_TICKS && crush.leftBlock == null) { // read from a save
+                crush.leftBlock = CoppercaDisplays.summonItem(world, crush.centre.add(crush.side.multiply(SIDE_DISTANCE)), Items.COPPER_BLOCK, DISPLAY_TAG, BLOCK_SIZE);
+                crush.rightBlock = CoppercaDisplays.summonItem(world, crush.centre.subtract(crush.side.multiply(SIDE_DISTANCE)), Items.COPPER_BLOCK, DISPLAY_TAG, BLOCK_SIZE);
+            }
 
             // 1. Outlines follow the player, 2. blocks appear where the outlines are.
             if (crush.age <= OUTLINE_TICKS) {
@@ -135,13 +158,31 @@ public class CoppercaCrush {
         }
     }
 
-    public static void clear(UUID coppercaId) {
+    // His fight ended: crushes under way finish on their own.
+    public static void clear(ServerWorld world, UUID coppercaId) {
         timers.remove(coppercaId);
+        CRUSHES.of(world).stream().filter(crush -> coppercaId.equals(crush.owner)).forEach(crush -> crush.owner = null);
+    }
+
+    // He unloaded: his crushes wait for him (saved).
+    static void forget(UUID coppercaId) {
+        timers.remove(coppercaId);
+    }
+
+    static int timer(UUID coppercaId) {
+        return timers.getOrDefault(coppercaId, 0);
+    }
+
+    static void load(UUID coppercaId, int timer) {
+        timers.put(coppercaId, timer);
+    }
+
+    static void register() {
+        // loads the class at startup: saved crushes are read with the world
     }
 
     static void clearAll() {
         timers.clear();
-        crushes.clear(); // displays are swept as orphans
     }
 
     private static void impact(ServerWorld world, Crush crush) {
