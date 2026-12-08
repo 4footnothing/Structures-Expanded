@@ -316,9 +316,9 @@ public class StructureBosses {
     private static void disengage(UUID id, ServerWorld world, @Nullable MobEntity boss) {
         ENGAGED.remove(id);
         GolemBoss.end(world, boss instanceof IronGolemEntity golem ? golem : null);
-        AlexnosederBoss.end(id);
-        IllagerCampBosses.end(id, boss == null);
-        RaverphalasRoar.end(id);
+        AlexnosederBoss.end(boss);
+        IllagerCampBosses.end(boss);
+        RaverphalasRoar.end(boss);
         IllagossaBoss.end(id);
         WitheredBoss.end(world, boss);
         if (boss != null) {

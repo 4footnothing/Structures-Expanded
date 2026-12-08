@@ -1,6 +1,10 @@
 package fourfootnothing.structuresexpanded.boss.illagercamp;
 
+import com.mojang.serialization.Codec;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBlast;
 import net.minecraft.block.BlockState;
@@ -55,22 +59,28 @@ public class RaverphalasRoar {
         }
     }
 
-    private static final Map<UUID, Integer> TIMERS = new HashMap<>();
+    private static final AttachmentType<Integer> TIMER = AttachmentRegistry.createPersistent(Structuresexpanded.id("raverphalas_roar"), Codec.INT); // saved with him
     private static final List<Pop> POPS = new ArrayList<>();
+
+    static void register() {
+        // loads the class: its attachment is known before saves are read
+    }
 
     // Debug overlay.
     public static String timers(MobEntity raver) {
-        Integer left = TIMERS.get(raver.getUuid());
+        Integer left = raver.getAttached(TIMER);
         return left == null ? "" : BossTimers.of("roar", left);
     }
 
     public static void clear() {
-        TIMERS.clear();
         POPS.clear(); // displays are swept as orphans
     }
 
-    public static void end(UUID id) {
-        TIMERS.remove(id);
+    // Walked away: the next fight starts its count again (unloaded / dead: null, kept on him).
+    public static void end(@Nullable MobEntity raver) {
+        if (raver != null) {
+            raver.removeAttached(TIMER);
+        }
     }
 
     // Every tick from StructureBosses.
@@ -78,12 +88,12 @@ public class RaverphalasRoar {
         if (!engaged) {
             return;
         }
-        int left = TIMERS.getOrDefault(raver.getUuid(), FIRST) - 1;
+        int left = raver.getAttachedOrElse(TIMER, FIRST) - 1;
         if (left <= 0) {
             roar(raver, world);
             left = INTERVAL;
         }
-        TIMERS.put(raver.getUuid(), left);
+        raver.setAttached(TIMER, left);
     }
 
     private static void roar(MobEntity raver, ServerWorld world) {

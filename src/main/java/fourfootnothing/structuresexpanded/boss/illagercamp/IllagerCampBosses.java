@@ -1,9 +1,15 @@
 package fourfootnothing.structuresexpanded.boss.illagercamp;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -17,6 +23,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
@@ -28,6 +35,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -36,7 +44,8 @@ import java.util.UUID;
 // Illager camp pair: Alexnoseder (vindicator) rides Raverphalas (ravager). Stats + bars: StructureBosses.
 // When one dies the other gets 1.5x its enhanced damage and attack speed (not move speed). Alexnoseder survives his first death with a totem (25% HP).
 // While either is in a fight, two ravagers with bannered pillager riders drop in beside Alexnoseder (or Raverphalas once he's dead) and slam down:
-// 30s into the fight, then 30s after each wave is fully dead.
+// 30s into the fight, then 30s after each wave is fully dead. The waves are kept on their leader (WAVE, saved with it, BossSaves);
+// a dropped ravager still in the air carries FALLING_TAG, so it still slams after a reload.
 public class IllagerCampBosses {
 
     public static final String ALEXNOSEDER_TAG = "alexnoseder";
@@ -52,7 +61,7 @@ public class IllagerCampBosses {
     private static final double SIDE_DISTANCE = 3.5;  // either side of the leader
     private static final double DROP_HEIGHT = 7;      // above the ground
     private static final String BANNER = "{id:\"minecraft:red_banner\",count:1,components:{\"minecraft:banner_patterns\":[{pattern:\"minecraft:skull\",color:\"black\"}]}}";
-    private static final Map<UUID, Wave> WAVES = new HashMap<>();             // leader -> its waves
+    private static final String FALLING_TAG = "camp_falling";
     private static final Map<UUID, ServerWorld> FALLING = new HashMap<>();    // dropped ravagers still in the air
 
     private static final String CLEARED_TAG = "illager_camp_cleared"; // marker where the last of the pair fell
@@ -60,11 +69,35 @@ public class IllagerCampBosses {
     public static final RegistryKey<Structure> CAMP = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("outpost/illager_camp"));
 
     private static final class Wave {
+        static final Codec<Wave> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("seconds").forGetter(w -> w.seconds),
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("minions").forGetter(w -> List.copyOf(w.minions))
+        ).apply(instance, (seconds, minions) -> {
+            Wave w = new Wave();
+            w.seconds = seconds;
+            w.minions.addAll(minions);
+            return w;
+        }));
+
         int seconds = REINFORCE_SECONDS;          // until the next wave, counting only once the last one is dead
         final Set<UUID> minions = new HashSet<>(); // the last wave's ravagers and riders still alive
     }
 
+    private static final AttachmentType<Wave> WAVE = AttachmentRegistry.createPersistent(Structuresexpanded.id("camp_waves"), Wave.CODEC);
+
     public static void register() {
+        AlexnosederArrowRain.register();
+        AlexnosederBoss.register();
+        RaverphalasRoar.register();
+        BossSaves.save(StructureBosses.ALEXNOSEDER, entity -> entity.getCommandTags().contains(REINFORCEMENT_TAG), alex -> {
+        });
+        BossSaves.save(StructureBosses.RAVERPHALAS, entity -> entity.getCommandTags().contains(REINFORCEMENT_TAG), raver -> {
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity.getCommandTags().contains(FALLING_TAG)) {
+                FALLING.put(entity.getUuid(), world); // dropped, still in the air when it was saved
+            }
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(entity.getWorld() instanceof ServerWorld world)) {
                 return;
@@ -72,9 +105,9 @@ public class IllagerCampBosses {
             String partnerTag = entity.getCommandTags().contains(RAVERPHALAS_TAG) ? ALEXNOSEDER_TAG
                     : entity.getCommandTags().contains(ALEXNOSEDER_TAG) ? RAVERPHALAS_TAG : null;
             MobEntity survivor = partnerTag == null ? null : nearestPartner(world, entity, partnerTag);
-            Wave wave = WAVES.remove(entity.getUuid());
+            Wave wave = entity.getAttached(WAVE);
             if (survivor != null && wave != null) {
-                WAVES.put(survivor.getUuid(), wave); // the survivor carries on the waves (still waits for living minions)
+                survivor.setAttached(WAVE, wave); // the survivor carries on the waves (still waits for living minions)
             }
             if (partnerTag != null && survivor == null) { // both down: the camp plays its victory march from now on
                 CoppercaDisplays.run(world, entity.getPos(), "summon minecraft:marker ~ ~ ~ {Tags:[\"" + CLEARED_TAG + "\"]}");
@@ -125,17 +158,15 @@ public class IllagerCampBosses {
                 boss.getWidth() * 0.4, boss.getHeight() * 0.35, boss.getWidth() * 0.4, 0);
     }
 
-    // Fight over: the countdown starts again next fight (living minions still hold the next wave back). Boss gone: forget it.
-    public static void end(UUID id, boolean gone) {
-        if (gone) {
-            WAVES.remove(id);
-        } else if (WAVES.containsKey(id)) {
-            WAVES.get(id).seconds = REINFORCE_SECONDS;
+    // Fight over: the countdown starts again next fight (living minions still hold the next wave back). Unloaded / dead (null): kept on it.
+    public static void end(@Nullable MobEntity boss) {
+        Wave wave = boss == null ? null : boss.getAttached(WAVE);
+        if (wave != null) {
+            wave.seconds = REINFORCE_SECONDS;
         }
     }
 
     public static void clear() {
-        WAVES.clear();
         FALLING.clear();
     }
 
@@ -150,7 +181,7 @@ public class IllagerCampBosses {
         if (!alex && partner != null) {
             return;
         }
-        Wave wave = WAVES.computeIfAbsent(boss.getUuid(), id -> new Wave());
+        Wave wave = boss.getAttachedOrCreate(WAVE, Wave::new);
         if (!engaged && (partner == null || !StructureBosses.isEngaged(partner))) {
             wave.seconds = REINFORCE_SECONDS;
             return;
@@ -181,6 +212,7 @@ public class IllagerCampBosses {
             world.getEntitiesByType(EntityType.RAVAGER, new Box(spot, spot).expand(1),
                             ravager -> ravager.getCommandTags().contains(REINFORCEMENT_TAG) && !FALLING.containsKey(ravager.getUuid()))
                     .forEach(ravager -> {
+                        ravager.addCommandTag(FALLING_TAG);
                         FALLING.put(ravager.getUuid(), world);
                         minions.add(ravager.getUuid());
                         ravager.getPassengerList().forEach(rider -> minions.add(rider.getUuid()));
@@ -205,6 +237,7 @@ public class IllagerCampBosses {
                 continue;
             }
             it.remove();
+            ravager.removeCommandTag(FALLING_TAG);
             slam(ravager, world);
         }
     }

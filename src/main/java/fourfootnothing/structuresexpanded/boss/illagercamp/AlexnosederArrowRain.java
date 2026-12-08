@@ -1,7 +1,10 @@
 package fourfootnothing.structuresexpanded.boss.illagercamp;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -17,15 +20,13 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 // Alexnoseder's arrow rain (after his totem, every 15s): 3 volleys 1s apart. Each volley marks a 5x5 grid
 // around every survival player near him in red on the ground; 2 seconds later the arrows land exactly there
 // (step out of the red to dodge). Arrows vanish as soon as they land (no clutter, no pickups).
+// The rain and its marked volleys are kept in his saved fight (AlexnosederBoss.Fight); falling arrows are tracked again when loaded.
 public class AlexnosederArrowRain {
 
     public static final String TAG = "alexnoseder_arrow";
@@ -44,18 +45,28 @@ public class AlexnosederArrowRain {
 
     // One arrow's spot: where it starts, where it lands, and the volley tick it must be spawned on.
     private record Cell(double x, double z, double top, double ground, int spawnAt) {
+        static final Codec<Cell> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("x").forGetter(Cell::x),
+                Codec.DOUBLE.fieldOf("z").forGetter(Cell::z),
+                Codec.DOUBLE.fieldOf("top").forGetter(Cell::top),
+                Codec.DOUBLE.fieldOf("ground").forGetter(Cell::ground),
+                Codec.INT.fieldOf("spawn_at").forGetter(Cell::spawnAt)
+        ).apply(instance, Cell::new));
     }
 
-    private static final class Volley {
-        final ServerWorld world;
-        final MobEntity owner;
+    static final class Volley {
+        static final Codec<Volley> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Cell.CODEC.listOf().fieldOf("cells").forGetter(v -> v.cells),
+                Codec.INT.fieldOf("age").forGetter(v -> v.age)
+        ).apply(instance, (cells, age) -> {
+            Volley v = new Volley();
+            v.cells.addAll(cells);
+            v.age = age;
+            return v;
+        }));
+
         final List<Cell> cells = new ArrayList<>();
         int age;
-
-        Volley(ServerWorld world, MobEntity owner) {
-            this.world = world;
-            this.owner = owner;
-        }
     }
 
     private static final class Falling {
@@ -71,43 +82,40 @@ public class AlexnosederArrowRain {
         }
     }
 
-    private static final Map<UUID, int[]> RAINS = new HashMap<>(); // {volleys left, ticks to next volley}
-    private static final List<Volley> VOLLEYS_IN_FLIGHT = new ArrayList<>();
     private static final List<Falling> ARROWS = new ArrayList<>();
 
+    public static void register() {
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> { // spawned, or read from a save
+            if (entity instanceof ArrowEntity arrow && arrow.getCommandTags().contains(TAG)) {
+                ARROWS.add(new Falling(world, arrow));
+            }
+        });
+    }
+
     static void clear() {
-        RAINS.clear();
-        VOLLEYS_IN_FLIGHT.clear();
         ARROWS.clear();
     }
 
-    // Stops new volleys (ones already marked still land).
-    static void stop(UUID alex) {
-        RAINS.remove(alex);
-    }
-
-    static void start(MobEntity alex, ServerWorld world) {
-        RAINS.put(alex.getUuid(), new int[] {VOLLEYS, 0});
+    static void start(MobEntity alex, ServerWorld world, AlexnosederBoss.Fight fight) {
+        fight.volleysLeft = VOLLEYS;
+        fight.nextVolley = 0;
         CoppercaDisplays.playSound(world, alex.getPos(), "minecraft:entity.vindicator.celebrate", 1.5F, 0.7F);
     }
 
     // Every tick while he's fighting: mark the next volley.
-    static void tickVolleys(MobEntity alex, ServerWorld world) {
-        int[] rain = RAINS.get(alex.getUuid());
-        if (rain == null || --rain[1] > 0) {
+    static void tickVolleys(MobEntity alex, ServerWorld world, AlexnosederBoss.Fight fight) {
+        if (fight.volleysLeft <= 0 || --fight.nextVolley > 0) {
             return;
         }
         for (ServerPlayerEntity player : StructureBosses.fighters(world, alex.getPos(), RANGE)) {
-            mark(alex, world, player);
+            mark(world, player, fight);
         }
-        rain[1] = VOLLEY_GAP;
-        if (--rain[0] <= 0) {
-            RAINS.remove(alex.getUuid());
-        }
+        fight.nextVolley = VOLLEY_GAP;
+        fight.volleysLeft--;
     }
 
-    private static void mark(MobEntity alex, ServerWorld world, ServerPlayerEntity player) {
-        Volley volley = new Volley(world, alex);
+    private static void mark(ServerWorld world, ServerPlayerEntity player, AlexnosederBoss.Fight fight) {
+        Volley volley = new Volley();
         double top = skyHeight(world, player);
         for (int dx = -HALF_GRID; dx <= HALF_GRID; dx++) {
             for (int dz = -HALF_GRID; dz <= HALF_GRID; dz++) {
@@ -117,18 +125,15 @@ public class AlexnosederArrowRain {
                 volley.cells.add(new Cell(x, z, top, ground, Math.max(0, WARNING_TICKS - fallTicks(top - ground))));
             }
         }
-        VOLLEYS_IN_FLIGHT.add(volley);
+        fight.volleys.add(volley);
         CoppercaDisplays.playSound(world, player.getPos(), "minecraft:block.note_block.bass", 0.8F, 0.6F);
     }
 
-    // Every tick for each world: red marks, timed arrow spawns, landed arrows removed.
-    public static void tickWorld(ServerWorld world) {
-        Iterator<Volley> volleys = VOLLEYS_IN_FLIGHT.iterator();
+    // Every tick with his fight (waits while it is paused): red marks, timed arrow spawns.
+    static void tickMarked(MobEntity alex, ServerWorld world, AlexnosederBoss.Fight fight) {
+        Iterator<Volley> volleys = fight.volleys.iterator();
         while (volleys.hasNext()) {
             Volley volley = volleys.next();
-            if (volley.world != world) {
-                continue;
-            }
             int age = volley.age++;
             boolean draw = age % CoppercaDisplays.STATIC_FX_INTERVAL == 0 && age < WARNING_TICKS;
             boolean fired = false;
@@ -137,7 +142,7 @@ public class AlexnosederArrowRain {
                     CoppercaDisplays.particle(world, RED, cell.x(), cell.ground() + 0.1, cell.z(), 2, 0.12, 0, 0.12, 0);
                 }
                 if (age == cell.spawnAt()) {
-                    spawnArrow(world, volley.owner, cell);
+                    spawnArrow(world, alex, cell);
                     fired = true;
                 }
             }
@@ -149,6 +154,10 @@ public class AlexnosederArrowRain {
                 volleys.remove();
             }
         }
+    }
+
+    // Every tick for each world: landed arrows removed.
+    public static void tickWorld(ServerWorld world) {
         Iterator<Falling> arrows = ARROWS.iterator();
         while (arrows.hasNext()) {
             Falling falling = arrows.next();
@@ -179,8 +188,7 @@ public class AlexnosederArrowRain {
         arrow.setPitch(90);
         arrow.setDamage(ARROW_DAMAGE);
         arrow.addCommandTag(TAG);
-        world.spawnEntity(arrow);
-        ARROWS.add(new Falling(world, arrow));
+        world.spawnEntity(arrow); // tracked by ENTITY_LOAD
     }
 
     // Ticks an arrow fired straight down at SPEED needs to fall this far.

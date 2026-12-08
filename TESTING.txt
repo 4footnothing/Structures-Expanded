@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.48 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.49 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -135,6 +135,10 @@
 [ x] Below 50%: frenzy (2x speed), iron ring; anvils / throws; projectiles bounce off with a clang
 [x] Victory music after the kill; drops iron ingots + Protection V books
   ALEXNOSEDER + RAVERPHALAS (Illager Camp)
+[ ] NEW: quit (or stop the server) mid-fight and come back: same health and timers (debug overlay: axe / horn / arrow rain, roar),
+    an arrow rain under way goes on (red marks still land), a thrown axe still flies, a reinforcement wave still in the air still slams,
+    the wave countdown carries on; both and their reinforcements wait frozen until you are back within 45 blocks; multiplayer: everyone
+    in the fight leaves: all freeze until one is back
 [ x] Alexnoseder rides Raverphalas (remounts if knocked off); arrow rain; totem shield bounces projectiles
 [ x] Alexnoseder survives his first death with a totem (not /kill or the void)
 [ x] Raverphalas roar and rampage; projectiles bounce off him below half health
