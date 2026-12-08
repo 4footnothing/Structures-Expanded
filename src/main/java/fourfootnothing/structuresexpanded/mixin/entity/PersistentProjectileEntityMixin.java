@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import fourfootnothing.structuresexpanded.enchant.Fireball;
 import fourfootnothing.structuresexpanded.enchant.NoGravity;
 import fourfootnothing.structuresexpanded.enchant.Resistance;
+import fourfootnothing.structuresexpanded.item.CoppercaBow;
 import fourfootnothing.structuresexpanded.item.GoldenArrow;
 import fourfootnothing.structuresexpanded.item.GoldenGenesis;
 import net.minecraft.entity.Entity;
@@ -61,6 +62,12 @@ public abstract class PersistentProjectileEntityMixin implements GoldenArrow {
     @Override
     public boolean structuresexpanded$isGolden() {
         return ((Entity) (Object) this).getDataTracker().get(GOLDEN);
+    }
+
+    // The Bow Of Copperca's built-in Punch V on a full charge.
+    @ModifyExpressionValue(method = "knockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/enchantment/EnchantmentHelper;modifyKnockback(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/damage/DamageSource;F)F"))
+    private float structuresexpanded$coppercaBow(float knockback) {
+        return CoppercaBow.knockback((PersistentProjectileEntity) (Object) this, knockback);
     }
 
     // A boss's arrows (Copperca's Punch) knock back through Resistance.

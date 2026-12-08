@@ -364,16 +364,24 @@ public class ScoutParties {
         }
     }
 
-    // Members near this player with nobody to fight go after the nearest member of the other kind of party.
+    // Members near this player with nobody to fight go after the nearest member of the other kind of party (the Illusioner's wolves too).
     private static void rivals(ServerWorld world, ServerPlayerEntity player) {
-        List<MobEntity> near = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(SEEN_RANGE + RIVAL_RANGE), ScoutParties::isMember);
+        List<MobEntity> near = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(SEEN_RANGE + RIVAL_RANGE),
+                mob -> isMember(mob) || mob.isAlive() && mob.getCommandTags().contains(WOLF_TAG));
         for (MobEntity mob : near) {
-            String rival = mob.getCommandTags().contains(ALEXNOSEDER_TAG) ? ILLUSIONER_TAG : mob.getCommandTags().contains(ILLUSIONER_TAG) ? ALEXNOSEDER_TAG : null;
+            Set<String> tags = mob.getCommandTags();
+            String rival = tags.contains(ALEXNOSEDER_TAG) ? ILLUSIONER_TAG : tags.contains(ILLUSIONER_TAG) || tags.contains(WOLF_TAG) ? ALEXNOSEDER_TAG : null;
             if (rival == null || mob.getTarget() != null && mob.getTarget().isAlive()) {
                 continue;
             }
             near.stream().filter(other -> other.getCommandTags().contains(rival) && other.squaredDistanceTo(mob) <= RIVAL_RANGE * RIVAL_RANGE)
-                    .min(Comparator.comparingDouble(mob::squaredDistanceTo)).ifPresent(mob::setTarget);
+                    .min(Comparator.comparingDouble(mob::squaredDistanceTo)).ifPresent(target -> {
+                        if (mob instanceof WolfEntity wolf) { // a wolf only bites what it is angry at
+                            wolf.setAngryAt(target.getUuid());
+                            wolf.chooseRandomAngerTime();
+                        }
+                        mob.setTarget(target);
+                    });
         }
     }
 

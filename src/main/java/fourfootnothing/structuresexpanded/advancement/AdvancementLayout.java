@@ -6,7 +6,9 @@ import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.StreamSupport;
 
 // Our advancement tab as a circle (AdvancementPositionerMixin, server side, so the positions reach every client): the root in the
@@ -14,6 +16,8 @@ import java.util.stream.StreamSupport;
 // its parent's angle sized by how many end points it has, and the root's branches have a gap between them. Each ring is only as
 // far out as it must be for its icons not to touch (so the tab stays small enough to move around easily). Siblings follow
 // ORDER (others after, by id) so related advancements stay together. The client draws straight lines between them (AdvancementWidgetMixin).
+// An advancement past the first ring with CLUSTER or more children, none with children of its own (Colours!, Spread The Music), has them
+// on a small circle round it instead of the next ring, a gap left where its own line comes in; its slice is widened to fit the circle.
 public class AdvancementLayout {
 
     public static final Identifier ROOT = Structuresexpanded.id("root");
@@ -22,6 +26,7 @@ public class AdvancementLayout {
     private static final double BRANCH_GAP = 1;     // empty slices between the root's branches
     private static final double START = -Math.PI / 2; // first branch straight up, then clockwise
     private static final double CELL_X = 28, CELL_Y = 27; // the tab's pixels per position unit
+    private static final int CLUSTER = 4;
     private static final List<String> ORDER = List.of(
             "outpost/enter_outpost",
             "outpost/enter_outpost_overworld",
@@ -87,35 +92,55 @@ public class AdvancementLayout {
         List<Spot> spots = new ArrayList<>();
         spots.add(new Spot(root, 0, 0));
         List<PlacedAdvancement> branches = children(root);
-        double slices = branches.stream().mapToInt(AdvancementLayout::ends).sum() + BRANCH_GAP * branches.size();
+        double slices = branches.stream().mapToInt(branch -> ends(branch, 1)).sum() + BRANCH_GAP * branches.size();
         double slice = 2 * Math.PI / slices, angle = START;
         for (PlacedAdvancement branch : branches) {
-            double width = ends(branch) * slice;
+            double width = ends(branch, 1) * slice;
             place(branch, 1, angle, width, spots);
             angle += width + BRANCH_GAP * slice;
         }
         double[] radius = radii(spots);
-        double minX = 0, minY = 0;
+        Map<PlacedAdvancement, double[]> pixels = new LinkedHashMap<>(); // x, y from the root
         for (Spot spot : spots) {
-            minX = Math.min(minX, Math.cos(spot.angle()) * radius[spot.ring()] / CELL_X);
-            minY = Math.min(minY, Math.sin(spot.angle()) * radius[spot.ring()] / CELL_Y);
+            double x = Math.cos(spot.angle()) * radius[spot.ring()], y = Math.sin(spot.angle()) * radius[spot.ring()];
+            pixels.put(spot.node(), new double[] {x, y});
+            if (isCluster(spot.node(), spot.ring())) {
+                List<PlacedAdvancement> children = children(spot.node());
+                double orbit = orbit(children.size()), step = 2 * Math.PI / (children.size() + 1), inward = spot.angle() + Math.PI;
+                for (int i = 0; i < children.size(); i++) {
+                    double a = inward + (i + 1) * step; // the slot facing inward stays empty
+                    pixels.put(children.get(i), new double[] {x + Math.cos(a) * orbit, y + Math.sin(a) * orbit});
+                }
+            }
         }
+        double minX = pixels.values().stream().mapToDouble(p -> p[0] / CELL_X).min().orElse(0), minY = pixels.values().stream().mapToDouble(p -> p[1] / CELL_Y).min().orElse(0);
         // The tab only pans over positions from 0 up (AdvancementTab.move clamps to that), so the circle is shifted to start at 0, 0.
-        for (Spot spot : spots) {
-            float x = (float) (Math.cos(spot.angle()) * radius[spot.ring()] / CELL_X - minX), y = (float) (Math.sin(spot.angle()) * radius[spot.ring()] / CELL_Y - minY);
-            spot.node().getAdvancement().display().ifPresent(display -> display.setPos(x, y));
-        }
+        pixels.forEach((node, p) -> node.getAdvancement().display().ifPresent(display -> display.setPos((float) (p[0] / CELL_X - minX), (float) (p[1] / CELL_Y - minY))));
     }
 
     private record Spot(PlacedAdvancement node, int ring, double angle) {
     }
 
+    // Past the first ring, CLUSTER or more children and none of them with children.
+    private static boolean isCluster(PlacedAdvancement node, int ring) {
+        List<PlacedAdvancement> children = children(node);
+        return ring >= 2 && children.size() >= CLUSTER && children.stream().allMatch(child -> children(child).isEmpty());
+    }
+
+    // The circle a cluster's children sit on: SPACING between neighbours (one slot more than children: the gap).
+    private static double orbit(int children) {
+        return Math.max(MIN_STEP, SPACING / (2 * Math.sin(Math.PI / (children + 1))));
+    }
+
     // Gives an advancement the middle of its slice on its ring, then shares the slice out among its children.
     private static void place(PlacedAdvancement node, int ring, double from, double width, List<Spot> spots) {
         spots.add(new Spot(node, ring, from + width / 2));
-        double share = width / ends(node);
+        if (isCluster(node, ring)) {
+            return; // its children go round it (arrange)
+        }
+        double share = width / ends(node, ring);
         for (PlacedAdvancement child : children(node)) {
-            double childWidth = ends(child) * share;
+            double childWidth = ends(child, ring + 1) * share;
             place(child, ring + 1, from, childWidth, spots);
             from += childWidth;
         }
@@ -138,10 +163,13 @@ public class AdvancementLayout {
         return radius;
     }
 
-    // End points (advancements with no children) at or below this one.
-    private static int ends(PlacedAdvancement node) {
+    // End points (advancements with no children) at or below this one; a cluster counts as many as icons fit across its circle.
+    private static int ends(PlacedAdvancement node, int ring) {
         List<PlacedAdvancement> children = children(node);
-        return children.isEmpty() ? 1 : children.stream().mapToInt(AdvancementLayout::ends).sum();
+        if (isCluster(node, ring)) {
+            return (int) Math.ceil(2 * orbit(children.size()) / SPACING) + 1;
+        }
+        return children.isEmpty() ? 1 : children.stream().mapToInt(child -> ends(child, ring + 1)).sum();
     }
 
     // Children shown in the tab (ones without a display are hidden triggers), in ORDER.

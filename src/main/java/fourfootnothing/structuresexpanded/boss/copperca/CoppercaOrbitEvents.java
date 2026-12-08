@@ -200,7 +200,6 @@ public class CoppercaOrbitEvents {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isCopperca(entity) && entity.getWorld() instanceof ServerWorld world) {
-                markTempleCleared(world, entity.getPos()); // temple music can play there now
                 cleanup(world, entity);
                 CoppercaDeathAnimation.start(world, entity);
             }
@@ -856,15 +855,6 @@ public class CoppercaOrbitEvents {
             }
             wave.age++;
         }
-    }
-
-    // Places a "copper_temple_cleared" marker at the temple zone (or here) unless one is nearby; the cleared temple's music plays there
-    // (CoppercaTemple tags the players, CoppercaMusic).
-    private static void markTempleCleared(ServerWorld world, Vec3d pos) {
-        String noMarker = "unless entity @e[type=minecraft:marker,tag=copper_temple_cleared,distance=..64] ";
-        String summon = "run summon minecraft:marker ~ ~ ~ {Tags:[\"copper_temple_cleared\"]}";
-        CoppercaDisplays.run(world, pos, "execute at @e[type=minecraft:area_effect_cloud,tag=copper_temple_zone,distance=..64,sort=nearest,limit=1] " + noMarker + summon);
-        CoppercaDisplays.run(world, pos, "execute " + noMarker + summon);
     }
 
     // ---------- phase 2 -> 3 animation ----------

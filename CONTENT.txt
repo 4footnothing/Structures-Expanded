@@ -404,7 +404,8 @@
                     4 pillagers, a vindicator leader with 4 wolves
     Spawns ........ roams snowy biomes
     Drops ......... the evoker drops a Featherweight book
-    Note .......... killing the evoker gives Illusioner's Revenge; fights an Alexnoseder's scout party within 24 blocks
+    Note .......... killing the evoker gives Illusioner's Revenge; fights an Alexnoseder's scout party within 24 blocks,
+                    its wolves too
 
   PARCHED  (backported from 1.21.11)
     Stats ......... 16 HP, shoots Weakness arrows
@@ -508,7 +509,8 @@
 ================================================================================
 
   THE BOW OF COPPERCA  (bow)
-    Enchantments .. Power X, Punch V, Infinity, Curse of Vanishing
+    Enchantments .. Power X, Infinity, Curse of Vanishing (Punch I-II can be added: weaker shots only)
+    Perk .......... "Deals large amount of damage and knocks away enemies on full charge.": built-in Punch V on a full charge
     From .......... Copperca, every kill
 
   THE BLADE OF ALEXNOSEDER  (iron sword)
@@ -553,6 +555,7 @@
 
   MUSHROOM MOVER  (own item and texture, a wooden sword's stats)
     Enchantments .. Knockback X, Unbreaking V, Curse of Vanishing
+    Perk .......... "Knocks attackers away.": whoever hits you in melee while you hold it is knocked back (strength 1.5)
     From .......... a barrel in the Mushroom House
 
   NATURE'S SWORD  (own item and texture, a wooden sword's stats, name in green)

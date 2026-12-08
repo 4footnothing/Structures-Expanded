@@ -12,9 +12,9 @@
               "function": "minecraft:set_components",
               "components": {
                 "minecraft:custom_name": ["", {"text": "The Bow Of", "italic": false, "color": "gold"}, {"text": " ", "italic": false}, {"text": "Copperca", "italic": false, "color": "dark_aqua"}],
-                "minecraft:lore": [[{"text": "Crafted by the coppersmiths to protect the temple.", "italic": false}], [{"text": "Knocks away the uninvited.", "italic": false}]],
+                "minecraft:lore": [[{"text": "Crafted by the coppersmiths to protect the temple.", "italic": false}], [{"text": "Deals large amount of damage and knocks away enemies on full charge.", "italic": false, "color": "gold"}]],
                 "minecraft:rarity": "epic",
-                "minecraft:enchantments": {"infinity": 1, "power": 10, "punch": 5, "vanishing_curse": 1},
+                "minecraft:enchantments": {"infinity": 1, "power": 10, "vanishing_curse": 1},
                 "minecraft:item_model": "structuresexpanded:copperca_bow",
                 "minecraft:enchantment_glint_override": false
               }

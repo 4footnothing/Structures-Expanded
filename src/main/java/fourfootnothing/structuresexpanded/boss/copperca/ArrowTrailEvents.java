@@ -2,14 +2,11 @@ package fourfootnothing.structuresexpanded.boss.copperca;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -66,8 +63,7 @@ public class ArrowTrailEvents {
                 // Freshly fired phase 3 arrows become rods and use up a rod from his ring.
                 if (!tagged && CoppercaOrbitEvents.isPhaseThree(owner)) {
                     arrow.addCommandTag(ROD_TAG);
-                    CoppercaRodRing.consumeRod(owner);
-                    removePunch(arrow);
+                    CoppercaRodRing.consumeRod(owner); // ROD_TAG: no built-in Punch (CoppercaBow)
                 }
             }
             if (arrow.getType() == EntityType.ARROW && arrow.getCommandTags().contains(ARROW_TAG)) {
@@ -112,14 +108,6 @@ public class ArrowTrailEvents {
             CoppercaDisplays.particle(world, ParticleTypes.SCRAPE, arrow.getX(), arrow.getY(), arrow.getZ(), 15, 0, 0, 0, 0.0);
         }
         removeFinishedRods(world, alive);
-    }
-
-    // Phase 3 rods don't use the bow's Punch (knockback is read from the arrow's copy of the bow).
-    private static void removePunch(PersistentProjectileEntity arrow) {
-        ItemStack weapon = arrow.getWeaponStack();
-        if (weapon != null && !weapon.isEmpty()) {
-            EnchantmentHelper.apply(weapon, builder -> builder.remove(entry -> entry.matchesKey(Enchantments.PUNCH)));
-        }
     }
 
     // Moves the rod with its arrow. Returns false once the arrow has stuck into a block (it's removed).

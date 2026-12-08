@@ -69,8 +69,9 @@ public abstract class AdvancementTabMixin {
         return Math.round(AdvancementView.pageHeight() / (2 * AdvancementView.zoom()));
     }
 
-    // Our tab's background: a gradient of stone kinds filling the page as first opened, stone above and deepslate below (AdvancementBackground).
-    // Its tiles scroll with drags only (vanilla's follow the tree's origin, which zooming moves too, so the gradient shifted with every zoom step).
+    // Our tab's background: a gradient of stone kinds over the tree, centred on its root icon, stone above and deepslate below (AdvancementBackground).
+    // The tiles scroll with drags only (vanilla's follow the tree's origin, which zooming moves too); each takes its band from the spot of the tree
+    // under it, so the gradient pans and zooms with the tree and the copper ingot stays on its middle.
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/util/Identifier;IIFFIIII)V"))
     private void structuresexpanded$background(DrawContext context, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int width, int height,
                                                int textureWidth, int textureHeight, Operation<Void> original) {
@@ -79,9 +80,17 @@ public abstract class AdvancementTabMixin {
             int scrollX = MathHelper.floor(structuresexpanded$scrollX), scrollY = MathHelper.floor(structuresexpanded$scrollY);
             x = Math.floorMod(scrollX, 16) + 16 * col;
             y = Math.floorMod(scrollY, 16) + 16 * row;
-            texture = AdvancementBackground.tile(col - Math.floorDiv(scrollX, 16), row - Math.floorDiv(scrollY, 16), 0, AdvancementView.pageHeight());
+            texture = AdvancementBackground.tile(col - Math.floorDiv(scrollX, 16), row - Math.floorDiv(scrollY, 16), structuresexpanded$depth((y + 8) / AdvancementView.zoom() - originY));
         }
         original.call(context, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+    }
+
+    // A tree y (widget pixels) in the gradient: 0.5 at the root icon's middle, 0 / 1 past the tree's farther edge above / below it.
+    @Unique
+    private double structuresexpanded$depth(double treeY) {
+        double centre = root.getAdvancement().display().map(display -> MathHelper.floor(display.getY() * 27.0F) + 13.0).orElse(0.0); // as AdvancementWidget places it
+        double half = Math.max(16, Math.max(centre - minPanY, maxPanY - centre));
+        return 0.5 + (treeY - centre) / (2 * half);
     }
 
     // Background tiles across the bigger page.

@@ -18,6 +18,7 @@ import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.AreaEffectCloudEntity;
+import fourfootnothing.structuresexpanded.item.CoppercaBow;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -56,16 +57,15 @@ import java.util.Optional;
 // - once at 75% health a teal and copper firework bursts over it with a thunder crack;
 // - players within 45 of a zone are tagged copper_fatigue (TempleDegradation), and lose it away from every zone; a zone with no
 //   Copperca within 128 is removed;
-// - players inside a Copper Temple with a copper_temple_cleared marker within 96 are tagged in_cleared_temple (CoppercaMusic);
 // - in phase 3 his arrows call lightning onto the player they hit (bolts tagged for CoppercaFightEffects).
 // Player checks only look near each player, so they cost next to nothing away from temples.
 public final class CoppercaTemple {
 
-    public static final String ZONE_TAG = "copper_temple_zone", CLEARED_TAG = "copper_temple_cleared", IN_CLEARED_TAG = "in_cleared_temple";
+    public static final String ZONE_TAG = "copper_temple_zone";
     static final String FIREWORK_TAG = "copperca_firework_done";
     private static final String NAME = "Copperca", OLD_NEW_TAG = "copperca_new"; // the datapack's set-up trigger, left on older templates' Coppercas
     private static final RegistryKey<LootTable> LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, Structuresexpanded.id("copperca"));
-    private static final double FATIGUE_RANGE = 45, ZONE_LIFE_RANGE = 128, CLEARED_RANGE = 96, FIREWORK_SHARE = 0.75;
+    private static final double FATIGUE_RANGE = 45, ZONE_LIFE_RANGE = 128, FIREWORK_SHARE = 0.75;
     private static final float HEALTH = 800;
     private static final int TEAL = 43690, COPPER = 12088115;
     private static final String HEAD_TEXTURE = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE5ZWZhZjdjNjQ1ZWUwMmEyOWJiNTBjOGY2OTdhYzc2OWYwNmRkOWNiMmVkYTAzYzNhMjA5ZTBlOGY1YjI4MyJ9fX0=";
@@ -121,14 +121,6 @@ public final class CoppercaTemple {
         }
         for (ServerPlayerEntity player : world.getPlayers()) {
             fatigue(world, player);
-            boolean cleared = !world.getEntitiesByType(EntityType.MARKER, player.getBoundingBox().expand(CLEARED_RANGE),
-                    marker -> marker.getCommandTags().contains(CLEARED_TAG) && marker.squaredDistanceTo(player) <= CLEARED_RANGE * CLEARED_RANGE).isEmpty()
-                    && world.getStructureAccessor().getStructureContaining(player.getBlockPos(), entry -> entry.matchesKey(CoppercaTempleRestore.COPPER_TEMPLE)).hasChildren();
-            if (cleared) {
-                player.addCommandTag(IN_CLEARED_TAG);
-            } else {
-                player.removeCommandTag(IN_CLEARED_TAG);
-            }
         }
     }
 
@@ -159,11 +151,11 @@ public final class CoppercaTemple {
                 .append(Text.literal(" ").styled(style -> style.withItalic(false)))
                 .append(Text.literal(NAME).styled(style -> style.withItalic(false).withColor(Formatting.DARK_AQUA))));
         bow.set(DataComponentTypes.LORE, new LoreComponent(List.of(Text.literal("Crafted by the coppersmiths to protect the temple.").styled(style -> style.withItalic(false)),
-                Text.literal("Knocks away the uninvited.").styled(style -> style.withItalic(false)))));
+                Text.literal("Deals large amount of damage and knocks away enemies on full charge.").styled(style -> style.withItalic(false).withColor(Formatting.GOLD)))));
         bow.set(DataComponentTypes.RARITY, Rarity.EPIC);
-        bow.set(DataComponentTypes.ITEM_MODEL, Structuresexpanded.id("copperca_bow"));
+        bow.set(DataComponentTypes.ITEM_MODEL, CoppercaBow.MODEL); // built-in Punch V on a full charge
         bow.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false); // shines once enchanted again (QuietGlint)
-        enchant(bow, enchantments, Enchantments.INFINITY, 1, Enchantments.POWER, 10, Enchantments.PUNCH, 5, Enchantments.VANISHING_CURSE, 1);
+        enchant(bow, enchantments, Enchantments.INFINITY, 1, Enchantments.POWER, 10, Enchantments.VANISHING_CURSE, 1);
         copperca.equipStack(EquipmentSlot.MAINHAND, bow);
         copperca.equipStack(EquipmentSlot.FEET, armour(Items.LEATHER_BOOTS, enchantments));
         copperca.equipStack(EquipmentSlot.LEGS, armour(Items.LEATHER_LEGGINGS, enchantments));

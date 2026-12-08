@@ -63,7 +63,7 @@ public final class ExplorationBookInfo {
     private static final String MUSHROOM_MOVER = """
             {"id":"structuresexpanded:mushroom_mover","components":{"minecraft:custom_name":{"text":"","extra":[{"text":"Mushroom","italic":false,"color":"dark_red"},\
             {"text":" ","italic":false},{"text":"Mover","italic":false,"color":"white"}]},"minecraft:rarity":"epic",\
-            "minecraft:lore":[{"text":"Forged in mold and mush.","italic":false},{"text":"Keeps intruders away.","italic":false}],\
+            "minecraft:lore":[{"text":"Forged in mold and mush.","italic":false},{"text":"Knocks attackers away.","italic":false,"color":"gold"}],\
             "minecraft:enchantments":{"minecraft:vanishing_curse":1,"minecraft:knockback":10,"minecraft:unbreaking":5}}}""";
     private static final String HAROLDS_HOE = """
             {"id":"minecraft:golden_hoe","components":{"minecraft:custom_name":{"text":"Harold's Hoe","italic":false,"color":"gold"},"minecraft:rarity":"epic",\
@@ -85,7 +85,7 @@ public final class ExplorationBookInfo {
     static List<Info> weapons(RegistryWrapper.WrapperLookup registries) {
         return List.of(
                 new Info("The Bow Of Copperca", BookData.lootItem(registries, "copperca", "minecraft:bow"), "Copperca, on every kill.",
-                        "Power X, Punch V and Infinity. Curse of Vanishing."),
+                        "Power X and Infinity; a full charge hits with built-in Punch V (weaker shots get only the Punch I / II enchanted on it). Curse of Vanishing."),
                 new Info("Copper Guard Armour", Stream.of("chestplate", "leggings", "boots").map(piece -> BookData.lootItem(registries, "copperca", "minecraft:leather_" + piece)).toList(),
                         "Copperca, on every kill.", "A leather chestplate, leggings and boots with Unbreaking X and Thorns V. Whoever hits you gets 1 s of Degradation for each Copper Guard piece you wear (the helmet too)."),
                 new Info("Degradation Arrows", DegradationArrows.arrow(10, 1), "Copper Skeletons: 25% for 0:10 ones, 8% for 0:30 ones.",
@@ -105,7 +105,7 @@ public final class ExplorationBookInfo {
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "An iron pickaxe's stats, Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",
-                        "A wooden sword's stats, Knockback X and Unbreaking V. Curse of Vanishing."),
+                        "A wooden sword's stats, Knockback X and Unbreaking V. Whoever hits you while you hold it is knocked away. Curse of Vanishing."),
                 new Info("Harold's Hoe", BookData.json(registries, HAROLDS_HOE), "Harold's trade in the Villager Compound: 10 gold blocks and 30 emerald blocks.",
                         "Efficiency V, Fortune V, Food Fortune III and Unbreaking III. Curse of Vanishing."),
                 new Info("Glow Berry Helmet", BookData.lootItem(registries, FOLLOWER, "minecraft:leather_helmet"), "Glow Berry Followers: 1%.",

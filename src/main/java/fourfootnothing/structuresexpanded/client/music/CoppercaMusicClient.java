@@ -17,7 +17,6 @@ import org.slf4j.LoggerFactory;
 public class CoppercaMusicClient {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("structuresexpanded-music");
-    private static final SoundEvent TEMPLE_MUSIC = SoundEvent.of(Identifier.of("structuresexpanded", "music.copper_temple"));
     private static final SoundEvent BOSS_MUSIC = SoundEvent.of(Identifier.of("structuresexpanded", "music.copperca_boss"));
     private static final SoundEvent PIG_MUSIC = SoundEvent.of(Identifier.ofVanilla("music_disc.pigstep")); // nether cage fight
     private static final SoundEvent TEARS_MUSIC = SoundEvent.of(Identifier.ofVanilla("music_disc.tears")); // cleared ice spire
@@ -26,11 +25,9 @@ public class CoppercaMusicClient {
     private static final float MUSIC_VOLUME = 0.6F; // below 1 so his sound effects are easier to hear
 
     private static int bossState = CoppercaMusicPayload.OFF;
-    private static int templeState = CoppercaMusicPayload.OFF;
     private static int structureTrack = CoppercaMusicPayload.NONE;
     private static int pigState = CoppercaMusicPayload.OFF;
     private static int tearsState = CoppercaMusicPayload.OFF;
-    private static FadingMusic temple;
     private static FadingMusic boss;
     private static FadingMusic pig;
     private static FadingMusic tears;
@@ -39,11 +36,10 @@ public class CoppercaMusicClient {
         StructureBossTunes.load();
         ClientPlayNetworking.registerGlobalReceiver(CoppercaMusicPayload.ID, (payload, context) -> context.client().execute(() -> {
             bossState = payload.boss();
-            templeState = payload.temple();
             structureTrack = payload.structure();
             pigState = payload.pig();
             tearsState = payload.tears();
-            LOGGER.debug("Copperca music state -> boss {} temple {}", bossState, templeState);
+            LOGGER.debug("Copperca music state -> boss {}", bossState);
         }));
         ClientTickEvents.END_CLIENT_TICK.register(CoppercaMusicClient::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(CoppercaMusicClient::stopAll));
@@ -56,17 +52,13 @@ public class CoppercaMusicClient {
         float bossTarget = target(bossState);
         float pigTarget = target(pigState);
         float tearsTarget = target(tearsState);
-        // Temple music goes silent (keeping its place) while the boss music plays or the player is outside.
-        float templeTarget = templeState == CoppercaMusicPayload.OFF ? -1.0F
-                : templeState == CoppercaMusicPayload.ON && bossState != CoppercaMusicPayload.ON ? 1.0F : 0.0F;
         boss = update(client, boss, BOSS_MUSIC, bossTarget, true);
-        temple = update(client, temple, TEMPLE_MUSIC, templeTarget, true);
         pig = update(client, pig, PIG_MUSIC, pigTarget, true);
         tears = update(client, tears, TEARS_MUSIC, tearsTarget, false); // once per visit to the spire
         if (!client.isPaused()) { // the tune is played note by note, so it holds its place on the pause menu
             StructureBossTunes.tick(client, structureTrack, MUSIC_VOLUME);
         }
-        if (bossTarget > 0 || templeTarget > 0 || pigTarget > 0 || tearsTarget > 0 || StructureBossTunes.isPlaying()) { // keep vanilla music quiet while ours is audible
+        if (bossTarget > 0 || pigTarget > 0 || tearsTarget > 0 || StructureBossTunes.isPlaying()) { // keep vanilla music quiet while ours is audible
             client.getSoundManager().stopSounds(null, SoundCategory.MUSIC);
         }
     }
@@ -101,7 +93,6 @@ public class CoppercaMusicClient {
 
     private static void stopAll() {
         bossState = CoppercaMusicPayload.OFF;
-        templeState = CoppercaMusicPayload.OFF;
         structureTrack = CoppercaMusicPayload.NONE;
         pigState = CoppercaMusicPayload.OFF;
         tearsState = CoppercaMusicPayload.OFF;
@@ -114,10 +105,6 @@ public class CoppercaMusicClient {
         if (tears != null) {
             client.getSoundManager().stop(tears);
             tears = null;
-        }
-        if (temple != null) {
-            client.getSoundManager().stop(temple);
-            temple = null;
         }
         if (boss != null) {
             client.getSoundManager().stop(boss);

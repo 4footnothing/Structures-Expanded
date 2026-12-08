@@ -7,7 +7,6 @@ import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -23,11 +22,10 @@ import java.util.Map;
 import java.util.UUID;
 
 // Decides which music each player hears and tells their client (CoppercaMusicClient plays and fades it).
-// Boss music: once he locks onto a player, until he dies (silent beyond BOSS_RANGE). Temple music: inside a cleared temple.
+// Boss music: once he locks onto a player, until he dies (silent beyond BOSS_RANGE).
 public class CoppercaMusic {
 
     private static final double BOSS_RANGE = 45.0;
-    private static final double TEMPLE_KEEP_RANGE = 128.0; // temple music keeps playing silently within this range
     private static final int CHECK_INTERVAL = 5;
 
     private static class Boss {
@@ -74,26 +72,16 @@ public class CoppercaMusic {
         }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             int boss = bossStateFor(player);
-            int temple = templeStateFor(player);
             int structure = StructureBosses.musicFor(player);
             int pig = NetherCageBosses.musicFor(player);
             int tears = IllusionerTears.musicFor(player);
-            int state = tears * 100000 + pig * 10000 + structure * 100 + boss * 10 + temple; // structure tracks go past 9
+            int state = tears * 100000 + pig * 10000 + structure * 10 + boss; // structure tracks go past 9
             Integer previous = lastSent.get(player.getUuid());
             if ((previous == null || previous != state) && ServerPlayNetworking.canSend(player, CoppercaMusicPayload.ID)) {
-                ServerPlayNetworking.send(player, new CoppercaMusicPayload(boss, temple, structure, pig, tears));
+                ServerPlayNetworking.send(player, new CoppercaMusicPayload(boss, structure, pig, tears));
                 lastSent.put(player.getUuid(), state);
             }
         }
-    }
-
-    private static int templeStateFor(ServerPlayerEntity player) {
-        if (player.getCommandTags().contains("in_cleared_temple")) {
-            return CoppercaMusicPayload.ON;
-        }
-        boolean nearCleared = !player.getWorld().getEntitiesByType(EntityType.MARKER, player.getBoundingBox().expand(TEMPLE_KEEP_RANGE),
-                marker -> marker.getCommandTags().contains("copper_temple_cleared")).isEmpty();
-        return nearCleared ? CoppercaMusicPayload.SILENT : CoppercaMusicPayload.OFF;
     }
 
     private static int bossStateFor(ServerPlayerEntity player) {

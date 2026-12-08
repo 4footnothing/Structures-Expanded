@@ -6,9 +6,9 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-// Server -> client: which music this player should hear. Copperca boss + temple: OFF (fade out), SILENT (play at 0) or ON.
+// Server -> client: which music this player should hear. Copperca boss: OFF (fade out), SILENT (play at 0) or ON.
 // structure: a structure boss tune (StructureBossTunes), NONE to fade out. pig: Pigstep for the nether cage fight, tears: Tears in a cleared ice spire (OFF / SILENT / ON).
-public record CoppercaMusicPayload(int boss, int temple, int structure, int pig, int tears) implements CustomPayload {
+public record CoppercaMusicPayload(int boss, int structure, int pig, int tears) implements CustomPayload {
 
     public static final int OFF = 0;
     public static final int SILENT = 1;
@@ -22,7 +22,6 @@ public record CoppercaMusicPayload(int boss, int temple, int structure, int pig,
 
     public static final PacketCodec<RegistryByteBuf, CoppercaMusicPayload> CODEC = PacketCodec.tuple(
             PacketCodecs.VAR_INT, CoppercaMusicPayload::boss,
-            PacketCodecs.VAR_INT, CoppercaMusicPayload::temple,
             PacketCodecs.VAR_INT, CoppercaMusicPayload::structure,
             PacketCodecs.VAR_INT, CoppercaMusicPayload::pig,
             PacketCodecs.VAR_INT, CoppercaMusicPayload::tears,
