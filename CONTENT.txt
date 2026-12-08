@@ -94,6 +94,8 @@
     Jungle Ruins ............. jungle, sparse_jungle, *lush_jungle, *montane_jungle
     Mesa Ruins ............... badlands, eroded_badlands, *coloured_badlands
     Plains Ruins ............. plains, forest, birch_forest, old_growth_birch_forest, *dense_forest
+                               (5 kinds; one has a horse, one a trading weaponsmith and an armoury chest:
+                               iron, leather / chainmail / iron armour, stone / iron weapons, bows, shields)
     Taiga Ruins .............. taiga, old_growth_pine_taiga, snowy_taiga, snowy_slopes,
                                *alpine_taiga, *dense_taiga
 

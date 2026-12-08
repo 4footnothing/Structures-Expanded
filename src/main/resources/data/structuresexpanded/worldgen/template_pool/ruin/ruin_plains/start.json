@@ -28,6 +28,24 @@
         "location": "structuresexpanded:ruin/ruins_plains_3",
         "processors": "structuresexpanded:birch_leaves"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:ruin/ruins_plains_4",
+        "processors": "structuresexpanded:birch_leaves"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "structuresexpanded:ruin/ruins_plains_5",
+        "processors": "structuresexpanded:birch_leaves"
+      }
     }
   ]
 }

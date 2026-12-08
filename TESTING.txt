@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.41 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.42 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -66,6 +66,10 @@
 --------------------------------------------------------------------------------
   For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
   chests have loot, no trees growing through it, mobs inside as built.
+[ ] NEW: Plains Ruins come in 5 kinds (/structuresexpanded map structure or a few /locate): the two new ones generate on the ground
+    in plains / forests; one has a horse and an armour stand, the other a weaponsmith you can trade with
+[ ] NEW: the new plains ruins' chests have loot (not empty); the armoury chest has iron, leather / chainmail / iron armour, stone /
+    iron swords and axes, bows, crossbows, shields, never diamond or better
 [ ] Monuments: Copper Temple, Ice Spire (ice peaks 42-140 blocks round it)
 [ ] Outposts: Illager Camp, Villager Compound, Husks Hold, Mushroom House, Graveyard, Lone Grave, Witches Tree, Spiders Nest,
     Nether Cage, Skeleton Skull

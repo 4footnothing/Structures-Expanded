@@ -80,7 +80,7 @@ class StructureBookEntries {
             new Entry("Desert Ruins", Items.CHISELED_SANDSTONE, "ruin/ruin_desert", "Chests, Cerami, Cerami Upgrade", NONE),
             new Entry("Jungle Ruins", Items.MOSSY_COBBLESTONE, "ruin/ruin_jungle", CHESTS, NONE),
             new Entry("Mesa Ruins", Items.TERRACOTTA, "ruin/ruin_mesa", "Chests, Cerami", NONE),
-            new Entry("Plains Ruins", Items.COBBLESTONE, "ruin/ruin_plains", BOTH, NONE),
+            new Entry("Plains Ruins", Items.COBBLESTONE, "ruin/ruin_plains", "Chests, Barrels, Trading", "Weaponsmiths, Horses"),
             new Entry("Taiga Ruins", Items.COBBLED_DEEPSLATE, "ruin/ruin_taiga", BOTH, NONE));
 
     static final List<Entry> WELLS = List.of(
