@@ -28,6 +28,9 @@ public class IllagossaAxes {
     private static final double SWEEP_RADIUS = 4.5, SWEEP_PUSH = 1.0, SWEEP_LIFT = 0.35, LUNGE = 1.2;
     static final int LUNGE_TICKS = 8; // from the lunge to the sweep
 
+    static void register() { // loads the class at startup: its saved throws' kind must be known before one lands
+    }
+
     private static final BossProjectiles.Kind AXE = BossProjectiles.kind("illagossa_axe", (world, boss, player, impact, data) -> {
         player.damage(world, boss instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().generic(), DAMAGE);
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, EFFECT_TICKS, 0), boss);

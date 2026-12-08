@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
@@ -13,9 +15,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 // Pigticus's axe slam (every 8s): a strip of floor from him towards his target is marked for a second, then he slams his axe
 // down and the strip's blocks jump up and drop back in a wave running away from him; anyone on a row as it jumps is hurt and tossed.
@@ -29,7 +28,17 @@ public class PigticusRipple {
     private static final double TOSS = 0.7;
     private static final DustParticleEffect WARNING = CoppercaDisplays.dust(0xFF3A1A, 0.8F);
 
-    private static final class Ripple {
+    static final class Ripple { // kept in its saved fight
+        static final Codec<Ripple> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("from").forGetter(r -> r.from),
+                Vec3d.CODEC.fieldOf("direction").forGetter(r -> r.direction),
+                Codec.INT.fieldOf("age").forGetter(r -> r.age)
+        ).apply(instance, (from, direction, age) -> {
+            Ripple r = new Ripple(from, direction);
+            r.age = age;
+            return r;
+        }));
+
         final Vec3d from, direction, side;
         int age;
 
@@ -45,29 +54,19 @@ public class PigticusRipple {
         }
     }
 
-    private static final Map<UUID, Ripple> RIPPLES = new HashMap<>();
-
-    static void clear() {
-        RIPPLES.clear();
-    }
-
-    static void stop(UUID id) {
-        RIPPLES.remove(id);
-    }
-
-    static void start(MobEntity pigticus, ServerWorld world) {
+    static void start(MobEntity pigticus, ServerWorld world, NetherCageBosses.Fight fight) {
         ServerPlayerEntity target = NetherCageBosses.target(pigticus, world, RANGE);
         if (target == null) {
             return;
         }
         Vec3d toward = target.getPos().subtract(pigticus.getPos()).multiply(1, 0, 1);
-        RIPPLES.put(pigticus.getUuid(), new Ripple(pigticus.getPos(), toward.lengthSquared() < 1.0E-4 ? new Vec3d(1, 0, 0) : toward.normalize()));
+        fight.wave = new Ripple(pigticus.getPos(), toward.lengthSquared() < 1.0E-4 ? new Vec3d(1, 0, 0) : toward.normalize());
         CoppercaDisplays.playSound(world, pigticus.getPos(), "minecraft:entity.piglin_brute.angry", 1.5F, 0.5F);
     }
 
     // Every tick while Pigticus fights.
-    static void tick(MobEntity pigticus, ServerWorld world) {
-        Ripple ripple = RIPPLES.get(pigticus.getUuid());
+    static void tick(MobEntity pigticus, ServerWorld world, NetherCageBosses.Fight fight) {
+        Ripple ripple = fight.wave;
         if (ripple == null) {
             return;
         }
@@ -92,7 +91,7 @@ public class PigticusRipple {
         }
         int row = (age - WARN - 1) / ROW_TICKS + 1; // the row jumping this tick
         if (row > LENGTH) {
-            RIPPLES.remove(pigticus.getUuid());
+            fight.wave = null;
             return;
         }
         if ((age - WARN - 1) % ROW_TICKS != 0) {

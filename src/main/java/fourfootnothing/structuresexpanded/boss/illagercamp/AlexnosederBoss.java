@@ -52,6 +52,7 @@ public class AlexnosederBoss {
     private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("alexnoseder_fight"), Fight.CODEC);
 
     static void register() {
+        AlexnosederAxe.register();
         // loads the class: its attachment is known before saves are read
     }
 

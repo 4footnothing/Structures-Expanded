@@ -9,9 +9,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 // Porky's giant sweep (every 6s): half a second after his grunt his axe sweeps the half circle in front of him, hurting and
 // throwing back everyone in it.
@@ -22,32 +19,16 @@ public class PorkySweep {
     private static final float DAMAGE = 8; // 4 hearts
     private static final double PUSH = 1.1, LIFT = 0.4;
 
-    private static final Map<UUID, Integer> WINDUPS = new HashMap<>(); // ticks until the sweep lands
-
-    static void clear() {
-        WINDUPS.clear();
-    }
-
-    static void stop(UUID id) {
-        WINDUPS.remove(id);
-    }
-
-    static void start(MobEntity porky, ServerWorld world) {
-        WINDUPS.put(porky.getUuid(), WINDUP);
+    static void start(MobEntity porky, ServerWorld world, NetherCageBosses.Fight fight) {
+        fight.windup = WINDUP; // ticks until the sweep lands (0: none), kept in its saved fight
         CoppercaDisplays.playSound(world, porky.getPos(), "minecraft:entity.piglin_brute.angry", 1.5F, 0.5F);
     }
 
     // Every tick while Porky fights.
-    static void tick(MobEntity porky, ServerWorld world) {
-        Integer left = WINDUPS.get(porky.getUuid());
-        if (left == null) {
+    static void tick(MobEntity porky, ServerWorld world, NetherCageBosses.Fight fight) {
+        if (fight.windup <= 0 || --fight.windup > 0) {
             return;
         }
-        if (left > 1) {
-            WINDUPS.put(porky.getUuid(), left - 1);
-            return;
-        }
-        WINDUPS.remove(porky.getUuid());
         porky.swingHand(Hand.MAIN_HAND);
         Vec3d at = porky.getPos();
         Vec3d facing = Vec3d.fromPolar(0, porky.getBodyYaw());

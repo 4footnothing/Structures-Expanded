@@ -15,10 +15,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 // Pigticus's helpers (every 10s): two normal piglins with golden swords appear beside him in a puff of flame, angry at his target.
@@ -31,31 +27,22 @@ public class PigticusPiglins {
     private static final double SIDE = 2; // blocks to his left and right
     private static final int ANGRY_TICKS = 600;
 
-    private static final Map<UUID, List<PiglinEntity>> PIGLINS = new HashMap<>();
-
-    static void clear() {
-        PIGLINS.clear();
-    }
-
-    static void stop(UUID id) {
-        List<PiglinEntity> piglins = PIGLINS.remove(id);
-        if (piglins == null) {
-            return;
-        }
-        for (PiglinEntity piglin : piglins) {
-            if (piglin.isAlive() && piglin.getWorld() instanceof ServerWorld world) {
+    // His fight is over or he fell: his piglins (kept by id in his saved fight) vanish.
+    static void stop(ServerWorld world, NetherCageBosses.Fight fight) {
+        for (UUID id : fight.summoned) {
+            if (world.getEntity(id) instanceof PiglinEntity piglin && piglin.isAlive()) {
                 CoppercaDisplays.particle(world, ParticleTypes.POOF, piglin.getX(), piglin.getBodyY(0.5), piglin.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
                 piglin.discard();
             }
         }
+        fight.summoned.clear();
     }
 
-    static void spawn(MobEntity pigticus, ServerWorld world) {
-        List<PiglinEntity> piglins = PIGLINS.computeIfAbsent(pigticus.getUuid(), id -> new ArrayList<>());
-        piglins.removeIf(piglin -> !piglin.isAlive());
+    static void spawn(MobEntity pigticus, ServerWorld world, NetherCageBosses.Fight fight) {
+        fight.summoned.removeIf(id -> !(world.getEntity(id) instanceof PiglinEntity piglin) || !piglin.isAlive());
         ServerPlayerEntity target = NetherCageBosses.target(pigticus, world, RANGE);
         Vec3d side = Vec3d.fromPolar(0, pigticus.getBodyYaw() + 90);
-        for (int i = 0; i < COUNT && piglins.size() < MAX_ALIVE; i++) {
+        for (int i = 0; i < COUNT && fight.summoned.size() < MAX_ALIVE; i++) {
             Vec3d at = pigticus.getPos().add(side.multiply(i == 0 ? SIDE : -SIDE));
             if (!world.isSpaceEmpty(EntityType.PIGLIN.getDimensions().getBoxAt(at))) {
                 at = pigticus.getPos(); // no room beside him: on his spot
@@ -74,7 +61,7 @@ public class PigticusPiglins {
                 piglin.getBrain().remember(MemoryModuleType.ATTACK_TARGET, target, ANGRY_TICKS);
             }
             world.spawnEntity(piglin);
-            piglins.add(piglin);
+            fight.summoned.add(piglin.getUuid());
             CoppercaDisplays.particle(world, ParticleTypes.FLAME, at.x, at.y + 1, at.z, 20, 0.3, 0.6, 0.3, 0.05);
             CoppercaDisplays.particle(world, ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 8, 0.3, 0.6, 0.3, 0.02);
         }

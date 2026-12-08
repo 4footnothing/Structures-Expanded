@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.50 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.51 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -145,6 +145,11 @@
 [ x] Partner dies: the other gets x1.5 stats (3x damage); drops: Blade of Alexnoseder, saddle, Blast Protection V books
 [ x] No building in the camp while either lives
   NETHER CAGE PIGLINS (Porky, Piggy, Pigspeare, Pigticus)
+[ ] NEW: quit (or stop the server) mid-fight inside the cage and come back: the same piglin is out with the same health and timers
+    (debug overlay), the others still on their perches; lasers / sweep / grab / dash / fire trail / ripple under way go on, thrown axes
+    still land, Pigticus's piglins are still there; everything waits frozen until you are inside the cage again (walking out still resets
+    it after 1s); multiplayer: everyone in the cage leaves the game: the fight pauses instead of resetting
+[ ] NEW: a piglin summoned outside a cage (/structuresexpanded summon boss): its fight is saved like the other bosses'
 [ ] NEW: a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
 [ ] NEW: pistons can't move the cage's blocks (or the 2 round it) until all four die
 [ ] Fought one by one: the next drops from its perch; waiting ones can't be hurt; resets when nobody is inside

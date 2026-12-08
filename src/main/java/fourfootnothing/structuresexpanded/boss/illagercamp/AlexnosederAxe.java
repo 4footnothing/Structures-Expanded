@@ -29,6 +29,9 @@ public class AlexnosederAxe {
     private static final float SPIN = 0.6F;
     private static final ItemStackParticleEffect AXE_BITS = new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.IRON_AXE));
 
+    static void register() { // loads the class at startup: its saved throws' kind must be known before one lands
+    }
+
     private static final BossProjectiles.Kind AXE = BossProjectiles.kind("alexnoseder_axe", (world, alex, player, impact, data) -> {
         player.damage(world, alex instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().generic(), DAMAGE);
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, EFFECT_TICKS, 1), alex);

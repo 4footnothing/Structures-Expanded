@@ -59,6 +59,9 @@ public class IllagossaTnt {
         }
     }
 
+    static void register() { // loads the class at startup: its saved throws' kind must be known before one lands
+    }
+
     private static final BossProjectiles.Kind TNT = BossProjectiles.kind("illagossa_tnt", (world, boss, player, impact, data) -> {
     }, (world, boss, impact, data) -> explode(world, impact, boss, data.contains("push") ? new Vec3d(data.getDouble("push_x", 0), data.getDouble("push_y", 0),
             data.getDouble("push_z", 0)) : null));

@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerPosition;
@@ -13,12 +15,11 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 // Piggy's grab (every 12s): leaps at a player; reaching them it holds them in front of itself, runs them to the nearest wall
@@ -34,7 +35,20 @@ public class PiggyGrab {
     private static final float DAMAGE = 10;      // 5 hearts
     private static final double BOUNCE = 0.5;
 
-    private static final class Grab {
+    static final class Grab { // kept in its saved fight
+        static final Codec<Grab> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("target").forGetter(g -> g.target),
+                Codec.INT.fieldOf("ticks").forGetter(g -> g.ticks),
+                Codec.BOOL.fieldOf("carrying").forGetter(g -> g.carrying),
+                Vec3d.CODEC.fieldOf("direction").forGetter(g -> g.direction)
+        ).apply(instance, (target, ticks, carrying, direction) -> {
+            Grab g = new Grab(target);
+            g.ticks = ticks;
+            g.carrying = carrying;
+            g.direction = direction;
+            return g;
+        }));
+
         final UUID target;
         int ticks;
         boolean carrying;
@@ -45,47 +59,37 @@ public class PiggyGrab {
         }
     }
 
-    private static final Map<UUID, Grab> GRABS = new HashMap<>();
-
-    static void clear() {
-        GRABS.clear();
-    }
-
-    static void stop(UUID id) {
-        GRABS.remove(id);
-    }
-
-    static void start(MobEntity piggy, ServerWorld world) {
+    static void start(MobEntity piggy, ServerWorld world, NetherCageBosses.Fight fight) {
         ServerPlayerEntity target = NetherCageBosses.target(piggy, world, RANGE);
         if (target == null) {
             return;
         }
-        GRABS.put(piggy.getUuid(), new Grab(target.getUuid()));
+        fight.grabbing = new Grab(target.getUuid());
         CoppercaDisplays.playSound(world, piggy.getPos(), "minecraft:entity.piglin_brute.angry", 1.5F, 1.4F);
         CoppercaDisplays.playSound(world, piggy.getPos(), "minecraft:entity.goat.long_jump", 1.5F, 0.7F);
     }
 
     // Every tick while Piggy fights; inside = its cage (null outside one).
-    static void tick(MobEntity piggy, ServerWorld world, @Nullable Box inside) {
-        Grab grab = GRABS.get(piggy.getUuid());
+    static void tick(MobEntity piggy, ServerWorld world, @Nullable Box inside, NetherCageBosses.Fight fight) {
+        Grab grab = fight.grabbing;
         if (grab == null) {
             return;
         }
         if (!(world.getPlayerByUuid(grab.target) instanceof ServerPlayerEntity target) || !CoppercaDisplays.isFighter(target)) {
-            GRABS.remove(piggy.getUuid());
+            fight.grabbing = null;
             return;
         }
         if (++grab.ticks > (grab.carrying ? CARRY_TICKS : LEAP_TICKS)) {
             if (grab.carrying) {
                 slam(piggy, world, target, grab.direction); // no wall reached: thrown down where they are
             }
-            GRABS.remove(piggy.getUuid());
+            fight.grabbing = null;
             return;
         }
         if (!grab.carrying) {
             leap(piggy, world, grab, target);
         } else if (!carry(piggy, world, grab, target, inside)) {
-            GRABS.remove(piggy.getUuid());
+            fight.grabbing = null;
         }
     }
 

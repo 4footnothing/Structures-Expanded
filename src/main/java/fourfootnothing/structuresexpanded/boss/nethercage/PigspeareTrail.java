@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.nethercage;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.mob.MobEntity;
@@ -9,9 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 // Pigspeare's fire trail: flames come off his feet and stay where he ran for 2s; touching them hurts (no burning).
 public class PigspeareTrail {
@@ -22,22 +21,16 @@ public class PigspeareTrail {
     private static final float DAMAGE = 3;     // 1.5 hearts a touch (hurt cooldown as usual)
     private static final int HOT_AFTER = 5;    // the flames right at his feet don't hurt yet
 
-    private record Ember(Vec3d pos, long until) {
-    }
-
-    private static final Map<UUID, ArrayDeque<Ember>> TRAILS = new HashMap<>();
-
-    static void clear() {
-        TRAILS.clear();
-    }
-
-    static void stop(UUID id) {
-        TRAILS.remove(id);
+    record Ember(Vec3d pos, long until) { // until: world time; kept in its saved fight
+        static final Codec<Ember> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("pos").forGetter(Ember::pos),
+                Codec.LONG.fieldOf("until").forGetter(Ember::until)
+        ).apply(instance, Ember::new));
     }
 
     // Every tick while Pigspeare fights.
-    static void tick(MobEntity pigspeare, ServerWorld world) {
-        ArrayDeque<Ember> trail = TRAILS.computeIfAbsent(pigspeare.getUuid(), id -> new ArrayDeque<>());
+    static void tick(MobEntity pigspeare, ServerWorld world, NetherCageBosses.Fight fight) {
+        ArrayDeque<Ember> trail = fight.embers;
         long time = world.getTime();
         while (!trail.isEmpty() && trail.peekFirst().until() <= time) {
             trail.pollFirst();

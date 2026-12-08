@@ -93,6 +93,9 @@ public class IllagossaCannons {
         return cannons;
     }
 
+    static void register() { // loads the class at startup: its saved throws' kind must be known before one lands
+    }
+
     private static final BossProjectiles.Kind BALL = BossProjectiles.kind("illagossa_cannonball", (world, owner, player, impact, data) -> {
     }, (world, owner, impact, data) -> {
     });

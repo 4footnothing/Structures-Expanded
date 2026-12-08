@@ -139,6 +139,9 @@ public class IllagossaBoss {
     public static void register() {
         IllagossaCrew.register();
         IllagossaScouts.register();
+        IllagossaAxes.register();
+        IllagossaCannons.register();
+        IllagossaTnt.register();
         BossSaves.save(StructureBosses.ILLAGOSSA, IllagossaCrew::isMinion, boss -> {
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
