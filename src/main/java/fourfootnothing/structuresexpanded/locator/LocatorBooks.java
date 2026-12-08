@@ -82,7 +82,25 @@ public class LocatorBooks {
     private static final int MAX_RADIUS = 8000; // blocks searched at most
     private static final int COOLDOWN = 40, SEARCH_HOLD = 72000; // greyed out while it searches (an hour at most), then the short cooldown
     private static final int RING_BATCH = 3; // rings checked together: a ring's few slow spots (layouts) kept the other threads idle
-    private static final Set<UUID> SEARCHING = ConcurrentHashMap.newKeySet(); // one search per player at a time
+    private static final Map<UUID, Search> SEARCHING = new ConcurrentHashMap<>(); // one search per player at a time
+
+    // A running search: crouch + use the book cancels it; it also stops at the locator timeout (game rule, /structuresexpanded locator timeout).
+    private static final class Search {
+        final long started = System.currentTimeMillis(), deadline;
+        volatile boolean cancelled;
+
+        Search(int seconds) {
+            deadline = started + seconds * 1000L;
+        }
+
+        boolean stopped() {
+            return cancelled || timedOut();
+        }
+
+        boolean timedOut() {
+            return System.currentTimeMillis() > deadline;
+        }
+    }
     private static final ForkJoinPool POOL = new ForkJoinPool(Math.max(1, Runtime.getRuntime().availableProcessors() / 4), pool -> {
         ForkJoinWorkerThread thread = ForkJoinPool.defaultForkJoinWorkerThreadFactory.newThread(pool);
         thread.setPriority(Thread.MIN_PRIORITY);
@@ -123,7 +141,18 @@ public class LocatorBooks {
                                     server.getGameRules().get(StructureSettings.LOCATOR_RESULTS).set(results, server);
                                     context.getSource().sendFeedback(() -> Text.literal("Locator books now list the nearest " + results + " structures"), true);
                                     return results;
-                                })))));
+                                }))
+                                .then(CommandManager.literal("timeout").executes(context -> {
+                                    int seconds = context.getSource().getServer().getGameRules().getInt(StructureSettings.LOCATOR_TIMEOUT);
+                                    context.getSource().sendFeedback(() -> Text.literal("Locator books give up after " + seconds + " s"), false);
+                                    return seconds;
+                                }).then(CommandManager.argument("seconds", IntegerArgumentType.integer(5, 3600)).executes(context -> {
+                                    int seconds = IntegerArgumentType.getInteger(context, "seconds");
+                                    MinecraftServer server = context.getSource().getServer();
+                                    server.getGameRules().get(StructureSettings.LOCATOR_TIMEOUT).set(seconds, server);
+                                    context.getSource().sendFeedback(() -> Text.literal("Locator books now give up after " + seconds + " s"), true);
+                                    return seconds;
+                                }))))));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> BOOKS.forEach(book -> entries.add(book.item())));
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (hand != Hand.MAIN_HAND) {
@@ -137,13 +166,20 @@ public class LocatorBooks {
             if (!(world instanceof ServerWorld serverWorld) || !(player instanceof ServerPlayerEntity serverPlayer)) {
                 return ActionResult.SUCCESS;
             }
-            if (!SEARCHING.add(player.getUuid())) {
-                player.sendMessage(Text.literal("Still searching...").formatted(Formatting.GRAY), true);
+            Search search = new Search(serverWorld.getGameRules().getInt(StructureSettings.LOCATOR_TIMEOUT));
+            Search running = SEARCHING.putIfAbsent(player.getUuid(), search);
+            if (running != null) {
+                if (player.isSneaking()) {
+                    running.cancelled = true; // the search thread stops at its next spot and lifts the cooldown
+                    player.sendMessage(Text.literal("Search cancelled.").formatted(Formatting.GRAY), true);
+                } else {
+                    player.sendMessage(Text.literal("Still searching... (crouch to cancel)").formatted(Formatting.GRAY), true);
+                }
                 return ActionResult.SUCCESS;
             }
             player.getItemCooldownManager().set(stack, SEARCH_HOLD);
             player.sendMessage(Text.literal("Searching...").formatted(Formatting.GRAY), true);
-            search(serverWorld, serverPlayer, book);
+            search(serverWorld, serverPlayer, book, search);
             return ActionResult.SUCCESS;
         });
     }
@@ -158,7 +194,7 @@ public class LocatorBooks {
         return BOOKS.stream().filter(book -> book.id().equals(id)).findFirst().map(book -> new ItemStack(book.item()));
     }
 
-    private static void search(ServerWorld world, ServerPlayerEntity player, Book book) {
+    private static void search(ServerWorld world, ServerPlayerEntity player, Book book, Search search) {
         TagKey<Structure> tag = TagKey.of(RegistryKeys.STRUCTURE, Identifier.of(Structuresexpanded.MOD_ID, book.tag()));
         Set<String> paths = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOrThrow(tag).stream()
                 .flatMap(entry -> entry.getKey().stream()).map(key -> key.getValue().getPath()).collect(Collectors.toSet());
@@ -174,21 +210,28 @@ public class LocatorBooks {
         boolean fast = world.getGameRules().getBoolean(StructureSettings.FAST_SEARCH);
         Thread thread = new Thread(() -> {
             List<StructureMap.Found> found = List.of();
-            long started = System.currentTimeMillis();
             try {
-                found = nearest(world, calculator, sets, paths, from, results, fast);
+                found = nearest(world, calculator, sets, paths, from, results, fast, search);
             } catch (RuntimeException | StackOverflowError e) { // still reported below, so the book isn't greyed out for the hour
                 Structuresexpanded.LOGGER.error("Locator book search failed", e);
             } finally {
                 SEARCHING.remove(id);
             }
             List<StructureMap.Found> result = found;
-            long took = System.currentTimeMillis() - started;
+            long took = System.currentTimeMillis() - search.started;
+            boolean gaveUp = !search.cancelled && search.timedOut();
             server.execute(() -> {
                 ServerPlayerEntity online = server.getPlayerManager().getPlayer(id);
                 if (online != null) {
                     online.getItemCooldownManager().set(new ItemStack(book.item()), COOLDOWN);
-                    DebugCommand.report(online.getCommandSource(), book.name() + " search", took);
+                    DebugCommand.report(online.getCommandSource(), book.name() + " search" + (search.cancelled ? " (cancelled)" : gaveUp ? " (gave up)" : ""), took);
+                    if (search.cancelled) {
+                        return;
+                    }
+                    if (gaveUp && result.isEmpty()) {
+                        online.sendMessage(Text.literal("Gave up after " + took / 1000 + " s: " + book.notFound()), true);
+                        return;
+                    }
                     report(online, book, result, from);
                 }
             });
@@ -200,17 +243,21 @@ public class LocatorBooks {
 
     // Candidate cells ring by ring around the player; a ring is skipped once `results` are found closer than anything in it could be.
     private static List<StructureMap.Found> nearest(ServerWorld world, StructurePlacementCalculator calculator, List<StructureSet> sets, Set<String> paths, BlockPos from,
-                                                    int results, boolean fast) {
+                                                    int results, boolean fast, Search search) {
         long seed = calculator.getStructureSeed();
         List<StructureMap.Found> found = new ArrayList<>();
         Comparator<StructureMap.Found> byDistance = Comparator.comparingDouble(f -> distance(from, f));
         for (StructureSet set : sets) {
-            Function<ChunkPos, StructureMap.Found> check = chunk -> fast ? remembered(world, calculator, set, chunk, paths) : locate(world, calculator, set, chunk, paths);
+            if (search.stopped()) {
+                break; // cancelled or past the timeout: what was found so far
+            }
+            Function<ChunkPos, StructureMap.Found> check = chunk -> search.stopped() ? null
+                    : fast ? remembered(world, calculator, set, chunk, paths) : locate(world, calculator, set, chunk, paths);
             if (set.placement() instanceof ConcentricRingsStructurePlacement rings) { // a set number per world (Copper Temple, ice spire): every slot nearest first, no MAX_RADIUS
                 List<ChunkPos> slots = new ArrayList<>(calculator.getPlacementPositions(rings));
                 slots.sort(Comparator.comparingDouble(chunk -> Math.hypot(chunk.getCenterX() - from.getX(), chunk.getCenterZ() - from.getZ())));
                 for (ChunkPos slot : slots) {
-                    if (found.size() >= results && Math.hypot(slot.getCenterX() - from.getX(), slot.getCenterZ() - from.getZ()) - 16 > distance(from, found.get(results - 1))) {
+                    if (search.stopped() || found.size() >= results && Math.hypot(slot.getCenterX() - from.getX(), slot.getCenterZ() - from.getZ()) - 16 > distance(from, found.get(results - 1))) {
                         break;
                     }
                     StructureMap.Found result = check.apply(slot);
@@ -226,7 +273,7 @@ public class LocatorBooks {
             int cellX = Math.floorDiv(from.getX() >> 4, spacing), cellZ = Math.floorDiv(from.getZ() >> 4, spacing);
             int last = MAX_RADIUS / cellBlocks + 1, batch = fast ? RING_BATCH : 1;
             for (int ring = 0; ring <= last; ring += batch) {
-                if (found.size() >= results && (ring - 1) * cellBlocks > distance(from, found.get(results - 1))) {
+                if (search.stopped() || found.size() >= results && (ring - 1) * cellBlocks > distance(from, found.get(results - 1))) {
                     break;
                 }
                 List<ChunkPos> cells = new ArrayList<>();

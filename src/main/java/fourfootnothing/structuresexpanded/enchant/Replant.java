@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -19,7 +20,8 @@ import net.minecraft.state.property.Property;
 import java.util.Collections;
 
 // Replant (hoes, I-III; data/structuresexpanded/enchantment/replant.json, recipe replant_book): a crop broken with the hoe drops its
-// loot as usual (Fortune included) and is planted again at age 0, using up one of its seeds from the inventory (none: no replant).
+// loot as usual (Fortune included) and is planted again at age 0, using up one of its seeds from the inventory (none: no replant)
+// and 1 of the hoe's durability.
 // I: 50% chance, II: 75%, III: always.
 public class Replant {
 
@@ -38,6 +40,7 @@ public class Replant {
             BlockState seedling = young(state);
             if (world.isAir(pos) && seedling.canPlaceAt(world, pos) && takeSeed(player, state.getBlock().asItem())) {
                 world.setBlockState(pos, seedling); // keeps cocoa's facing; a pitcher crop's top half can't stand alone, so it's skipped
+                hoe.damage(1, player, EquipmentSlot.MAINHAND);
             }
         });
     }

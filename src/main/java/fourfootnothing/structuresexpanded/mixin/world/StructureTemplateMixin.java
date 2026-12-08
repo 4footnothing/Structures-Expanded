@@ -4,6 +4,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.advancement.UnopenedContainer;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTemple;
+import net.minecraft.entity.Entity;
 import fourfootnothing.structuresexpanded.settings.StructureEntityFilter;
 import net.minecraft.block.entity.BarrelBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -65,6 +67,13 @@ public class StructureTemplateMixin implements TemplateIdHolder {
         }
         List<StructureTemplate.StructureEntityInfo> all = StructureResidents.add(entities, structuresexpanded$id, blockInfoLists, world, pos);
         return StructureEntityFixes.fix(StructureEntityFilter.filter(all, structuresexpanded$id, world, pos), structuresexpanded$id, pos, mirror, rotation, pivot);
+    }
+
+    // Bosses are set up before they're added, so they never show up bare (Copperca: CoppercaTemple.setUp). method_17917: the spawn lambda.
+    @WrapOperation(method = "method_17917", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/ServerWorldAccess;spawnEntityAndPassengers(Lnet/minecraft/entity/Entity;)V"))
+    private static void structuresexpanded$setUpBosses(ServerWorldAccess world, Entity entity, Operation<Void> original) {
+        CoppercaTemple.setUp(world, entity);
+        original.call(world, entity);
     }
 
     // Chests and barrels from any template are marked, so their first opening counts as looting even with items saved in the template.

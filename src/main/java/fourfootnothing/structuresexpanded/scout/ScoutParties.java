@@ -54,6 +54,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -63,7 +64,8 @@ import java.util.Set;
 // 2 striped-banner pillagers (2x HP, 1.5x damage), 6 pillagers, 2 vindicators.
 // Illusioner's (snowy biomes): banner pillager on a ravager (4x HP, 1.5x damage), a banner evoker (ScoutEvoker), 4 pillagers,
 // and the leader, a vindicator with 4 leashed wolves that turn on any player who hits him.
-// A party (members, wolves, strays) never targets or hurts itself (MobEntityMixin.setTarget + ALLOW_DAMAGE here).
+// A party (members, wolves, strays) never targets or hurts itself (MobEntityMixin.setTarget + ALLOW_DAMAGE here). The two kinds are rivals:
+// an idle member goes after the nearest member of the other kind within RIVAL_RANGE (rivals(); vanilla counts all illagers as one team).
 // Advancements (granted here, criteria "impossible"): scout/scout_party for coming across one, and one per type for wiping
 // a whole party out (wolves and strays don't count); faction/factions + the faction's own (The Reds / Blues / Greens) for coming
 // across any faction member (24 blocks, every SEEN_INTERVAL, overworld).
@@ -88,6 +90,7 @@ public class ScoutParties {
     private static final int SPREAD = 4;              // members around the spawn spot
     private static final double OTHER_PARTY_RANGE = 128;
     private static final int SEEN_INTERVAL = 40;
+    private static final double RIVAL_RANGE = 24;
     private static final double SEEN_RANGE = 24;
     private static final double GROUP_RANGE = 160;    // a party's other members are looked for this far
     private static final double CREDIT_RANGE = 64;    // players this close to the last kill get the advancement
@@ -136,6 +139,7 @@ public class ScoutParties {
         int ticks = server.getTicks();
         if (ticks % SEEN_INTERVAL == 0) {
             for (ServerPlayerEntity player : world.getPlayers(player -> !player.isSpectator())) {
+                rivals(world, player);
                 for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(SEEN_RANGE), mob -> mob.isAlive() && (isMember(mob) || faction(mob) != null))) {
                     if (isMember(mob)) {
                         grant(player, "scout/scout_party", "seen");
@@ -357,6 +361,19 @@ public class ScoutParties {
         }
         if (source.getAttacker() instanceof ServerPlayerEntity killer) {
             grant(killer, advancement, "defeated");
+        }
+    }
+
+    // Members near this player with nobody to fight go after the nearest member of the other kind of party.
+    private static void rivals(ServerWorld world, ServerPlayerEntity player) {
+        List<MobEntity> near = world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(SEEN_RANGE + RIVAL_RANGE), ScoutParties::isMember);
+        for (MobEntity mob : near) {
+            String rival = mob.getCommandTags().contains(ALEXNOSEDER_TAG) ? ILLUSIONER_TAG : mob.getCommandTags().contains(ILLUSIONER_TAG) ? ALEXNOSEDER_TAG : null;
+            if (rival == null || mob.getTarget() != null && mob.getTarget().isAlive()) {
+                continue;
+            }
+            near.stream().filter(other -> other.getCommandTags().contains(rival) && other.squaredDistanceTo(mob) <= RIVAL_RANGE * RIVAL_RANGE)
+                    .min(Comparator.comparingDouble(mob::squaredDistanceTo)).ifPresent(mob::setTarget);
         }
     }
 

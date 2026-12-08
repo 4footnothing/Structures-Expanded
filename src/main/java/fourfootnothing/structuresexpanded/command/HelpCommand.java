@@ -25,6 +25,7 @@ public class HelpCommand {
                     "map where structures generate as a web page: modded = Structures Expanded only, vanilla = Minecraft only, all = both, or one group (e.g. outpost) or structure (size x size blocks, default 50000)"),
             new Entry("/structuresexpanded map biome [size]", "/structuresexpanded map biome ", "map of the biomes around you as a web page: surface, underground and deep layers (size x size blocks, default 20000)"),
             new Entry("/structuresexpanded locator [1|2|3]", "/structuresexpanded locator ", "how many nearest structures locator books list (default 1)"),
+            new Entry("/structuresexpanded locator timeout [seconds]", "/structuresexpanded locator timeout ", "how long a locator book searches before giving up (default 120; crouch and use the book to cancel a search)"),
             new Entry("/structuresexpanded summon scout <alexnoseder|illusioner>", "/structuresexpanded summon scout ", "spawn a scout party in front of you"),
             new Entry("/structuresexpanded summon boss <boss>", "/structuresexpanded summon boss ",
                     "summon a boss where you stand: Copperca, the Pupil, Illagossa and The Illusioner only inside their own structure once its boss is dead (its blocks are put back, not its loot or mobs); the rest anywhere (Lancaster with no ship chests, the piglins each on their own)"),

@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.19 (add a line for every new feature, fix or exploit guard)
+  Version 21.8-0.12.40 (add a line for every new feature, fix or exploit guard: in NEW at the top, newest version first)
 ================================================================================
 
   HOW TO USE
@@ -12,6 +12,26 @@
       /structuresexpanded debug on (tick time, chunk generation, boss phase on screen).
     Fight bosses in SURVIVAL: creative players don't start fights and ignore every lock.
     Logs: run\logs\latest.log. Search it for "ERROR", "Exception" and "structuresexpanded" after each session.
+
+--------------------------------------------------------------------------------
+  NEW (newest version first; once a line works it can stay here ticked or move to its section)
+--------------------------------------------------------------------------------
+  21.8-0.12.40
+[ ] Copperca comes out already in his gear (new Copper Temple, /structuresexpanded summon boss copperca, /summon skeleton{Tags:["copperca"]}
+    in a cleared temple): never a plain skeleton first
+[ ] Copperca killed in phase 4 (/structuresexpanded bossphase copperca 4, then a one-shot) dies once: no tilted Copperca left running about,
+    boss bar gone, loot once
+[ ] airships (new chunks): trees grow under them, no bare ship-shaped patch on the ground (an airship generated before a restart can still
+    leave chunks near it bare)
+[ ] Replant: each replanted crop costs the hoe 1 durability
+[ ] scout parties: an Alexnoseder party and an Illusioner party within 24 blocks fight each other (summon one of each with
+    /structuresexpanded summon scout ...); a party still never fights itself
+[ ] locator book: crouch + use while it searches cancels ("Search cancelled.", usable again at once); a plain use says "Still searching...
+    (crouch to cancel)"; /structuresexpanded locator timeout <seconds> (default 120, help lists it) ends a long search: "Gave up after N s" or
+    the ones found by then; debug on: "[debug] ... search (cancelled / gave up) took N ms"
+[ ] mosscerna is gone: no mosscerna blocks in the creative tabs, the book's Blocks / Crafting, recipes or Keep On Carving (the other woods
+    still count); its files are in "extra content/mosscerna" (not in the game)
+[ ] debug on: /locate structure and /locate biome (and eyes of ender, explorer maps) post "[debug] Structure search (...) took N ms"; locator books too (Dec 8: all worked in a test run, only while debug is on)
 
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
@@ -184,110 +204,110 @@
 --------------------------------------------------------------------------------
   6. OTHER MOBS
 --------------------------------------------------------------------------------
-[ ] Miner Zombies (5 pickaxe kinds, headlamp), TNT Miner Zombie, Mineshaft Zombie / Skeleton (Golden Touch hits)
-[ ] NEW: seal yourself in stone near a miner zombie: it digs to you a block at a time (cracks shown, stone ~0.4 s with iron),
+[ x] Miner Zombies (5 pickaxe kinds, headlamp), TNT Miner Zombie, Mineshaft Zombie / Skeleton (Golden Touch hits)
+[ x] NEW: seal yourself in stone near a miner zombie: it digs to you a block at a time (cracks shown, stone ~0.4 s with iron),
     stairs up / down when you are higher / lower; not with mobGriefing off, not in a guarded boss structure; its pickaxe never wears
-[ ] Mineshaft zombie / skeleton are gold with glowing gold eyes; NEW: their eggs are vanilla's zombie / skeleton eggs in gold ingot and
+[ x] Mineshaft zombie / skeleton are gold with glowing gold eyes; NEW: their eggs are vanilla's zombie / skeleton eggs in gold ingot and
     raw gold colours; the TNT miner zombie has its old texture back, its egg no white / black strip
-[ ] NEW: mineshaft zombie / skeleton also in mesa mineshafts (badlands), about half the zombies / skeletons there (was 40%)
-[ ] Red Husk (badlands / red desert caves), husks in desert caves
-[ ] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
-[ ] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
-[ ] Copper skeletons / guards, Lancaster's golems
-[ ] Scout parties: /structuresexpanded summon scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
+[ x] NEW: mineshaft zombie / skeleton also in mesa mineshafts (badlands), about half the zombies / skeletons there (was 40%)
+[ x] Red Husk (badlands / red desert caves), husks in desert caves
+[ x] Glow Berry / Apple Followers (helmet crowns ride players, double damage from fire), Graveyard dead
+[ x] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
+[ x] Copper skeletons / guards, Lancaster's golems
+[ x] Scout parties: /structuresexpanded summon scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
 [ ] Vanilla mobs with extra drops (CONTENT.txt 2c)
 [ ] No phantoms on a player with Insomniac
 
 --------------------------------------------------------------------------------
   7. ORES
 --------------------------------------------------------------------------------
-[ ] Iceolite ore (snowy, y 0-30): drops Hardened Iceolite (Silk Touch: ore), smelts to Iceolite, 9 <-> block
-[ ] Cerami ore (desert sandstone, more in desert caves): 1-3 Cerami with Fortune, any pickaxe; Cerami Bricks set
-[ ] NEW: no Iceolite Block any more (not in the creative tab, book or recipe book; old ones in saves are gone)
-[ ] NEW: Chiseled Cerami Bricks: 2 cerami brick slabs stacked / stonecutter from cerami bricks, drops itself, pickaxe, in the creative tab after the cerami brick wall and in the book's Blocks
-[ ] NEW: textures: cerami bricks / ore in the cerami item's oranges, iceolite / hardened iceolite in deeper blues (near the originals), iridium ingot reshaded (same colours), iridium ore back to its original look
-[ ] Iridium ore + deepslate (jungles, Lush Jungle, mangrove swamps, y -30..30): iron pickaxe or better
-[ ] NEW: Iridium item: an angular faceted jade chunk (no longer resin-clump shaped)
-[ ] Miner / Ore Galore advancements count the new ores
+[ x] Iceolite ore (snowy, y 0-30): drops Hardened Iceolite (Silk Touch: ore), smelts to Iceolite, 9 <-> block
+[ x] Cerami ore (desert sandstone, more in desert caves): 1-3 Cerami with Fortune, any pickaxe; Cerami Bricks set
+[ x] NEW: no Iceolite Block any more (not in the creative tab, book or recipe book; old ones in saves are gone)
+[ x] NEW: Chiseled Cerami Bricks: 2 cerami brick slabs stacked / stonecutter from cerami bricks, drops itself, pickaxe, in the creative tab after the cerami brick wall and in the book's Blocks
+[ x] NEW: textures: cerami bricks / ore in the cerami item's oranges, iceolite / hardened iceolite in deeper blues (near the originals), iridium ingot reshaded (same colours), iridium ore back to its original look
+[ x] Iridium ore + deepslate (jungles, Lush Jungle, mangrove swamps, y -30..30): iron pickaxe or better
+[ x] NEW: Iridium item: an angular faceted jade chunk (no longer resin-clump shaped)
+[ x] Miner / Ore Galore advancements count the new ores
 
 --------------------------------------------------------------------------------
   8. WEAPONS, ARMOUR, ITEMS
 --------------------------------------------------------------------------------
-[ ] Bow of Copperca, Blade of Alexnoseder, Pigticus's Axe, Snow Piercer (freezes 1 s, half damage meanwhile), Mushroom Mover,
+[ x] Bow of Copperca, Blade of Alexnoseder, Pigticus's Axe, Snow Piercer (freezes 1 s, half damage meanwhile), Mushroom Mover,
     Nature's Sword, Freezing Arrow, Degradation Arrows
-[ ] NEW: Bottle o' Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
+[ x] NEW: Bottle o' Safety (glass bottle in 8 XP bottles): die with it -> no orbs, it turns Used and shows the levels; throw it ->
     every level back; a used one saves nothing more (vanilla drop then); one inside a bundle / shulker does nothing
     NEW: named Bottle o' Safety (like Bottle o' Enchanting), both yellow names
-[ ] Copper Guard Armour + Copper Guard Helmet (copper names, purple lore that says attackers get Degradation, no glint; attacker gets 1 s Degradation per piece worn, 4 s with all), Copper Helmet in old temples renamed when placed, Glow Berry / Apple Helmet effects and crowns
-[ ] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
-[ ] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
-[ ] Enderman Pearl (1.5x throw, no fall damage, no endermites), Portal Pearl (Overworld -> Nether -> End, sneak backwards,
+[ x] Copper Guard Armour + Copper Guard Helmet (copper names, purple lore that says attackers get Degradation, no glint; attacker gets 1 s Degradation per piece worn, 4 s with all), Copper Helmet in old temples renamed when placed, Glow Berry / Apple Helmet effects and crowns
+[ x] Indiana's Iron, Harold's Hoe (Harold's trade), Rocketry II book (Rocket Man)
+[ x] Boosted Carrot (+40% speed), Long Road Carrot (2x health, +60% speed), once per horse
+[ x] Enderman Pearl (1.5x throw, no fall damage, no endermites), Portal Pearl (Overworld -> Nether -> End, sneak backwards,
     safe landing; Nether ledge only when nowhere safe), Insomniac
-[ ] Iceolite / Cerami / Iridium upgrades (smithing): stats added, II stacks on I, copies craft
-[ ] Music discs play; new recipes: enchanted golden apple, totem, suspicious stew
-[ ] NEW: suspicious stew from a bowl + any two of blue / brown / pink mycena (Glowing 2 min, Poison 10 s); bowl + any mycena + an
+[ x] Iceolite / Cerami / Iridium upgrades (smithing): stats added, II stacks on I, copies craft
+[ x] Music discs play; new recipes: enchanted golden apple, totem, suspicious stew
+[ x] NEW: suspicious stew from a bowl + any two of blue / brown / pink mycena (Glowing 2 min, Poison 10 s); bowl + any mycena + an
     orange mycena (Fire Resistance 30 s, Glowing 1 min); orange in the first recipe does nothing
-[ ] NEW: Long Road Carrot (rows: 3 redstone, 3 golden carrots, 3 Boosted Carrots) and Portal Pearl (rows: 3 grass blocks; netherrack,
+[ x] NEW: Long Road Carrot (rows: 3 redstone, 3 golden carrots, 3 Boosted Carrots) and Portal Pearl (rows: 3 grass blocks; netherrack,
     Enderman Pearl, netherrack; 3 end stone) craft only after Taking The Long Road / Portal Gun; crafters never make them
-[ ] Sparse leaves for every tree kind
-[ ] NEW: Pigticus's Axe has Axe Throw (new drops)
-[ ] NEW: carrying the Blade of Alexnoseder (anywhere in the inventory): illagers of a NEW illager camp, Alexnoseder scout parties, his revenge
+[x ] Sparse leaves for every tree kind
+[x ] NEW: Pigticus's Axe has Axe Throw (new drops)
+[x ] NEW: carrying the Blade of Alexnoseder (anywhere in the inventory): illagers of a NEW illager camp, Alexnoseder scout parties, his revenge
     raids and the illager airship crew don't go after you; hit one and that one fights; in a camp / airship whose boss lives they attack;
     Illusioner scouts / raids and vanilla illagers (pillager outposts, raids) attack as usual
 [ ] NEW: creative inventory: Structures Expanded tab (copper ingot) beside Spawn Eggs on the first page (on page 2 while the Operator
     Utilities tab shows): every item of ours, our enchantments' books, our potions, the boss weapons and other component-made items
-[ ] NEW: Mushroom Mover, Nature's Sword and Indiana's Iron are items of their own with their own textures (a NEW Mushroom House barrel /
+[x ] NEW: Mushroom Mover, Nature's Sword and Indiana's Iron are items of their own with their own textures (a NEW Mushroom House barrel /
     Husks Hold chest, follower drops; followers hold Nature's Sword); old vanilla copies still count for their advancements
-[ ] NEW: Nature's Sword's name is green; Glow Berry / Apple Followers drop it 1% of the time (was 0.5%)
-[ ] NEW: anything killed with Pigticus's Axe (swung or thrown) drops 1-4 gold ingots, 0-3 raw gold and 4-8 gold nuggets
-[ ] NEW: a NEW Blade of Alexnoseder swings 30% slower than an iron sword (tooltip: 1.23 attack speed, 6 attack damage)
-[ ] NEW: Rocket Man gives a Rocketry II enchanted book, no elytra
+[x ] NEW: Nature's Sword's name is green; Glow Berry / Apple Followers drop it 1% of the time (was 0.5%)
+[x ] NEW: anything killed with Pigticus's Axe (swung or thrown) drops 1-4 gold ingots, 0-3 raw gold and 4-8 gold nuggets
+[x ] NEW: a NEW Blade of Alexnoseder swings 30% slower than an iron sword (tooltip: 1.23 attack speed, 6 attack damage)
+[x ] NEW: Rocket Man gives a Rocketry II enchanted book, no elytra
 
 --------------------------------------------------------------------------------
   9. ENCHANTMENTS
 --------------------------------------------------------------------------------
-[ ] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
+[ x] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
     Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,
     Leap I-III, Strong Legs, Slam I-III, Random Tip, Fireball I-III (no block damage), No Gravity, Support, Poison (shield),
     Deflection, Resistance, Immunity, Featherweight, Frostspark I-III, Nature's Wrath
-[ ] NEW: Nature's Wrath hurts and slows every mob over nature: fliers (bees, allays, ghasts), fish and dolphins over a grassy / muddy
+[ x] NEW: Nature's Wrath hurts and slows every mob over nature: fliers (bees, allays, ghasts), fish and dolphins over a grassy / muddy
     bed, shulkers on grass, mobs still in the air from the hit (only a 1 HP creaking takes no damage: it never goes below 1)
-[ ] Each comes from where CONTENT.txt 6a says (table, trades, drops, advancements, crafting)
-[ ] Vanilla past max: Protection V, Fire / Blast / Projectile Protection V, Feather Falling V-VI, Depth Strider IV-V,
+[ x] Each comes from where CONTENT.txt 6a says (table, trades, drops, advancements, crafting)
+[ x] Vanilla past max: Protection V, Fire / Blast / Projectile Protection V, Feather Falling V-VI, Depth Strider IV-V,
     Quick Charge IV-V, Thorns on shields; anvils combine them as listed
-[ ] NEW: Limitless (master librarians, rare): an item or book with it never gets Too Expensive, costs keep climbing (the cost shows instead of
+[ x] NEW: Limitless (master librarians, rare): an item or book with it never gets Too Expensive, costs keep climbing (the cost shows instead of
     Too Expensive); putting it on costs 40 levels, also on an item that's already Too Expensive; a plain item still says Too Expensive
-[ ] NEW: Reset: books only, alone (table never pairs it, anvil won't merge it with another); I bare table / II ~6 shelves / III full;
+[ x] NEW: Reset: books only, alone (table never pairs it, anvil won't merge it with another); I bare table / II ~6 shelves / III full;
     IV journeyman librarian (rare); on an anvil with a worked item: 100 / 95 / 85 / 70 / 50 levels, item's work cost back to 0, book gone,
     no Reset on the item, shown even past 40; I+I 5, II+II 6, III+III 9, IV+IV 14 levels
-[ ] NEW: Food Fortune I-III on hoes: grown crops drop 2x / 3x / 5x (seeds too, with Fortune on top); not with Replant (either way);
+[ x] NEW: Food Fortune I-III on hoes: grown crops drop 2x / 3x / 5x (seeds too, with Fortune on top); not with Replant (either way);
     master farmer trade (rare, I); Harold's Hoe has III (new compounds only)
-[ ] NEW: /enchant takes levels past the max (Protection V, Reset V, Food Fortune III on a hoe); ours show in its list
+[ x] NEW: /enchant takes levels past the max (Protection V, Reset V, Food Fortune III on a hoe); ours show in its list
 
 --------------------------------------------------------------------------------
   10. POTIONS AND EFFECTS
 --------------------------------------------------------------------------------
-[ ] Brew each: Copper Cure, Heated Up (melts snow, lights your way, no freezing), Golden Touch, Ice Walker, Everlasting Swiftness I-II,
+[ x] Brew each: Copper Cure, Heated Up (melts snow, lights your way, no freezing), Golden Touch, Ice Walker, Everlasting Swiftness I-II,
     Rower I-II (boat 1.5x / 5x); the unlock advancements gate the brews
-[ ] Negotiator (25% cheaper trades); Bad Dealer; Freeze; Degradation
-[ ] Milk / /effect clear keep Bad Dealer, Revenges, Rower, Insomniac and Everlasting Swiftness
-[ ] Chest potions: Potion of Copperca, Speed, God, Giants Strength, Obsidian
+[ x] Negotiator (25% cheaper trades); Bad Dealer; Freeze; Degradation
+[ x] Milk / /effect clear keep Bad Dealer, Revenges, Rower, Insomniac and Everlasting Swiftness
+[ x] Chest potions: Potion of Copperca, Speed, God, Giants Strength, Obsidian
 
 --------------------------------------------------------------------------------
   11. PLANTS
 --------------------------------------------------------------------------------
-[ ] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
-[ ] Bone meal: tall grass -> thick grass, lily pad -> water hyacinths / white water lily / red water lily; refused where there's no room
-[ ] Orange mycena only beside lava, never above y 0 (40% fewer); pink mycena 25% rarer; only blue mycena in the deep dark; mycena glow; Spanish moss hangs from cave ceilings
-[ ] NEW: red and brown mushrooms on the ground under dark forest trees (new chunks)
+[ x] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
+[ x] Bone meal: tall grass -> thick grass, lily pad -> water hyacinths / white water lily / red water lily; refused where there's no room
+[ x] Orange mycena only beside lava, never above y 0 (40% fewer); pink mycena 25% rarer; only blue mycena in the deep dark; mycena glow; Spanish moss hangs from cave ceilings
+[ x] NEW: red and brown mushrooms on the ground under dark forest trees (new chunks)
 [ ] Settings "Custom Plants" off: none generate (new chunks)
-[ ] Botanist / Florist / Logger advancements count the new plants and logs
+[ x] Botanist / Florist / Logger advancements count the new plants and logs
 
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
 --------------------------------------------------------------------------------
-[ ] Our tab opens: circle layout (NEW: back to the original circle, not the compact one), no icons overlapping, every line clearly from its parent, background steady while zooming, pan keys work
-[ ] XP reward per advancement (ring round the root, x1 / x2 / x4 for task / goal / challenge, then 25% off)
+[ x] Our tab opens: circle layout (NEW: back to the original circle, not the compact one), no icons overlapping, every line clearly from its parent, background steady while zooming, pan keys work
+[ x] XP reward per advancement (ring round the root, x1 / x2 / x4 for task / goal / challenge, then 25% off)
 [ ] Recent ones grant correctly and NOT before every condition is met:
     Orange You Glad, The Purple Perp, PINK! (pink axolotl on a lead), Bright White (polar bear + snow fox on leads),
     Flying Fish (pull a flying mob; NEW: now under What Type Of Fish Is This?, Come Here is gone), Faster Farming (Replant hoe),
@@ -306,7 +326,7 @@
     Dumb Deal now under it); Might Just Settle In (sleep in a home); Here Piggy Piggy Piggy needs the 4 cage piglins too; Food For
     Thought (Food Fortune hoe); Home Garden = plant every crop, Time For Harvest = harvest every grown crop; Wrong Environment (plant
     a crop in the Nether), Not The Wrong Environment? (harvest a grown one there, hydrated farmland icon)
-[ ] NEW: Collector branch off the root: Collector / Tools / Flora And Fauna / For A Museum / Express Yourself come within a second of any
+[ x] NEW: Collector branch off the root: Collector / Tools / Flora And Fauna / For A Museum / Express Yourself come within a second of any
     advancement under them (also ones done before the update); First Part Of The Game (7 pickaxes, Indiana's Iron too), Timber! (6 axes),
     A Symbol Of War now under Tools; Let's Get Colourful! (16 dyes); Flower Power (+ Botanist) under Flora And Fauna, Gotta Catch Them
     All (37 kinds held on your lead); In The Bucket You Go (10 filled buckets); Art Collection (hang all 47 paintings), Clay Making (23
@@ -316,59 +336,57 @@
     Buffs & Debuffs (comes with any of its children): Bottle Top Bill (72: all 61 survival potions, the 5 chest potions, honey, dragon's
     breath, bottle o' enchanting, ominous bottle, both Bottles o' Safety), Encased In Glass (204: those + splash and lingering of every
     potion), Tip Top (66 tipped arrows, chest potions' included); luck counts nowhere
-[ ] NEW: Ride Till I Cant No More (saddle, under Flora And Fauna): sit on a horse, donkey, mule, skeleton horse, camel, llama, trader llama,
+[ x] NEW: Ride Till I Cant No More (saddle, under Flora And Fauna): sit on a horse, donkey, mule, skeleton horse, camel, llama, trader llama,
     pig, strider, happy ghast and camel husk; Express Yourself's icon is a brush
 [ ] Name / tag based kills: Harold, Four Little Piggies, the illager camp kills match only the real mob
 [ ] Colours!, To The Tune Of Music, armour, tools, fishing branches all reachable
-[ ] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,
+[ x] NEW: the colour advancements round Colours! in rainbow order: red, orange, yellow, green, blue, purple, pink, then brown, black,
     grey, white; Orange You Glad needs a resin brick in either hand (resin clumps no longer count)
 
 --------------------------------------------------------------------------------
   13. BOOKS AND LOCATORS
 --------------------------------------------------------------------------------
-[ ] Book of Exploration (NEW: book in 8 paper): every chapter opens, every page link / arrow works, no empty or cut-off pages
-[ ] New content appears in the book (structures, mobs, items, biomes, plants, drops pages)
-[ ] NEW: every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Flowers and Shrubs;
+[ x] Book of Exploration (NEW: book in 8 paper): every chapter opens, every page link / arrow works, no empty or cut-off pages
+[ x] New content appears in the book (structures, mobs, items, biomes, plants, drops pages)
+[ x] NEW: every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Flowers and Shrubs;
     both mycena stews on the mycena pages and Suspicious Stew; Long Road Carrot / Portal Pearl recipes
-[ ] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
-[ ] NEW: a new world's books list just the nearest (Locator Results 1); a search takes seconds, not minutes, and moving round while it
+[ x] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
+[ x!] NEW: a new world's books list just the nearest (Locator Results 1); a search takes seconds, not minutes, and moving round while it
     runs doesn't stutter or stop new chunks loading; the spot it gives really has the structure (it skips spots on creeks, like generation)
 
 --------------------------------------------------------------------------------
   14. COMMANDS
 --------------------------------------------------------------------------------
-[ ] /structuresexpanded help lists every command (click puts it in chat)
-[ ] NEW: a non-op can use /structuresexpanded help (lists only help); every other subcommand is ops only (not even suggested)
-[ ] map structure <all|vanilla|modded|group|structure> [size], map biome [size], locator, summon, bossphase (every boss), debug on|off
-[ ] NEW: summon scout <alexnoseder|illusioner>, summon mob <each>, summon boss <each>: Golem, Lancaster, The Withered, Mother Spider,
+[ x] /structuresexpanded help lists every command (click puts it in chat)
+[ x] NEW: a non-op can use /structuresexpanded help (lists only help); every other subcommand is ops only (not even suggested)
+[ x] map structure <all|vanilla|modded|group|structure> [size], map biome [size], locator, summon, bossphase (every boss), debug on|off
+[ x] NEW: summon scout <alexnoseder|illusioner>, summon mob <each>, summon boss <each>: Golem, Lancaster, The Withered, Mother Spider,
     Slime King, Alexnoseder, Raverphalas, alexnoseder_and_raverphalas (he climbs on), each cage piglin anywhere; Copperca, Pupil,
     Illagossa, The Illusioner only inside their own structure once its boss is dead (refused while it lives, and again after one is summoned)
-[ ] /summon rules: the same four only inside their own structure with none alive
-[ ] NEW: kill Copperca, mine parts of the temple (walls, floor, a looted chest, an unlooted chest), summon him: every block is back, the
+[ x] /summon rules: the same four only inside their own structure with none alive
+[ x] NEW: kill Copperca, mine parts of the temple (walls, floor, a looted chest, an unlooted chest), summon him: every block is back, the
     looted chest still empty, the mined chest back empty, the unlooted one still full; no template mobs / armour stands come back. Same for the
     snow tower, illager airship, ice spire
-[ ] NEW: a summoned Lancaster on his airship opens no chests (no emerald markers); a summoned piglin inside a nether cage just fights
+[ x] NEW: a summoned Lancaster on his airship opens no chests (no emerald markers); a summoned piglin inside a nether cage just fights
     (no perch, no lock), the cage's own four ignore it and a cage victory doesn't kill it
-[ ] NEW: fight effects made of blocks (Copperca slams, the Illusioner's ice arms, cubes) are dark at night / in shade like real blocks;
+[ x] NEW: fight effects made of blocks (Copperca slams, the Illusioner's ice arms, cubes) are dark at night / in shade like real blocks;
     glowing blocks still glow
-[ ] NEW: Copper Guard / Snow Piercer / Golden Genesis effect lines gold, the other lore lines purple, enchantments grey
-[ ] NEW: no crash near an illager airship whose crew fly back on board (crew loading in while they are checked)
-[ ] NEW: chunks load as fast as you fly (calcite cliffs only sample vanilla's ground near a cliff strip)
-[ ] NEW: Slime Crown on the guard sits 2 px down into its head, the true king's crown where it was; the king sits on the guard (no gap)
-[ ] NEW: Slime Crown on a player sits 2 px lower; +1 armour, 210 durability, enchanting table / anvil only gives Mending / Unbreaking
-[ ] NEW: wearing the crown, slimes ignore you until you hit one; a skeleton's arrow heals 1 HP (hearts), your own arrows still hit nothing odd
-[ ] NEW: perk lines gold (Blade of Alexnoseder, Pigticus's Axe, Indiana's Iron, Harold's Hoe, Slime Crown, Copper Guard, Snow Piercer, Golden Genesis); flavour lore purple
-[ ] NEW: upgrade stars after a name: cerami orange, iridium green, iceolite blue, in the order applied (cerami, iridium, cerami II -> 2 orange 1 green)
-[ ] NEW: Slime Crown: a heal costs 3 durability, a catch at full health 1
-[ ] NEW: the true king's crown sits at the guard crown's level (2 px down)
-[ ] NEW: upgrade stars (✪) show over the item name above the hotbar when switching to it
-[ ] NEW: Slime King / guard take no lava damage, don't burn, and lava under them turns to slime blocks (back to lava 3 s after)
-[ ] NEW: crown catch costs 4 (healing) / 2 (full health); Deflection bounce costs the chestplate 1, never heals; both worn: only the crown pays
-[ ] NEW: upgraded stat lines end in the star colour "(+x Attack Speed)" / "(+x Armor Toughness)", Life Steal line all green
-[ ] NEW: a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
-[ ] NEW: Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
+[ x] NEW: Copper Guard / Snow Piercer / Golden Genesis effect lines gold, the other lore lines purple, enchantments grey
+[ x] NEW: no crash near an illager airship whose crew fly back on board (crew loading in while they are checked)
+[ !] NEW: chunks load as fast as you fly (calcite cliffs only sample vanilla's ground near a cliff strip) (later: optimisation)
+[ x] NEW: Slime Crown on the guard sits 2 px down into its head, the true king's crown where it was; the king sits on the guard (no gap)
+[ x] NEW: Slime Crown on a player sits 2 px lower; +1 armour, 210 durability, enchanting table / anvil only gives Mending / Unbreaking
+[ x] NEW: wearing the crown, slimes ignore you until you hit one; a skeleton's arrow heals 1 HP (hearts), your own arrows still hit nothing odd
+[ x] NEW: perk lines gold (Blade of Alexnoseder, Pigticus's Axe, Indiana's Iron, Harold's Hoe, Slime Crown, Copper Guard, Snow Piercer, Golden Genesis); flavour lore purple
+[ x] NEW: upgrade stars after a name: cerami orange, iridium green, iceolite blue, in the order applied (cerami, iridium, cerami II -> 2 orange 1 green)
+[ x] NEW: the true king's crown sits at the guard crown's level (2 px down)
+[ x] NEW: upgrade stars (✪) show over the item name above the hotbar when switching to it
+[ x] NEW: Slime King / guard take no lava damage, don't burn, and lava under them turns to slime blocks (back to lava 3 s after)
+[ x] NEW: crown catch costs 4 (healing) / 2 (full health); Deflection bounce costs the chestplate 1, never heals; both worn: only the crown pays
+[ x] NEW: upgraded stat lines end in the star colour "(+x Attack Speed)" / "(+x Armor Toughness)", Life Steal line all green
+[ x] NEW: a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
+[ x] NEW: Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
     the king's death drops one (book drop page lists it), wearable on a player's head (3D crown), flat icon in the inventory
-[ ] NEW: debug on: /locate structure and /locate biome (and eyes of ender, explorer maps) post "[debug] Structure search (...) took N ms"
 
 --------------------------------------------------------------------------------
   15. SETTINGS
@@ -381,7 +399,7 @@
 --------------------------------------------------------------------------------
   16. MUSIC, CLIENT, MULTIPLAYER
 --------------------------------------------------------------------------------
-[ ] Boss music fades in / out client-side, stops after the fight and on quitting; Pigstep near the cage; Tears in the spire
+[ x] Boss music fades in / out client-side, stops after the fight and on quitting; Pigstep near the cage; Tears in the spire
 [ ] Jukebox tunes and note block changes play
 [ ] Two players: each sees bars and hears music; boss scaling counts both; kill credit / drops go right
 [ ] One player logs out mid-fight: the fight carries on for the other, ends when nobody is in range
@@ -390,24 +408,24 @@
   16b. DEC 6 BATCH
 --------------------------------------------------------------------------------
 [ ] Locator books (all but Copper Temple and Graveyard) lightly shaded like vanilla's enchanted book, no black patches; Graveyard shows the user's texture (its model pointed at the vanilla book), mushroom house / husks hold without dark patches
-[ ] NEW: husks hold / mushroom house locators: no near-black ribbon top or dark pixel on the cover's top edge
-[ ] NEW: Slime Crown worn: the Slime King, his guard and his babies / meteors still target and hurt you; a slime you hit keeps hurting you while it chases you
-[ ] NEW: Slime Crown worn: Copperca's arrows / boss shots hurt, a friend's pearl, bobber, XP bottle and healing splash potion get through, a poison splash is caught, a trident bounces back
-[ ] NEW: boss summon rebuild: a standing lectern / sign / chest keeps what players did to it; a mined chest / lectern / jukebox comes back empty
-[ ] NEW: Copperca fight displays that move (shards, orbs) take the light of where they are, not where they appeared
-[ ] NEW: new Copper Temple: Copperca stands exactly in the middle (where the 4 middle blocks meet), in every rotation
-[ ] NEW: new Copper Temple: Copperca has his bow, teal armour, head, 800 HP and the Degradation zone (no copperca_new tag left on him); /summon skeleton{Tags:["copperca"]} in a cleared temple does the same; an existing temple's Copperca isn't re-equipped; a skeleton name-tagged "Copperca" stays a normal skeleton
-[ ] Copperca bow: no glint until enchanted
-[ ] Book of Exploration recipe: a book in 8 paper
-[ ] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement
-[ ] Copperca Bow / Snow Piercer / Golden Genesis: a quick tap flashes pulling_0 like a vanilla bow
-[ ] Mineshaft zombie: no Lava Chicken; mineshaft mobs drop gold nuggets 1-5 once; book drop lines read "count (chance%)"
-[ ] No knockback: mineshaft mobs, Slime King + guard, The Withered, Golem, Raverphalas (Alexnoseder still takes it)
-[ ] No glint until enchanted (table or anvil): Alexnoseder's Blade, Pigticus's Axe, Snow Piercer, Indiana's Iron, Mushroom Mover, Nature's Sword
-[ ] Water Hyacinths / White Water Lily names, Red Water Lily (1 red dye), Lycoris on land in bunches of 2-6 (plains, forest, dense forest), potted lycoris
-[ ] Calcite Cliffs on warm coasts: long strips along the shore, steep white slopes into the sea (not sheer walls), long gentle slope inland, grass rim over a thin dirt / diorite band, diorite pockets, diorite for sandstone, birches, Tourist counts it
-[ ] Game Explored (every vanilla structure) and No More To Explore (every structure) advancements
-[ ] Freeze: bosses never frozen; frozen mobs can't move or turn; frozen player can't look round; ice covers a sniffer
+[ x] NEW: husks hold / mushroom house locators: no near-black ribbon top or dark pixel on the cover's top edge
+[ x] NEW: Slime Crown worn: the Slime King, his guard and his babies / meteors still target and hurt you; a slime you hit keeps hurting you while it chases you
+[ x] NEW: Slime Crown worn: Copperca's arrows / boss shots hurt, a friend's pearl, bobber, XP bottle and healing splash potion get through, a poison splash is caught, a trident bounces back
+[ x] NEW: boss summon rebuild: a standing lectern / sign / chest keeps what players did to it; a mined chest / lectern / jukebox comes back empty
+[ x] NEW: Copperca fight displays that move (shards, orbs) take the light of where they are, not where they appeared
+[ x] NEW: new Copper Temple: Copperca stands exactly in the middle (where the 4 middle blocks meet), in every rotation
+[ x] NEW: new Copper Temple: Copperca has his bow, teal armour, head, 800 HP and the Degradation zone (no copperca_new tag left on him); /summon skeleton{Tags:["copperca"]} in a cleared temple does the same; an existing temple's Copperca isn't re-equipped; a skeleton name-tagged "Copperca" stays a normal skeleton
+[ x] Copperca bow: no glint until enchanted
+[ x] Book of Exploration recipe: a book in 8 paper
+[ x] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement
+[ x] Copperca Bow / Snow Piercer / Golden Genesis: a quick tap flashes pulling_0 like a vanilla bow
+[ x] Mineshaft zombie: no Lava Chicken; mineshaft mobs drop gold nuggets 1-5 once; book drop lines read "count (chance%)"
+[ x] No knockback: mineshaft mobs, Slime King + guard, The Withered, Golem, Raverphalas (Alexnoseder still takes it)
+[ x!] No glint until enchanted (table or anvil): Alexnoseder's Blade, Pigticus's Axe, Snow Piercer, Indiana's Iron, Mushroom Mover, Nature's Sword - works 50/50 if i do /enchant it doesnt get the glint, it should when applied.
+[ x}Water Hyacinths / White Water Lily names, Red Water Lily (1 red dye), Lycoris on land in bunches of 2-6 (plains, forest, dense forest), potted lycoris
+[ x] Calcite Cliffs on warm coasts: long strips along the shore, steep white slopes into the sea (not sheer walls), long gentle slope inland, grass rim over a thin dirt / diorite band, diorite pockets, diorite for sandstone, birches, Tourist counts it
+[ x] Game Explored (every vanilla structure) and No More To Explore (every structure) advancements
+[ x] Freeze: bosses never frozen; frozen mobs can't move or turn; frozen player can't look round; ice covers a sniffer
 --------------------------------------------------------------------------------
   17. BACKPORTED MOBS (delete when porting to 1.21.11+)
 --------------------------------------------------------------------------------

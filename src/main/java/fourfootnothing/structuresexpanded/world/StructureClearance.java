@@ -18,6 +18,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.EmptyBlockView;
 import net.minecraft.world.StructureWorldAccess;
@@ -181,8 +183,13 @@ public class StructureClearance {
             boolean blended = trunk != null && BLENDED.stream().anyMatch(id.getPath()::startsWith);
             for (long startChunk : entry.getValue()) {
                 StructureStart start = getStart(region, startChunk, entry.getKey());
-                if (start == null || (start.hasChildren() && touchesPiece(region, start, tree, blended ? trunk : null, margin))) {
-                    return true; // start not reachable from here: stay clear to be safe
+                if (start == null) { // start not reachable from here: its boxes if it was made this session (airships reach far), else stay clear to be safe
+                    List<BlockBox> boxes = KNOWN.get(new Known(entry.getKey(), startChunk));
+                    if (boxes == null || boxes.stream().anyMatch(box -> box.expand(margin).intersects(tree))) {
+                        return true;
+                    }
+                } else if (start.hasChildren() && touchesPiece(region, start, tree, blended ? trunk : null, margin)) {
+                    return true;
                 }
             }
         }
@@ -231,6 +238,23 @@ public class StructureClearance {
             }
         }
         return built;
+    }
+
+    private record Known(Structure structure, long chunk) {
+    }
+
+    // shortcut: kept until the server stops, a few boxes per structure made; starts from before a restart aren't known (their chunks stay clear).
+    private static final Map<Known, List<BlockBox>> KNOWN = new ConcurrentHashMap<>();
+
+    // Our structures' piece boxes as their start is made (ChunkGeneratorMixin), for chunks too far from the start to read it.
+    public static void remember(Structure structure, ChunkPos pos, StructureStart start) {
+        if (start.hasChildren()) {
+            KNOWN.put(new Known(structure, pos.toLong()), start.getChildren().stream().map(StructurePiece::getBoundingBox).toList());
+        }
+    }
+
+    public static void register() {
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> KNOWN.clear()); // the next world has other starts
     }
 
     private static StructureStart getStart(ChunkRegion region, long packed, Structure structure) {

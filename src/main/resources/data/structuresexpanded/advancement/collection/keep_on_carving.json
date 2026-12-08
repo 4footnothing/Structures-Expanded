@@ -52,9 +52,6 @@
     "warped_planks": {
       "trigger": "minecraft:impossible"
     },
-    "mosscerna_planks": {
-      "trigger": "minecraft:impossible"
-    },
     "oak_wood": {
       "trigger": "minecraft:impossible"
     },
@@ -86,9 +83,6 @@
       "trigger": "minecraft:impossible"
     },
     "warped_wood": {
-      "trigger": "minecraft:impossible"
-    },
-    "mosscerna_wood": {
       "trigger": "minecraft:impossible"
     },
     "oak_stairs": {
@@ -127,9 +121,6 @@
     "warped_stairs": {
       "trigger": "minecraft:impossible"
     },
-    "mosscerna_stairs": {
-      "trigger": "minecraft:impossible"
-    },
     "oak_slab": {
       "trigger": "minecraft:impossible"
     },
@@ -164,9 +155,6 @@
       "trigger": "minecraft:impossible"
     },
     "warped_slab": {
-      "trigger": "minecraft:impossible"
-    },
-    "mosscerna_slab": {
       "trigger": "minecraft:impossible"
     },
     "oak_fence": {
@@ -205,9 +193,6 @@
     "warped_fence": {
       "trigger": "minecraft:impossible"
     },
-    "mosscerna_fence": {
-      "trigger": "minecraft:impossible"
-    },
     "oak_fence_gate": {
       "trigger": "minecraft:impossible"
     },
@@ -242,9 +227,6 @@
       "trigger": "minecraft:impossible"
     },
     "warped_fence_gate": {
-      "trigger": "minecraft:impossible"
-    },
-    "mosscerna_fence_gate": {
       "trigger": "minecraft:impossible"
     },
     "oak_door": {
@@ -283,9 +265,6 @@
     "warped_door": {
       "trigger": "minecraft:impossible"
     },
-    "mosscerna_door": {
-      "trigger": "minecraft:impossible"
-    },
     "oak_trapdoor": {
       "trigger": "minecraft:impossible"
     },
@@ -322,9 +301,6 @@
     "warped_trapdoor": {
       "trigger": "minecraft:impossible"
     },
-    "mosscerna_trapdoor": {
-      "trigger": "minecraft:impossible"
-    },
     "oak_button": {
       "trigger": "minecraft:impossible"
     },
@@ -359,9 +335,6 @@
       "trigger": "minecraft:impossible"
     },
     "warped_button": {
-      "trigger": "minecraft:impossible"
-    },
-    "mosscerna_button": {
       "trigger": "minecraft:impossible"
     },
     "oak_pressure_plate": {

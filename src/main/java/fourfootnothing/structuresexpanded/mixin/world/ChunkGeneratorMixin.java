@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.structure.CreekClearance;
 import fourfootnothing.structuresexpanded.structure.SameTypeSpacing;
+import fourfootnothing.structuresexpanded.world.StructureClearance;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -30,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.function.Predicate;
 
 // A spot of a structure set skips one of our structures when a neighbouring spot gets the same one (SameTypeSpacing), or when it would
-// stand on a creek (CreekClearance).
+// stand on a creek (CreekClearance). Our starts that stay are remembered for StructureClearance (trees, when the start chunk is out of reach).
 @Mixin(ChunkGenerator.class)
 public abstract class ChunkGeneratorMixin {
 
@@ -50,7 +51,13 @@ public abstract class ChunkGeneratorMixin {
                                                       ChunkGenerator generator, BiomeSource biomes, NoiseConfig noise, StructureTemplateManager templates, long seed,
                                                       ChunkPos pos, int references, HeightLimitView height, Predicate<RegistryEntry<Biome>> valid, Operation<StructureStart> original) {
         StructureStart start = original.call(structure, entry, world, registries, generator, biomes, noise, templates, seed, pos, references, height, valid);
-        return start.hasChildren() && world == World.OVERWORLD && entry.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false)
-                && CreekClearance.onCreek(start, noise) ? StructureStart.DEFAULT : start;
+        boolean ours = entry.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false);
+        if (start.hasChildren() && world == World.OVERWORLD && ours && CreekClearance.onCreek(start, noise)) {
+            return StructureStart.DEFAULT;
+        }
+        if (ours) {
+            StructureClearance.remember(structure, pos, start); // trees far from the start chunk see its pieces
+        }
+        return start;
     }
 }

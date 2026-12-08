@@ -256,10 +256,6 @@ final class ExplorationBookCrafting {
         for (String cut : List.of("smooth_stone_stairs", "smooth_stone_wall")) {
             blocks.add(BookParts.recipes(List.of(recipe(registries, cut), recipe(registries, cut + "_from_smooth_stone_stonecutting"))));
         }
-        for (String wood : List.of("mosscerna_wood", "stripped_mosscerna_wood", "mosscerna_planks", "mosscerna_stairs", "mosscerna_slab", "mosscerna_fence",
-                "mosscerna_fence_gate", "mosscerna_door", "mosscerna_trapdoor", "mosscerna_button")) {
-            blocks.add(BookParts.recipes(List.of(recipe(registries, wood))));
-        }
         return blocks;
     }
 

@@ -396,14 +396,15 @@
     Members ....... leader on a ravager (3x HP, 1.5x damage), 2 banner pillagers (2x HP),
                     6 pillagers, 2 vindicators
     Spawns ........ roams plains, sunflower_plains, dark_forest
-    Note .......... killing the leader gives Alexnoseder's Revenge (a revenge raid at the next village)
+    Note .......... killing the leader gives Alexnoseder's Revenge (a revenge raid at the next village);
+                    fights an Illusioner's scout party within 24 blocks
 
   ILLUSIONER'S SCOUT PARTY  (pillagers, evoker, vindicator + wolves)
     Members ....... pillager on a ravager (4x HP), a banner evoker (its vexes become strays),
                     4 pillagers, a vindicator leader with 4 wolves
     Spawns ........ roams snowy biomes
     Drops ......... the evoker drops a Featherweight book
-    Note .......... killing the evoker gives Illusioner's Revenge
+    Note .......... killing the evoker gives Illusioner's Revenge; fights an Alexnoseder's scout party within 24 blocks
 
   PARCHED  (backported from 1.21.11)
     Stats ......... 16 HP, shoots Weakness arrows
@@ -641,7 +642,7 @@
 
   REPLANT  (I-III)
     Goes on ....... hoes
-    Does .......... a broken crop replants itself from your seeds (50% / 75% / always)
+    Does .......... a broken crop replants itself from your seeds (50% / 75% / always), 1 hoe durability each
     From .......... crafted (needs a Fertilizer book)
     Not with ...... Food Fortune
 
@@ -973,7 +974,9 @@
     Graveyard ..... bones, rotten flesh, birch logs, iron shovel + book and quill (unlocked by Out and About)
     Spiders Nest  string, cobweb, spider eyes, coarse dirt, fermented spider eye + book and quill
                     (unlocked by Out and About)
-    Does .......... lists the nearest structure of its kind (1-3 with Locator Results, default 1), with coordinates and distance
+    Does .......... lists the nearest structure of its kind (1-3 with Locator Results, default 1), with coordinates and distance;
+                    crouch + use while it searches cancels; gives up after Locator Timeout (default 120 s,
+                    /structuresexpanded locator timeout <5-3600>) or past 8000 blocks
     From .......... crafted; Lancaster sells two; Illagossa drops the Illager Camp one,
                     the Illusioner's Pupil the Ice Spire one
 
@@ -1005,6 +1008,5 @@
   BLOCKS
     Cerami Bricks (+ stairs, slab, wall)
     Chiseled Cerami Bricks (2 cerami brick slabs stacked, or stonecut from cerami bricks)
-    Mosscerna wood set (log, wood, stripped, planks, stairs, slab, fence, gate, door, trapdoor, button)
     Cracked stone brick stairs, slab, wall
     Smooth stone stairs, wall

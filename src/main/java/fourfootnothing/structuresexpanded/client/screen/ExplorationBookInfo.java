@@ -209,7 +209,7 @@ public final class ExplorationBookInfo {
                 ours(registries, "Takeoff", "takeoff", "Phantoms you kill: 5%, +5% per Looting level.", "Elytra.", "Use a firework rocket standing on the ground to launch the way you look and start gliding."),
                 ours(registries, "Fertilizer", "fertiliser", "Witches in the Witches Tree, Glow Berry and Apple Followers: 5%, then crafted.", "Boots.",
                         "Each new block you step on is bone mealed. I: 50%. II: always. III: a + of 5 blocks. IV: 3x3."),
-                ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "A broken crop plants itself again from your seeds. I: 50%. II: 75%. III: always. Not with Food Fortune."),
+                ours(registries, "Replant", "replant", "Crafted.", "Hoes.", "A broken crop plants itself again from your seeds, for 1 of the hoe's durability. I: 50%. II: 75%. III: always. Not with Food Fortune."),
                 ours(registries, "Food Fortune", "food_fortune", "Master farmers, rarely (I). II and III: two books of the level below on an anvil. Harold's Hoe has III.", "Hoes.",
                         "A fully grown crop broken with the hoe drops 2x / 3x / 5x (I-III), crops and seeds alike, on top of Fortune. Not with Replant."),
                 ours(registries, "Leap", "leap", "Crafted, or the enchanting table.", "Leggings.", "You jump higher."),

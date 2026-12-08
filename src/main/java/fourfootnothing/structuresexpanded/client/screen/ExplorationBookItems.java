@@ -94,8 +94,6 @@ final class ExplorationBookItems {
 
     private static List<Topic> blocks(RegistryWrapper.WrapperLookup registries) {
         List<Topic> blocks = new ArrayList<>(ExplorationBookCrafting.blocks(registries));
-        blocks.add(BookParts.item("Mosscerna Log", List.of(new ItemStack(ModBlocks.MOSSCERNA_LOG), new ItemStack(ModBlocks.STRIPPED_MOSSCERNA_LOG)),
-                List.of(fact("From", "No tree grows it yet: the creative menu only. Strip it with an axe.")), "Makes mosscerna wood and planks, which make the rest of the set.", List.of()));
         return blocks;
     }
 

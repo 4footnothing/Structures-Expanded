@@ -40,6 +40,7 @@ public class StructureSettings {
     public static final GameRules.Key<GameRules.BooleanRule> ARMOR_STANDS = GameRuleRegistry.register("structuresexpandedArmorStands", OPTIMISATION, GameRuleFactory.createBooleanRule(true));
     // Locator books: several threads + remembered spots; how many nearest structures they list (fewer = the search stops sooner).
     public static final GameRules.Key<GameRules.BooleanRule> FAST_SEARCH = GameRuleRegistry.register("structuresexpandedFastSearch", OPTIMISATION, GameRuleFactory.createBooleanRule(true));
+    public static final GameRules.Key<GameRules.IntRule> LOCATOR_TIMEOUT = GameRuleRegistry.register("structuresexpandedLocatorTimeout", OPTIMISATION, GameRuleFactory.createIntRule(120, 5, 3600)); // seconds a locator book searches at most
     public static final GameRules.Key<GameRules.IntRule> LOCATOR_RESULTS = GameRuleRegistry.register("structuresexpandedLocatorResults", OPTIMISATION, GameRuleFactory.createIntRule(1, 1, 3)); // just the nearest: each one more widens the search
 
     private static CustomGameRuleCategory category(String name) {

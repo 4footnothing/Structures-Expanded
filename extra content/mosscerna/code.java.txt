@@ -1,0 +1,49 @@
+// ---- block/ModBlocks.java ----
+    // Mosscerna wood (tree later): like oak, green inner wood.
+    public static final Block MOSSCERNA_LOG = registerPlant("mosscerna_log", PillarBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_GREEN));
+    public static final Block STRIPPED_MOSSCERNA_LOG = registerPlant("stripped_mosscerna_log", PillarBlock::new,
+            AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_LOG).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_WOOD = registerPlant("mosscerna_wood", PillarBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).mapColor(MapColor.TERRACOTTA_GREEN)); // bark all round
+    public static final Block STRIPPED_MOSSCERNA_WOOD = registerPlant("stripped_mosscerna_wood", PillarBlock::new,
+            AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_WOOD).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_PLANKS = registerPlant("mosscerna_planks", Block::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_STAIRS = registerPlant("mosscerna_stairs", settings -> new StairsBlock(MOSSCERNA_PLANKS.getDefaultState(), settings),
+            AbstractBlock.Settings.copy(MOSSCERNA_PLANKS));
+    public static final Block MOSSCERNA_SLAB = registerPlant("mosscerna_slab", SlabBlock::new, AbstractBlock.Settings.copy(MOSSCERNA_PLANKS));
+    public static final Block MOSSCERNA_FENCE = registerPlant("mosscerna_fence", FenceBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_FENCE).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_TRAPDOOR = registerPlant("mosscerna_trapdoor", settings -> new TrapdoorBlock(BlockSetType.OAK, settings),
+            AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_FENCE_GATE = registerPlant("mosscerna_fence_gate", settings -> new FenceGateBlock(WoodType.OAK, settings),
+            AbstractBlock.Settings.copy(Blocks.OAK_FENCE_GATE).mapColor(MapColor.GREEN));
+    public static final Block MOSSCERNA_DOOR = registerPlant("mosscerna_door", settings -> new DoorBlock(BlockSetType.OAK, settings),
+            AbstractBlock.Settings.copy(Blocks.OAK_DOOR).mapColor(MapColor.GREEN), TallBlockItem::new);
+    public static final Block MOSSCERNA_BUTTON = registerPlant("mosscerna_button", settings -> new ButtonBlock(BlockSetType.OAK, 30, settings), AbstractBlock.Settings.copy(Blocks.OAK_BUTTON));
+
+
+// ---- block/ModBlocks.java ----
+            entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_LOG, STRIPPED_MOSSCERNA_WOOD, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE,
+                    MOSSCERNA_DOOR, MOSSCERNA_TRAPDOOR, MOSSCERNA_BUTTON);
+
+
+// ---- block/ModBlocks.java ----
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.PALE_OAK_LOG, MOSSCERNA_LOG));
+        StrippableBlockRegistry.register(MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG);
+        StrippableBlockRegistry.register(MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_WOOD);
+        for (Block log : new Block[] {MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_WOOD}) FlammableBlockRegistry.getDefaultInstance().add(log, 5, 5); // like oak
+        for (Block wood : new Block[] {MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE}) FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 20);
+
+
+// ---- client/screen/ExplorationBookCrafting.java ----
+        for (String wood : List.of("mosscerna_wood", "stripped_mosscerna_wood", "mosscerna_planks", "mosscerna_stairs", "mosscerna_slab", "mosscerna_fence",
+                "mosscerna_fence_gate", "mosscerna_door", "mosscerna_trapdoor", "mosscerna_button")) {
+            blocks.add(BookParts.recipes(List.of(recipe(registries, wood))));
+        }
+
+
+// ---- client/screen/ExplorationBookItems.java ----
+        blocks.add(BookParts.item("Mosscerna Log", List.of(new ItemStack(ModBlocks.MOSSCERNA_LOG), new ItemStack(ModBlocks.STRIPPED_MOSSCERNA_LOG)),
+                List.of(fact("From", "No tree grows it yet: the creative menu only. Strip it with an axe.")), "Makes mosscerna wood and planks, which make the rest of the set.", List.of()));
+
+
+// ---- client/StructuresExpandedClient.java ----
+, ModBlocks.MOSSCERNA_TRAPDOOR, ModBlocks.MOSSCERNA_DOOR

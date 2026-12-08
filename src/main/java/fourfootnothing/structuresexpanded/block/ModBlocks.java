@@ -3,18 +3,9 @@ package fourfootnothing.structuresexpanded.block;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockSetType;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.ButtonBlock;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FenceBlock;
-import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.PillarBlock;
-import net.minecraft.block.TrapdoorBlock;
-import net.minecraft.block.WoodType;
 import net.minecraft.block.BushBlock;
 import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.FlowerBlock;
@@ -32,7 +23,6 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.Items;
-import net.minecraft.item.TallBlockItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -160,25 +150,6 @@ public class ModBlocks {
     public static final Block SMOOTH_STONE_STAIRS = registerPlant("smooth_stone_stairs", settings -> new StairsBlock(Blocks.SMOOTH_STONE.getDefaultState(), settings),
             AbstractBlock.Settings.copy(Blocks.SMOOTH_STONE));
     public static final Block SMOOTH_STONE_WALL = registerPlant("smooth_stone_wall", WallBlock::new, AbstractBlock.Settings.copy(Blocks.SMOOTH_STONE).solid());
-    // Mosscerna wood (tree later): like oak, green inner wood.
-    public static final Block MOSSCERNA_LOG = registerPlant("mosscerna_log", PillarBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.TERRACOTTA_GREEN));
-    public static final Block STRIPPED_MOSSCERNA_LOG = registerPlant("stripped_mosscerna_log", PillarBlock::new,
-            AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_LOG).mapColor(MapColor.GREEN));
-    public static final Block MOSSCERNA_WOOD = registerPlant("mosscerna_wood", PillarBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).mapColor(MapColor.TERRACOTTA_GREEN)); // bark all round
-    public static final Block STRIPPED_MOSSCERNA_WOOD = registerPlant("stripped_mosscerna_wood", PillarBlock::new,
-            AbstractBlock.Settings.copy(Blocks.STRIPPED_OAK_WOOD).mapColor(MapColor.GREEN));
-    public static final Block MOSSCERNA_PLANKS = registerPlant("mosscerna_planks", Block::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).mapColor(MapColor.GREEN));
-    public static final Block MOSSCERNA_STAIRS = registerPlant("mosscerna_stairs", settings -> new StairsBlock(MOSSCERNA_PLANKS.getDefaultState(), settings),
-            AbstractBlock.Settings.copy(MOSSCERNA_PLANKS));
-    public static final Block MOSSCERNA_SLAB = registerPlant("mosscerna_slab", SlabBlock::new, AbstractBlock.Settings.copy(MOSSCERNA_PLANKS));
-    public static final Block MOSSCERNA_FENCE = registerPlant("mosscerna_fence", FenceBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_FENCE).mapColor(MapColor.GREEN));
-    public static final Block MOSSCERNA_TRAPDOOR = registerPlant("mosscerna_trapdoor", settings -> new TrapdoorBlock(BlockSetType.OAK, settings),
-            AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR).mapColor(MapColor.GREEN));
-    public static final Block MOSSCERNA_FENCE_GATE = registerPlant("mosscerna_fence_gate", settings -> new FenceGateBlock(WoodType.OAK, settings),
-            AbstractBlock.Settings.copy(Blocks.OAK_FENCE_GATE).mapColor(MapColor.GREEN));
-    public static final Block MOSSCERNA_DOOR = registerPlant("mosscerna_door", settings -> new DoorBlock(BlockSetType.OAK, settings),
-            AbstractBlock.Settings.copy(Blocks.OAK_DOOR).mapColor(MapColor.GREEN), TallBlockItem::new);
-    public static final Block MOSSCERNA_BUTTON = registerPlant("mosscerna_button", settings -> new ButtonBlock(BlockSetType.OAK, 30, settings), AbstractBlock.Settings.copy(Blocks.OAK_BUTTON));
     // Moss vines: glow lichen without the glow (any face, spreads with bone meal, shears or silk touch per face).
     public static final Block MOSS_VINES = registerPlant("moss_vines", GlowLichenBlock::new, AbstractBlock.Settings.copy(Blocks.GLOW_LICHEN).luminance(state -> 0)
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
@@ -204,14 +175,7 @@ public class ModBlocks {
             entries.addAfter(Items.SMOOTH_STONE, SMOOTH_STONE_STAIRS);
             entries.addAfter(Items.SMOOTH_STONE_SLAB, SMOOTH_STONE_WALL);
             entries.addAfter(Items.BRICK_WALL, CERAMI_BRICKS, CERAMI_BRICK_STAIRS, CERAMI_BRICK_SLAB, CERAMI_BRICK_WALL, CHISELED_CERAMI_BRICKS);
-            entries.addAfter(Items.PALE_OAK_BUTTON, MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_LOG, STRIPPED_MOSSCERNA_WOOD, MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE,
-                    MOSSCERNA_DOOR, MOSSCERNA_TRAPDOOR, MOSSCERNA_BUTTON);
         });
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> entries.addAfter(Items.PALE_OAK_LOG, MOSSCERNA_LOG));
-        StrippableBlockRegistry.register(MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG);
-        StrippableBlockRegistry.register(MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_WOOD);
-        for (Block log : new Block[] {MOSSCERNA_LOG, STRIPPED_MOSSCERNA_LOG, MOSSCERNA_WOOD, STRIPPED_MOSSCERNA_WOOD}) FlammableBlockRegistry.getDefaultInstance().add(log, 5, 5); // like oak
-        for (Block wood : new Block[] {MOSSCERNA_PLANKS, MOSSCERNA_STAIRS, MOSSCERNA_SLAB, MOSSCERNA_FENCE, MOSSCERNA_FENCE_GATE}) FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 20);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.addAfter(Items.DIAMOND, HARDENED_ICEOLITE, ICEOLITE, CERAMI, IRIDIUM));
 
         // Plants burn and compost like grass, and show in the Natural Blocks tab after short grass / tall grass / large fern / poppy.

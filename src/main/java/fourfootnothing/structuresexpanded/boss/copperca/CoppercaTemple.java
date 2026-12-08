@@ -18,7 +18,10 @@ import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.SpawnReason;
@@ -88,22 +91,30 @@ public final class CoppercaTemple {
         return skeleton.getCommandTags().contains(CoppercaOrbitEvents.COPPERCA_TAG);
     }
 
+    // A Copperca about to be added (template placement: StructureTemplateMixin; summons: BossSummons) comes out already set up:
+    // his zone where he stands, gear, 800 HP, loot table. Anything else (a Copperca saved before this) is set up by tick().
+    public static void setUp(ServerWorldAccess world, Entity entity) {
+        if (!(entity instanceof SkeletonEntity copperca) || entity.getType() != EntityType.SKELETON || !isCopperca(copperca) || !copperca.isAlive()
+                || copperca.getLootTableKey().filter(LOOT::equals).isPresent()) { // equip() sets it (vanilla clears it as he drops his loot: hence isAlive)
+            return;
+        }
+        copperca.removeCommandTag(OLD_NEW_TAG);
+        AreaEffectCloudEntity zone = new AreaEffectCloudEntity(world.toServerWorld(), copperca.getX(), copperca.getY(), copperca.getZ());
+        zone.setDuration(-1); // forever
+        zone.setWaitTime(-1);
+        zone.setRadius(0);
+        zone.setRadiusOnUse(0);
+        zone.setRadiusGrowth(0);
+        zone.addCommandTag(ZONE_TAG);
+        world.spawnEntity(zone);
+        equip(world.getRegistryManager(), copperca);
+    }
+
     // Every tick per world, with its Coppercas (CoppercaOrbitEvents.serverTick).
     static void tick(ServerWorld world, List<? extends SkeletonEntity> coppercas) {
         for (SkeletonEntity copperca : coppercas) {
             copperca.addCommandTag(CoppercaOrbitEvents.COPPERCA_TAG);
-            copperca.removeCommandTag(OLD_NEW_TAG);
-            if (!copperca.getLootTableKey().filter(LOOT::equals).isPresent()) { // equip() sets it, so this runs once
-                AreaEffectCloudEntity zone = new AreaEffectCloudEntity(world, copperca.getX(), copperca.getY(), copperca.getZ());
-                zone.setDuration(-1); // forever
-                zone.setWaitTime(-1);
-                zone.setRadius(0);
-                zone.setRadiusOnUse(0);
-                zone.setRadiusGrowth(0);
-                zone.addCommandTag(ZONE_TAG);
-                world.spawnEntity(zone);
-                equip(world, copperca);
-            }
+            setUp(world, copperca);
             if (copperca.getHealth() <= (int) (copperca.getMaxHealth() * FIREWORK_SHARE) && copperca.addCommandTag(FIREWORK_TAG)) {
                 firework(world, copperca.getPos().add(0, 1, 0));
             }
@@ -141,8 +152,8 @@ public final class CoppercaTemple {
     }
 
     // The Bow Of Copperca, teal leather armour and his head; 800 HP; his own loot.
-    private static void equip(ServerWorld world, SkeletonEntity copperca) {
-        Registry<Enchantment> enchantments = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+    private static void equip(DynamicRegistryManager registries, SkeletonEntity copperca) {
+        Registry<Enchantment> enchantments = registries.getOrThrow(RegistryKeys.ENCHANTMENT);
         ItemStack bow = new ItemStack(Items.BOW);
         bow.set(DataComponentTypes.CUSTOM_NAME, Text.empty().append(Text.literal("The Bow Of").styled(style -> style.withItalic(false).withColor(Formatting.GOLD)))
                 .append(Text.literal(" ").styled(style -> style.withItalic(false)))

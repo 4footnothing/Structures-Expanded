@@ -1,0 +1,15 @@
+src/main/resources/assets/structuresexpanded/lang/en_us.json:
+  "block.structuresexpanded.mosscerna_log": "Mosscerna Log",
+  "block.structuresexpanded.stripped_mosscerna_log": "Stripped Mosscerna Log",
+  "block.structuresexpanded.mosscerna_wood": "Mosscerna Wood",
+  "block.structuresexpanded.stripped_mosscerna_wood": "Stripped Mosscerna Wood",
+  "block.structuresexpanded.mosscerna_planks": "Mosscerna Planks",
+  "block.structuresexpanded.mosscerna_stairs": "Mosscerna Stairs",
+  "block.structuresexpanded.mosscerna_slab": "Mosscerna Slab",
+  "block.structuresexpanded.mosscerna_fence": "Mosscerna Fence",
+  "block.structuresexpanded.mosscerna_trapdoor": "Mosscerna Trapdoor",
+  "block.structuresexpanded.mosscerna_fence_gate": "Mosscerna Fence Gate",
+  "block.structuresexpanded.mosscerna_door": "Mosscerna Door",
+  "block.structuresexpanded.mosscerna_button": "Mosscerna Button",
+
+src/main/resources/data/structuresexpanded/advancement/collection/keep_on_carving.json: criteria mosscerna_planks, mosscerna_wood, mosscerna_stairs, mosscerna_slab, mosscerna_fence, mosscerna_fence_gate, mosscerna_door, mosscerna_trapdoor, mosscerna_button (impossible triggers)

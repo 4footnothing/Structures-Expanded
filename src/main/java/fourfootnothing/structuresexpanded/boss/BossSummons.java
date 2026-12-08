@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
+import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTemple;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaTempleRestore;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
@@ -46,8 +47,7 @@ public class BossSummons {
     public static void prepare(ServerWorld world, Entity entity) throws CommandSyntaxException {
         if (STANDALONE.stream().anyMatch(entity.getCommandTags()::contains)) {
             entity.addCommandTag(SUMMONED_TAG);
-        }
-        for (Home home : HOMES) {
+        }        for (Home home : HOMES) {
             if (!entity.getCommandTags().contains(home.tag())) {
                 continue;
             }
@@ -58,6 +58,7 @@ public class BossSummons {
             }
             StructureRebuild.rebuild(world, start);
         }
+        CoppercaTemple.setUp(world, entity); // out in his gear, once the checks above passed
     }
 
     public static boolean standalone(Entity entity) {
