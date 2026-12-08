@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.effect.Frozen;
@@ -8,10 +11,10 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,6 +22,7 @@ import java.util.UUID;
 
 // Freezing swirls (like the Withered's spiral traps): blue, black and white dust winding up out of the arena floor, four every 5s
 // in every phase, never closer than 8 blocks to a player when they open (so they can be walked round). Stepping in one freezes a player for 5s (Frozen; Heated Up keeps it off).
+// Saved with the world.
 final class IllusionerSwirls {
 
     private static final int EVERY = 100, OPEN_TICKS = 160, FREEZE_TICKS = 100, PER_WAVE = 4, TRIES = 40, POINTS = 14;
@@ -26,20 +30,33 @@ final class IllusionerSwirls {
     private static final DustParticleEffect[] ARMS = {CoppercaDisplays.dust(0x2F5BFF, 1.3F), CoppercaDisplays.dust(0x0C0C16, 1.3F), CoppercaDisplays.dust(0xEAF6FF, 1.1F)};
 
     private static final class Swirl {
-        final ServerWorld world;
+        static final Codec<Swirl> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("owner").forGetter(s -> s.owner),
+                Vec3d.CODEC.fieldOf("centre").forGetter(s -> s.centre),
+                SavedList.UUIDS.fieldOf("caught").forGetter(s -> s.caught),
+                Codec.INT.fieldOf("age").forGetter(s -> s.age)
+        ).apply(instance, (owner, centre, caught, age) -> {
+            Swirl swirl = new Swirl(owner, centre);
+            swirl.caught.addAll(caught);
+            swirl.age = age;
+            return swirl;
+        }));
+
         final UUID owner;
         final Vec3d centre;
         final Set<UUID> caught = new HashSet<>();
         int age;
 
-        Swirl(ServerWorld world, UUID owner, Vec3d centre) {
-            this.world = world;
+        Swirl(UUID owner, Vec3d centre) {
             this.owner = owner;
             this.centre = centre;
         }
     }
 
-    private static final List<Swirl> SWIRLS = new ArrayList<>();
+    private static final SavedList<Swirl> SWIRLS = new SavedList<>("illusioner_swirls", Swirl.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     // Every tick of a fight's attacks: opens new swirls on its timer.
     // True if it opened some (the Illusioner casts with arms raised).
@@ -67,14 +84,14 @@ final class IllusionerSwirls {
     }
 
     private static void open(ServerWorld world, UUID owner, Vec3d at) {
-        SWIRLS.add(new Swirl(world, owner, at));
+        SWIRLS.of(world).add(new Swirl(owner, at));
         CoppercaDisplays.playSound(world, at, "minecraft:block.powder_snow.step", 1.2F, 0.5F);
         CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.cast_spell", 0.8F, 1.4F);
     }
 
     static void tick(ServerWorld world) {
-        SWIRLS.removeIf(swirl -> {
-            if (swirl.world != world) {
+        SWIRLS.of(world).removeIf(swirl -> {
+            if (SavedList.waits(world, swirl.owner)) {
                 return false;
             }
             if (swirl.age % 2 == 0) {
@@ -105,11 +122,7 @@ final class IllusionerSwirls {
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, c.x, c.y + 0.1, c.z, 2, size * 0.5, 0.05, size * 0.5, 0.01);
     }
 
-    static void clear(UUID owner) {
-        SWIRLS.removeIf(swirl -> swirl.owner.equals(owner));
-    }
-
-    static void clearAll() {
-        SWIRLS.clear();
+    static void clear(ServerWorld world, UUID owner) {
+        SWIRLS.of(world).removeIf(swirl -> swirl.owner.equals(owner));
     }
 }

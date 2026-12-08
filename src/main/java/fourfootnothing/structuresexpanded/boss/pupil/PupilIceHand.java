@@ -27,6 +27,7 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 // The Illusioner's Pupil's ice hand: a player who leaves the circle (falls, is knocked or flies off with an elytra) is grabbed by a frozen
@@ -140,9 +141,25 @@ public final class PupilIceHand {
     // A frozen arm rising from a fixed point (rim) with its clawed hand: the grab's, and the Illusioner's giant arms (IllusionerArms).
     // scale 1 = the Pupil's hand. The hand is placed by the point it holds (a player's feet) and turned along the arm unless told otherwise.
     public static final class Rig {
-        final Vec3d rim;
+        // What a rig looks like now, to make it again after a reload (its displays aren't saved): IllusionerArms, its floating hands, its vindicator hand.
+        public record State(Vec3d rim, Vec3d out, float scale, boolean smooth, boolean armless, Vec3d along, Vec3d side, double curl, Optional<Vec3d> at) {
+            public static final Codec<State> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    Vec3d.CODEC.fieldOf("rim").forGetter(State::rim),
+                    Vec3d.CODEC.fieldOf("out").forGetter(State::out),
+                    Codec.FLOAT.fieldOf("scale").forGetter(State::scale),
+                    Codec.BOOL.fieldOf("smooth").forGetter(State::smooth),
+                    Codec.BOOL.fieldOf("armless").forGetter(State::armless),
+                    Vec3d.CODEC.fieldOf("along").forGetter(State::along),
+                    Vec3d.CODEC.fieldOf("side").forGetter(State::side),
+                    Codec.DOUBLE.fieldOf("curl").forGetter(State::curl),
+                    Vec3d.CODEC.optionalFieldOf("at").forGetter(State::at)
+            ).apply(instance, State::new));
+        }
+
+        final Vec3d rim, out;
         final Vector3f hinge; // the level axis the arm swings around
         final float scale;
+        Vec3d at; // where it was last moved to
         final List<UUID> hand = new ArrayList<>(); // same order as poses()
         final List<UUID> arm = new ArrayList<>();  // core, shell, then spines (armPoses())
         Hand frame;
@@ -152,6 +169,7 @@ public final class PupilIceHand {
         // out: the level direction the arm first reaches along (palm up).
         public Rig(ServerWorld world, Vec3d rim, Vec3d out, float scale, String tag) {
             this.rim = rim;
+            this.out = out;
             this.scale = scale;
             this.hinge = new Vector3f((float) -out.z, 0, (float) out.x);
             this.frame = Hand.along(out.toVector3f(), hinge, scale);
@@ -163,6 +181,25 @@ public final class PupilIceHand {
             for (int i = 0; i < 2 + SPINES; i++) {
                 arm.add(CoppercaDisplays.summonBlock(world, rim, i == 0 ? BLUE : i == 1 ? ICE : PACKED, tag, segment(new Vector3f(), new Vector3f(0, 0.01F, 0), 0.01F), 0));
             }
+        }
+
+        public State state() {
+            return new State(rim, out, scale, smooth, arm.isEmpty(), new Vec3d(frame.rotation().transform(new Vector3f(1, 0, 0))),
+                    new Vec3d(frame.rotation().transform(new Vector3f(0, 0, 1))), curl, Optional.ofNullable(at));
+        }
+
+        // The rig again from a save, posed as it was.
+        public static Rig of(ServerWorld world, State state, String tag) {
+            Rig rig = new Rig(world, state.rim(), state.out(), state.scale(), tag);
+            rig.smooth = state.smooth();
+            if (state.armless()) {
+                rig.arm.forEach(id -> CoppercaDisplays.discard(world, id));
+                rig.arm.clear();
+            }
+            rig.frame = Hand.along(state.along().toVector3f(), state.side().toVector3f(), state.scale());
+            rig.curl(world, state.curl(), 1);
+            state.at().ifPresent(at -> rig.move(world, at, 1));
+            return rig;
         }
 
         // The hand turns to keep pointing along the arm from the rim, unless it's too close to tell (or would turn edge on to its hinge).
@@ -213,6 +250,7 @@ public final class PupilIceHand {
         // duration: how long the arm takes to reach the hand (0 = leave the arm for now). A smooth rig's arm stands where the hand does and
         // moves with it, so its wrist end can't come apart from the hand (only its rim end, inside the rim, can lag).
         public void move(ServerWorld world, Vec3d pos, int duration) {
+            at = pos;
             Vec3d origin = frame.origin(pos);
             for (UUID id : hand) {
                 glide(world, id, origin, duration);

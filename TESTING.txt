@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.52 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.53 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -190,6 +190,12 @@
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
+[ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
+[ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
+[ ] NEW: saved fight: quit in phase 3 with the giant cubes and the orbit up, decoys round you and a fang pattern showing: rejoin, all back where they were
+[ ] NEW: saved fight: quit in phase 4/5 (arms slamming, hail, walls, a vindicator hand on its way, the guard hand cracked once or twice, floating hands holding a block): rejoin, arms, cracks, copies under the arms, floating hands and the hand wall all back
+[ ] NEW: an arrow / trident caught by its ward as you quit drops on the floor after rejoining (not lost)
+[ ] NEW: LAN / server: one player leaves mid-fight, nobody else near: it and its group freeze until they are back; walking away still resets it
 [ ] Spire tip blown up and rebuilt (also when the server stops mid-fight); snowflake arena (radius 40)
 [ ] Dashes with afterimages; phase 2 ice pillar with the platform spiral and spinning blades, slammed down once hit on top
 [ ] Giant cubes, orbiting cubes, fang rings, 10 giant arms; phase 4 hand slams 5 vindicators every 15 s

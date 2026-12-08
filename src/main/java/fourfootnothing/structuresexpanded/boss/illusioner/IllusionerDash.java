@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.entity.Entity;
@@ -29,6 +31,17 @@ final class IllusionerDash {
     private static final DustParticleEffect CYAN = CoppercaDisplays.dust(0x35E8FF, 1.2F), VIOLET = CoppercaDisplays.dust(0xB04CFF, 1.2F);
 
     static final class Dash {
+        static final Codec<Dash> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("from").forGetter(d -> d.from),
+                Vec3d.CODEC.fieldOf("to").forGetter(d -> d.to),
+                Codec.FLOAT.fieldOf("yaw").forGetter(d -> d.yaw),
+                Codec.INT.fieldOf("age").forGetter(d -> d.age)
+        ).apply(instance, (from, to, yaw, age) -> {
+            Dash dash = new Dash(from, to, yaw);
+            dash.age = age;
+            return dash;
+        }));
+
         final Vec3d from, to;
         final float yaw;
         int age;

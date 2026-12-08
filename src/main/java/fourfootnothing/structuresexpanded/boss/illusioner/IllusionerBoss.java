@@ -1,10 +1,12 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
 import fourfootnothing.structuresexpanded.boss.BossTimers;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossArenas;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossScaling;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -51,6 +53,7 @@ import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -59,11 +62,13 @@ import net.minecraft.world.gen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -89,6 +94,8 @@ import java.util.UUID;
 //    Its music gains a layer and gets louder with every hand broken.
 // It always has a player of its fight as its target (phase 5: it turns to face them).
 // Everyone dead or gone: the arena goes, the tip comes back, it heals. Dead: arena drawn into the cube, loot, snow, the tip rebuilds.
+// Its fight is saved on it (FIGHT: phase, timers, platforms, cubes, orbit, arms, pillar, hands...; attacks in the air in world lists), its
+// displays and copies made again on load; loaded, or with its players gone from the game, it is paused (it and its group frozen) until one is back.
 public class IllusionerBoss {
 
     public static final String TAG = "the_illusioner";
@@ -141,11 +148,57 @@ public class IllusionerBoss {
     }
 
     static final class Fight {
-        final ServerWorld world;
-        final UUID id;
-        final PupilArena arena;
-        final Home home;
+        static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("group").forGetter(f -> f.group),
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream).fieldOf("timers").forGetter(f -> new int[] {f.phase.ordinal(), f.age, f.phaseAge,
+                        f.blastAt, f.castEnd, f.spikes, f.fangs, f.snowballs, f.blade, f.decoys, f.walls, f.dashIn, f.pillarIn, f.vindicatorsIn}),
+                SavedList.UUIDS.fieldOf("inside").forGetter(f -> f.inside),
+                IllusionerPlatforms.Platform.CODEC.listOf().fieldOf("platforms").forGetter(f -> f.platforms),
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("vindicators").forGetter(f -> f.vindicators),
+                Vec3d.CODEC.optionalFieldOf("shift_from").forGetter(f -> Optional.ofNullable(f.shiftFrom)),
+                IllusionerGiantCubes.Ring.CODEC.optionalFieldOf("cubes").forGetter(f -> Optional.ofNullable(f.cubes)),
+                IllusionerOrbit.Orbit.CODEC.optionalFieldOf("orbit").forGetter(f -> Optional.ofNullable(f.orbit)),
+                IllusionerArms.Arms.CODEC.optionalFieldOf("arms").forGetter(f -> Optional.ofNullable(f.arms)),
+                IllusionerDash.Dash.CODEC.optionalFieldOf("dash").forGetter(f -> Optional.ofNullable(f.dash)),
+                IllusionerPillar.Pillar.CODEC.optionalFieldOf("pillar").forGetter(f -> Optional.ofNullable(f.pillar)),
+                IllusionerVindicators.Slam.CODEC.optionalFieldOf("vindicator_slam").forGetter(f -> Optional.ofNullable(f.vindicatorSlam))
+        ).apply(instance, (group, timers, inside, platforms, vindicators, shiftFrom, cubes, orbit, arms, dash, pillar, slam) -> {
+            Fight f = new Fight(group);
+            if (timers.length == 14) {
+                f.phase = Phase.values()[Math.clamp(timers[0], 0, Phase.values().length - 1)];
+                f.age = timers[1];
+                f.phaseAge = timers[2];
+                f.blastAt = timers[3];
+                f.castEnd = timers[4];
+                f.spikes = timers[5];
+                f.fangs = timers[6];
+                f.snowballs = timers[7];
+                f.blade = timers[8];
+                f.decoys = timers[9];
+                f.walls = timers[10];
+                f.dashIn = timers[11];
+                f.pillarIn = timers[12];
+                f.vindicatorsIn = timers[13];
+            }
+            f.inside.addAll(inside);
+            f.platforms.addAll(platforms);
+            f.vindicators.addAll(vindicators);
+            f.shiftFrom = shiftFrom.orElse(null);
+            f.cubes = cubes.orElse(null);
+            f.orbit = orbit.orElse(null);
+            f.arms = arms.orElse(null);
+            f.dash = dash.orElse(null);
+            f.pillar = pillar.orElse(null);
+            f.vindicatorSlam = slam.orElse(null);
+            return f;
+        }));
+
+        ServerWorld world; // these four: set when it starts or is read back (restore)
+        UUID id;
+        PupilArena arena;
+        Home home;
         final String group; // its evokers and strays
+        boolean paused;
         final Set<UUID> inside = new HashSet<>(); // players in the fight (leaving the circle = escaping)
         final List<IllusionerPlatforms.Platform> platforms = new ArrayList<>();
         Phase phase = Phase.INTRO;
@@ -165,15 +218,20 @@ public class IllusionerBoss {
         int vindicatorsIn = IllusionerVindicators.EVERY;
 
         Fight(ServerWorld world, UUID id, PupilArena arena, Home home) {
+            this(IllusionerMinions.newGroup(world));
             this.world = world;
             this.id = id;
             this.arena = arena;
             this.home = home;
-            this.group = IllusionerMinions.newGroup(world);
+        }
+
+        Fight(String group) {
+            this.group = group;
         }
     }
 
-    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("illusioner_fight"), Fight.CODEC);
+    private static final Map<UUID, Fight> FIGHTS = new HashMap<>(); // fights of loaded Illusioners (the same objects as their FIGHT)
     private static final Map<UUID, PupilArena> IDLE = new HashMap<>(); // waiting Illusioners' arenas (guards, fatigue)
 
     // Debug overlay: the running phase's attacks.
@@ -197,6 +255,15 @@ public class IllusionerBoss {
         IllusionerClones.register();
         IllusionerMinions.register();
         IllusionerArms.register();
+        IllusionerSwirls.register();
+        IllusionerWard.register();
+        IllusionerFangRings.register();
+        IllusionerIcicles.register();
+        IllusionerBlade.register();
+        IllusionerDecoys.register();
+        IllusionerWalls.register();
+        IllusionerGiantCubes.register();
+        IllusionerOrbit.register();
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> player.isCreative() || !guards(world, pos));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isIllusioner(entity) && entity.getWorld() instanceof ServerWorld world) {
@@ -214,21 +281,17 @@ public class IllusionerBoss {
         });
     }
 
-    // Server stopping: every fight ends now with the spire whole again.
+    // Server stopping: fights stay as they are (saved on their Illusioners, attacks with the world); only what's in memory goes.
     public static void clear() {
-        for (Fight fight : List.copyOf(FIGHTS.values())) {
-            reset(fight, fight.world.getEntity(fight.id) instanceof MobEntity boss ? boss : null);
-        }
         FIGHTS.clear();
         IDLE.clear();
-        IllusionerSwirls.clearAll();
-        IllusionerWard.clearAll();
         IllusionerFangRings.clearAll();
-        IllusionerIcicles.clearAll();
-        IllusionerBlade.clearAll();
-        IllusionerDecoys.clearAll();
-        IllusionerWalls.clearAll();
         IllusionerDash.clearAll();
+    }
+
+    // Its copies, decoys and afterimages: never saved (EntityMixin), a saved fight makes them again.
+    public static boolean isCopy(Entity entity) {
+        return IllusionerClones.isCopy(entity);
     }
 
     // Inside an ice spire's pieces, boss alive or not (its ice never turns to water, Heated Up leaves its snow alone).
@@ -287,7 +350,7 @@ public class IllusionerBoss {
             return false;
         }
         Fight fight = FIGHTS.get(entity.getUuid());
-        boolean open = fight != null && !fight.phase.shielded && isMelee(source)
+        boolean open = fight != null && !fight.paused && !fight.phase.shielded && isMelee(source)
                 && (fight.phase != Phase.FIVE || IllusionerArms.exposed(fight.arms));
         if (open) {
             return false;
@@ -352,6 +415,9 @@ public class IllusionerBoss {
             boss.setAttached(HOME, home);
         }
         Fight fight = FIGHTS.get(boss.getUuid());
+        if (fight == null && boss.hasAttached(FIGHT)) {
+            fight = restore(world, boss, home);
+        }
         if (fight != null) {
             if (world.getTime() % FATIGUE_EVERY == 0) {
                 fatigue(world, fight.arena);
@@ -389,7 +455,53 @@ public class IllusionerBoss {
         }
     }
 
-    // Every tick per world: fights whose Illusioner unloaded are reset; the shared effects.
+    // Read from a save: the fight goes back in, its displays and copies made again, paused until its players are back.
+    private static Fight restore(ServerWorld world, MobEntity boss, Home home) {
+        Fight fight = boss.getAttached(FIGHT);
+        fight.world = world;
+        fight.id = boss.getUuid();
+        fight.home = home;
+        fight.arena = PupilArena.of(world, ARENA, home.pos(), home.roof());
+        FIGHTS.put(fight.id, fight);
+        IDLE.remove(fight.id);
+        PupilArena.register(fight.id, fight.arena);
+        world.getEntitiesByClass(MobEntity.class, fight.arena.box().expand(0, 200, 0), IllusionerClones::isCopy).forEach(Entity::discard); // kept by an unload
+        if (fight.arms != null) {
+            IllusionerArms.restore(world, boss, fight);
+        }
+        pause(world, boss, fight);
+        return fight;
+    }
+
+    // Its players left the game (or it was just loaded): it and its group stand frozen, its attacks wait (BossSaves.hold).
+    private static void pause(ServerWorld world, MobEntity boss, Fight fight) {
+        fight.paused = true;
+        BossSaves.hold(fight.id, true);
+        boss.setAiDisabled(true);
+        freeze(world, fight, true);
+    }
+
+    private static void resume(MobEntity boss, Fight fight) {
+        fight.paused = false;
+        fight.empty = 0;
+        BossSaves.hold(fight.id, false);
+        boss.setAiDisabled(fight.phase == Phase.INTRO || fight.phase.shielded || fight.phase == Phase.FIVE || fight.pillar != null);
+        freeze(fight.world, fight, false);
+    }
+
+    private static void freeze(ServerWorld world, Fight fight, boolean frozen) {
+        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, fight.arena.box().expand(0, 200, 0), mob -> mob.getCommandTags().contains(fight.group)
+                && (frozen || mob.getCommandTags().contains(BossSaves.PAUSED_TAG)))) {
+            mob.setAiDisabled(frozen || fight.phase.shielded); // a phase change keeps them still anyway
+            if (frozen) {
+                mob.addCommandTag(BossSaves.PAUSED_TAG);
+            } else {
+                mob.removeCommandTag(BossSaves.PAUSED_TAG);
+            }
+        }
+    }
+
+    // Every tick per world: fights whose Illusioner unloaded (they stay saved on it, paused when it loads again); the shared effects.
     public static void tickWorld(ServerWorld world) {
         IllusionerSwirls.tick(world);
         IllusionerWard.tick(world);
@@ -401,7 +513,9 @@ public class IllusionerBoss {
         IllusionerDash.tickWorld(world);
         for (Fight fight : List.copyOf(FIGHTS.values())) {
             if (fight.world == world && world.getEntity(fight.id) == null) {
-                reset(fight, null); // the tip stays saved on it and is put back again when it loads (harmless)
+                FIGHTS.remove(fight.id);
+                PupilArena.register(fight.id, null);
+                BossSaves.hold(fight.id, false);
             }
         }
     }
@@ -418,6 +532,7 @@ public class IllusionerBoss {
         boss.setAttached(HOME, saved);
         Fight fight = new Fight(world, boss.getUuid(), arena, saved);
         FIGHTS.put(boss.getUuid(), fight);
+        boss.setAttached(FIGHT, fight);
         PupilArena.register(boss.getUuid(), fight.arena); // the ice hand's saved grabs find it
         BossScaling.onFightStart(boss, world.getServer());
         boss.setAiDisabled(true);
@@ -432,17 +547,36 @@ public class IllusionerBoss {
     }
 
     private static void fightTick(ServerWorld world, MobEntity boss, Fight fight) {
+        PupilArena arena = fight.arena;
+        List<ServerPlayerEntity> players = players(world, boss, fight);
+        boolean someoneLeft = fight.inside.stream().anyMatch(id -> world.getServer().getPlayerManager().getPlayer(id) == null);
+        if (fight.paused) {
+            if (players.isEmpty() && someoneLeft) {
+                freeze(world, fight, true); // again: its group may load after it
+                return;
+            }
+            if (players.isEmpty()) {
+                reset(fight, boss); // its players are in the game but walked away
+                return;
+            }
+            resume(boss, fight);
+        }
         fight.age++;
         fight.phaseAge++;
         if (fight.age == fight.castEnd) {
             boss.getDataTracker().set(SpellcastingIllagerAccessor.structuresexpanded$spell(), (byte) 0);
         }
-        PupilArena arena = fight.arena;
         if (fight.age % 10 == 0) {
             IllusionerMinions.clearStrayArrows(world, arena);
         }
-        List<ServerPlayerEntity> players = players(world, boss, fight);
+        if (fight.age % 20 == 0) {
+            freeze(world, fight, false); // its group loaded after it went on
+        }
         if (players.isEmpty()) {
+            if (someoneLeft) {
+                pause(world, boss, fight);
+                return;
+            }
             if (++fight.empty >= RESET_TICKS) {
                 reset(fight, boss);
             }
@@ -498,7 +632,8 @@ public class IllusionerBoss {
                 PupilIceHand.grab(player, boss, arena, HAND_SCALE);
             }
         }
-        fight.inside.removeIf(id -> players.stream().noneMatch(player -> player.getUuid().equals(id))); // died, left or logged off
+        fight.inside.removeIf(id -> world.getServer().getPlayerManager().getPlayer(id) != null
+                && players.stream().noneMatch(player -> player.getUuid().equals(id))); // died or left (logged off: kept, the fight waits for them)
         return players;
     }
 
@@ -647,8 +782,8 @@ public class IllusionerBoss {
             IllusionerOrbit.clear(world, fight.orbit);
             fight.orbit = null;
         }
-        IllusionerSwirls.clear(fight.id);
-        IllusionerFangRings.clear(fight.id);
+        IllusionerSwirls.clear(world, fight.id);
+        IllusionerFangRings.clear(world, fight.id);
         IllusionerIcicles.clear(world, fight.id);
         IllusionerBlade.clear(world, fight.id);
         IllusionerDecoys.clear(world, fight.id);
@@ -774,6 +909,7 @@ public class IllusionerBoss {
         IDLE.remove(boss.getUuid());
         Fight fight = FIGHTS.remove(boss.getUuid());
         PupilArena.register(boss.getUuid(), null);
+        BossSaves.hold(boss.getUuid(), false);
         if (fight == null) { // killed outside a fight (/kill): the loot drops where it stood
             PupilDeath.drop(world, TAG, boss.getPos(), XP);
             return;
@@ -787,9 +923,14 @@ public class IllusionerBoss {
     private static void reset(Fight fight, @Nullable MobEntity boss) {
         FIGHTS.remove(fight.id);
         PupilArena.register(fight.id, null);
+        if (fight.paused) {
+            freeze(fight.world, fight, false);
+        }
+        BossSaves.hold(fight.id, false);
         endAttacks(fight.world, fight);
         fight.arena.restoreNow();
         if (boss != null) {
+            boss.removeAttached(FIGHT);
             resetBoss(boss, fight.home);
         }
     }

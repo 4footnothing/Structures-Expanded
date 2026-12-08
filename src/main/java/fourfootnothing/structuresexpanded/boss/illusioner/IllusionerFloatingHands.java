@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
@@ -20,6 +22,7 @@ import java.util.UUID;
 // draws back and flings it at a player; the more of them, the sooner the next throw (8s with one, 0.6s less per hand, 2.5s at least).
 // Every 15s, once the last five are dead, one of them makes a fist, swoops in an arc into the middle of the arena turning palm down, rears
 // up, slams five vindicators into the floor there (IllusionerVindicators), springs open to let them out and arcs back to its slot. They can't be hurt and go with the fight.
+// Saved in its fight (IllusionerArms): each hand made again at its pose, with the block in its palm.
 final class IllusionerFloatingHands {
 
     private static final double OUTSIDE = 8, HEIGHT = 15, BOB = 1.5, SPEED = 0.008; // blocks past the rim, over the floor, radians a tick
@@ -35,7 +38,26 @@ final class IllusionerFloatingHands {
     private static final Vec3d UP = new Vec3d(0, 1, 0);
 
     private static final class Hand {
-        final PupilIceHand.Rig rig;
+        static final Codec<Hand> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                PupilIceHand.Rig.State.CODEC.fieldOf("rig").forGetter(h -> h.rig != null ? h.rig.state() : h.saved),
+                Codec.DOUBLE.fieldOf("angle").forGetter(h -> h.angle),
+                Codec.BOOL.fieldOf("holding").forGetter(h -> h.block != null || h.holding),
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), java.util.Arrays::stream).fieldOf("timers").forGetter(h -> new int[] {h.age, h.throwAge, h.slamAge})
+        ).apply(instance, (rig, angle, holding, timers) -> {
+            Hand hand = new Hand(null, angle);
+            hand.saved = rig;
+            hand.holding = holding;
+            if (timers.length == 3) {
+                hand.age = timers[0];
+                hand.throwAge = timers[1];
+                hand.slamAge = timers[2];
+            }
+            return hand;
+        }));
+
+        PupilIceHand.Rig rig; // null: read from a save (saved), made again
+        PupilIceHand.Rig.State saved;
+        boolean holding;      // read from a save with a block in its palm
         double angle;
         UUID block; // the ice block in its palm
         int age, throwAge = -1, slamAge = -1;
@@ -51,9 +73,40 @@ final class IllusionerFloatingHands {
     }
 
     static final class Hands {
+        static final Codec<Hands> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Hand.CODEC.listOf().fieldOf("hands").forGetter(h -> h.hands),
+                Codec.DOUBLE.fieldOf("way").forGetter(h -> h.way),
+                Codec.INT.fieldOf("next").forGetter(h -> h.next)
+        ).apply(instance, (list, way, next) -> {
+            Hands hands = new Hands(way);
+            hands.hands.addAll(list);
+            hands.next = next;
+            return hands;
+        }));
+
         private final List<Hand> hands = new ArrayList<>();
-        private final double way = Math.random() < 0.5 ? 1 : -1; // they all drift this way round
+        private final double way; // they all drift this way round
         private int next = THROW_EVERY / 2;
+
+        Hands(double way) {
+            this.way = way;
+        }
+
+        Hands() {
+            this(Math.random() < 0.5 ? 1 : -1);
+        }
+    }
+
+    // Read from a save: every hand again as it was, the block back in its palm.
+    static void restore(ServerWorld world, Hands hands) {
+        for (Hand hand : hands.hands) {
+            if (hand.rig == null) {
+                hand.rig = PupilIceHand.Rig.of(world, hand.saved, IllusionerBoss.FX_TAG);
+                if (hand.holding) {
+                    hand.block = IllusionerThrow.block(world, hand.rig.state().at().orElse(Vec3d.ZERO));
+                }
+            }
+        }
     }
 
     // Ticks to the next throw, -1 with no hands (debug overlay).
@@ -215,7 +268,9 @@ final class IllusionerFloatingHands {
 
     static void clear(ServerWorld world, Hands hands) {
         for (Hand hand : hands.hands) {
-            hand.rig.discard(world);
+            if (hand.rig != null) {
+                hand.rig.discard(world);
+            }
             CoppercaDisplays.discard(world, hand.block);
         }
         hands.hands.clear();

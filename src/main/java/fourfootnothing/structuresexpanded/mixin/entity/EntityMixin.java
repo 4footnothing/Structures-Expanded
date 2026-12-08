@@ -8,6 +8,7 @@ import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
+import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBelly;
 import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
@@ -34,10 +35,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 
-    // Fight displays are made again from their fight's saved state (BossSaves): never written with a chunk, so no stale copy comes back.
+    // Fight displays (and the Illusioner's copies) are made again from their fight's saved state (BossSaves): never written with a chunk, so no stale copy comes back.
     @Inject(method = "saveSelfData", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$noFightDisplays(net.minecraft.storage.WriteView view, CallbackInfoReturnable<Boolean> cir) {
-        if (CoppercaDisplays.isFightDisplay((Entity) (Object) this)) {
+        if (CoppercaDisplays.isFightDisplay((Entity) (Object) this) || IllusionerBoss.isCopy((Entity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }

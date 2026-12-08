@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
@@ -21,6 +23,7 @@ import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 // Phase 2, every 30s (first 24s in, between the ice line's turns): it dashes to the middle, raises its arms, and a 3x3 pillar of ice rises
 // under it, a layer every 2 ticks, 20 high, each layer with a round ice platform floating beside it: a spiral in round the arena up to the top,
@@ -28,6 +31,7 @@ import java.util.List;
 // (IllusionerBlade, turns alternate). It waits up there (no shooting) until a player climbs up and hits it; then it slams pillar and
 // platforms back into the floor (2 layers a tick): shake, floor pops, everyone near thrown out. Anyone still up high falls (fall damage).
 // Blocks of ice spikes standing in the way become the pillar's (PupilWaterPillars.release), so a spike torn out leaves no holes.
+// Saved in its fight, its spinning lines too (their blocks made again).
 final class IllusionerPillar {
 
     static final int FIRST = 480, EVERY = 600;
@@ -43,6 +47,27 @@ final class IllusionerPillar {
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState());
 
     static final class Pillar {
+        static final Codec<Pillar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.listOf().fieldOf("placed").forGetter(p -> p.placed),
+                IllusionerBlade.Blade.CODEC.listOf().fieldOf("blades").forGetter(p -> p.blades),
+                Codec.DOUBLE.fieldOf("way").forGetter(p -> p.way),
+                Codec.DOUBLE.fieldOf("angle").forGetter(p -> p.angle),
+                BlockPos.CODEC.optionalFieldOf("last").forGetter(p -> Optional.ofNullable(p.last)),
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), java.util.Arrays::stream).fieldOf("timers").forGetter(p -> new int[] {p.age, p.layers, p.slamAt, p.doneAt})
+        ).apply(instance, (placed, blades, way, angle, last, timers) -> {
+            Pillar p = new Pillar(way, angle);
+            p.placed.addAll(placed);
+            p.blades.addAll(blades);
+            p.last = last.orElse(null);
+            if (timers.length == 4) {
+                p.age = timers[0];
+                p.layers = timers[1];
+                p.slamAt = timers[2];
+                p.doneAt = timers[3];
+            }
+            return p;
+        }));
+
         final List<BlockPos> placed = new ArrayList<>(); // only blocks it put in air or took over from a spike (pillar and platforms), taken out again
         final List<IllusionerBlade.Blade> blades = new ArrayList<>();
         final double way; // the spiral's direction
@@ -50,9 +75,9 @@ final class IllusionerPillar {
         BlockPos last;    // its middle block
         int age, layers, slamAt = -1, doneAt = -1;
 
-        Pillar(Random random) {
-            angle = random.nextDouble() * Math.PI * 2;
-            way = random.nextBoolean() ? 1 : -1;
+        Pillar(double way, double angle) {
+            this.way = way;
+            this.angle = angle;
         }
     }
 
@@ -62,7 +87,8 @@ final class IllusionerPillar {
     }
 
     static void start(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
-        fight.pillar = new Pillar(world.getRandom());
+        Random random = world.getRandom();
+        fight.pillar = new Pillar(random.nextBoolean() ? 1 : -1, random.nextDouble() * Math.PI * 2);
         boss.setAiDisabled(true);
         boss.getNavigation().stop();
         IllusionerDash.start(world, boss, fight, IllusionerDash.middle(fight.arena));
@@ -74,6 +100,7 @@ final class IllusionerPillar {
         PupilArena arena = fight.arena;
         int age = ++pillar.age;
         Vec3d base = IllusionerDash.middle(arena);
+        pillar.blades.removeIf(blade -> IllusionerBlade.step(world, blade)); // its spinning lines
         if (age < RAISE) {
             return; // dashing
         }

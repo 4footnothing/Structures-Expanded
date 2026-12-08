@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
@@ -11,6 +14,7 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -26,6 +30,7 @@ import java.util.UUID;
 // Phase 2, every 30s: a line of ice blocks (blue ice and packed ice by turns) grows out of the arena's middle to its edge one block at a
 // time (a pale ring marks its reach), then spins twice round the arena clockwise (seen from above), 6s a turn. One block high: jump it.
 // Anyone it touches (feet to head) takes exactly 3 hearts (through armour), once a turn; no freeze. The phase 2 pillar spins shorter ones round it at its levels until it slams.
+// Saved: the arena's lines with the world, the pillar's in its fight (IllusionerPillar); their blocks are made again.
 final class IllusionerBlade {
 
     private static final int FORM = 30, TURN = 120, TURNS = 2, SWEEP = TURN * TURNS, GROW = 3;
@@ -36,7 +41,27 @@ final class IllusionerBlade {
     private static final DustParticleEffect WARN = CoppercaDisplays.dust(0xBFEFFF, 1.2F);
 
     static final class Blade {
-        final ServerWorld world;
+        static final Codec<Blade> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("owner").forGetter(b -> b.owner),
+                Vec3d.CODEC.fieldOf("centre").forGetter(b -> b.centre),
+                Codec.DOUBLE.fieldOf("length").forGetter(b -> b.length),
+                Codec.DOUBLE.fieldOf("start").forGetter(b -> b.start),
+                Codec.INT.fieldOf("period").forGetter(b -> b.period),
+                Codec.INT.fieldOf("life").forGetter(b -> b.life),
+                SavedList.UUIDS.fieldOf("hit").forGetter(b -> b.hit),
+                Codec.DOUBLE.fieldOf("angle").forGetter(b -> b.angle),
+                Codec.INT.fieldOf("age").forGetter(b -> b.age),
+                Codec.INT.fieldOf("turn").forGetter(b -> b.turn)
+        ).apply(instance, (owner, centre, length, start, period, life, hit, angle, age, turn) -> {
+            Blade blade = new Blade(owner, centre, length, start, period, life);
+            blade.hit.addAll(hit);
+            blade.angle = angle;
+            blade.age = age;
+            blade.turn = turn;
+            blade.loaded = true;
+            return blade;
+        }));
+
         final UUID owner;
         final Vec3d centre;
         final double length, start;
@@ -45,11 +70,11 @@ final class IllusionerBlade {
         final Set<UUID> hit = new HashSet<>();
         double angle; // atan2(dz, dx): growing = clockwise from above
         int age, turn;
+        boolean loaded; // read from a save: its blocks are made again
 
-        Blade(ServerWorld world, UUID owner, Vec3d centre, double length, double start, int period, int life) {
+        Blade(UUID owner, Vec3d centre, double length, double start, int period, int life) {
             this.period = period;
             this.life = life;
-            this.world = world;
             this.owner = owner;
             this.centre = centre;
             this.length = length;
@@ -58,33 +83,44 @@ final class IllusionerBlade {
         }
     }
 
-    private static final List<Blade> BLADES = new ArrayList<>();
+    private static final SavedList<Blade> BLADES = new SavedList<>("illusioner_blades", Blade.CODEC); // the arena's (the pillar's are in its fight)
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void start(ServerWorld world, LivingEntity boss, PupilArena arena) {
         Vec3d centre = arena.surface(arena.centre.x, arena.centre.z);
-        start(world, boss, centre, arena.radius - 1, TURN, FORM + SWEEP);
+        BLADES.of(world).add(make(world, boss, centre, arena.radius - 1, TURN, FORM + SWEEP));
         CoppercaDisplays.playSound(world, centre, "minecraft:item.trident.riptide_3", 4F, 0.6F);
         CoppercaDisplays.playSound(world, centre, "minecraft:entity.illusioner.prepare_mirror", 4F, 0.7F);
     }
 
-    // A line round 'centre' that spins until end() (the pillar's levels).
+    // A line round 'centre' that spins until end(), stepped by its owner (the pillar's levels).
     static Blade start(ServerWorld world, LivingEntity boss, Vec3d centre, double length, int period) {
-        return start(world, boss, centre, length, period, Integer.MAX_VALUE);
+        return make(world, boss, centre, length, period, Integer.MAX_VALUE);
     }
 
-    private static Blade start(ServerWorld world, LivingEntity boss, Vec3d centre, double length, int period, int life) {
+    private static Blade make(ServerWorld world, LivingEntity boss, Vec3d centre, double length, int period, int life) {
         double start = world.getRandom().nextDouble() * Math.PI * 2;
-        Blade blade = new Blade(world, boss.getUuid(), centre, length, start, period, life);
+        Blade blade = new Blade(boss.getUuid(), centre, length, start, period, life);
         for (int i = 0; i < (int) blade.length; i++) {
             blade.blocks.add(CoppercaDisplays.summonBlock(world, centre, STATES[i % 2], IllusionerBoss.FX_TAG, transform(i, start, 0.01F), 1));
         }
-        BLADES.add(blade);
         return blade;
     }
 
     static void end(ServerWorld world, Blade blade) {
-        if (BLADES.remove(blade)) {
-            shatter(world, blade);
+        shatter(world, blade);
+    }
+
+    // Read from a save: its blocks as far grown and turned as it was.
+    private static void restore(ServerWorld world, Blade blade) {
+        blade.loaded = false;
+        int count = (int) blade.length;
+        double drawn = blade.age <= FORM ? blade.angle : blade.angle + 2 * Math.PI * (SMOOTH - 1) / blade.period;
+        for (int i = 0; i < count; i++) {
+            float size = blade.age > FORM || i < blade.age * count / FORM ? 1 : 0.01F;
+            blade.blocks.add(CoppercaDisplays.summonBlock(world, blade.centre, STATES[i % 2], IllusionerBoss.FX_TAG, transform(i, drawn, size), 1));
         }
     }
 
@@ -97,10 +133,15 @@ final class IllusionerBlade {
     }
 
     static void tick(ServerWorld world) {
-        BLADES.removeIf(blade -> {
-            if (blade.world != world) {
-                return false;
-            }
+        BLADES.of(world).removeIf(blade -> !SavedList.waits(world, blade.owner) && step(world, blade));
+    }
+
+    // One tick of a line; true once it has shattered.
+    static boolean step(ServerWorld world, Blade blade) {
+        if (blade.loaded) {
+            restore(world, blade);
+        }
+        {
             int age = ++blade.age;
             if (age <= FORM) { // grows out to the rim a block at a time; a pale ring marks its reach
                 int count = blade.blocks.size();
@@ -153,7 +194,7 @@ final class IllusionerBlade {
                 }
             }
             return false;
-        });
+        }
     }
 
     private static void shatter(ServerWorld world, Blade blade) {
@@ -167,16 +208,12 @@ final class IllusionerBlade {
     }
 
     static void clear(ServerWorld world, UUID owner) {
-        BLADES.removeIf(blade -> {
+        BLADES.of(world).removeIf(blade -> {
             if (blade.owner.equals(owner)) {
                 blade.blocks.forEach(id -> CoppercaDisplays.discard(world, id));
                 return true;
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        BLADES.clear();
     }
 }

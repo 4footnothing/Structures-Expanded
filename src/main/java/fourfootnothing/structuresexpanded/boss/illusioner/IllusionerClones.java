@@ -1,7 +1,10 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.entity.Entity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -13,25 +16,40 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 // Phase 5: a copy of the Illusioner stands under every arm left except its own (also phase 3's spinning decoys). Copies can't be
-// hurt; a player's hit makes one vanish in a puff (under an arm it comes back 5s later). They don't move or attack. Left over after a restart: removed when they load.
+// hurt; a player's hit makes one vanish in a puff (under an arm it comes back 5s later). They don't move or attack. Never saved with their
+// chunk (EntityMixin): a saved fight makes its copies again (restore); old leftovers are removed when they load.
 final class IllusionerClones {
 
     static final String TAG = "illusioner_clone";
     private static final int RETURN = 100, SWAP_BACK = 20;
 
     static final class Clones {
-        final Map<Integer, UUID> byArm = new HashMap<>();
-        final Map<Integer, Integer> gone = new HashMap<>(); // arm -> ticks until its copy comes back
+        static final Codec<Clones> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().fieldOf("arms").forGetter(c -> List.copyOf(c.byArm.keySet())),
+                Codec.INT.listOf().fieldOf("gone").forGetter(c -> List.copyOf(c.gone.keySet())),
+                Codec.INT.listOf().fieldOf("back_in").forGetter(c -> List.copyOf(c.gone.values()))
+        ).apply(instance, (arms, gone, backIn) -> {
+            Clones c = new Clones();
+            arms.forEach(arm -> c.byArm.put(arm, null)); // copies made again (restore)
+            for (int i = 0; i < Math.min(gone.size(), backIn.size()); i++) {
+                c.gone.put(gone.get(i), backIn.get(i));
+            }
+            return c;
+        }));
+
+        final Map<Integer, UUID> byArm = new LinkedHashMap<>();
+        final Map<Integer, Integer> gone = new LinkedHashMap<>(); // arm -> ticks until its copy comes back
     }
 
     static void register() {
@@ -43,7 +61,7 @@ final class IllusionerClones {
                 for (IllusionerBoss.Fight fight : IllusionerBoss.fights()) {
                     if (fight.arms != null && fight.arms.clones != null) {
                         fight.arms.clones.byArm.entrySet().removeIf(entry -> {
-                            if (entry.getValue().equals(entity.getUuid())) {
+                            if (entity.getUuid().equals(entry.getValue())) {
                                 fight.arms.clones.gone.put(entry.getKey(), RETURN);
                                 return true;
                             }
@@ -61,6 +79,23 @@ final class IllusionerClones {
                 world.getServer().execute(entity::discard); // not while it's still being added
             }
         });
+    }
+
+    // Read from a save: a copy again under every arm that had one.
+    static void restore(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
+        Clones clones = fight.arms.clones;
+        for (int index : List.copyOf(clones.byArm.keySet())) {
+            clones.byArm.remove(index);
+            IllusionerArms.Arm arm = fight.arms.arms.get(index);
+            if (arm.alive && index != fight.arms.guard) {
+                spawn(world, boss, clones, arm);
+            }
+        }
+    }
+
+    // A copy, decoy or afterimage (never saved with its chunk).
+    static boolean isCopy(Entity entity) {
+        return entity.getCommandTags().contains(TAG);
     }
 
     // A copy under every standing arm but the guard's (they all come back).
@@ -148,7 +183,7 @@ final class IllusionerClones {
         List<MobEntity> copies = new ArrayList<>();
         if (clones != null) {
             clones.byArm.values().forEach(id -> {
-                if (world.getEntity(id) instanceof MobEntity copy) {
+                if (id != null && world.getEntity(id) instanceof MobEntity copy) {
                     copies.add(copy);
                 }
             });
@@ -164,7 +199,7 @@ final class IllusionerClones {
 
     static void clear(ServerWorld world, Clones clones) {
         clones.byArm.values().forEach(id -> {
-            if (world.getEntity(id) != null) {
+            if (id != null && world.getEntity(id) != null) {
                 world.getEntity(id).discard();
             }
         });

@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
 import net.minecraft.entity.attribute.EntityAttributes;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -25,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 // there, lifts them high on the stretching arm, clenches, swings over palm down and slams them onto the field (a ring marks the spot),
 // shattering as it lets them out. They are of the Illusioner's group (IllusionerMinions keeps them on the circle, stills them in its changes and removes
 // them with the fight). The hand brings no more while any of the last five lives. Phase 5: a floating hand slams them into the middle
-// instead, on the same countdown (IllusionerFloatingHands).
+// instead, on the same countdown (IllusionerFloatingHands). A hand on its way is saved in its fight (made again at its pose).
 final class IllusionerVindicators {
 
     static final int EVERY = 300;
@@ -39,7 +41,22 @@ final class IllusionerVindicators {
     private static final DustParticleEffect WARN = CoppercaDisplays.dust(0x7FD4FF, 1.5F);
 
     static final class Slam {
-        final PupilIceHand.Rig rig;
+        static final Codec<Slam> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                PupilIceHand.Rig.State.CODEC.fieldOf("rig").forGetter(s -> s.rig != null ? s.rig.state() : s.saved),
+                Vec3d.CODEC.fieldOf("rim").forGetter(s -> s.rim),
+                Vec3d.CODEC.fieldOf("first").forGetter(s -> s.first),
+                Vec3d.CODEC.fieldOf("apex").forGetter(s -> s.apex),
+                Vec3d.CODEC.fieldOf("land").forGetter(s -> s.land),
+                Codec.INT.fieldOf("age").forGetter(s -> s.age)
+        ).apply(instance, (rig, rim, first, apex, land, age) -> {
+            Slam slam = new Slam(null, rim, first, apex, land);
+            slam.saved = rig;
+            slam.age = age;
+            return slam;
+        }));
+
+        PupilIceHand.Rig rig; // null: read from a save (saved), made again
+        PupilIceHand.Rig.State saved;
         final Vec3d rim, first, apex, land;
         int age;
 
@@ -55,6 +72,9 @@ final class IllusionerVindicators {
     // Every tick of phase 4: the next hand's countdown waits at 0 for the last five to die.
     static void tick(ServerWorld world, IllusionerBoss.Fight fight) {
         if (fight.vindicatorSlam != null) {
+            if (fight.vindicatorSlam.rig == null) {
+                fight.vindicatorSlam.rig = PupilIceHand.Rig.of(world, fight.vindicatorSlam.saved, IllusionerBoss.FX_TAG);
+            }
             if (!step(world, fight, fight.vindicatorSlam)) {
                 fight.vindicatorSlam = null;
             }
@@ -179,7 +199,7 @@ final class IllusionerVindicators {
 
     // A phase change or the fight's end: a hand on its way is gone (vindicators already out stay with the group).
     static void clear(ServerWorld world, IllusionerBoss.Fight fight) {
-        if (fight.vindicatorSlam != null) {
+        if (fight.vindicatorSlam != null && fight.vindicatorSlam.rig != null) {
             fight.vindicatorSlam.rig.discard(world);
             fight.vindicatorSlam = null;
         }

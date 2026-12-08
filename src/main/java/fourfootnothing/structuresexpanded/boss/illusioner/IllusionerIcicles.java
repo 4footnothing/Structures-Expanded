@@ -1,6 +1,9 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederTotemShield;
 import fourfootnothing.structuresexpanded.enchant.Deflection;
@@ -13,6 +16,7 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.Box;
@@ -21,13 +25,13 @@ import net.minecraft.world.RaycastContext;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
 // The Illusioner's bow shoots tiny ice spikes instead of arrows (IllusionerEntityMixin): a thin pointed ice display flying like an
 // arrow, nose first. 4 damage, no freezing; shatters on what it hits. A Deflection chestplate bounces them off behind a totem.
+// Saved with the world (the display made again).
 final class IllusionerIcicles {
 
     private static final double SPEED = 1.6, GRAVITY = 0.012, HIT_MARGIN = 0.25;
@@ -39,14 +43,26 @@ final class IllusionerIcicles {
             new Vector3f(0.14F, 0.14F, 1F), new Quaternionf());
 
     private static final class Icicle {
-        final ServerWorld world;
-        final UUID owner, display;
+        static final Codec<Icicle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("owner").forGetter(i -> i.owner),
+                Vec3d.CODEC.fieldOf("pos").forGetter(i -> i.pos),
+                Vec3d.CODEC.fieldOf("velocity").forGetter(i -> i.velocity),
+                Codec.INT.fieldOf("age").forGetter(i -> i.age),
+                Codec.BOOL.fieldOf("bounced").forGetter(i -> i.bounced)
+        ).apply(instance, (owner, pos, velocity, age, bounced) -> {
+            Icicle icicle = new Icicle(owner, null, pos, velocity);
+            icicle.age = age;
+            icicle.bounced = bounced;
+            return icicle;
+        }));
+
+        final UUID owner;
+        UUID display; // null: read from a save, made again
         Vec3d pos, velocity;
         int age;
         boolean bounced; // off a Deflection chestplate: hits no one any more
 
-        Icicle(ServerWorld world, UUID owner, UUID display, Vec3d pos, Vec3d velocity) {
-            this.world = world;
+        Icicle(UUID owner, UUID display, Vec3d pos, Vec3d velocity) {
             this.owner = owner;
             this.display = display;
             this.pos = pos;
@@ -54,7 +70,10 @@ final class IllusionerIcicles {
         }
     }
 
-    private static final List<Icicle> ICICLES = new ArrayList<>();
+    private static final SavedList<Icicle> ICICLES = new SavedList<>("illusioner_icicles", Icicle.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     // Its bow.
     static void shoot(ServerWorld world, MobEntity boss, LivingEntity target) {
@@ -62,7 +81,7 @@ final class IllusionerIcicles {
         Vec3d velocity = BossProjectiles.aim(from, to, Math.max(2, (int) Math.round(from.distanceTo(to) / SPEED)), GRAVITY);
         UUID id = CoppercaDisplays.summonBlock(world, from, ICE, IllusionerBoss.FX_TAG, SHAPE, 1);
         orient(world, id, velocity);
-        ICICLES.add(new Icicle(world, boss.getUuid(), id, from, velocity));
+        ICICLES.of(world).add(new Icicle(boss.getUuid(), id, from, velocity));
         CoppercaDisplays.playSound(world, from, "minecraft:entity.arrow.shoot", 1.5F, 1.4F);
         CoppercaDisplays.playSound(world, from, "minecraft:block.glass.hit", 1F, 1.8F);
     }
@@ -77,11 +96,15 @@ final class IllusionerIcicles {
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Icicle> it = ICICLES.iterator();
+        Iterator<Icicle> it = ICICLES.of(world).iterator();
         while (it.hasNext()) {
             Icicle icicle = it.next();
-            if (icicle.world != world) {
+            if (SavedList.waits(world, icicle.owner)) {
                 continue;
+            }
+            if (icicle.display == null) {
+                icicle.display = CoppercaDisplays.summonBlock(world, icicle.pos, ICE, IllusionerBoss.FX_TAG, SHAPE, 1);
+                orient(world, icicle.display, icicle.velocity);
             }
             Entity display = world.getEntity(icicle.display);
             if (display == null || ++icicle.age > MAX_AGE) {
@@ -131,16 +154,12 @@ final class IllusionerIcicles {
     }
 
     static void clear(ServerWorld world, UUID owner) {
-        ICICLES.removeIf(icicle -> {
+        ICICLES.of(world).removeIf(icicle -> {
             if (icicle.owner.equals(owner)) {
                 CoppercaDisplays.discard(world, icicle.display);
                 return true;
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        ICICLES.clear(); // displays are swept as orphans
     }
 }

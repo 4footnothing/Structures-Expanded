@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -19,6 +21,7 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -26,6 +29,7 @@ import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 // Small ice platforms floating over the arena, a stray on each that can't leave it and shoots at the players: phase 2 has eight in a
@@ -39,7 +43,20 @@ final class IllusionerPlatforms {
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
     static final String TAG = "illusioner_platform";
 
-    static final class Platform {
+    static final class Platform { // saved in its fight (blocks and strays are the world's)
+        static final Codec<Platform> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.fieldOf("centre").forGetter(p -> p.centre),
+                BlockPos.CODEC.listOf().fieldOf("blocks").forGetter(p -> p.blocks),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("stray").forGetter(p -> Optional.ofNullable(p.stray)),
+                Codec.BOOL.fieldOf("down").forGetter(p -> p.down)
+        ).apply(instance, (centre, blocks, stray, down) -> {
+            Platform platform = new Platform(centre);
+            platform.blocks.addAll(blocks);
+            platform.stray = stray.orElse(null);
+            platform.down = down;
+            return platform;
+        }));
+
         final BlockPos centre; // the middle block
         final List<BlockPos> blocks = new ArrayList<>();
         UUID stray;

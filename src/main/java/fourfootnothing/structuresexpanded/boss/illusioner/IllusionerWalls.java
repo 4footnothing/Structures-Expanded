@@ -1,6 +1,9 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.block.Block;
@@ -11,6 +14,7 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -20,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 // Phase 4, every 12s: an ice wall (11 wide, 4 high) rises out of the floor a few blocks in front of each player, across their way to
-// the Illusioner, so they have to run round it. It shatters 5s later. Real blocks (the arena can't be broken), only into air.
+// the Illusioner, so they have to run round it. It shatters 5s later. Real blocks (the arena can't be broken), only into air. Saved with the world.
 final class IllusionerWalls {
 
     private static final int HALF = 5, HEIGHT = 4, LIFE = 100, MAX_WALLS = 2;
@@ -29,19 +33,33 @@ final class IllusionerWalls {
     private static final int FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
     private static final class Wall {
-        final ServerWorld world;
+        static final Codec<Wall> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("owner").forGetter(w -> w.owner),
+                BlockPos.CODEC.listOf().listOf().fieldOf("layers").forGetter(w -> w.layers),
+                BlockPos.CODEC.listOf().fieldOf("placed").forGetter(w -> w.placed),
+                Codec.INT.fieldOf("age").forGetter(w -> w.age)
+        ).apply(instance, (owner, layers, placed, age) -> {
+            Wall wall = new Wall(owner);
+            wall.layers.addAll(layers);
+            wall.placed.addAll(placed);
+            wall.age = age;
+            return wall;
+        }));
+
         final UUID owner;
         final List<List<BlockPos>> layers = new ArrayList<>(); // bottom up
         final List<BlockPos> placed = new ArrayList<>();
         int age;
 
-        Wall(ServerWorld world, UUID owner) {
-            this.world = world;
+        Wall(UUID owner) {
             this.owner = owner;
         }
     }
 
-    private static final List<Wall> WALLS = new ArrayList<>();
+    private static final SavedList<Wall> WALLS = new SavedList<>("illusioner_walls", Wall.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void raise(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
         PupilArena arena = fight.arena;
@@ -52,7 +70,7 @@ final class IllusionerWalls {
                 continue;
             }
             Vec3d dir = to.normalize(), side = new Vec3d(-dir.z, 0, dir.x), centre = player.getPos().add(dir.multiply(AHEAD));
-            Wall wall = new Wall(world, fight.id);
+            Wall wall = new Wall(fight.id);
             for (int y = 1; y <= HEIGHT; y++) {
                 List<BlockPos> layer = new ArrayList<>();
                 for (int i = -HALF; i <= HALF; i++) {
@@ -64,7 +82,7 @@ final class IllusionerWalls {
                 }
                 wall.layers.add(layer);
             }
-            WALLS.add(wall);
+            WALLS.of(world).add(wall);
             walls++;
             CoppercaDisplays.playSound(world, centre, "minecraft:block.glass.place", 3F, 0.5F);
             CoppercaDisplays.playSound(world, centre, "minecraft:entity.illusioner.cast_spell", 2F, 0.9F);
@@ -72,8 +90,8 @@ final class IllusionerWalls {
     }
 
     static void tick(ServerWorld world) {
-        WALLS.removeIf(wall -> {
-            if (wall.world != world) {
+        WALLS.of(world).removeIf(wall -> {
+            if (SavedList.waits(world, wall.owner)) {
                 return false;
             }
             int age = ++wall.age;
@@ -109,16 +127,12 @@ final class IllusionerWalls {
     }
 
     static void clear(ServerWorld world, UUID owner) {
-        WALLS.removeIf(wall -> {
+        WALLS.of(world).removeIf(wall -> {
             if (wall.owner.equals(owner)) {
                 shatter(world, wall);
                 return true;
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        WALLS.clear(); // a wall's ice goes with the arena (PupilArena.removeRing clears ice above the floor)
     }
 }

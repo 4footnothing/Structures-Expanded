@@ -502,6 +502,10 @@ public class NetherCageBosses {
                 state.fighters = inside.stream().map(Entity::getUuid).toList();
                 calmArena(world, cage);
                 cage.empty = 0;
+                if (world.getTime() % 20 == 0) { // Pigticus's piglins loaded (frozen) after it went on
+                    world.getEntitiesByClass(PiglinEntity.class, Box.from(cage.box), helper -> helper.isAiDisabled() && helper.getCommandTags().contains(PigticusPiglins.TAG))
+                            .forEach(helper -> helper.setAiDisabled(false));
+                }
                 if (state.current == null && --state.delay <= 0) {
                     release(world, cage);
                 }

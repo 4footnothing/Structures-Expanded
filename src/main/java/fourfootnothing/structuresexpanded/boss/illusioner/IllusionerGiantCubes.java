@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
@@ -7,9 +9,11 @@ import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -18,6 +22,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +31,8 @@ import java.util.UUID;
 // Phases 2-3: 10 giant ice cubes join an orbit round the arena one by one (ice gathers from all round, then each spins up out of it
 // with a flash), then slam down one
 // by one on players (a ring shows where), popping the floor round them. Phase 3: each bursts into small cubes flying out.
-// All 10 gone: they come back one by one. Phase 4 breaks the orbit (IllusionerArms takes their places on the rim).
+// All 10 gone: they come back one by one. Phase 4 breaks the orbit (IllusionerArms takes their places on the rim). The ring is saved
+// in its fight (cubes made again), thrown cubes and shards are saved throws.
 final class IllusionerGiantCubes {
 
     static final int COUNT = 10;
@@ -40,8 +46,39 @@ final class IllusionerGiantCubes {
     private static final DustParticleEffect WARN = CoppercaDisplays.dust(0x7FD4FF, 1.4F);
 
     static final class Ring {
+        static final Codec<Ring> CODEC = Codec.INT_STREAM.xmap(stream -> {
+            int[] v = stream.toArray();
+            Ring ring = new Ring();
+            if (v.length == 4) {
+                ring.loaded = v[0];
+                ring.age = v[1];
+                ring.fired = v[2];
+                ring.wait = v[3];
+            }
+            return ring;
+        }, ring -> java.util.stream.IntStream.of(ring.cubes.size(), ring.age, ring.fired, ring.wait));
+
         final List<UUID> cubes = new ArrayList<>(); // orbiting, in join order
         int age, fired, wait;
+        int loaded; // read from a save: this many cubes are made again
+    }
+
+    // Kinds of saved throws: a giant cube (data: shatter), one of its shards.
+    private static final BossProjectiles.Kind CUBE = BossProjectiles.kind("illusioner_giant_cube", (world, owner, player, impact, data) -> {
+    }, (world, owner, impact, data) -> smash(world, owner, impact, data.getBoolean("shatter", false)));
+    private static final BossProjectiles.Kind SHARD = BossProjectiles.kind("illusioner_cube_shard",
+            (world, owner, player, impact, data) -> player.damage(world, source(world, owner), SHARD_DAMAGE),
+            (world, owner, impact, data) -> CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[1]), impact.x, impact.y + 0.2, impact.z, 12, 0.3, 0.2, 0.3, 0.1));
+
+    static void register() { // loads the throw kinds at startup
+    }
+
+    // A ring read from a save: its orbiting cubes again.
+    private static void restore(ServerWorld world, PupilArena arena, Ring ring) {
+        for (int i = 0; i < ring.loaded; i++) {
+            ring.cubes.add(BossProjectiles.summonBlock(world, spot(arena, ring, i + ring.fired), STATES[(i + ring.fired) % 2], SIZE));
+        }
+        ring.loaded = 0;
     }
 
     static Ring create() {
@@ -57,6 +94,9 @@ final class IllusionerGiantCubes {
     static void tick(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight, boolean shatter) {
         Ring ring = fight.cubes;
         PupilArena arena = fight.arena;
+        if (ring.loaded > 0) {
+            restore(world, arena, ring);
+        }
         ring.age++;
         if (ring.wait > 0) {
             ring.wait--;
@@ -100,14 +140,18 @@ final class IllusionerGiantCubes {
             CoppercaDisplays.particle(world, WARN, to.x + Math.cos(angle) * SMASH_RADIUS, to.y + 0.2, to.z + Math.sin(angle) * SMASH_RADIUS, 3, 0.05, 0.3, 0.05, 0);
         }
         CoppercaDisplays.playSound(world, from, "minecraft:entity.firework_rocket.large_blast", 3F, 0.5F);
-        UUID owner = boss.getUuid();
-        BossProjectiles.launch(world, cube, true, SIZE, 0.12F, from, BossProjectiles.aim(from, to, ticks, GRAVITY), GRAVITY,
-                (w, hit, impact) -> {
-                }, (w, impact) -> smash(w, owner, impact, shatter));
+        launch(world, boss, cube, SIZE, 0.12F, from, BossProjectiles.aim(from, to, ticks, GRAVITY), shatter);
+    }
+
+    // A giant cube thrown (also phase 5's thrown block, IllusionerThrow): smashes where it lands.
+    static void launch(ServerWorld world, Entity owner, UUID cube, float size, float spin, Vec3d from, Vec3d velocity, boolean shatter) {
+        NbtCompound data = new NbtCompound();
+        data.putBoolean("shatter", shatter);
+        BossProjectiles.launch(world, CUBE, owner, data, cube, size, spin, from, velocity, GRAVITY, false);
     }
 
     // Everyone close is hit and the floor bounces; phase 3 cubes (and phase 5's thrown block, IllusionerArms) burst into small ones.
-    static void smash(ServerWorld world, UUID owner, Vec3d at, boolean shatter) {
+    static void smash(ServerWorld world, @Nullable Entity owner, Vec3d at, boolean shatter) {
         BlockPos ground = BlockPos.ofFloored(at.x, at.y - 0.5, at.z);
         CoppercaDisplays.particle(world, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[0]), at.x, at.y + 0.5, at.z, 50, 1.5, 0.5, 1.5, 0.2);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y + 0.5, at.z, 40, 2, 0.4, 2, 0.15);
@@ -126,9 +170,7 @@ final class IllusionerGiantCubes {
             double angle = i * 2 * Math.PI / SHARDS + random.nextDouble() * 0.5;
             Vec3d from = at.add(0, 1, 0), velocity = new Vec3d(Math.cos(angle) * 0.45, 0.45 + random.nextDouble() * 0.25, Math.sin(angle) * 0.45);
             UUID shard = BossProjectiles.summonBlock(world, from, STATES[i % 2], SHARD_SIZE);
-            BossProjectiles.launch(world, shard, true, SHARD_SIZE, 0.3F, from, velocity, GRAVITY,
-                    (w, player, impact) -> player.damage(w, source(w, owner), SHARD_DAMAGE),
-                    (w, impact) -> CoppercaDisplays.particle(w, new BlockStateParticleEffect(ParticleTypes.BLOCK, STATES[1]), impact.x, impact.y + 0.2, impact.z, 12, 0.3, 0.2, 0.3, 0.1));
+            BossProjectiles.launch(world, SHARD, owner, new NbtCompound(), shard, SHARD_SIZE, 0.3F, from, velocity, GRAVITY, false);
         }
     }
 
@@ -157,8 +199,8 @@ final class IllusionerGiantCubes {
         CoppercaDisplays.playSound(world, at, "minecraft:block.amethyst_block.chime", 3F, 0.6F);
     }
 
-    static DamageSource source(ServerWorld world, UUID owner) {
-        return world.getEntity(owner) instanceof LivingEntity boss ? world.getDamageSources().mobAttack(boss) : world.getDamageSources().magic();
+    static DamageSource source(ServerWorld world, @Nullable Entity owner) {
+        return owner instanceof LivingEntity boss ? world.getDamageSources().mobAttack(boss) : world.getDamageSources().magic();
     }
 
     // Phase 4: every orbiting cube bursts where it is.

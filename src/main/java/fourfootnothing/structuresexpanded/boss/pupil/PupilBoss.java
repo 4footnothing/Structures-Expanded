@@ -384,8 +384,8 @@ public class PupilBoss {
     }
 
     private static void freeze(ServerWorld world, Fight fight, boolean frozen) {
-        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, fight.arena.box(), mob -> mob.getCommandTags().contains(PupilClones.TAG)
-                || mob.getCommandTags().contains(PupilMinions.TAG))) {
+        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, fight.arena.box(), mob -> (frozen || mob.getCommandTags().contains(BossSaves.PAUSED_TAG))
+                && (mob.getCommandTags().contains(PupilClones.TAG) || mob.getCommandTags().contains(PupilMinions.TAG)))) {
             mob.setAiDisabled(frozen);
             if (frozen) {
                 mob.addCommandTag(BossSaves.PAUSED_TAG);
@@ -455,6 +455,9 @@ public class PupilBoss {
             resume(pupil, fight);
         }
         fight.age++;
+        if (fight.age % 20 == 0) {
+            freeze(world, fight, false); // fakes and strays loaded after it went on
+        }
         if (fighters.isEmpty()) {
             if (someoneLeft) {
                 pause(world, pupil, fight);

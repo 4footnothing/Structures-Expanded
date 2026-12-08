@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
@@ -20,7 +24,8 @@ import java.util.List;
 import java.util.UUID;
 
 // A player's projectile coming at the Illusioner (or one of its phase 5 copies) is caught: an ice cube grows round it, slams it
-// into the arena floor and shatters there. Arrows and tridents that could be picked up drop out of the ice.
+// into the arena floor and shatters there. Arrows and tridents that could be picked up drop out of the ice. Saved with the world (a catch
+// read back drops its item at once).
 final class IllusionerWard {
 
     private static final double REACH = 4.5;
@@ -30,15 +35,19 @@ final class IllusionerWard {
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, ICE);
 
     private static final class Catch {
-        final ServerWorld world;
+        static final Codec<Catch> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("owner").forGetter(c -> c.owner),
+                Vec3d.CODEC.fieldOf("floor").forGetter(c -> c.floor),
+                ItemStack.OPTIONAL_CODEC.fieldOf("item").forGetter(c -> c.item)
+        ).apply(instance, (owner, floor, item) -> new Catch(owner, null, floor, item)));
+
         final UUID owner;
-        final UUID cube;
+        final UUID cube; // null: read from a save
         final Vec3d floor;
         final ItemStack item; // what was caught, if it can be picked up
         int age;
 
-        Catch(ServerWorld world, UUID owner, UUID cube, Vec3d floor, ItemStack item) {
-            this.world = world;
+        Catch(UUID owner, UUID cube, Vec3d floor, ItemStack item) {
             this.owner = owner;
             this.cube = cube;
             this.floor = floor;
@@ -46,7 +55,10 @@ final class IllusionerWard {
         }
     }
 
-    private static final List<Catch> CATCHES = new ArrayList<>();
+    private static final SavedList<Catch> CATCHES = new SavedList<>("illusioner_catches", Catch.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     // Every tick of a fight: projectiles near it or its copies.
     static void guard(ServerWorld world, IllusionerBoss.Fight fight, MobEntity boss) {
@@ -69,17 +81,14 @@ final class IllusionerWard {
         projectile.discard();
         UUID cube = CoppercaDisplays.summonBlock(world, at, ICE, IllusionerBoss.FX_TAG, transform(0.1F), 1);
         CoppercaDisplays.animate(world, cube, transform(SIZE), GROW);
-        CATCHES.add(new Catch(world, fight.id, cube, fight.arena.surface(at.x, at.z), item));
+        CATCHES.of(world).add(new Catch(fight.id, cube, fight.arena.surface(at.x, at.z), item));
         CoppercaDisplays.playSound(world, at, "minecraft:block.glass.place", 1.5F, 0.6F);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.05);
     }
 
     static void tick(ServerWorld world) {
-        CATCHES.removeIf(c -> {
-            if (c.world != world) {
-                return false;
-            }
-            int age = ++c.age;
+        CATCHES.of(world).removeIf(c -> {
+            int age = c.cube == null ? GROW + DROP : ++c.age; // read from a save: it shatters now
             if (age == GROW) { // slammed down
                 if (world.getEntity(c.cube) instanceof net.minecraft.entity.decoration.DisplayEntity display) {
                     display.setTeleportDuration(DROP);
@@ -105,7 +114,7 @@ final class IllusionerWard {
     }
 
     static void clear(ServerWorld world, UUID owner) {
-        CATCHES.removeIf(c -> {
+        CATCHES.of(world).removeIf(c -> {
             if (c.owner.equals(owner)) {
                 CoppercaDisplays.discard(world, c.cube);
                 if (!c.item.isEmpty()) {
@@ -115,9 +124,5 @@ final class IllusionerWard {
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        CATCHES.clear(); // displays are swept as orphans
     }
 }

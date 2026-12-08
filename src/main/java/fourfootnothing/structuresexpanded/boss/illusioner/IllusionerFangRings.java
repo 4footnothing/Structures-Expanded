@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilFangSnowballs;
@@ -8,6 +11,7 @@ import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -19,7 +23,7 @@ import java.util.UUID;
 
 // Phases 3-4, every 6s: a pattern of evoker fangs round the Illusioner, a different one each time (a ring, two rings, rings rippling
 // outwards, a spiral, a six-pointed star). The pattern shows on the floor for 1.5s first (purple frost on every spot), then the fangs
-// burst up (later ones wait longer: the fangs' own warmup). Each fang also shoots a snowball up (PupilFangSnowballs).
+// burst up (later ones wait longer: the fangs' own warmup). Each fang also shoots a snowball up (PupilFangSnowballs). Saved with the world.
 final class IllusionerFangRings {
 
     private static final int PATTERNS = 5, PREVIEW = 30;
@@ -28,22 +32,41 @@ final class IllusionerFangRings {
 
     // A fang's spot (offset from the Illusioner) and how many ticks it waits.
     private record Fang(double dx, double dz, int delay) {
+        static final Codec<Fang> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("dx").forGetter(Fang::dx),
+                Codec.DOUBLE.fieldOf("dz").forGetter(Fang::dz),
+                Codec.INT.fieldOf("delay").forGetter(Fang::delay)
+        ).apply(instance, Fang::new));
     }
 
     private static final class Pending {
-        final ServerWorld world;
+        static final Codec<Pending> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("owner").forGetter(p -> p.owner),
+                Vec3d.CODEC.listOf().fieldOf("spots").forGetter(p -> p.spots),
+                Fang.CODEC.listOf().fieldOf("fangs").forGetter(p -> p.fangs),
+                Codec.INT.fieldOf("age").forGetter(p -> p.age)
+        ).apply(instance, (owner, spots, fangs, age) -> {
+            Pending p = new Pending(owner);
+            p.spots.addAll(spots);
+            p.fangs.addAll(fangs);
+            p.age = age;
+            return p;
+        }));
+
         final UUID owner;
         final List<Vec3d> spots = new ArrayList<>();
         final List<Fang> fangs = new ArrayList<>();
         int age;
 
-        Pending(ServerWorld world, UUID owner) {
-            this.world = world;
+        Pending(UUID owner) {
             this.owner = owner;
         }
     }
 
-    private static final List<Pending> PENDING = new ArrayList<>();
+    private static final SavedList<Pending> PENDING = new SavedList<>("illusioner_fang_rings", Pending.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void cast(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
         int pattern = NEXT.merge(fight.id, 1, Integer::sum) % PATTERNS;
@@ -79,7 +102,7 @@ final class IllusionerFangRings {
             }
         }
         PupilArena arena = fight.arena;
-        Pending pending = new Pending(world, fight.id);
+        Pending pending = new Pending(fight.id);
         for (Fang fang : fangs) {
             Vec3d at = arena.surface(boss.getX() + fang.dx(), boss.getZ() + fang.dz());
             if (arena.horizontalDistance(at) <= arena.radius - 1) {
@@ -87,7 +110,7 @@ final class IllusionerFangRings {
                 pending.fangs.add(fang);
             }
         }
-        PENDING.add(pending);
+        PENDING.of(world).add(pending);
         CoppercaDisplays.playSound(world, boss.getPos(), "minecraft:entity.evoker.prepare_attack", 2.5F, 0.7F);
     }
 
@@ -100,8 +123,8 @@ final class IllusionerFangRings {
     }
 
     static void tick(ServerWorld world) {
-        PENDING.removeIf(pending -> {
-            if (pending.world != world) {
+        PENDING.of(world).removeIf(pending -> {
+            if (SavedList.waits(world, pending.owner)) {
                 return false;
             }
             int age = ++pending.age;
@@ -125,13 +148,12 @@ final class IllusionerFangRings {
         });
     }
 
-    static void clear(UUID owner) {
+    static void clear(ServerWorld world, UUID owner) {
         NEXT.remove(owner);
-        PENDING.removeIf(pending -> pending.owner.equals(owner));
+        PENDING.of(world).removeIf(pending -> pending.owner.equals(owner));
     }
 
     static void clearAll() {
         NEXT.clear();
-        PENDING.clear();
     }
 }

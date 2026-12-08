@@ -92,8 +92,11 @@ public final class BossSaves {
     // A fighter is in range: who is in the fight now; a paused fight goes on.
     static void inRange(MobEntity boss, ServerWorld world, List<ServerPlayerEntity> fighters) {
         boss.setAttached(FIGHTERS, fighters.stream().map(Entity::getUuid).toList());
-        if (PAUSED.remove(boss.getUuid())) {
+        boolean resumed = PAUSED.remove(boss.getUuid());
+        if (resumed) {
             boss.setAiDisabled(false);
+        }
+        if (resumed || world.getTime() % 20 == 0) { // also minions loaded after it went on
             for (Entity minion : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), entity -> entity.getCommandTags().contains(PAUSED_TAG))) {
                 minion.removeCommandTag(PAUSED_TAG);
                 if (minion instanceof MobEntity mob) {
@@ -103,6 +106,8 @@ public final class BossSaves {
                     }
                 }
             }
+        }
+        if (resumed) {
             Saved saved = SAVED.get(StructureBosses.spec(boss) == null ? "" : StructureBosses.spec(boss).tag());
             if (saved != null && boss.isAlive()) {
                 saved.resumed().accept(boss);

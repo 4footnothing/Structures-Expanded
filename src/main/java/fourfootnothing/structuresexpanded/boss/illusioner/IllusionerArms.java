@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illusioner;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -24,15 +26,18 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Phases 4-5: ten blue ice cubes on the arena's rim, a giant frozen arm (PupilIceHand.Rig, 1.87x the Pupil's hand) out of each.
@@ -48,6 +53,7 @@ import java.util.UUID;
 // lets out a stray-summoning evoker (IllusionerMinions) and shoots up off its crumbling arm to float round the arena, throwing giant
 // ice blocks and slamming vindicators into the middle (IllusionerFloatingHands). Two arms stay up in the sky calling hail all the time; others still slam.
 // Every move is stepped every 1-2 ticks with the hand gliding as long as the arm's stretch, so hand, fingers and arm stay joined.
+// Saved in its fight: each arm's state and pose, cubes, rigs, copies and floating hands made again on load (restore).
 final class IllusionerArms {
 
     static final int COUNT = 10;
@@ -70,6 +76,13 @@ final class IllusionerArms {
 
     // Where the palm's middle is, which way the fingers point, how curled they are, which way the thumb's side of the hand faces.
     private record Pose(Vec3d palm, Vec3d fingers, double curl, Vec3d thumb) {
+        static final Codec<Pose> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("palm").forGetter(Pose::palm),
+                Vec3d.CODEC.fieldOf("fingers").forGetter(Pose::fingers),
+                Codec.DOUBLE.fieldOf("curl").forGetter(Pose::curl),
+                Vec3d.CODEC.fieldOf("thumb").forGetter(Pose::thumb)
+        ).apply(instance, Pose::new));
+
         Pose lerp(Pose to, double t) {
             return new Pose(palm.lerp(to.palm, t), fingers.lerp(to.fingers, t).normalize(), curl + (to.curl - curl) * t, thumb.lerp(to.thumb, t).normalize());
         }
@@ -81,6 +94,25 @@ final class IllusionerArms {
     }
 
     static final class Arm {
+        // An arm as saved; made again on its arena (restore). timers: t, moveAge, moveLength, step, hits.
+        record Saved(int index, Optional<PupilIceHand.Rig.State> rig, boolean alive, boolean cube, String action, int[] timers, boolean easeIn,
+                     Optional<Pose> pose, Optional<Pose> from, Optional<Pose> to, List<BlockPos> snowed, List<BlockState> under) {
+            static final Codec<Saved> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    Codec.INT.fieldOf("index").forGetter(Saved::index),
+                    PupilIceHand.Rig.State.CODEC.optionalFieldOf("rig").forGetter(Saved::rig),
+                    Codec.BOOL.fieldOf("alive").forGetter(Saved::alive),
+                    Codec.BOOL.fieldOf("cube").forGetter(Saved::cube),
+                    Codec.STRING.fieldOf("action").forGetter(Saved::action),
+                    Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream).fieldOf("timers").forGetter(Saved::timers),
+                    Codec.BOOL.fieldOf("ease_in").forGetter(Saved::easeIn),
+                    Pose.CODEC.optionalFieldOf("pose").forGetter(Saved::pose),
+                    Pose.CODEC.optionalFieldOf("from").forGetter(Saved::from),
+                    Pose.CODEC.optionalFieldOf("to").forGetter(Saved::to),
+                    BlockPos.CODEC.listOf().fieldOf("snowed").forGetter(Saved::snowed),
+                    BlockState.CODEC.listOf().fieldOf("under").forGetter(Saved::under)
+            ).apply(instance, Saved::new));
+        }
+
         final int index;
         final double angle;
         final Vec3d out;    // level, outwards from the middle
@@ -141,6 +173,12 @@ final class IllusionerArms {
         Vec3d front() {
             return stand.add(0, 2.5, 0);
         }
+
+        Saved save() {
+            return new Saved(index, Optional.ofNullable(rig).map(PupilIceHand.Rig::state), alive, alive && cubeId != null, action.name(),
+                    new int[] {t, moveAge, moveLength, step, hits}, easeIn, Optional.ofNullable(pose), Optional.ofNullable(from), Optional.ofNullable(to),
+                    List.copyOf(snowed.keySet()), List.copyOf(snowed.values()));
+        }
     }
 
     // A small ice cube flying up out of a summoning hand into the sky.
@@ -148,9 +186,36 @@ final class IllusionerArms {
     }
 
     static final class Arms {
+        static final Codec<Arms> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Arm.Saved.CODEC.listOf().fieldOf("arms").forGetter(a -> a.saved != null ? a.saved : a.arms.stream().map(Arm::save).toList()),
+                IllusionerFloatingHands.Hands.CODEC.fieldOf("floating").forGetter(a -> a.floating),
+                IllusionerClones.Clones.CODEC.optionalFieldOf("clones").forGetter(a -> Optional.ofNullable(a.clones)),
+                BlockPos.CODEC.listOf().fieldOf("wall").forGetter(a -> a.wall),
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream).fieldOf("timers").forGetter(a -> new int[] {a.age, a.guard, a.moveAt, a.reappear}),
+                Codec.BOOL.fieldOf("exposed").forGetter(a -> a.exposed),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("hitbox").forGetter(a -> Optional.ofNullable(a.hitbox)),
+                ItemStack.OPTIONAL_CODEC.fieldOf("bow").forGetter(a -> a.bow)
+        ).apply(instance, (saved, floating, clones, wall, timers, exposed, hitbox, bow) -> {
+            Arms arms = new Arms(floating);
+            arms.saved = saved;
+            arms.clones = clones.orElse(null);
+            arms.wall.addAll(wall);
+            if (timers.length == 4) {
+                arms.age = timers[0];
+                arms.guard = timers[1];
+                arms.moveAt = timers[2];
+                arms.reappear = timers[3];
+            }
+            arms.exposed = exposed;
+            arms.hitbox = hitbox.orElse(null);
+            arms.bow = bow;
+            return arms;
+        }));
+
         final List<Arm> arms = new ArrayList<>();
+        List<Arm.Saved> saved; // read from a save: the arms to make again (restore)
         final List<Rising> rising = new ArrayList<>();
-        final IllusionerFloatingHands.Hands floating = new IllusionerFloatingHands.Hands(); // phase 5: the broken hands, back without arms
+        final IllusionerFloatingHands.Hands floating; // phase 5: the broken hands, back without arms
         IllusionerClones.Clones clones;
         final List<BlockPos> wall = new ArrayList<>(); // the guard hand's barrier blocks (IllusionerHandWall)
         int age, guard = -1, moveAt;
@@ -158,6 +223,10 @@ final class IllusionerArms {
         UUID hitbox;
         int reappear;                    // ticks until it shows again after moving to another hand
         ItemStack bow = ItemStack.EMPTY; // what it held meanwhile (invisible mobs still show it)
+
+        Arms(IllusionerFloatingHands.Hands floating) {
+            this.floating = floating;
+        }
     }
 
     static void register() {
@@ -175,7 +244,52 @@ final class IllusionerArms {
     }
 
     static Arms create() {
-        return new Arms();
+        return new Arms(new IllusionerFloatingHands.Hands());
+    }
+
+    // Read from a save: arms, cubes, rigs (cracks too), floating hands and copies again, as they were.
+    static void restore(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
+        Arms arms = fight.arms;
+        if (arms.saved == null) {
+            return;
+        }
+        for (Arm.Saved saved : arms.saved) {
+            Arm arm = new Arm(fight.arena, saved.index());
+            arm.alive = saved.alive();
+            arm.action = Action.valueOf(saved.action());
+            int[] timers = saved.timers();
+            if (timers.length == 5) {
+                arm.t = timers[0];
+                arm.moveAge = timers[1];
+                arm.moveLength = timers[2];
+                arm.step = timers[3];
+                arm.hits = timers[4];
+            }
+            arm.easeIn = saved.easeIn();
+            arm.pose = saved.pose().orElse(null);
+            arm.from = saved.from().orElse(null);
+            arm.to = saved.to().orElse(null);
+            for (int i = 0; i < Math.min(saved.snowed().size(), saved.under().size()); i++) {
+                arm.snowed.put(saved.snowed().get(i), saved.under().get(i));
+            }
+            if (saved.cube()) { // still high up if it hadn't slammed down yet
+                boolean high = fight.phase == IllusionerBoss.Phase.FOUR_IN && fight.phaseAge < CUBE_FIRST + arm.index * CUBE_GAP + 10;
+                arm.cubeId = CoppercaDisplays.summonBlock(world, high ? arm.cube.add(0, CUBE_DROP, 0) : arm.cube, CUBE_STATE, IllusionerBoss.FX_TAG,
+                        BossProjectiles.spinTransform(CUBE, (float) Math.PI * 2, true), 1);
+            }
+            saved.rig().ifPresent(state -> {
+                arm.rig = PupilIceHand.Rig.of(world, state, IllusionerBoss.FX_TAG);
+                for (int hit = 1; hit <= Math.min(arm.hits, SHIELD_HITS - 1); hit++) {
+                    arm.rig.recolor(world, hit == 1 ? CRACKED : SHATTERED, hit == 1 ? 3 : 2, hit - 1);
+                }
+            });
+            arms.arms.add(arm);
+        }
+        arms.saved = null;
+        IllusionerFloatingHands.restore(world, arms.floating);
+        if (arms.clones != null) {
+            IllusionerClones.restore(world, boss, fight);
+        }
     }
 
     static boolean exposed(Arms arms) {

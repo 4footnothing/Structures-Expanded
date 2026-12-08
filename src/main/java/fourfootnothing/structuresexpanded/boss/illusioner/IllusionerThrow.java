@@ -32,6 +32,11 @@ final class IllusionerThrow {
         return block;
     }
 
+    // The same block, full size, made again after a reload.
+    static UUID block(ServerWorld world, Vec3d at) {
+        return BossProjectiles.summonBlock(world, at, STATE, SIZE);
+    }
+
     // Held in the palm as it moves.
     static void hold(ServerWorld world, UUID block, Vec3d at) {
         CoppercaDisplays.move(world, block, at);
@@ -53,9 +58,6 @@ final class IllusionerThrow {
         }
         CoppercaDisplays.playSound(world, from, "minecraft:entity.firework_rocket.large_blast", 4F, 0.4F);
         CoppercaDisplays.playSound(world, from, "minecraft:entity.illusioner.cast_spell", 3F, 0.5F);
-        UUID owner = boss.getUuid();
-        BossProjectiles.launch(world, block, true, SIZE, 0.15F, from, BossProjectiles.aim(from, to, ticks, GRAVITY), GRAVITY,
-                (w, hit, impact) -> {
-                }, (w, impact) -> IllusionerGiantCubes.smash(w, owner, impact, true));
+        IllusionerGiantCubes.launch(world, boss, block, SIZE, 0.15F, from, BossProjectiles.aim(from, to, ticks, GRAVITY), true);
     }
 }
