@@ -177,7 +177,7 @@ public class LocatorBooks {
             long started = System.currentTimeMillis();
             try {
                 found = nearest(world, calculator, sets, paths, from, results, fast);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | StackOverflowError e) { // still reported below, so the book isn't greyed out for the hour
                 Structuresexpanded.LOGGER.error("Locator book search failed", e);
             } finally {
                 SEARCHING.remove(id);

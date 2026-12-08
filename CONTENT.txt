@@ -540,9 +540,12 @@
 
   SLIME CROWN  (own item and texture, head slot)
     Stats ......... +1 armour, 210 durability; only Mending and Unbreaking
-    Does .......... worn on the head, a 3D gold crown. Slimes (not magma cubes) don't target or
-                    hurt the wearer unless the wearer hit them; projectiles from anyone else are
-                    caught and heal 1 HP instead (own projectiles don't). Each caught projectile costs
+    Does .......... worn on the head, a 3D gold crown. Slimes (not magma cubes, not the Slime King,
+                    his guard or his fight's slimes) don't target or hurt the wearer unless the wearer
+                    hit them (one already chasing the wearer keeps going); harmful projectiles from
+                    anyone else are caught and heal 1 HP instead (own projectiles, bosses' shots,
+                    ender pearls, fishing bobbers, experience bottles and potions with nothing harmful
+                    in them get through; a trident bounces off). Each caught projectile costs
                     4 durability when it heals, 2 at full health; it goes before Deflection
     Perks ......... "Slimes no longer fight you.", "Projectiles do no harm and heal you +1 HP."
     From .......... the Slime King, every kill

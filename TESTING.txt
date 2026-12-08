@@ -391,6 +391,11 @@
 --------------------------------------------------------------------------------
 [ ] Locator books (all but Copper Temple and Graveyard) lightly shaded like vanilla's enchanted book, no black patches; Graveyard shows the user's texture (its model pointed at the vanilla book), mushroom house / husks hold without dark patches
 [ ] NEW: husks hold / mushroom house locators: no near-black ribbon top or dark pixel on the cover's top edge
+[ ] NEW: Slime Crown worn: the Slime King, his guard and his babies / meteors still target and hurt you; a slime you hit keeps hurting you while it chases you
+[ ] NEW: Slime Crown worn: Copperca's arrows / boss shots hurt, a friend's pearl, bobber, XP bottle and healing splash potion get through, a poison splash is caught, a trident bounces back
+[ ] NEW: boss summon rebuild: a standing lectern / sign / chest keeps what players did to it; a mined chest / lectern / jukebox comes back empty
+[ ] NEW: Copperca fight displays that move (shards, orbs) take the light of where they are, not where they appeared
+[ ] NEW: new Copper Temple: Copperca stands exactly in the middle (where the 4 middle blocks meet), in every rotation
 [ ] Copperca bow: no glint until enchanted
 [ ] Book of Exploration recipe: a book in 8 paper
 [ ] Golden Genesis: gold texture + gold pulling arrow, draws 50% faster (FOV too), golden arrows from players and mineshaft skeletons, 1% drop, Golden Glory advancement

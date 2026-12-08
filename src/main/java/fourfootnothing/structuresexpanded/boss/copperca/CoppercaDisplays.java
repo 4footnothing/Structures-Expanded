@@ -77,7 +77,7 @@ public final class CoppercaDisplays {
     public static UUID summonBlock(ServerWorld world, Vec3d pos, BlockState state, String tag, AffineTransformation transform, int teleportTicks) {
         DisplayEntity.BlockDisplayEntity display = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, world);
         display.setBlockState(state);
-        return spawn(world, display, pos, tag, transform, teleportTicks, state.getLuminance() > 0);
+        return spawn(world, display, pos, tag, transform, teleportTicks);
     }
 
     // Block display scaled and offset (no spin).
@@ -89,14 +89,14 @@ public final class CoppercaDisplays {
     public static UUID summonItem(ServerWorld world, Vec3d pos, Item item, String tag, float size) {
         DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
         display.setItemStack(new ItemStack(item));
-        return spawn(world, display, pos, tag, transform(cube(size), NO_OFFSET, 0.0), 1, glows(item));
+        return spawn(world, display, pos, tag, transform(cube(size), NO_OFFSET, 0.0), 1);
     }
 
     // Item display with a custom transformation (item models are centred on the position).
     public static UUID summonItem(ServerWorld world, Vec3d pos, ItemStack stack, String tag, AffineTransformation transform, int teleportTicks) {
         DisplayEntity.ItemDisplayEntity display = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, world);
         display.setItemStack(stack);
-        return spawn(world, display, pos, tag, transform, teleportTicks, glows(stack.getItem()));
+        return spawn(world, display, pos, tag, transform, teleportTicks);
     }
 
     // Lightning rod centred on pos with its tip pointing along direction.
@@ -104,12 +104,15 @@ public final class CoppercaDisplays {
         return summonBlock(world, pos, Blocks.LIGHTNING_ROD.getDefaultState(), tag, rodTransform(direction, 1.0F), 1);
     }
 
-    private static boolean glows(Item item) {
-        return item instanceof BlockItem block && block.getBlock().getDefaultState().getLuminance() > 0;
+    private static boolean glows(DisplayEntity display) {
+        return display instanceof DisplayEntity.BlockDisplayEntity block ? block.getBlockState().getLuminance() > 0
+                : display instanceof DisplayEntity.ItemDisplayEntity item && item.getItemStack().getItem() instanceof BlockItem blockItem && blockItem.getBlock().getDefaultState().getLuminance() > 0;
     }
 
-    // Lit by the world where it appears (sky light dims at night through the lightmap), not full bright; glowing blocks keep their glow.
-    private static Brightness light(ServerWorld world, Vec3d pos, boolean glows) {
+    // Lit by the world where it is (sky light dims at night through the lightmap), not full bright; glowing blocks keep their glow.
+    // Set again on every move (unchanged light sends nothing).
+    private static Brightness light(ServerWorld world, Vec3d pos, DisplayEntity display) {
+        boolean glows = glows(display);
         BlockPos at = BlockPos.ofFloored(pos);
         if (world.getBlockState(at).isOpaqueFullCube()) {
             at = at.up(); // sunk into the ground: the light over it
@@ -117,10 +120,10 @@ public final class CoppercaDisplays {
         return new Brightness(glows ? 15 : world.getLightLevel(LightType.BLOCK, at), world.getLightLevel(LightType.SKY, at));
     }
 
-    private static UUID spawn(ServerWorld world, DisplayEntity display, Vec3d pos, String tag, AffineTransformation transform, int teleportTicks, boolean glows) {
+    private static UUID spawn(ServerWorld world, DisplayEntity display, Vec3d pos, String tag, AffineTransformation transform, int teleportTicks) {
         display.refreshPositionAndAngles(pos.x, pos.y, pos.z, 0.0F, 0.0F);
         display.addCommandTag(tag);
-        display.setBrightness(light(world, pos, glows));
+        display.setBrightness(light(world, pos, display));
         display.setTeleportDuration(teleportTicks);
         display.setTransformation(transform);
         world.spawnEntity(display);
@@ -158,6 +161,9 @@ public final class CoppercaDisplays {
         Entity display = id == null ? null : world.getEntity(id);
         if (display != null) {
             display.setPosition(pos.x, pos.y, pos.z);
+            if (display instanceof DisplayEntity shown) {
+                shown.setBrightness(light(world, pos, shown));
+            }
         }
     }
 

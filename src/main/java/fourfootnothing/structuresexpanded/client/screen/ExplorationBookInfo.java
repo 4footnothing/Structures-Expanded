@@ -101,7 +101,7 @@ public final class ExplorationBookInfo {
                 new Info("Golden Genesis", GoldenGenesis.create(), "Mineshaft skeletons: 1% (they all hold one).",
                         "A gold bow that draws 50% faster than a normal bow. Every arrow it shoots looks golden. Takes a bow's enchantments."),
                 new Info("Slime Crown", new ItemStack(SlimeCrown.ITEM), "The Slime King, on every kill.",
-                        "The crown he and his guard wear. Worn on your head: +1 armour, 210 durability, only Mending and Unbreaking. Slimes leave you alone unless you hit them, and other people's projectiles heal you 1 HP instead of hurting (4 durability; 2 at full health, no heal)."),
+                        "The crown he and his guard wear. Worn on your head: +1 armour, 210 durability, only Mending and Unbreaking. Slimes leave you alone unless you hit them (not the Slime King's own), and other people's harmful projectiles heal you 1 HP instead of hurting (4 durability; 2 at full health, no heal). Bosses' shots, pearls, bobbers and helpful potions get through; tridents bounce off."),
                 new Info("Indiana's Iron", BookData.json(registries, INDIANAS_IRON), "A chest in the Husks Hold.",
                         "An iron pickaxe's stats, Fortune V and Efficiency V. Curse of Vanishing."),
                 new Info("Mushroom Mover", BookData.json(registries, MUSHROOM_MOVER), "A barrel in the Mushroom House.",

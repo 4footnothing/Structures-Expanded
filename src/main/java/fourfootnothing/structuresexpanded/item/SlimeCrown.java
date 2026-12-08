@@ -1,7 +1,17 @@
 package fourfootnothing.structuresexpanded.item;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
+import net.minecraft.component.type.PotionContentsComponent;
+import net.minecraft.entity.effect.StatusEffectCategory;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.projectile.FishingBobberEntity;
+import net.minecraft.entity.projectile.TridentEntity;
+import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
+import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.thrown.PotionEntity;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.component.DataComponentTypes;
@@ -73,18 +83,32 @@ public final class SlimeCrown {
         return entity instanceof PlayerEntity player && player.getEquippedStack(EquipmentSlot.HEAD).isOf(ITEM);
     }
 
-    // A slime (not a magma cube) leaves a crowned player alone, unless that player hit it.
+    // A slime (not a magma cube, not the Slime King's own) leaves a crowned player alone, unless that player hit it (or it already chases them).
     public static boolean spares(MobEntity mob, LivingEntity target) {
-        return mob.getType() == EntityType.SLIME && worn(target) && mob.getAttacker() != target;
+        return mob.getType() == EntityType.SLIME && worn(target) && !SlimeKingBoss.isHisSlime(mob) && mob.getAttacker() != target && mob.getTarget() != target;
     }
 
-    // Someone else's projectile hitting a crowned player: gone, and a heal instead of harm.
+    // Someone else's harmful projectile hitting a crowned player: gone, and a heal instead of harm. Bosses' shots, pearls, bobbers,
+    // experience bottles and potions with nothing harmful in them get through.
     public static boolean absorbs(Entity hit, ProjectileEntity projectile) {
-        return worn(hit) && projectile.getOwner() != hit;
+        return worn(hit) && projectile.getOwner() != hit && !(projectile.getOwner() instanceof Entity owner && StructureBosses.isAnyBoss(owner))
+                && !(projectile instanceof EnderPearlEntity || projectile instanceof FishingBobberEntity || projectile instanceof ExperienceBottleEntity)
+                && !(projectile instanceof PotionEntity potion && harmless(potion.getStack()));
+    }
+
+    private static boolean harmless(ItemStack potion) {
+        for (StatusEffectInstance effect : potion.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT).getEffects()) {
+            if (effect.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void absorb(ServerWorld world, PlayerEntity player, ProjectileEntity projectile) {
-        projectile.discard();
+        if (!(projectile instanceof TridentEntity)) {
+            projectile.discard(); // a trident bounces off instead, so its thrower gets it back
+        }
         boolean heals = player.getHealth() < player.getMaxHealth();
         player.getEquippedStack(EquipmentSlot.HEAD).damage(heals ? HEAL_COST : CATCH_COST, player, EquipmentSlot.HEAD);
         CoppercaDisplays.playSound(world, player.getPos(), "minecraft:entity.slime.squish_small", 0.8F, 1.2F);
