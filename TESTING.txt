@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.44 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.45 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -170,6 +170,10 @@
 [ ] Melee only, projectiles caught in ice; Tears plays in the spire after; drops Snow Piercer
 [ ] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
   MOTHER SPIDER (Spiders Nest, 300 HP)
+[ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, spiderlings, timers (debug overlay), a web in the air
+    lands; she and her spiderlings wait frozen until you are back within 45 blocks, then carry on where they were
+[ ] NEW: multiplayer (LAN / server): everyone in her fight leaves the game: she and her spiderlings freeze (timers stopped) until one of
+    you is back in range; walking away (or dying) still ends the fight (she shows again, her webs go)
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)

@@ -1,9 +1,13 @@
 package fourfootnothing.structuresexpanded.boss.motherspider;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -22,10 +26,12 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +41,7 @@ import java.util.UUID;
 // (StructureBosses.MOTHER_SPIDER), the structure bosses' immunities. Every 3 s she shoots a web line at each player she can see
 // (MotherSpiderWebs, every 2 s in phase 2), and every 4 s (2.5 s) she dashes off to one side of her target. Every 20% of her health lost: a burst of 6 spiderlings (spiders at 0.4 size, normal stats,
 // at most 12 about). Every 3rd bite on a player: Poison III for 1 s. Phase 2 (50%): angry, 40% faster, invisible for 5 s of every 10.
+// Her fight (timers, bites, webs in flight) is kept on her (FIGHT), so it is saved with her (BossSaves).
 public class MotherSpiderBoss {
 
     public static final String TAG = "mother_spider", SPIDERLING_TAG = "mother_spiderling";
@@ -46,12 +53,42 @@ public class MotherSpiderBoss {
     private static final BlockStateParticleEffect SILK = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COBWEB.getDefaultState());
 
     private static final class Fight {
-        int web = WEB_INTERVAL / 2, dash = DASH_INTERVAL, hide, blasts = -1; // blasts -1: not seen yet (a loaded fight starts where her health is)
+        static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("web").forGetter(fight -> fight.web),
+                Codec.INT.fieldOf("dash").forGetter(fight -> fight.dash),
+                Codec.INT.fieldOf("hide").forGetter(fight -> fight.hide),
+                Codec.INT.fieldOf("blasts").forGetter(fight -> fight.blasts),
+                Codec.BOOL.fieldOf("rage").forGetter(fight -> fight.rage),
+                Codec.unboundedMap(Uuids.STRING_CODEC, Codec.INT).fieldOf("bites").forGetter(fight -> fight.bites),
+                MotherSpiderWebs.Web.CODEC.listOf().fieldOf("webs").forGetter(fight -> fight.webs)
+        ).apply(instance, Fight::new));
+
+        int web = WEB_INTERVAL / 2, dash = DASH_INTERVAL, hide, blasts = -1; // blasts -1: not seen yet (an older save starts where her health is)
         boolean rage;
-        final Map<UUID, Integer> bites = new HashMap<>();
+        final Map<UUID, Integer> bites;
+        final List<MotherSpiderWebs.Web> webs;
+
+        Fight() {
+            bites = new HashMap<>();
+            webs = new ArrayList<>();
+        }
+
+        Fight(int web, int dash, int hide, int blasts, boolean rage, Map<UUID, Integer> bites, List<MotherSpiderWebs.Web> webs) {
+            this.web = web;
+            this.dash = dash;
+            this.hide = hide;
+            this.blasts = blasts;
+            this.rage = rage;
+            this.bites = new HashMap<>(bites);
+            this.webs = new ArrayList<>(webs);
+        }
     }
 
-    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("mother_spider_fight"), Fight.CODEC);
+
+    private static Fight fight(MobEntity boss) {
+        return boss.getAttachedOrCreate(FIGHT, Fight::new);
+    }
 
     public static boolean isMother(Entity entity) {
         return entity.getCommandTags().contains(TAG);
@@ -59,7 +96,7 @@ public class MotherSpiderBoss {
 
     // Debug overlay: time to the next web, and (phase 2) to her next vanish / return.
     public static String timers(MobEntity boss) {
-        Fight fight = FIGHTS.get(boss.getUuid());
+        Fight fight = boss.getAttached(FIGHT);
         if (fight == null) {
             return "";
         }
@@ -71,39 +108,32 @@ public class MotherSpiderBoss {
         CoppercaDisplays.registerTag(MotherSpiderWebs.TAG);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (!blocked && entity instanceof ServerPlayerEntity player && source.isOf(DamageTypes.MOB_ATTACK) && source.getAttacker() instanceof MobEntity mother
-                    && isMother(mother) && FIGHTS.computeIfAbsent(mother.getUuid(), id -> new Fight()).bites.merge(player.getUuid(), 1, Integer::sum) % POISON_EVERY == 0) {
+                    && isMother(mother) && fight(mother).bites.merge(player.getUuid(), 1, Integer::sum) % POISON_EVERY == 0) {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, POISON_TICKS, POISON_AMPLIFIER), mother);
+            }
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof MobEntity mother && isMother(mother) && mother.getAttached(FIGHT) instanceof Fight fight && mother.getWorld() instanceof ServerWorld world) {
+                MotherSpiderWebs.clear(world, fight.webs);
             }
         });
     }
 
-    public static void tickWorld(ServerWorld world) {
-        MotherSpiderWebs.tickWorld(world);
-    }
-
-    // Fight over (everyone left) or she's gone: webs pulled in, seen again.
-    public static void end(UUID id, @Nullable MobEntity boss) {
-        MotherSpiderWebs.clear(id);
-        if (boss == null) {
-            FIGHTS.remove(id);
-            return;
-        }
-        Fight fight = FIGHTS.get(id);
-        if (fight != null) {
+    // Fight over (everyone walked away): webs pulled in, seen again.
+    public static void end(MobEntity boss) {
+        Fight fight = boss.getAttached(FIGHT);
+        if (fight != null && boss.getWorld() instanceof ServerWorld world) {
+            MotherSpiderWebs.clear(world, fight.webs);
             fight.hide = 0;
             fight.bites.clear();
         }
         show(boss, true);
     }
 
-    public static void clear() {
-        MotherSpiderWebs.clear(null);
-        FIGHTS.clear();
-    }
-
     // Every tick from StructureBosses.
     public static void tick(MobEntity boss, ServerWorld world, boolean engaged) {
-        Fight fight = FIGHTS.computeIfAbsent(boss.getUuid(), id -> new Fight());
+        Fight fight = fight(boss);
+        MotherSpiderWebs.tick(world, boss, fight.webs);
         float health = boss.getHealth() / boss.getMaxHealth();
         int due = Math.min(BLASTS, (int) ((1 - health) / BLAST_STEP + 1.0E-4F));
         boolean rage = health <= PHASE_TWO;
@@ -133,7 +163,7 @@ public class MotherSpiderBoss {
             show(boss, fight.hide < HIDE_CYCLE - HIDE_TICKS);
         }
         if (--fight.web <= 0) {
-            fight.web = MotherSpiderWebs.shoot(world, boss, fighters) > 0 ? fight.rage ? RAGE_WEB_INTERVAL : WEB_INTERVAL : 10; // nobody in sight: look again soon
+            fight.web = MotherSpiderWebs.shoot(world, boss, fighters, fight.webs) > 0 ? fight.rage ? RAGE_WEB_INTERVAL : WEB_INTERVAL : 10; // nobody in sight: look again soon
         }
         if (--fight.dash <= 0 && boss.isOnGround()) {
             fight.dash = fight.rage ? RAGE_DASH_INTERVAL : DASH_INTERVAL;

@@ -222,6 +222,7 @@ public class StructureBosses {
         IllagossaBoss.register();
         WitheredBoss.register();
         MotherSpiderBoss.register();
+        BossSaves.register();
         SlimeKingBoss.register();
         BossArenas.register();
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> track(entity, world));
@@ -247,7 +248,7 @@ public class StructureBosses {
             NetherCageBosses.clear();
             IllagossaBoss.clear();
             WitheredBoss.clear();
-            MotherSpiderBoss.clear();
+            BossSaves.clear();
             SlimeKingBoss.clear();
             BossArenas.clear();
             BossProjectiles.clearAll();
@@ -289,6 +290,9 @@ public class StructureBosses {
         if (spec != null && entity instanceof MobEntity mob && mob.isAlive() && !BOSSES.containsKey(entity.getUuid())) {
             applyStats(mob, spec);
             BOSSES.put(entity.getUuid(), new Tracked(world, spec, new ServerBossBar(entity.getDisplayName(), spec.colour(), BossBar.Style.PROGRESS)));
+            if (BossSaves.saves(spec) && BossSaves.loaded(mob)) {
+                ENGAGED.add(entity.getUuid()); // a saved fight, waiting for its players
+            }
         }
     }
 
@@ -298,6 +302,9 @@ public class StructureBosses {
         }
         if (!ENGAGED.add(boss.getUuid())) {
             return;
+        }
+        if (BossSaves.saves(spec(boss))) {
+            BossSaves.started(boss, player);
         }
         BossScaling.onFightStart(boss, player.getServer());
         if (boss instanceof IronGolemEntity golem) {
@@ -314,7 +321,12 @@ public class StructureBosses {
         RaverphalasRoar.end(id);
         IllagossaBoss.end(id);
         WitheredBoss.end(id, world, boss == null);
-        MotherSpiderBoss.end(id, boss);
+        if (boss != null) {
+            MotherSpiderBoss.end(boss);
+            BossSaves.ended(boss, world);
+        } else {
+            BossSaves.forget(id);
+        }
         SlimeKingBoss.end(id, boss, world);
     }
 
@@ -334,7 +346,6 @@ public class StructureBosses {
             IllusionerBoss.tickWorld(world);
             IllagossaBoss.tickWorld(world);
             WitheredBoss.tickWorld(world);
-            MotherSpiderBoss.tickWorld(world);
             SlimeKingBoss.tickWorld(world);
         }
         Iterator<Map.Entry<UUID, Tracked>> it = BOSSES.entrySet().iterator();
@@ -365,11 +376,19 @@ public class StructureBosses {
                     engage(boss, player); // started fighting without being hit (it spotted a player)
                 }
             } else if (nearest == null) {
-                disengage(boss.getUuid(), world, boss);
+                if (!BossSaves.saves(tracked.spec()) || !BossSaves.pauseIfLeft(boss, world, world.getServer())) {
+                    disengage(boss.getUuid(), world, boss);
+                }
+            } else if (BossSaves.saves(tracked.spec())) {
+                BossSaves.inRange(boss, world, fighters(world, boss.getPos(), FIGHT_RANGE));
             }
             if (tracked.spec() == RAVERPHALAS) {
                 IllagerCampBosses.mountRider(boss, world);
             }
+        }
+        if (BossSaves.isPaused(boss)) {
+            updateBar(boss, tracked, true); // frozen until a fighter is back
+            return;
         }
         if (ticks % CoppercaDisplays.STATIC_FX_INTERVAL == 0 && boss.getCommandTags().contains(PARTNER_FALLEN_TAG)) {
             IllagerCampBosses.rageParticles(boss, world); // the survivor glows red with rage
