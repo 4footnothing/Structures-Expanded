@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.49 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.50 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -163,6 +163,11 @@
 [ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
 [ x] /summon works anywhere (the ship lock only applies on his own ship)
   ILLAGOSSA (Illager Airship, 400 HP, 4 phases)
+[ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase and timers (debug overlay); marked TNT still drops,
+    TNT / axes / cannonballs in the air still land, a broadside under way finishes, flown-in vindicators still mid-swoop land on deck,
+    scout airships come back where they were (still flying in, or parked and healing her with their cannon glowing; shooting one still
+    works); she, her crew, vindicators, vexes and scout pillagers wait frozen until you are back within 45 blocks; multiplayer: everyone
+    in her fight leaves: all freeze until one is back
 [ ] Cannons on the blackstone barrel tips, also shoot players climbing the sides
 [ ] Healing scout airships every 30 s (18 s later); the glowing cannon shoots them down
 [ ] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator

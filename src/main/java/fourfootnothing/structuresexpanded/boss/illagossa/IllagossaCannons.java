@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -28,7 +29,7 @@ import java.util.UUID;
 // In Illagossa's fight they fire rolling broadsides (boom, smoke, a cannonball flying off; IllagossaBoss sets how often).
 // While she lives they shoot TNT at survival players beside the ship: up to RANGE blocks out from the side, inside the barrel's
 // swing (not straight below, above, ahead or behind the ship) and in plain view. A hit throws the player away from the ship.
-// Her death sets off explosions all over the ship (effects only).
+// Her death sets off explosions all over the ship (effects only). A broadside under way is kept in her saved fight (its age); shots and cannonballs are saved projectiles.
 public class IllagossaCannons {
 
     private static final double RANGE = 30;
@@ -61,7 +62,7 @@ public class IllagossaCannons {
         }
     }
 
-    private static final List<Boom> BOOMS = new ArrayList<>(); // waiting to go off
+    private static final List<Boom> BOOMS = new ArrayList<>(); // her death's explosions, waiting to go off
     private static final Map<UUID, Long> COOLDOWNS = new HashMap<>(); // player -> world time of the next shot at them
 
     static void clear() {
@@ -92,11 +93,22 @@ public class IllagossaCannons {
         return cannons;
     }
 
-    // Every cannon fires once, one after another.
-    static void salvo(ServerWorld world, List<Cannon> cannons) {
-        for (int i = 0; i < cannons.size(); i++) {
-            BOOMS.add(new Boom(world, cannons.get(i).muzzle(), cannons.get(i), 1 + (i / 2) * SALVO_STAGGER)); // both sides together
+    private static final BossProjectiles.Kind BALL = BossProjectiles.kind("illagossa_cannonball", (world, owner, player, impact, data) -> {
+    }, (world, owner, impact, data) -> {
+    });
+
+    // A broadside under way, ticks since it began (-1: none): every cannon fires once, one after another (both sides together). The next age.
+    static int tickSalvo(ServerWorld world, List<Cannon> cannons, int age) {
+        if (age < 0) {
+            return age;
         }
+        age++;
+        for (int i = 0; i < cannons.size(); i++) {
+            if (1 + (i / 2) * SALVO_STAGGER == age) {
+                fire(world, cannons.get(i), true);
+            }
+        }
+        return age > 1 + ((cannons.size() - 1) / 2) * SALVO_STAGGER ? -1 : age;
     }
 
     // Every few ticks while she lives: shoot at a player beside the ship (one shot per player every PLAYER_COOLDOWN ticks).
@@ -135,10 +147,7 @@ public class IllagossaCannons {
         fire(world, cannon, false);
         int ticks = BossProjectiles.flightTicks(from, to, SHOT_SPEED, 4, 40);
         Vec3d push = Vec3d.of(cannon.facing().getVector()).multiply(KNOCK_OFF);
-        BossProjectiles.launch(world, BossProjectiles.summonBlock(world, from, Blocks.TNT.getDefaultState(), 0.6F), true, 0.6F, 0.4F,
-                from, BossProjectiles.aim(from, to, ticks, SHOT_GRAVITY), SHOT_GRAVITY,
-                (w, hit, impact) -> {
-                }, (w, impact) -> IllagossaTnt.explode(w, impact, boss, push));
+        IllagossaTnt.launch(world, boss, from, BossProjectiles.aim(from, to, ticks, SHOT_GRAVITY), SHOT_GRAVITY, 0.6F, 0.4F, push);
     }
 
     // Muzzle blast: boom, flash, smoke rolling out of the barrel; ball = a cannonball flies off (broadsides).
@@ -155,10 +164,8 @@ public class IllagossaCannons {
         CoppercaDisplays.playSound(world, at, "minecraft:entity.firework_rocket.large_blast", 2F, 0.5F);
         if (ball) {
             Vec3d velocity = out.multiply(BALL_SPEED).add(0, 0.1, 0);
-            BossProjectiles.launch(world, BossProjectiles.summonBlock(world, at, Blocks.COAL_BLOCK.getDefaultState(), BALL_SIZE), true, BALL_SIZE, 0,
-                    at, velocity, BALL_GRAVITY, (w, hit, impact) -> {
-                    }, (w, impact) -> {
-                    });
+            BossProjectiles.launch(world, BALL, null, new NbtCompound(), BossProjectiles.summonBlock(world, at, Blocks.COAL_BLOCK.getDefaultState(), BALL_SIZE),
+                    BALL_SIZE, 0, at, velocity, BALL_GRAVITY, false);
         }
     }
 

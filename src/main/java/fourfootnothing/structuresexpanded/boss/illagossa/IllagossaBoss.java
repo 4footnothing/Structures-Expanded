@@ -1,13 +1,18 @@
 package fourfootnothing.structuresexpanded.boss.illagossa;
 
-import fourfootnothing.structuresexpanded.boss.BossTimers;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
+import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossArenas;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaMusicPayload;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -26,6 +31,8 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +42,7 @@ import java.util.UUID;
 // Four phases by health (75 / 50 / 25%), each with its own attack timers: thrown TNT and TNT rain (IllagossaTnt), axes (IllagossaAxes),
 // flying-in vindicators and vexes (IllagossaCrew), cannon broadsides (IllagossaCannons), healing scout airships (IllagossaScouts). The cannons also shoot anyone climbing up
 // the ship's sides while she lives. On death the ship blows up (effects only), and she drops 50 levels of XP.
+// Her fight (phase, timers, marked TNT drops, a broadside under way, her scouts) is kept on her (FIGHT), so it is saved with her (BossSaves).
 public class IllagossaBoss {
 
     public static final String TAG = "illagossa";
@@ -61,8 +69,42 @@ public class IllagossaBoss {
     }
 
     private static final class Fight {
+        static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream).fieldOf("timers")
+                        .forGetter(f -> new int[] {f.phase, f.tnt, f.rain, f.axes, f.sweep, f.lunge, f.horn, f.vexes, f.cannons, f.salvo}),
+                IllagossaTnt.Drop.CODEC.listOf().fieldOf("drops").forGetter(f -> f.drops),
+                IllagossaScouts.Scouting.CODEC.fieldOf("scouting").forGetter(f -> f.scouting)
+        ).apply(instance, (timers, drops, scouting) -> {
+            Fight f = new Fight(scouting);
+            if (timers.length == 10) {
+                f.phase = timers[0];
+                f.tnt = timers[1];
+                f.rain = timers[2];
+                f.axes = timers[3];
+                f.sweep = timers[4];
+                f.lunge = timers[5];
+                f.horn = timers[6];
+                f.vexes = timers[7];
+                f.cannons = timers[8];
+                f.salvo = timers[9];
+            }
+            f.drops.addAll(drops);
+            return f;
+        }));
+
         int phase = -1;
         int tnt, rain, axes, sweep, lunge, horn, vexes, cannons;
+        int salvo = -1; // a broadside under way: ticks since it began
+        final List<IllagossaTnt.Drop> drops = new ArrayList<>();
+        final IllagossaScouts.Scouting scouting;
+
+        Fight(IllagossaScouts.Scouting scouting) {
+            this.scouting = scouting;
+        }
+
+        Fight() {
+            this(new IllagossaScouts.Scouting());
+        }
 
         void start(int phase) { // each attack first comes halfway through its interval
             this.phase = phase;
@@ -76,11 +118,11 @@ public class IllagossaBoss {
         }
     }
 
-    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("illagossa_fight"), Fight.CODEC);
 
     // Debug overlay: the running phase's attacks.
     public static String timers(MobEntity boss) {
-        Fight fight = FIGHTS.get(boss.getUuid());
+        Fight fight = boss.getAttached(FIGHT);
         if (fight == null || fight.phase < 0) {
             return "";
         }
@@ -97,6 +139,8 @@ public class IllagossaBoss {
     public static void register() {
         IllagossaCrew.register();
         IllagossaScouts.register();
+        BossSaves.save(StructureBosses.ILLAGOSSA, IllagossaCrew::isMinion, boss -> {
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof MobEntity boss && isIllagossa(boss) && entity.getWorld() instanceof ServerWorld world) {
                 onDeath(boss, world);
@@ -105,23 +149,28 @@ public class IllagossaBoss {
     }
 
     public static void clear() {
-        FIGHTS.clear();
         SHIPS.clear();
-        IllagossaTnt.clear();
         IllagossaCannons.clear();
         IllagossaCrew.clear();
         IllagossaScouts.clear();
     }
 
-    public static void end(UUID id) {
-        FIGHTS.remove(id);
-        IllagossaScouts.end(id);
+    // Walked away: her scouts go, the next fight starts over. Unloaded / dead (null): her fight stays saved on her.
+    public static void end(UUID id, @Nullable MobEntity boss) {
+        Fight fight = boss == null ? null : boss.getAttached(FIGHT);
+        IllagossaScouts.end(id, fight == null ? null : fight.scouting);
+        if (fight != null) {
+            boss.removeAttached(FIGHT);
+        }
+        if (boss == null) {
+            SHIPS.remove(id);
+        }
     }
 
     public static void tickWorld(ServerWorld world) {
-        IllagossaTnt.tickWorld(world);
         IllagossaCannons.tickWorld(world);
         IllagossaCrew.tickWorld(world);
+        IllagossaScouts.tickWorld(world);
     }
 
     // Her ship (outline + cannons), worked out once.
@@ -168,10 +217,18 @@ public class IllagossaBoss {
         Ship ship = ship(boss, world);
         BossArenas.guard(boss, world, ship::box, true); // players may build up to the ship until she fights them
         IllagossaCannons.defend(boss, world, ship);
+        Fight fight = boss.getAttached(FIGHT);
+        if (fight != null) {
+            IllagossaTnt.tickDrops(boss, world, fight.drops);
+            fight.salvo = IllagossaCannons.tickSalvo(world, ship.cannons(), fight.salvo);
+        }
         if (!engaged) {
             return;
         }
-        Fight fight = FIGHTS.computeIfAbsent(boss.getUuid(), id -> new Fight());
+        if (fight == null) {
+            fight = new Fight();
+            boss.setAttached(FIGHT, fight);
+        }
         int phase = phase(boss);
         if (phase != fight.phase) {
             if (fight.phase >= 0) {
@@ -185,7 +242,7 @@ public class IllagossaBoss {
             fight.tnt = TNT[phase];
         }
         if (RAIN[phase] > 0 && --fight.rain <= 0) {
-            IllagossaTnt.rain(boss, world, phase == 3);
+            IllagossaTnt.rain(boss, world, phase == 3, fight.drops);
             fight.rain = RAIN[phase];
         }
         if (AXES[phase] > 0 && --fight.axes <= 0 && target != null) {
@@ -208,10 +265,10 @@ public class IllagossaBoss {
             fight.vexes = VEXES[phase];
         }
         if (--fight.cannons <= 0) {
-            IllagossaCannons.salvo(world, ship.cannons());
+            fight.salvo = 0;
             fight.cannons = CANNONS[phase];
         }
-        IllagossaScouts.tick(boss, world, ship, phase);
+        IllagossaScouts.tick(boss, world, ship, phase, fight.scouting);
     }
 
     @Nullable
@@ -245,7 +302,8 @@ public class IllagossaBoss {
             ship = new Ship(box, IllagossaCannons.find(world, box));
         }
         IllagossaCannons.explodeShip(world, ship);
-        IllagossaScouts.onDeath(boss);
+        Fight fight = boss.getAttached(FIGHT);
+        IllagossaScouts.onDeath(boss, fight == null ? null : fight.scouting);
         if (world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
             ExperienceOrbEntity.spawn(world, boss.getPos(), XP_50_LEVELS);
         }

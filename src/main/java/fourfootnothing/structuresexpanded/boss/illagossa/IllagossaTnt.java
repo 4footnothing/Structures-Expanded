@@ -1,11 +1,14 @@
 package fourfootnothing.structuresexpanded.boss.illagossa;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -17,12 +20,12 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.RaycastContext;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 // Illagossa's TNT: thrown at her target (phases 1, 2, 4) or raining down around every player in the fight (phases 3, 4; phase 4 also
 // right on them). It blows up where it lands without breaking blocks; only players are hurt and thrown back (cannon shots use it too).
+// Marked drops are kept in her saved fight (IllagossaBoss.Fight); flying TNT is a saved projectile (TNT, its push in its data).
 public class IllagossaTnt {
 
     private static final float SIZE = 0.7F;
@@ -35,26 +38,30 @@ public class IllagossaTnt {
     private static final DustParticleEffect MARK = CoppercaDisplays.dust(0xD02020, 1.2F);
 
     // A TNT block about to fall: its landing spot is marked first.
-    private static final class Drop {
-        final ServerWorld world;
-        final MobEntity boss;
+    static final class Drop {
+        static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("ground").forGetter(drop -> drop.ground),
+                Codec.INT.fieldOf("spawn_in").forGetter(drop -> drop.spawnIn),
+                Codec.INT.fieldOf("marks_left").forGetter(drop -> drop.marksLeft)
+        ).apply(instance, (ground, spawnIn, marksLeft) -> {
+            Drop drop = new Drop(ground, spawnIn);
+            drop.marksLeft = marksLeft;
+            return drop;
+        }));
+
         final Vec3d ground;
         int spawnIn, marksLeft;
 
-        Drop(ServerWorld world, MobEntity boss, Vec3d ground, int spawnIn) {
-            this.world = world;
-            this.boss = boss;
+        Drop(Vec3d ground, int spawnIn) {
             this.ground = ground;
             this.spawnIn = spawnIn;
             this.marksLeft = spawnIn + fallTicks();
         }
     }
 
-    private static final List<Drop> DROPS = new ArrayList<>();
-
-    static void clear() {
-        DROPS.clear();
-    }
+    private static final BossProjectiles.Kind TNT = BossProjectiles.kind("illagossa_tnt", (world, boss, player, impact, data) -> {
+    }, (world, boss, impact, data) -> explode(world, impact, boss, data.contains("push") ? new Vec3d(data.getDouble("push_x", 0), data.getDouble("push_y", 0),
+            data.getDouble("push_z", 0)) : null));
 
     static void throwTnt(MobEntity boss, ServerWorld world, ServerPlayerEntity target, int count) {
         Vec3d from = boss.getEyePos();
@@ -71,15 +78,25 @@ public class IllagossaTnt {
         }
     }
 
-    // A TNT block flying from 'from'; blows up wherever it stops (a player or a block).
+    // A TNT block flying from 'from'; blows up wherever it stops (a player or a block). push: see explode.
+    static void launch(ServerWorld world, Entity boss, Vec3d from, Vec3d velocity, double gravity, float size, float spin, @Nullable Vec3d push) {
+        NbtCompound data = new NbtCompound();
+        if (push != null) {
+            data.putBoolean("push", true);
+            data.putDouble("push_x", push.x);
+            data.putDouble("push_y", push.y);
+            data.putDouble("push_z", push.z);
+        }
+        BossProjectiles.launch(world, TNT, boss, data, BossProjectiles.summonBlock(world, from, Blocks.TNT.getDefaultState(), size), size, spin, from, velocity,
+                gravity, false);
+    }
+
     static void launch(ServerWorld world, MobEntity boss, Vec3d from, Vec3d velocity, double gravity) {
-        BossProjectiles.launch(world, BossProjectiles.summonBlock(world, from, Blocks.TNT.getDefaultState(), SIZE), true, SIZE, 0.3F,
-                from, velocity, gravity, (w, player, impact) -> {
-                }, (w, impact) -> explode(w, impact, boss, null));
+        launch(world, boss, from, velocity, gravity, SIZE, 0.3F, null);
     }
 
     // TNT falls on marked spots around every player in the fight (onPlayer: one lands right where they stand).
-    static void rain(MobEntity boss, ServerWorld world, boolean onPlayer) {
+    static void rain(MobEntity boss, ServerWorld world, boolean onPlayer, List<Drop> drops) {
         Random random = world.getRandom();
         CoppercaDisplays.playSound(world, boss.getPos(), "minecraft:entity.evoker.prepare_attack", 2F, 0.6F);
         boss.swingHand(Hand.MAIN_HAND);
@@ -87,7 +104,7 @@ public class IllagossaTnt {
             for (int i = onPlayer ? -1 : 0; i < RAIN_DROPS; i++) {
                 double angle = random.nextDouble() * Math.PI * 2, distance = i < 0 ? 0 : 1.5 + random.nextDouble() * (RAIN_RADIUS - 1.5);
                 Vec3d spot = player.getPos().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
-                DROPS.add(new Drop(world, boss, ground(world, spot, player), WARNING + random.nextInt(RAIN_STAGGER)));
+                drops.add(new Drop(ground(world, spot, player), WARNING + random.nextInt(RAIN_STAGGER)));
             }
         }
     }
@@ -102,13 +119,11 @@ public class IllagossaTnt {
         return (int) Math.ceil(Math.sqrt(2 * RAIN_HEIGHT / RAIN_GRAVITY));
     }
 
-    static void tickWorld(ServerWorld world) {
-        Iterator<Drop> it = DROPS.iterator();
+    // Every tick with her fight (they wait while it is paused).
+    static void tickDrops(MobEntity boss, ServerWorld world, List<Drop> drops) {
+        Iterator<Drop> it = drops.iterator();
         while (it.hasNext()) {
             Drop drop = it.next();
-            if (drop.world != world) {
-                continue;
-            }
             if (--drop.marksLeft <= 0) {
                 it.remove();
                 continue;
@@ -121,11 +136,11 @@ public class IllagossaTnt {
             }
             if (--drop.spawnIn == 0) {
                 Vec3d top = drop.ground.add(0, RAIN_HEIGHT, 0);
-                HitResult roof = world.raycast(new RaycastContext(drop.ground.add(0, 1, 0), top, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, drop.boss));
+                HitResult roof = world.raycast(new RaycastContext(drop.ground.add(0, 1, 0), top, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, boss));
                 if (roof.getType() == HitResult.Type.BLOCK) {
                     top = roof.getPos().add(0, -1, 0); // under the balloon / a roof
                 }
-                launch(world, drop.boss, top, Vec3d.ZERO, RAIN_GRAVITY);
+                launch(world, boss, top, Vec3d.ZERO, RAIN_GRAVITY);
                 CoppercaDisplays.playSound(world, top, "minecraft:entity.tnt.primed", 1F, 1.2F);
             }
         }
@@ -133,7 +148,7 @@ public class IllagossaTnt {
 
     // The blast: big boom, no block damage; players nearby are hurt (explosion damage, so Blast Protection helps) and thrown.
     // push: the direction to throw them (a cannon's aim), null = away from the blast.
-    static void explode(ServerWorld world, Vec3d at, MobEntity boss, @Nullable Vec3d push) {
+    static void explode(ServerWorld world, Vec3d at, @Nullable Entity boss, @Nullable Vec3d push) {
         CoppercaDisplays.particle(world, ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         CoppercaDisplays.particle(world, ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 4, 1, 0.5, 1, 0);
         CoppercaDisplays.playSound(world, at, "minecraft:entity.generic.explode", 2F, 0.8F + world.getRandom().nextFloat() * 0.3F);

@@ -1,6 +1,12 @@
 package fourfootnothing.structuresexpanded.boss.illagossa;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.EntityType;
@@ -37,6 +43,7 @@ import java.util.UUID;
 // table twice, MobEntityMixin) and Illagossa's flown-in vindicators (MINION_TAG) can't be knocked off: whoever leaves the ship's outline
 // flies back to the middle of the top deck, trailing red, like Copperca flying home.
 // Illagossa's goat horn calls vindicators (2x HP, 1.1x damage, Air Riders banner) that fly in from beside the ship; phase 4 adds vexes.
+// A flight under way is kept on the flier (FLIGHT), so it is saved with it and goes on after a reload.
 public class IllagossaCrew {
 
     public static final String CREW_TAG = "illager_airship_crew";
@@ -52,6 +59,20 @@ public class IllagossaCrew {
     private static final double CALL_DISTANCE = 28, CALL_HEIGHT = 18, LANDING_RADIUS = 5, DECK_RADIUS = 3; // deck: clear of the rails
 
     private static final class Flight {
+        static final Codec<Flight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("from").forGetter(f -> f.from),
+                Vec3d.CODEC.fieldOf("to").forGetter(f -> f.to),
+                Codec.INT.fieldOf("duration").forGetter(f -> f.duration),
+                Codec.BOOL.fieldOf("glide").forGetter(f -> f.glide),
+                Codec.INT.fieldOf("age").forGetter(f -> f.age),
+                Vec3d.CODEC.fieldOf("last").forGetter(f -> f.last)
+        ).apply(instance, (from, to, duration, glide, age, last) -> {
+            Flight f = new Flight(from, to, duration, glide);
+            f.age = age;
+            f.last = last;
+            return f;
+        }));
+
         final Vec3d from, to;
         final int duration;
         final boolean glide; // called-in vindicators swoop in on elytras, the crew is pulled back along an arc
@@ -70,7 +91,7 @@ public class IllagossaCrew {
     private static final Map<UUID, ServerWorld> CREW = new HashMap<>();   // loaded crew
     private static final Map<UUID, BlockBox> SHIPS = new HashMap<>();     // crew -> its ship's outline
     private static final Map<UUID, BlockPos> DECKS = new HashMap<>();    // crew -> its ship's top deck middle (its home on a /place'd ship)
-    private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
+    private static final AttachmentType<Flight> FLIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("airship_flight"), Flight.CODEC);
 
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
@@ -78,7 +99,7 @@ public class IllagossaCrew {
                 return;
             }
             CREW.put(mob.getUuid(), world);
-            if (!FLIGHTS.containsKey(mob.getUuid()) && mob.isAiDisabled()) { // saved mid-flight
+            if (!mob.hasAttached(FLIGHT) && mob.isAiDisabled() && !mob.getCommandTags().contains(BossSaves.PAUSED_TAG)) { // saved mid-flight before flights were saved
                 mob.setAiDisabled(false);
                 mob.setNoGravity(false);
                 foldWings(mob);
@@ -93,7 +114,11 @@ public class IllagossaCrew {
         CREW.clear();
         SHIPS.clear();
         DECKS.clear();
-        FLIGHTS.clear();
+    }
+
+    // Frozen with her paused fight: her crew, flown-in vindicators, vexes and scout pillagers.
+    static boolean isMinion(net.minecraft.entity.Entity entity) {
+        return entity instanceof VexEntity || entity instanceof MobEntity mob && (isCrew(mob) || mob.getCommandTags().contains(IllagossaScouts.CREW_TAG));
     }
 
     private static boolean isCrew(MobEntity mob) {
@@ -130,10 +155,9 @@ public class IllagossaCrew {
                 CREW.remove(id); // died or unloaded (loading again re-adds it)
                 SHIPS.remove(id);
                 DECKS.remove(id);
-                FLIGHTS.remove(id);
                 continue;
             }
-            Flight flight = FLIGHTS.get(id);
+            Flight flight = mob.getAttached(FLIGHT);
             if (flight != null) {
                 tickFlight(world, mob, flight);
             } else if (check) {
@@ -165,7 +189,7 @@ public class IllagossaCrew {
     private static void fly(ServerWorld world, MobEntity mob, Vec3d to, int duration, boolean glide) {
         Vec3d from = mob.getPos();
         int ticks = duration > 0 ? duration : Math.max(MIN_FLIGHT_TICKS, (int) Math.ceil(from.distanceTo(to) / RETURN_SPEED));
-        FLIGHTS.put(mob.getUuid(), new Flight(from, to, ticks, glide));
+        mob.setAttached(FLIGHT, new Flight(from, to, ticks, glide));
         mob.setNoGravity(true);
         mob.setVelocity(Vec3d.ZERO);
         mob.setAiDisabled(true);
@@ -207,7 +231,7 @@ public class IllagossaCrew {
         if (t < 1.0) {
             return;
         }
-        FLIGHTS.remove(mob.getUuid());
+        mob.removeAttached(FLIGHT);
         mob.setPosition(flight.to.x, flight.to.y, flight.to.z);
         mob.setNoGravity(false);
         mob.onLanding();

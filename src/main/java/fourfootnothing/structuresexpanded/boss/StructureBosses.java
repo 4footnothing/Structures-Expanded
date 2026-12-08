@@ -319,7 +319,7 @@ public class StructureBosses {
         AlexnosederBoss.end(boss);
         IllagerCampBosses.end(boss);
         RaverphalasRoar.end(boss);
-        IllagossaBoss.end(id);
+        IllagossaBoss.end(id, boss);
         WitheredBoss.end(world, boss);
         if (boss != null) {
             MotherSpiderBoss.end(boss);

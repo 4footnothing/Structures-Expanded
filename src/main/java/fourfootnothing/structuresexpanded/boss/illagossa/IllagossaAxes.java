@@ -6,7 +6,9 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.AlexnosederAxe;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
@@ -26,6 +28,13 @@ public class IllagossaAxes {
     private static final double SWEEP_RADIUS = 4.5, SWEEP_PUSH = 1.0, SWEEP_LIFT = 0.35, LUNGE = 1.2;
     static final int LUNGE_TICKS = 8; // from the lunge to the sweep
 
+    private static final BossProjectiles.Kind AXE = BossProjectiles.kind("illagossa_axe", (world, boss, player, impact, data) -> {
+        player.damage(world, boss instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().generic(), DAMAGE);
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, EFFECT_TICKS, 0), boss);
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, EFFECT_TICKS, 0), boss);
+        CoppercaDisplays.playSound(world, impact, "minecraft:entity.player.attack.crit", 1.0F, 0.8F);
+    }, (world, boss, impact, data) -> AlexnosederAxe.land(world, impact));
+
     static void throwAxes(MobEntity boss, ServerWorld world, ServerPlayerEntity target, int count) {
         Vec3d from = boss.getEyePos();
         Vec3d to = target.getBoundingBox().getCenter();
@@ -37,15 +46,8 @@ public class IllagossaAxes {
         for (int i = 0; i < count; i++) {
             Vec3d aim = to.add(side.multiply(i - (count - 1) / 2.0)); // the middle one straight at them
             int ticks = BossProjectiles.flightTicks(from, aim, SPEED, 4, 30);
-            BossProjectiles.launchAxe(world, BossProjectiles.summonAxe(world, from, new ItemStack(Items.IRON_AXE), SIZE), SIZE, SPIN,
-                    from, BossProjectiles.aim(from, aim, ticks, GRAVITY), GRAVITY,
-                    (w, player, impact) -> {
-                        player.damage(w, w.getDamageSources().mobAttack(boss), DAMAGE);
-                        player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, EFFECT_TICKS, 0), boss);
-                        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, EFFECT_TICKS, 0), boss);
-                        CoppercaDisplays.playSound(w, impact, "minecraft:entity.player.attack.crit", 1.0F, 0.8F);
-                    },
-                    AlexnosederAxe::land);
+            BossProjectiles.launch(world, AXE, boss, new NbtCompound(), BossProjectiles.summonAxe(world, from, new ItemStack(Items.IRON_AXE), SIZE), SIZE, SPIN,
+                    from, BossProjectiles.aim(from, aim, ticks, GRAVITY), GRAVITY, true);
         }
     }
 

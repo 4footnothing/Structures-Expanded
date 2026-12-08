@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.illagossa;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -16,6 +18,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PillagerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -24,6 +27,7 @@ import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -47,6 +51,7 @@ import java.util.UUID;
 // built on or blown up). In her fight one flies in alongside her ship and parks GAP blocks out, its ochre froglight level with a
 // top-row cannon, then beams heals at her (never past her phase's top). That cannon glows: using it (its tripwire hook) fires a TNT
 // shot that blows the scout apart and kills its pillagers. The next one comes SPAWN_DELAY after the last one is gone; phase 4 has two.
+// Kept in her saved fight (IllagossaBoss.Fight): its cannon, spot, turn, flight and crew; its blocks are made again from the template on load.
 public class IllagossaScouts {
 
     static final String CREW_TAG = "illagossa_scout";
@@ -69,12 +74,39 @@ public class IllagossaScouts {
     private static final int BARREL = 4; // cannon blocks behind the tip
 
     private record Part(UUID id, Vec3d offset) { // offset from the froglight's centre
+        static final Codec<Part> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("id").forGetter(Part::id),
+                Vec3d.CODEC.fieldOf("offset").forGetter(Part::offset)
+        ).apply(instance, Part::new));
     }
 
     private static final class Scout {
-        final ServerWorld world;
+        static final Codec<Scout> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.fieldOf("cannon").forGetter(scout -> scout.cannon.tip()),
+                Direction.CODEC.fieldOf("facing").forGetter(scout -> scout.cannon.facing()),
+                Vec3d.CODEC.fieldOf("park").forGetter(scout -> scout.park),
+                Vec3d.CODEC.fieldOf("fly_from").forGetter(scout -> scout.flyFrom),
+                BlockRotation.CODEC.fieldOf("rotation").forGetter(scout -> scout.rotation),
+                Codec.INT.fieldOf("age").forGetter(scout -> scout.age),
+                Codec.INT.fieldOf("fuse").forGetter(scout -> scout.fuse),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("shooter").forGetter(scout -> Optional.ofNullable(scout.shooter)),
+                Part.CODEC.listOf().fieldOf("crew").forGetter(scout -> scout.crew)
+        ).apply(instance, (tip, facing, park, flyFrom, rotation, age, fuse, shooter, crew) -> {
+            Scout scout = new Scout(null, new IllagossaCannons.Cannon(tip, facing), park, flyFrom, rotation);
+            scout.age = age;
+            scout.fuse = fuse;
+            scout.shooter = shooter.orElse(null);
+            scout.crew.addAll(crew);
+            crew.forEach(part -> CREW.add(part.id())); // its pillagers aren't leftovers
+            scout.at = age < FLY_TICKS ? flying(park, flyFrom, age) : park;
+            scout.loaded = true;
+            return scout;
+        }));
+
+        ServerWorld world; // null: read from a save, set on its first tick
         final IllagossaCannons.Cannon cannon;
         final Vec3d park, flyFrom; // froglight centre when parked; where it starts, relative to park
+        final BlockRotation rotation; // of the template
         final List<Part> blocks = new ArrayList<>(), crew = new ArrayList<>();
         final Set<BlockPos> trigger = new HashSet<>(); // the cannon's blocks + its tripwire hook
         final List<UUID> glow = new ArrayList<>();
@@ -82,12 +114,14 @@ public class IllagossaScouts {
         Vec3d at;
         int age, fuse = -1; // fuse: ticks until the TNT shot lands
         @Nullable UUID shell, shooter;
+        boolean loaded; // read from a save: its blocks (displays aren't saved) are made again
 
-        Scout(ServerWorld world, IllagossaCannons.Cannon cannon, Vec3d park, Vec3d flyFrom) {
+        Scout(ServerWorld world, IllagossaCannons.Cannon cannon, Vec3d park, Vec3d flyFrom, BlockRotation rotation) {
             this.world = world;
             this.cannon = cannon;
             this.park = park;
             this.flyFrom = flyFrom;
+            this.rotation = rotation;
             this.at = park.add(flyFrom);
         }
 
@@ -96,26 +130,45 @@ public class IllagossaScouts {
         }
     }
 
-    private static final class Scouting { // one slot per scout at once, each with its own wait
+    static final class Scouting { // one slot per scout at once, each with its own wait
+        static final Codec<Scouting> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.listOf().fieldOf("wait").forGetter(scouting -> Arrays.stream(scouting.wait).boxed().toList()),
+                Scout.CODEC.optionalFieldOf("scout_0").forGetter(scouting -> Optional.ofNullable(scouting.scouts[0])),
+                Scout.CODEC.optionalFieldOf("scout_1").forGetter(scouting -> Optional.ofNullable(scouting.scouts[1]))
+        ).apply(instance, (wait, first, second) -> {
+            Scouting scouting = new Scouting();
+            for (int i = 0; i < Math.min(MAX_SCOUTS, wait.size()); i++) {
+                scouting.wait[i] = wait.get(i);
+            }
+            scouting.scouts[0] = first.orElse(null);
+            scouting.scouts[1] = second.orElse(null);
+            return scouting;
+        }));
+
         final int[] wait = new int[MAX_SCOUTS];
         final Scout[] scouts = new Scout[MAX_SCOUTS];
     }
 
-    private static final Map<UUID, Scouting> SCOUTING = new HashMap<>(); // Illagossa -> her scouts
-    private static final Set<UUID> CREW = new HashSet<>(); // live scout pillagers; any other with CREW_TAG is a leftover
+    private record Pending(ServerWorld world, UUID id, long at) {
+    }
+
+    private static final Map<UUID, Scouting> ACTIVE = new HashMap<>(); // ticking Illagossas -> their scouts (cannon triggers, no building)
+    private static final Set<UUID> CREW = new HashSet<>(); // scout pillagers of known scouts; any other with CREW_TAG is a leftover
+    private static final List<Pending> PENDING = new ArrayList<>(); // loaded scout pillagers, checked a little later (their Illagossa may load after them)
+    private static final int LEFTOVER_CHECK = 100;
 
     static void register() {
         CoppercaDisplays.registerTag(GLOW_TAG);
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity.getCommandTags().contains(CREW_TAG) && !CREW.contains(entity.getUuid())) {
-                entity.discard(); // left over after a restart
+            if (entity.getCommandTags().contains(CREW_TAG)) {
+                PENDING.add(new Pending(world, entity.getUuid(), world.getTime() + LEFTOVER_CHECK));
             }
         });
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (world.isClient() || player.isSpectator() || !(player instanceof ServerPlayerEntity shooter)) {
                 return ActionResult.PASS;
             }
-            for (Scouting scouting : SCOUTING.values()) {
+            for (Scouting scouting : ACTIVE.values()) {
                 for (Scout scout : scouting.scouts) {
                     if (scout != null && scout.world == world && scout.parked() && scout.trigger.contains(hit.getBlockPos())) {
                         fire(scout, shooter);
@@ -128,29 +181,48 @@ public class IllagossaScouts {
     }
 
     static void clear() {
-        SCOUTING.clear();
+        ACTIVE.clear();
         CREW.clear();
+        PENDING.clear();
     }
 
-    // Fight over or she unloaded: the scouts just go.
-    static void end(UUID boss) {
-        Scouting scouting = SCOUTING.remove(boss);
+    // Scout pillagers that no saved scout claims, a while after loading: left over.
+    static void tickWorld(ServerWorld world) {
+        PENDING.removeIf(pending -> {
+            if (pending.world() != world || world.getTime() < pending.at()) {
+                return false;
+            }
+            if (!CREW.contains(pending.id()) && world.getEntity(pending.id()) != null) {
+                world.getEntity(pending.id()).discard();
+            }
+            return true;
+        });
+    }
+
+    // Fight over (walked away: the scouts just go) or she unloaded (null: they stay in her saved fight).
+    static void end(UUID id, @Nullable Scouting scouting) {
+        ACTIVE.remove(id);
         if (scouting != null) {
-            Arrays.stream(scouting.scouts).filter(scout -> scout != null).forEach(IllagossaScouts::remove);
+            for (int i = 0; i < MAX_SCOUTS; i++) {
+                if (scouting.scouts[i] != null && scouting.scouts[i].world != null) {
+                    remove(scouting.scouts[i]);
+                }
+                scouting.scouts[i] = null;
+            }
         }
     }
 
     // She died: her scouts blow up with her (nobody's shootdown).
-    static void onDeath(MobEntity boss) {
-        Scouting scouting = SCOUTING.remove(boss.getUuid());
+    static void onDeath(MobEntity boss, @Nullable Scouting scouting) {
+        ACTIVE.remove(boss.getUuid());
         if (scouting != null) {
-            Arrays.stream(scouting.scouts).filter(scout -> scout != null).forEach(IllagossaScouts::blowUp);
+            Arrays.stream(scouting.scouts).filter(scout -> scout != null && scout.world != null).forEach(IllagossaScouts::blowUp);
         }
     }
 
     // Survival players can't build inside a parked scout (BossArenas.blocksBuilding).
     public static boolean guards(World world, BlockPos pos) {
-        for (Scouting scouting : SCOUTING.values()) {
+        for (Scouting scouting : ACTIVE.values()) {
             for (Scout scout : scouting.scouts) {
                 if (scout != null && scout.world == world && scout.box != null && scout.box.contains(pos)) {
                     return true;
@@ -161,8 +233,13 @@ public class IllagossaScouts {
     }
 
     // Every tick of her fight (IllagossaBoss).
-    static void tick(MobEntity boss, ServerWorld world, IllagossaBoss.Ship ship, int phase) {
-        Scouting scouting = SCOUTING.computeIfAbsent(boss.getUuid(), id -> new Scouting());
+    static void tick(MobEntity boss, ServerWorld world, IllagossaBoss.Ship ship, int phase, Scouting scouting) {
+        ACTIVE.put(boss.getUuid(), scouting);
+        for (Scout scout : scouting.scouts) {
+            if (scout != null && scout.loaded) {
+                restore(world, scout);
+            }
+        }
         for (int i = 0; i < SCOUTS[phase]; i++) {
             Scout scout = scouting.scouts[i];
             if (scout == null) {
@@ -189,7 +266,7 @@ public class IllagossaScouts {
         }
         if (scout.age < FLY_TICKS) {
             scout.age++;
-            moveTo(scout, scout.park.add(scout.flyFrom.multiply(1 - CoppercaDisplays.easeOut(scout.age / (double) FLY_TICKS))));
+            moveTo(scout, flying(scout.park, scout.flyFrom, scout.age));
             if (scout.age == FLY_TICKS) {
                 arrive(scout);
             }
@@ -205,6 +282,48 @@ public class IllagossaScouts {
             CoppercaDisplays.particle(world, ParticleTypes.HAPPY_VILLAGER, target.x, target.y, target.z, 3, 0.4, 0.5, 0.4, 0);
         }
         return false;
+    }
+
+    // The froglight's spot this far into its flight in.
+    private static Vec3d flying(Vec3d park, Vec3d flyFrom, int age) {
+        return park.add(flyFrom.multiply(1 - CoppercaDisplays.easeOut(age / (double) FLY_TICKS)));
+    }
+
+    // Read from a save: its blocks again where it is, its cannon glowing again if it was parked (its pillagers were saved with the world).
+    private static void restore(ServerWorld world, Scout scout) {
+        scout.loaded = false;
+        scout.world = world;
+        build(world, scout);
+        if (scout.parked()) {
+            fixtures(scout);
+        }
+    }
+
+    // Its template's blocks as displays round the froglight, turned like the scout.
+    private static void build(ServerWorld world, Scout scout) {
+        Optional<StructureTemplate> template = world.getStructureTemplateManager().getTemplate(TEMPLATE);
+        if (template.isEmpty()) {
+            return;
+        }
+        List<StructureTemplate.StructureBlockInfo> infos = ((StructureTemplateAccessor) template.get()).structuresexpanded$getBlockInfoLists().getFirst().getAll();
+        BlockPos light = light(template.get(), infos);
+        for (StructureTemplate.StructureBlockInfo info : infos) {
+            if (info.state().isAir() || info.state().isOf(Blocks.STRUCTURE_VOID)) {
+                continue;
+            }
+            Vec3d offset = rotate(Vec3d.of(info.pos().subtract(light)), scout.rotation);
+            UUID id = BossProjectiles.summonBlock(world, scout.at.add(offset), info.state().rotate(scout.rotation), 1F);
+            if (world.getEntity(id) instanceof DisplayEntity display) {
+                display.setBrightness(null); // lit by the world, not full bright
+            }
+            scout.blocks.add(new Part(id, offset));
+        }
+    }
+
+    private static BlockPos light(StructureTemplate template, List<StructureTemplate.StructureBlockInfo> infos) {
+        Vec3i size = template.getSize();
+        return infos.stream().filter(info -> info.state().isOf(Blocks.OCHRE_FROGLIGHT)).map(StructureTemplate.StructureBlockInfo::pos).findFirst()
+                .orElse(new BlockPos(size.getX() / 2, size.getY() / 2, size.getZ() / 2));
     }
 
     // A scout off to one side of a random top-row cannon, not the other scout's side (null: no cannons or no template).
@@ -223,25 +342,14 @@ public class IllagossaScouts {
         BlockRotation rotation = Arrays.stream(BlockRotation.values()).filter(r -> r.rotate(Direction.WEST) == ahead).findFirst().orElseThrow(); // its bow is the -x end
         StructureTemplateAccessor parts = (StructureTemplateAccessor) template.get();
         List<StructureTemplate.StructureBlockInfo> infos = parts.structuresexpanded$getBlockInfoLists().getFirst().getAll();
-        Vec3i size = template.get().getSize();
-        BlockPos light = infos.stream().filter(info -> info.state().isOf(Blocks.OCHRE_FROGLIGHT)).map(StructureTemplate.StructureBlockInfo::pos).findFirst()
-                .orElse(new BlockPos(size.getX() / 2, size.getY() / 2, size.getZ() / 2));
+        BlockPos light = light(template.get(), infos);
 
         List<StructureTemplate.StructureBlockInfo> solid = infos.stream().filter(info -> !info.state().isAir() && !info.state().isOf(Blocks.STRUCTURE_VOID)).toList();
         Vec3d inward = Vec3d.of(out.getOpposite().getVector());
         double reach = solid.stream().mapToDouble(info -> rotate(Vec3d.of(info.pos().subtract(light)), rotation).dotProduct(inward)).max().orElse(0);
         Vec3d park = Vec3d.ofCenter(cannon.tip().offset(out, GAP + 1 + (int) reach));
-        Scout scout = new Scout(world, cannon, park, Vec3d.of(ahead.getVector()).multiply(-FLY_DISTANCE).add(0, -FLY_RISE, 0));
-
-        for (StructureTemplate.StructureBlockInfo info : solid) {
-            Vec3d offset = rotate(Vec3d.of(info.pos().subtract(light)), rotation);
-            BlockState state = info.state().rotate(rotation);
-            UUID id = BossProjectiles.summonBlock(world, scout.at.add(offset), state, 1F);
-            if (world.getEntity(id) instanceof DisplayEntity display) {
-                display.setBrightness(null); // lit by the world, not full bright
-            }
-            scout.blocks.add(new Part(id, offset));
-        }
+        Scout scout = new Scout(world, cannon, park, Vec3d.of(ahead.getVector()).multiply(-FLY_DISTANCE).add(0, -FLY_RISE, 0), rotation);
+        build(world, scout);
         float yaw = out.getOpposite().getPositiveHorizontalDegrees(); // looking at her ship
         for (StructureTemplate.StructureEntityInfo info : parts.structuresexpanded$getEntities()) { // shortcut: every template entity becomes a pillager
             Vec3d offset = rotate(info.pos.subtract(Vec3d.ofCenter(light)), rotation);
@@ -283,12 +391,17 @@ public class IllagossaScouts {
 
     // Parked: crew wakes up, its cannon glows, nobody can build inside it.
     private static void arrive(Scout scout) {
-        ServerWorld world = scout.world;
         for (Part part : scout.crew) {
-            if (world.getEntity(part.id()) instanceof MobEntity mob) {
+            if (scout.world.getEntity(part.id()) instanceof MobEntity mob) {
                 mob.setAiDisabled(false);
             }
         }
+        fixtures(scout);
+    }
+
+    // A parked scout's no-building box and its glowing cannon.
+    private static void fixtures(Scout scout) {
+        ServerWorld world = scout.world;
         scout.box = BlockBox.encompassPositions(scout.blocks.stream().map(part -> BlockPos.ofFloored(scout.at.add(part.offset()))).toList()).orElse(null);
         Direction out = scout.cannon.facing();
         for (int i = 0; i <= BARREL; i++) {
@@ -312,6 +425,10 @@ public class IllagossaScouts {
         }
     }
 
+    private static final BossProjectiles.Kind SHELL = BossProjectiles.kind("illagossa_scout_shell", (world, owner, player, impact, data) -> {
+    }, (world, owner, impact, data) -> {
+    }); // the scout's own fuse blows it up
+
     // Its cannon fires a TNT shot straight at the froglight.
     private static void fire(Scout scout, ServerPlayerEntity shooter) {
         ServerWorld world = scout.world;
@@ -321,10 +438,8 @@ public class IllagossaScouts {
         Vec3d from = scout.cannon.muzzle();
         int ticks = BossProjectiles.flightTicks(from, scout.at, SHOT_SPEED, 4, 40);
         scout.shell = BossProjectiles.summonBlock(world, from, Blocks.TNT.getDefaultState(), 0.6F);
-        BossProjectiles.launch(world, scout.shell, true, 0.6F, 0.4F, from, BossProjectiles.aim(from, scout.at, ticks, SHOT_GRAVITY), SHOT_GRAVITY,
-                (w, hit, impact) -> {
-                }, (w, impact) -> {
-                });
+        BossProjectiles.launch(world, SHELL, null, new NbtCompound(), scout.shell, 0.6F, 0.4F, from, BossProjectiles.aim(from, scout.at, ticks, SHOT_GRAVITY),
+                SHOT_GRAVITY, false);
         scout.fuse = ticks;
         scout.shooter = shooter.getUuid();
     }

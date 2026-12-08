@@ -29,7 +29,7 @@ import java.util.function.Predicate;
 public final class BossSaves {
 
     private static final AttachmentType<List<UUID>> FIGHTERS = AttachmentRegistry.createPersistent(Structuresexpanded.id("boss_fighters"), Uuids.INT_STREAM_CODEC.listOf());
-    private static final String PAUSED_TAG = "boss_paused";
+    public static final String PAUSED_TAG = "boss_paused";
 
     private record Saved(Predicate<Entity> minions, Consumer<MobEntity> resumed) {
     }
