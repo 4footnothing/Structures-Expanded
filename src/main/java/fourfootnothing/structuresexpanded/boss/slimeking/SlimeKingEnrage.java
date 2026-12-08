@@ -2,7 +2,10 @@ package fourfootnothing.structuresexpanded.boss.slimeking;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
+import com.mojang.serialization.Codec;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -21,14 +24,14 @@ import java.util.Map;
 import java.util.UUID;
 
 // Every 24 s of his fight the true Slime King enrages every slime within 10 blocks (not his guard) for 10 s: 30% faster, 20% more damage,
-// glowing green sparks all the while. Temporary modifiers (never saved): an unloaded slime calms down.
+// glowing green sparks all the while. Temporary modifiers (never saved): an unloaded slime calms down. The timer is saved on the king (TIMER).
 final class SlimeKingEnrage {
 
     private static final int INTERVAL = 480, DURATION = 200, SPARK_EVERY = 4;
     private static final double RADIUS = 10, SPEED = 0.3, DAMAGE = 0.2;
     private static final Identifier SPEED_ID = Structuresexpanded.id("slime_king_enrage_speed"), DAMAGE_ID = Structuresexpanded.id("slime_king_enrage_damage");
     private static final DustParticleEffect SPARK = new DustParticleEffect(0x55FF33, 1.3F);
-    private static final Map<UUID, Integer> TIMERS = new HashMap<>(); // king -> ticks to the next one
+    private static final AttachmentType<Integer> TIMER = AttachmentRegistry.createPersistent(Structuresexpanded.id("slime_king_enrage"), Codec.INT); // ticks to the next one
     private static final Map<UUID, Enraged> ENRAGED = new HashMap<>(); // slime -> its world and when it calms down
 
     private record Enraged(ServerWorld world, long until) {
@@ -37,12 +40,16 @@ final class SlimeKingEnrage {
     private SlimeKingEnrage() {
     }
 
+    static void register() {
+        // loads the class: its attachment is known before kings are read
+    }
+
     static void tick(SlimeEntity king, ServerWorld world, boolean fighting) {
         if (!fighting) {
             return;
         }
-        int left = TIMERS.getOrDefault(king.getUuid(), INTERVAL) - 1; // the first 24 s into the fight
-        TIMERS.put(king.getUuid(), left > 0 ? left : INTERVAL);
+        int left = king.getAttachedOrElse(TIMER, INTERVAL) - 1; // the first 24 s into the fight
+        king.setAttached(TIMER, left > 0 ? left : INTERVAL);
         if (left > 0) {
             return;
         }
@@ -98,16 +105,14 @@ final class SlimeKingEnrage {
 
     // Debug overlay.
     static String timers(MobEntity king) {
-        Integer left = TIMERS.get(king.getUuid());
-        return BossTimers.of("enrage", left == null ? INTERVAL : left);
+        return BossTimers.of("enrage", king.getAttachedOrElse(TIMER, INTERVAL));
     }
 
-    static void end(UUID king) {
-        TIMERS.remove(king);
+    static void end(MobEntity king) {
+        king.removeAttached(TIMER);
     }
 
     static void clear() {
-        TIMERS.clear();
         ENRAGED.clear();
     }
 }

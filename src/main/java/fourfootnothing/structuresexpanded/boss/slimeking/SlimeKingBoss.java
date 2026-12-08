@@ -1,13 +1,19 @@
 package fourfootnothing.structuresexpanded.boss.slimeking;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBlast;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -22,12 +28,14 @@ import net.minecraft.entity.mob.SlimeEntity;
 import fourfootnothing.structuresexpanded.item.SlimeCrown;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -36,9 +44,8 @@ import net.minecraft.world.WorldEvents;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 // The Slime King's Guard (slime, tag slime_king_guard, no name, its bar reads "Slime King"): rises in a swamp once players kill 50 slimes in it
@@ -51,6 +58,7 @@ import java.util.UUID;
 // turns to slime blocks (SlimeKingWater); every 2.5 s he throws baby slimes that bite (2 damage). Phase 2 on: every 13 s a ring of slime balls
 // (Slowness for 1 s). Phase 3 on: every 8 s he squishes and fires a burst of baby slimes that burst on impact (Weakness II, 2 s).
 // Phase 4: 1.5x faster; every 17 s four large slimes drop from the sky round him and burst on the ground (no splitting).
+// The guard's fight (timers, jumps, bombs and falling slimes in the air) is kept on it (FIGHT), so it is saved with it (BossSaves).
 public class SlimeKingBoss {
 
     public static final String TAG = "slime_king", GUARD_TAG = "slime_king_guard";
@@ -72,7 +80,34 @@ public class SlimeKingBoss {
     private static final ItemStackParticleEffect GOO = new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.SLIME_BALL));
 
     private static final class Fight {
-        int phase = -1; // -1: not seen yet (a loaded fight starts in the phase his health is in, nothing split off)
+        private static final Codec<int[]> INTS = Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream);
+        static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                INTS.fieldOf("timers").forGetter(f -> new int[] {f.phase, f.baby, f.ring, f.burst, f.meteor, f.bombsLeft, f.nextBomb, f.squish, f.jumps}),
+                Codec.BOOL.fieldOf("airborne").forGetter(f -> f.airborne),
+                Codec.BOOL.fieldOf("big").forGetter(f -> f.big),
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("bombs").forGetter(f -> f.bombs),
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("meteors").forGetter(f -> f.meteors)
+        ).apply(instance, (timers, airborne, big, bombs, meteors) -> {
+            Fight f = new Fight();
+            if (timers.length == 9) {
+                f.phase = timers[0];
+                f.baby = timers[1];
+                f.ring = timers[2];
+                f.burst = timers[3];
+                f.meteor = timers[4];
+                f.bombsLeft = timers[5];
+                f.nextBomb = timers[6];
+                f.squish = timers[7];
+                f.jumps = timers[8];
+            }
+            f.airborne = airborne;
+            f.big = big;
+            f.bombs.addAll(bombs);
+            f.meteors.addAll(meteors);
+            return f;
+        }));
+
+        int phase = -1; // -1: not seen yet (a /summon'ed guard starts in the phase his health is in, nothing split off)
         int baby = BABY_INTERVAL, ring = RING_INTERVAL / 2, burst = BURST_INTERVAL / 2, meteor = METEOR_INTERVAL / 2;
         int bombsLeft, nextBomb, squish;
         boolean airborne, big;
@@ -80,8 +115,13 @@ public class SlimeKingBoss {
         final List<UUID> bombs = new ArrayList<>(), meteors = new ArrayList<>();
     }
 
-    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("slime_king_fight"), Fight.CODEC);
     private static final List<UUID> CROWNS = new ArrayList<>();
+
+    private static final BossProjectiles.Kind RING_BALL = BossProjectiles.kind("slime_king_ring", (world, guard, player, impact, data) -> {
+        player.damage(world, guard instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().generic(), RING_DAMAGE);
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 1), guard);
+    }, (world, guard, impact, data) -> CoppercaDisplays.particle(world, GOO, impact.x, impact.y, impact.z, 6, 0.2, 0.2, 0.2, 0.05));
 
     // The true Slime King (the small slime).
     public static boolean isKing(Entity entity) {
@@ -128,7 +168,7 @@ public class SlimeKingBoss {
         if (isKing(boss)) {
             return SlimeKingEnrage.timers(boss);
         }
-        Fight fight = FIGHTS.get(boss.getUuid());
+        Fight fight = boss.getAttached(FIGHT);
         return fight == null ? "" : BossTimers.of("phase", fight.phase, "baby", fight.baby, "ring", BossTimers.when(fight.phase >= 2, fight.ring),
                 "burst", BossTimers.when(fight.phase >= 3, fight.burst), "meteor", BossTimers.when(fight.phase >= 4, fight.meteor));
     }
@@ -137,6 +177,16 @@ public class SlimeKingBoss {
         SlimeKingSummoning.register();
         SlimeKingBelly.register();
         SlimeKingWater.register();
+        SlimeKingEnrage.register();
+        BossSaves.save(StructureBosses.SLIME_GUARD, entity -> isHisSlime(entity) && !isGuard(entity), guard -> {
+        });
+        BossSaves.save(StructureBosses.SLIME_KING, entity -> isHisSlime(entity) && !isGuard(entity), king -> {
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (isGuard(entity) && entity instanceof MobEntity guard && entity.getWorld() instanceof ServerWorld world) {
+                end(guard.getUuid(), guard, world); // its bombs and falling slimes go with it
+            }
+        });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(isKing(entity) && onGuard(entity) && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY))); // immortal on his guard (not /kill)
     }
 
@@ -171,9 +221,9 @@ public class SlimeKingBoss {
         }
     }
 
-    // Fight over or he's gone: his bombs and falling slimes go too.
+    // Fight over or the guard died: its bombs and falling slimes go too. Unloaded (boss null): its fight stays saved on it.
     public static void end(UUID id, @Nullable MobEntity boss, ServerWorld world) {
-        Fight fight = FIGHTS.get(id);
+        Fight fight = boss == null ? null : boss.getAttached(FIGHT);
         if (fight != null) {
             fight.bombs.forEach(bomb -> discard(world, bomb));
             fight.meteors.forEach(meteor -> discard(world, meteor));
@@ -181,14 +231,12 @@ public class SlimeKingBoss {
             fight.meteors.clear();
             fight.bombsLeft = 0;
         }
-        if (boss == null) {
-            FIGHTS.remove(id);
-            SlimeKingEnrage.end(id);
+        if (boss != null && isKing(boss)) {
+            SlimeKingEnrage.end(boss);
         }
     }
 
     public static void clear() {
-        FIGHTS.clear();
         CROWNS.clear();
         SlimeKingEnrage.clear();
         SlimeKingSummoning.clear();
@@ -221,7 +269,7 @@ public class SlimeKingBoss {
             boss.setSize(4, false);
             boss.setHealth(boss.getMaxHealth());
         }
-        Fight fight = FIGHTS.computeIfAbsent(boss.getUuid(), id -> new Fight());
+        Fight fight = boss.getAttachedOrCreate(FIGHT, Fight::new);
         int phase = healthPhase(boss);
         if (fight.phase < 0) {
             fight.phase = phase;
@@ -299,7 +347,7 @@ public class SlimeKingBoss {
 
     // A swallowed projectile (SlimeKingBelly): 1% of his max health back, never past the top of the phase he is in. True if he healed.
     static boolean feed(SlimeEntity boss) {
-        Fight fight = FIGHTS.get(boss.getUuid());
+        Fight fight = boss.getAttached(FIGHT);
         int phase = Math.max(healthPhase(boss), fight == null ? 0 : fight.phase); // his phase only moves on while he fights: the deeper of the two
         float cap = boss.getMaxHealth() * (5 - phase) / 4F - (phase > 1 ? 0.01F : 0); // just under the line, or healthPhase reads the phase before
         if (boss.getHealth() >= cap) {
@@ -387,13 +435,8 @@ public class SlimeKingBoss {
         double start = world.getRandom().nextDouble() * MathHelper.TAU;
         for (int i = 0; i < RING_BALLS; i++) {
             double angle = start + MathHelper.TAU * i / RING_BALLS;
-            BossProjectiles.launch(world, BossProjectiles.summonItem(world, from, new ItemStack(Items.SLIME_BALL), 0.6F), false, 0.6F, 0.4F, from,
-                    new Vec3d(Math.cos(angle) * RING_SPEED, 0.04, Math.sin(angle) * RING_SPEED), 0.004,
-                    (w, hit, impact) -> {
-                        hit.damage(w, w.getDamageSources().mobAttack(boss), RING_DAMAGE);
-                        hit.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 1), boss);
-                    },
-                    (w, impact) -> CoppercaDisplays.particle(w, GOO, impact.x, impact.y, impact.z, 6, 0.2, 0.2, 0.2, 0.05));
+            BossProjectiles.launch(world, RING_BALL, boss, new NbtCompound(), BossProjectiles.summonItem(world, from, new ItemStack(Items.SLIME_BALL), 0.6F),
+                    0.6F, 0.4F, from, new Vec3d(Math.cos(angle) * RING_SPEED, 0.04, Math.sin(angle) * RING_SPEED), 0.004, false);
         }
         CoppercaDisplays.particle(world, GOO, from.x, from.y, from.z, 30, 1, 0.3, 1, 0.1);
         CoppercaDisplays.playSound(world, from, "entity.slime.attack", 2F, 0.6F);

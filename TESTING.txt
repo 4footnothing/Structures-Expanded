@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.47 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.48 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -185,6 +185,10 @@
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)
+[ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, size and timers (debug overlay: guard and king's
+    enrage), a burst under way goes on, bombs / falling slimes / slime balls in the air land as before; he, the king and his slimes wait
+    frozen until you are back within 45 blocks (slime blocks under him melt on a stop and come back as he moves); multiplayer: everyone
+    in his fight leaves: all freeze until one is back
 [ ] NEW: Guard swallows projectiles (gone at once, nothing floats inside), each heals it 1%, never back into the phase before (phase 3 stops just under 50%); the king can't be hurt until the guard dies, then "True Slime King" bar
 [ ] Kill 50 slimes in one swamp: the guard drops out of the sky (once per swamp, saved)
 [ ] 4 guard phases shrinking it and splitting off slimes; every 5th jump a high slam; water under it turns to slime blocks
