@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -11,12 +13,13 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,8 +34,21 @@ final class PupilClones {
     private static final double RING = 6;
     private static final float BEAM_DAMAGE = 3;
 
-    static final class Clones {
-        final Map<UUID, Integer> beamTimers = new HashMap<>(); // living fakes -> ticks to their next beam
+    static final class Clones { // kept in the Pupil's saved fight (the fakes are saved with the world)
+        static final Codec<Clones> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("ids").forGetter(c -> List.copyOf(c.beamTimers.keySet())),
+                Codec.INT.listOf().fieldOf("beams").forGetter(c -> List.copyOf(c.beamTimers.values())),
+                Codec.INT.listOf().fieldOf("respawns").forGetter(c -> c.respawns)
+        ).apply(instance, (ids, beams, respawns) -> {
+            Clones c = new Clones();
+            for (int i = 0; i < Math.min(ids.size(), beams.size()); i++) {
+                c.beamTimers.put(ids.get(i), beams.get(i));
+            }
+            c.respawns.addAll(respawns);
+            return c;
+        }));
+
+        final Map<UUID, Integer> beamTimers = new LinkedHashMap<>(); // living fakes -> ticks to their next beam
         final List<Integer> respawns = new ArrayList<>();      // ticks until each lost fake comes back
     }
 

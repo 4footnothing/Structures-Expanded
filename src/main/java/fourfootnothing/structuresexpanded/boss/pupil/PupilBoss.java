@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossScaling;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -39,15 +40,18 @@ import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -66,6 +70,8 @@ import java.util.UUID;
 // Phase 3 (<= 25%): beams and banner 20% faster, splits into 8 (PupilClones), snow falls on the circle (PupilSnowfall).
 // Only melee hurts it (anything in hand), no projectiles. Nobody within 45 blocks for 5s: reset
 // (circle gone, roof back, full HP). The taken-down roof is saved on the Pupil until it's back, so a crash can't lose the tower top.
+// Its fight is saved on it too (FIGHT: phase, timers, shield, clones, who is in it; attacks under way in their own saved lists): loaded,
+// or with its players gone from the game, it is paused (it, its fakes and strays frozen, its attacks waiting) until a player is back.
 public class PupilBoss {
 
     public static final String TAG = "illusioners_pupil";
@@ -95,10 +101,45 @@ public class PupilBoss {
     enum Phase { INTRO, ONE, TWO, THREE }
 
     private static final class Fight {
-        final ServerWorld world;
-        final UUID id;
-        final PupilArena arena;
-        final Home home;
+        static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream).fieldOf("timers").forGetter(f -> new int[] {f.phase.ordinal(), f.shiftAge,
+                        f.age, f.roofDown ? 1 : 0, f.blastAt, f.arena == null ? f.removed : f.arena.removed(), f.pillars, f.beam, f.banner, f.rain, f.move,
+                        f.balls, f.wave, f.snowballs}),
+                Vec3d.CODEC.optionalFieldOf("shift_from").forGetter(f -> Optional.ofNullable(f.shiftFrom)),
+                PupilIceShield.Shield.CODEC.optionalFieldOf("shield").forGetter(f -> Optional.ofNullable(f.shield)),
+                PupilClones.Clones.CODEC.optionalFieldOf("clones").forGetter(f -> Optional.ofNullable(f.clones)),
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("inside").forGetter(f -> List.copyOf(f.inside))
+        ).apply(instance, (timers, shiftFrom, shield, clones, inside) -> {
+            Fight f = new Fight(null, null, null, null);
+            if (timers.length == 14) {
+                f.phase = Phase.values()[Math.clamp(timers[0], 0, Phase.values().length - 1)];
+                f.shiftAge = timers[1];
+                f.age = timers[2];
+                f.roofDown = timers[3] == 1;
+                f.blastAt = timers[4];
+                f.removed = timers[5];
+                f.pillars = timers[6];
+                f.beam = timers[7];
+                f.banner = timers[8];
+                f.rain = timers[9];
+                f.move = timers[10];
+                f.balls = timers[11];
+                f.wave = timers[12];
+                f.snowballs = timers[13];
+            }
+            f.shiftFrom = shiftFrom.orElse(null);
+            f.shield = shield.orElse(null);
+            f.clones = clones.orElse(null);
+            f.inside.addAll(inside);
+            return f;
+        }));
+
+        ServerWorld world; // these four: set when it starts or is read back (restore)
+        UUID id;
+        PupilArena arena;
+        Home home;
+        int removed; // roof blocks the intro took down, until its arena is made again
+        boolean paused;
         Phase phase = Phase.INTRO;
         int shiftAge;   // > 0: in its change between phases (IllusionerShift), the fight waits
         Vec3d shiftFrom;
@@ -118,7 +159,8 @@ public class PupilBoss {
         }
     }
 
-    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("pupil_fight"), Fight.CODEC);
+    private static final Map<UUID, Fight> FIGHTS = new HashMap<>(); // fights of loaded Pupils (the same objects as their FIGHT)
 
     // Debug overlay: the running phase's attacks.
     public static String timers(MobEntity pupil) {
@@ -134,6 +176,16 @@ public class PupilBoss {
     public static void register() {
         CoppercaDisplays.registerTag(FX_TAG);
         PupilMinions.register();
+        PupilPull.register();
+        PupilIceRain.register();
+        PupilSnowballs.register();
+        PupilWaterWave.register();
+        PupilIceBalls.register();
+        PupilFangSnowballs.register();
+        PupilIceBeams.register();
+        PupilWaterPillars.register();
+        PupilIceHand.register();
+        PupilDeath.register();
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> player.isCreative() || !guards(world, pos));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isPupil(entity) && entity.getWorld() instanceof ServerWorld world) {
@@ -151,23 +203,13 @@ public class PupilBoss {
         });
     }
 
-    // Server stopping: every fight ends now with the tower whole again.
+    // Server stopping: fights stay as they are (saved on their Pupils, attacks with the world); only what's in memory goes.
     public static void clear() {
-        for (Fight fight : List.copyOf(FIGHTS.values())) {
-            reset(fight, fight.world.getEntity(fight.id) instanceof MobEntity pupil ? pupil : null);
-        }
-        PupilDeath.finishAll();
         FIGHTS.clear();
         IDLE.clear();
-        PupilPull.clear();
+        PupilArena.clearOwners();
         PupilIceHand.clearAll();
-        PupilSnowballs.clearAll();
         PupilTriggerRing.clearAll();
-        PupilIceBeams.clearAll();
-        PupilIceRain.clearAll();
-        PupilWaterPillars.clearAll();
-        PupilIceBalls.clearAll();
-        PupilWaterWave.clearAll();
         PupilMinions.clearAll();
     }
 
@@ -280,10 +322,13 @@ public class PupilBoss {
             home = new Home(pupil.getBlockPos(), List.of());
             pupil.setAttached(HOME, home);
         }
-        if (pupil.getEquippedStack(EquipmentSlot.HEAD).isEmpty() && !PupilIceBeams.bannerOut(pupil.getUuid())) {
+        if (pupil.getEquippedStack(EquipmentSlot.HEAD).isEmpty() && !PupilIceBeams.bannerOut(world, pupil.getUuid())) {
             wearBanner(world, pupil);
         }
         Fight fight = FIGHTS.get(pupil.getUuid());
+        if (fight == null && pupil.hasAttached(FIGHT)) {
+            fight = restore(world, pupil, home);
+        }
         if (fight != null) {
             fightTick(world, pupil, fight);
             return;
@@ -304,8 +349,55 @@ public class PupilBoss {
         }
     }
 
-    // Every tick per world: the effects, and fights whose Pupil unloaded (reset).
+    // Read from a save: the fight goes back in, paused until its players are back (arena and shield made again).
+    private static Fight restore(ServerWorld world, MobEntity pupil, Home home) {
+        Fight fight = pupil.getAttached(FIGHT);
+        fight.world = world;
+        fight.id = pupil.getUuid();
+        fight.home = home;
+        fight.arena = PupilArena.of(world, home.pos(), home.roof());
+        fight.arena.removed(fight.removed);
+        FIGHTS.put(fight.id, fight);
+        IDLE.remove(fight.id);
+        PupilArena.register(fight.id, fight.arena);
+        if (fight.shield != null) {
+            PupilIceShield.restore(world, pupil, fight.shield);
+        }
+        pause(world, pupil, fight);
+        return fight;
+    }
+
+    // Its players left the game (or it was just loaded): it, its fakes and its strays stand frozen, its attacks wait (BossSaves.hold).
+    private static void pause(ServerWorld world, MobEntity pupil, Fight fight) {
+        fight.paused = true;
+        BossSaves.hold(fight.id, true);
+        pupil.setAiDisabled(true);
+        freeze(world, fight, true);
+    }
+
+    private static void resume(MobEntity pupil, Fight fight) {
+        fight.paused = false;
+        fight.empty = 0;
+        BossSaves.hold(fight.id, false);
+        pupil.setAiDisabled(fight.phase == Phase.INTRO);
+        freeze(fight.world, fight, false);
+    }
+
+    private static void freeze(ServerWorld world, Fight fight, boolean frozen) {
+        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, fight.arena.box(), mob -> mob.getCommandTags().contains(PupilClones.TAG)
+                || mob.getCommandTags().contains(PupilMinions.TAG))) {
+            mob.setAiDisabled(frozen);
+            if (frozen) {
+                mob.addCommandTag(BossSaves.PAUSED_TAG);
+            } else {
+                mob.removeCommandTag(BossSaves.PAUSED_TAG);
+            }
+        }
+    }
+
+    // Every tick per world: the effects, and fights whose Pupil unloaded (they stay saved on it, paused when it loads again).
     public static void tickWorld(ServerWorld world) {
+        PupilMinions.tickWorld(world);
         PupilPull.tick(world);
         PupilIceHand.tick(world);
         PupilSnowballs.tick(world);
@@ -317,7 +409,9 @@ public class PupilBoss {
         PupilDeath.tick(world);
         for (Fight fight : List.copyOf(FIGHTS.values())) {
             if (fight.world == world && world.getEntity(fight.id) == null) {
-                reset(fight, null); // the roof stays saved on it and is put back again when it loads (harmless)
+                FIGHTS.remove(fight.id);
+                PupilArena.register(fight.id, null);
+                BossSaves.hold(fight.id, false);
             }
         }
     }
@@ -329,6 +423,8 @@ public class PupilBoss {
         pupil.setAttached(HOME, saved);
         Fight fight = new Fight(world, pupil.getUuid(), arena, saved);
         FIGHTS.put(pupil.getUuid(), fight);
+        pupil.setAttached(FIGHT, fight);
+        PupilArena.register(pupil.getUuid(), arena);
         BossScaling.onFightStart(pupil, world.getServer());
         pupil.setAiDisabled(true);
         pupil.setVelocity(Vec3d.ZERO);
@@ -344,10 +440,26 @@ public class PupilBoss {
     }
 
     private static void fightTick(ServerWorld world, MobEntity pupil, Fight fight) {
-        fight.age++;
         PupilArena arena = fight.arena;
         List<ServerPlayerEntity> fighters = StructureBosses.fighters(world, arena.centre, FIGHT_RANGE);
+        boolean someoneLeft = fight.inside.stream().anyMatch(id -> world.getServer().getPlayerManager().getPlayer(id) == null);
+        if (fight.paused) {
+            if (fighters.isEmpty() && someoneLeft) {
+                freeze(world, fight, true); // again: fakes and strays may load after it
+                return;
+            }
+            if (fighters.isEmpty()) {
+                reset(fight, pupil); // its players are in the game but walked away
+                return;
+            }
+            resume(pupil, fight);
+        }
+        fight.age++;
         if (fighters.isEmpty()) {
+            if (someoneLeft) {
+                pause(world, pupil, fight);
+                return;
+            }
             if (++fight.empty >= RESET_TICKS) {
                 reset(fight, pupil);
             }
@@ -541,6 +653,8 @@ public class PupilBoss {
 
     private static void onDeath(ServerWorld world, MobEntity pupil) {
         IDLE.remove(pupil.getUuid());
+        PupilArena.register(pupil.getUuid(), null);
+        BossSaves.hold(pupil.getUuid(), false);
         Fight fight = FIGHTS.remove(pupil.getUuid());
         if (fight == null) { // killed outside a fight (/kill): the loot drops where it stood
             PupilDeath.drop(world, TAG, pupil.getPos());
@@ -551,13 +665,17 @@ public class PupilBoss {
     }
 
     // Fight over without a winner: everything back as it was (pupil null if it unloaded).
-    private static void reset(Fight fight, @Nullable MobEntity pupil) {
+    private static void reset(Fight fight, MobEntity pupil) {
         FIGHTS.remove(fight.id);
+        PupilArena.register(fight.id, null);
+        if (fight.paused) {
+            freeze(fight.world, fight, false);
+        }
+        BossSaves.hold(fight.id, false);
         endAttacks(fight.world, fight);
         fight.arena.restoreNow();
-        if (pupil != null) {
-            resetPupil(pupil, fight.home);
-        }
+        pupil.removeAttached(FIGHT);
+        resetPupil(pupil, fight.home);
     }
 
     private static void endAttacks(ServerWorld world, Fight fight) {

@@ -9,6 +9,7 @@ import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
@@ -24,6 +25,14 @@ public final class PupilFangSnowballs {
     private static final float SIZE = 0.9F, DAMAGE = 6;
     private static final int WARNING = 30; // ticks the Pupil's fangs wait longer than vanilla's, their spots marked (the Illusioner's patterns mark their own)
     public static final DustParticleEffect MARK = CoppercaDisplays.dust(0xB48CFF, 1.1F); // purple frost
+
+    private static final BossProjectiles.Kind SNOWBALL = BossProjectiles.kind("pupil_fang_snowball", (world, owner, player, impact, data) -> {
+        player.damage(world, owner instanceof LivingEntity living ? world.getDamageSources().mobAttack(living) : world.getDamageSources().magic(), DAMAGE);
+        burst(world, impact); // a hit bursts too
+    }, (world, owner, impact, data) -> burst(world, impact));
+
+    static void register() { // loads the throw kind at startup
+    }
 
     // EvokerFangsEntityMixin, when a fang is made.
     public static int extraWarmup(LivingEntity owner) {
@@ -46,8 +55,7 @@ public final class PupilFangSnowballs {
         Vec3d velocity = new Vec3d((random.nextDouble() - 0.5) * DRIFT * 2, UP, (random.nextDouble() - 0.5) * DRIFT * 2);
         UUID display = BossProjectiles.summonItem(world, from, new ItemStack(Items.SNOWBALL), SIZE);
         CoppercaDisplays.billboard(world, display);
-        BossProjectiles.launch(world, display, false, SIZE, 0, from, velocity, GRAVITY,
-                (w, player, impact) -> player.damage(w, w.getDamageSources().mobAttack(pupil), DAMAGE), PupilFangSnowballs::burst); // a hit bursts too
+        BossProjectiles.launch(world, SNOWBALL, pupil, new NbtCompound(), display, SIZE, 0, from, velocity, GRAVITY, false);
         CoppercaDisplays.particle(world, ParticleTypes.ITEM_SNOWBALL, from.x, from.y, from.z, 4, 0.2, 0.1, 0.2, 0.1);
         if (random.nextInt(4) == 0) { // a line of 16 fangs shouldn't be 16 sounds at once
             CoppercaDisplays.playSound(world, from, "minecraft:entity.snowball.throw", 1F, 0.7F);

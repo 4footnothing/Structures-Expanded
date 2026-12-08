@@ -1,6 +1,9 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.block.ArenaIceBlock;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illagercamp.RaverphalasRoar;
@@ -12,6 +15,8 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -24,13 +29,15 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.UUID;
 
 // Phase 1 of the Illusioner's Pupil, every 20s: the circle bubbles under 4-8 spots (players first, the rest random), then water spouts
 // shaped like upturned icicles shoot up (damage + launch) and freeze into real ice spikes (blue ice at the base, then packed ice,
 // fading to ice towards the tip and edges, ragged borders). 20s later each spike is torn out: lifted into the air, turned upside
 // down and slammed tip first into the circle (damage + launch around it), which absorbs it: it sinks in while a ripple of ice
-// blocks pops up and spreads out from where it hit.
+// blocks pops up and spreads out from where it hit. Saved with the world (shape, frozen blocks, water and torn-out pieces made again).
 public final class PupilWaterPillars {
 
     private static final int MIN_SPIKES = 4, MAX_SPIKES = 8;
@@ -48,8 +55,31 @@ public final class PupilWaterPillars {
     private static final int MIN_RING = 8; // random spikes stay off the tower top
     private static final BlockState WATER = Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState();
 
+    private static final BlockState[] ICES = {Blocks.BLUE_ICE.getDefaultState(), Blocks.PACKED_ICE.getDefaultState(), Blocks.ICE.getDefaultState()};
+
     private static final class Pillar {
-        final ServerWorld world;
+        static final Codec<Pillar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("pupil").forGetter(p -> p.pupil),
+                BlockPos.CODEC.fieldOf("base").forGetter(p -> p.base),
+                Codec.INT_STREAM.xmap(IntStream::toArray, IntStream::of).fieldOf("shape").forGetter(p -> packShape(p)), // dx, dy, dz, ice for each block
+                BlockPos.CODEC.listOf().fieldOf("frozen").forGetter(p -> p.frozen),
+                Piece.CODEC.listOf().fieldOf("pieces").forGetter(p -> p.pieces),
+                Codecs.VECTOR_3F.optionalFieldOf("axis").forGetter(p -> Optional.ofNullable(p.axis)),
+                Codec.INT.fieldOf("age").forGetter(p -> p.age)
+        ).apply(instance, (pupil, base, packed, frozen, pieces, axis, age) -> {
+            List<Voxel> shape = new ArrayList<>();
+            for (int i = 0; i + 3 < packed.length; i += 4) {
+                shape.add(new Voxel(base.add(packed[i], packed[i + 1], packed[i + 2]), ICES[Math.clamp(packed[i + 3], 0, ICES.length - 1)]));
+            }
+            Pillar p = new Pillar(pupil, base, shape);
+            p.frozen.addAll(frozen);
+            p.pieces.addAll(pieces);
+            p.axis = axis.orElse(null);
+            p.age = age;
+            p.loaded = true;
+            return p;
+        }));
+
         final UUID pupil;
         final BlockPos base; // the circle block in the middle
         final List<Voxel> shape; // the spike, worked out up front so the bubbles and the water have its exact shape
@@ -58,13 +88,26 @@ public final class PupilWaterPillars {
         final List<Piece> pieces = new ArrayList<>(); // the torn-out spike
         Vector3f axis; // it turns over around this (horizontal)
         int age;
+        boolean loaded; // read from a save: its water / torn-out pieces are made again
 
-        Pillar(ServerWorld world, UUID pupil, BlockPos base) {
-            this.world = world;
+        Pillar(UUID pupil, BlockPos base, List<Voxel> shape) {
             this.pupil = pupil;
             this.base = base;
-            this.shape = shape(world, base);
+            this.shape = shape;
         }
+    }
+
+    private static int[] packShape(Pillar pillar) {
+        int[] packed = new int[pillar.shape.size() * 4];
+        for (int i = 0; i < pillar.shape.size(); i++) {
+            Voxel voxel = pillar.shape.get(i);
+            BlockPos offset = voxel.pos().subtract(pillar.base);
+            packed[i * 4] = offset.getX();
+            packed[i * 4 + 1] = offset.getY();
+            packed[i * 4 + 2] = offset.getZ();
+            packed[i * 4 + 3] = voxel.ice().isOf(Blocks.BLUE_ICE) ? 0 : voxel.ice().isOf(Blocks.PACKED_ICE) ? 1 : 2;
+        }
+        return packed;
     }
 
     // One block of the spike and the ice it freezes into.
@@ -72,10 +115,17 @@ public final class PupilWaterPillars {
     }
 
     // One block of a torn-out spike: a display at the spike's pivot, offset to where the block was.
-    private record Piece(UUID id, Vector3f offset) {
+    private record Piece(UUID id, Vector3f offset, BlockState state) {
+        static final Codec<Piece> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codecs.VECTOR_3F.fieldOf("offset").forGetter(Piece::offset),
+                BlockState.CODEC.fieldOf("state").forGetter(Piece::state)
+        ).apply(instance, (offset, state) -> new Piece(null, offset, state)));
     }
 
-    private static final List<Pillar> PILLARS = new ArrayList<>();
+    private static final SavedList<Pillar> PILLARS = new SavedList<>("pupil_spikes", Pillar.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void start(ServerWorld world, LivingEntity pupil, PupilArena arena) {
         start(world, pupil, arena, MIN_SPIKES + world.getRandom().nextInt(MAX_SPIKES - MIN_SPIKES + 1));
@@ -106,7 +156,8 @@ public final class PupilWaterPillars {
             }
         }
         for (Vec3d spot : spots) {
-            PILLARS.add(new Pillar(world, pupil.getUuid(), BlockPos.ofFloored(spot.x, arena.floorY, spot.z)));
+            BlockPos base = BlockPos.ofFloored(spot.x, arena.floorY, spot.z);
+            PILLARS.of(world).add(new Pillar(pupil.getUuid(), base, shape(world, base)));
         }
         CoppercaDisplays.playSound(world, arena.centre, "minecraft:block.bubble_column.upwards_ambient", 3F, 0.6F);
     }
@@ -122,11 +173,14 @@ public final class PupilWaterPillars {
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Pillar> it = PILLARS.iterator();
+        Iterator<Pillar> it = PILLARS.of(world).iterator();
         while (it.hasNext()) {
             Pillar pillar = it.next();
-            if (pillar.world != world) {
+            if (SavedList.waits(world, pillar.pupil)) {
                 continue;
+            }
+            if (pillar.loaded) {
+                restore(world, pillar);
             }
             int age = ++pillar.age;
             Vec3d top = Vec3d.ofCenter(pillar.base).add(0, 0.6, 0);
@@ -147,6 +201,30 @@ public final class PupilWaterPillars {
                 it.remove();
             }
         }
+    }
+
+    // Read from a save: the risen water, or the torn-out spike's pieces round its middle (posed again on its next step).
+    private static void restore(ServerWorld world, Pillar pillar) {
+        pillar.loaded = false;
+        if (pillar.age >= WARN && pillar.age < WARN + RISE + HOLD) {
+            waterColumns(pillar).forEach((bottom, height) -> pillar.water.add(CoppercaDisplays.summonBlock(world, Vec3d.of(bottom), WATER, PupilBoss.FX_TAG,
+                    new float[] {1, height, 1}, new float[] {0, 0, 0})));
+        }
+        Vec3d pivot = Vec3d.ofBottomCenter(pillar.base.up()).add(0, HEIGHT / 2.0, 0);
+        for (int i = 0; i < pillar.pieces.size(); i++) {
+            Piece piece = pillar.pieces.get(i);
+            pillar.pieces.set(i, new Piece(CoppercaDisplays.summonBlock(world, pivot, piece.state(), PupilBoss.FX_TAG,
+                    new AffineTransformation(new Vector3f(piece.offset()), null, null, null), STEP), piece.offset(), piece.state()));
+        }
+    }
+
+    // Bottom block -> height of each column of the spike to come.
+    private static Map<BlockPos, Integer> waterColumns(Pillar pillar) {
+        Map<BlockPos, Integer> columns = new HashMap<>();
+        for (Voxel voxel : pillar.shape) {
+            columns.merge(voxel.pos().withY(pillar.base.getY() + 1), 1, Integer::sum);
+        }
+        return columns;
     }
 
     // Spike radius at a height share t (0 = on the circle, 1 = the tip): wide base, quickly narrowing to a needle.
@@ -179,11 +257,7 @@ public final class PupilWaterPillars {
     // narrows going up, so each column is solid from the bottom); everyone on it is thrown up.
     private static void rise(ServerWorld world, Pillar pillar, Vec3d top) {
         Vec3d middle = new Vec3d(pillar.base.getX() + 0.5, pillar.base.getY() + 1, pillar.base.getZ() + 0.5);
-        Map<BlockPos, Integer> columns = new HashMap<>(); // bottom block -> height
-        for (Voxel voxel : pillar.shape) {
-            columns.merge(voxel.pos().withY(pillar.base.getY() + 1), 1, Integer::sum);
-        }
-        columns.forEach((bottom, height) -> {
+        waterColumns(pillar).forEach((bottom, height) -> {
             float[] scale = {1, height, 1};
             UUID id = CoppercaDisplays.summonBlock(world, Vec3d.of(bottom), WATER, PupilBoss.FX_TAG, scale, new float[] {0, -HEIGHT - 1, 0}); // under the circle, hidden by it
             CoppercaDisplays.animate(world, id, scale, new float[] {0, 0, 0}, 0, RISE);
@@ -278,7 +352,7 @@ public final class PupilWaterPillars {
             world.setBlockState(pos, Blocks.AIR.getDefaultState());
             Vector3f offset = new Vector3f((float) (pos.getX() - pivot.x), (float) (pos.getY() - pivot.y), (float) (pos.getZ() - pivot.z));
             pillar.pieces.add(new Piece(CoppercaDisplays.summonBlock(world, pivot, state, PupilBoss.FX_TAG,
-                    new AffineTransformation(offset, null, null, null), STEP), offset));
+                    new AffineTransformation(offset, null, null, null), STEP), offset, state));
             if (pos.getY() == pillar.base.getY() + 1 && world.getRandom().nextInt(2) == 0) {
                 CoppercaDisplays.particle(world, bits, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 3, 0.3, 0.1, 0.3, 0.1);
             }
@@ -329,8 +403,8 @@ public final class PupilWaterPillars {
 
     // A standing spike's block here now belongs to the caller (the Illusioner's pillar and platforms): the spike leaves it when torn out.
     public static boolean release(ServerWorld world, BlockPos pos) {
-        for (Pillar pillar : PILLARS) {
-            if (pillar.world == world && pillar.frozen.remove(pos)) {
+        for (Pillar pillar : PILLARS.of(world)) {
+            if (pillar.frozen.remove(pos)) {
                 return true;
             }
         }
@@ -339,16 +413,12 @@ public final class PupilWaterPillars {
 
     // This Pupil's fight is over (death, reset): every spike shatters now.
     public static void clear(ServerWorld world, UUID pupil) {
-        PILLARS.removeIf(pillar -> {
-            if (pillar.world == world && pillar.pupil.equals(pupil)) {
+        PILLARS.of(world).removeIf(pillar -> {
+            if (pillar.pupil.equals(pupil)) {
                 shatter(world, pillar);
                 return true;
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        PILLARS.clear(); // displays are swept as orphans; frozen ice goes with the circle (PupilArena.removeRing)
     }
 }

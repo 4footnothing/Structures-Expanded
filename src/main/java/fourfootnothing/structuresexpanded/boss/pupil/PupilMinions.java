@@ -16,7 +16,9 @@ import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -27,15 +29,34 @@ final class PupilMinions {
     static final String TAG = "pupil_minion";
     private static final int STRAYS_PER_CAST = 2, MAX_STRAYS = 6;
     private static final Map<UUID, long[]> CASTS = new HashMap<>(); // Pupil -> {tick of its last summon, strays placed for it}
+    private static final int LEFTOVER_CHECK = 100;
+
+    private record Pending(ServerWorld world, UUID id, long at) {
+    }
+
+    private static final List<Pending> PENDING = new ArrayList<>(); // loaded strays / fakes, checked a little later
 
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : entity instanceof EvokerFangsEntity fangs ? fangs.getOwner() : null;
             if (owner instanceof MobEntity caster && (PupilBoss.isPupil(caster) || caster.getCommandTags().contains(PupilClones.TAG))) {
                 world.getServer().execute(() -> replace(world, entity, caster)); // not while it's still being added
-            } else if ((entity.getCommandTags().contains(TAG) || entity.getCommandTags().contains(PupilClones.TAG)) && !PupilBoss.anyFight(world)) {
-                world.getServer().execute(entity::discard); // left over from a fight that ended with a restart
+            } else if (entity.getCommandTags().contains(TAG) || entity.getCommandTags().contains(PupilClones.TAG)) {
+                PENDING.add(new Pending(world, entity.getUuid(), world.getTime() + LEFTOVER_CHECK));
             }
+        });
+    }
+
+    // Strays / fakes with no fight in their world a while after loading: left over (their fight ended while they were unloaded).
+    static void tickWorld(ServerWorld world) {
+        PENDING.removeIf(pending -> {
+            if (pending.world() != world || world.getTime() < pending.at()) {
+                return false;
+            }
+            if (!PupilBoss.anyFight(world) && world.getEntity(pending.id()) != null) {
+                world.getEntity(pending.id()).discard();
+            }
+            return true;
         });
     }
 
@@ -82,5 +103,6 @@ final class PupilMinions {
 
     static void clearAll() {
         CASTS.clear();
+        PENDING.clear();
     }
 }

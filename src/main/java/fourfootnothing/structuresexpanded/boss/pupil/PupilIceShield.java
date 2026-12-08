@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBlast;
@@ -19,6 +21,7 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 // Phase 1 of the Illusioner's Pupil: ice cubes circle it and nothing hurts it. Every 10s the cubes gather above its head into a
@@ -39,7 +42,25 @@ final class PupilIceShield {
 
     enum State { UP, FORMING, FLYING, DOWN, RETURNING }
 
-    static final class Shield {
+    static final class Shield { // kept in the Pupil's saved fight; its cubes / ball are made again on load (restore)
+        static final Codec<Shield> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.xmap(State::valueOf, State::name).fieldOf("state").forGetter(s -> s.state),
+                Codec.INT.fieldOf("age").forGetter(s -> s.age),
+                Codec.DOUBLE.fieldOf("angle").forGetter(s -> s.angle),
+                Vec3d.CODEC.listOf().fieldOf("from").forGetter(s -> s.from),
+                Vec3d.CODEC.optionalFieldOf("ball_from").forGetter(s -> Optional.ofNullable(s.ballFrom)),
+                Vec3d.CODEC.optionalFieldOf("ball_to").forGetter(s -> Optional.ofNullable(s.ballTo))
+        ).apply(instance, (state, age, angle, from, ballFrom, ballTo) -> {
+            Shield s = new Shield();
+            s.state = state;
+            s.age = age;
+            s.angle = angle;
+            s.from.addAll(from);
+            s.ballFrom = ballFrom.orElse(null);
+            s.ballTo = ballTo.orElse(null);
+            return s;
+        }));
+
         final List<UUID> cubes = new ArrayList<>();
         final List<Vec3d> from = new ArrayList<>(); // where each cube started its current move
         UUID ball;
@@ -58,6 +79,22 @@ final class PupilIceShield {
         CoppercaDisplays.playSound(world, pupil.getPos(), "minecraft:block.glass.place", 1.5F, 0.6F);
         CoppercaDisplays.playSound(world, pupil.getPos(), "minecraft:entity.evoker.prepare_summon", 1.5F, 1.2F);
         return shield;
+    }
+
+    // Read from a save: its cubes (or the ball) where they were.
+    static void restore(ServerWorld world, MobEntity pupil, Shield shield) {
+        if (shield.state == State.FLYING || shield.state == State.DOWN) {
+            shield.ball = ball(world, shield.state == State.DOWN || shield.ballFrom == null ? shield.ballTo.add(0, BALL_SIZE / 2, 0) : shield.ballFrom);
+            return;
+        }
+        for (int i = 0; i < CUBES; i++) {
+            shield.cubes.add(cube(world, shield.state != State.UP && i < shield.from.size() ? shield.from.get(i) : orbit(pupil, i, shield.angle)));
+        }
+    }
+
+    private static UUID ball(ServerWorld world, Vec3d at) {
+        return CoppercaDisplays.summonBlock(world, at, ICE, PupilBoss.FX_TAG,
+                CoppercaDisplays.transform(new float[] {BALL_SIZE, BALL_SIZE, BALL_SIZE}, CoppercaDisplays.centred(BALL_SIZE, 0), 0), 1);
     }
 
     // Shieldless: the ball is being made, thrown or lies on the ground (double damage while it lies there).
@@ -90,8 +127,7 @@ final class PupilIceShield {
                 if (shield.age >= FORM_TICKS) {
                     shield.cubes.forEach(id -> CoppercaDisplays.discard(world, id));
                     shield.cubes.clear();
-                    shield.ball = CoppercaDisplays.summonBlock(world, top, ICE, PupilBoss.FX_TAG,
-                            CoppercaDisplays.transform(new float[] {BALL_SIZE, BALL_SIZE, BALL_SIZE}, CoppercaDisplays.centred(BALL_SIZE, 0), 0), 1);
+                    shield.ball = ball(world, top);
                     CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, top.x, top.y, top.z, 30, 0.8, 0.8, 0.8, 0.05);
                     CoppercaDisplays.playSound(world, top, "minecraft:block.glass.place", 2F, 0.5F);
                     ServerPlayerEntity target = PupilBoss.target(world, pupil, arena);

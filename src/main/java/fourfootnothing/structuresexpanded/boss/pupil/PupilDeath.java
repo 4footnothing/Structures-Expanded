@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.StructureBossDrops;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -16,14 +19,14 @@ import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
 // The Illusioner's Pupil dies: everyone on the circle is pulled back onto the tower and kept there, an ice cube rises from the middle and draws
 // the circle in ring by ring until it's gone, then bursts into the loot (next to the nearest player) and 50 levels of XP,
-// and the tower's roof builds itself back layer by layer.
+// and the tower's roof builds itself back layer by layer. Saved with the world (arena, roof and cube made again), so a quit mid-way can't
+// leave the tower open.
 public final class PupilDeath {
 
     private static final int PULL_END = 30, RISE_TICKS = 30, RING_TICKS = 2, SHAKE_TICKS = 20, REBUILD_DELAY = 20, LAYER_TICKS = 2;
@@ -33,8 +36,26 @@ public final class PupilDeath {
     private static final BlockState CUBE = Blocks.ICE.getDefaultState();
 
     private static final class Ending {
-        final ServerWorld world;
-        final PupilArena arena;
+        static final Codec<Ending> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                PupilArena.State.CODEC.fieldOf("arena").forGetter(e -> e.arena != null ? e.arena.state() : e.saved),
+                Codec.STRING.fieldOf("tag").forGetter(e -> e.tag),
+                BlockState.CODEC.fieldOf("block").forGetter(e -> e.block),
+                Codec.INT.fieldOf("xp").forGetter(e -> e.xp),
+                Codec.INT_STREAM.xmap(stream -> stream.toArray(), java.util.Arrays::stream).fieldOf("timers").forGetter(e -> new int[] {e.age, e.ring, e.burstAt, e.layerAt})
+        ).apply(instance, (arena, tag, block, xp, timers) -> {
+            Ending e = new Ending(null, tag, block, xp, 0);
+            e.saved = arena;
+            if (timers.length == 4) {
+                e.age = timers[0];
+                e.ring = timers[1];
+                e.burstAt = timers[2];
+                e.layerAt = timers[3];
+            }
+            return e;
+        }));
+
+        PupilArena arena; // null: read from a save (saved), made again on its first tick
+        PupilArena.State saved;
         final String tag;
         final BlockState block; // the cube
         final int xp;
@@ -43,17 +64,19 @@ public final class PupilDeath {
         UUID cube;
         int burstAt = -1, layerAt = -1;
 
-        Ending(ServerWorld world, PupilArena arena, String tag, BlockState block, int xp) {
-            this.world = world;
+        Ending(PupilArena arena, String tag, BlockState block, int xp, int ring) {
             this.arena = arena;
             this.tag = tag;
             this.block = block;
             this.xp = xp;
-            this.ring = arena.radius;
+            this.ring = ring;
         }
     }
 
-    private static final List<Ending> ENDINGS = new ArrayList<>();
+    private static final SavedList<Ending> ENDINGS = new SavedList<>("pupil_deaths", Ending.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void start(ServerWorld world, PupilArena arena, String tag) {
         start(world, arena, tag, CUBE, XP, "minecraft:entity.evoker.death");
@@ -65,7 +88,7 @@ public final class PupilDeath {
             pullIn(player, arena);
         }
         CoppercaDisplays.playSound(world, arena.centre, deathSound, 3F, 0.6F);
-        ENDINGS.add(new Ending(world, arena, tag, block, xp));
+        ENDINGS.of(world).add(new Ending(arena, tag, block, xp, arena.radius));
     }
 
     private static void pullIn(ServerPlayerEntity player, PupilArena arena) {
@@ -83,22 +106,28 @@ public final class PupilDeath {
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Ending> it = ENDINGS.iterator();
+        Iterator<Ending> it = ENDINGS.of(world).iterator();
         while (it.hasNext()) {
             Ending ending = it.next();
-            if (ending.world == world && !step(world, ending)) {
+            if (ending.arena == null) {
+                restore(world, ending);
+            }
+            if (!step(world, ending)) {
                 it.remove();
             }
         }
     }
 
-    // Server stopping: skip to the end (circle gone, roof back) so the tower isn't left open.
-    public static void finishAll() {
-        ENDINGS.forEach(ending -> {
-            CoppercaDisplays.discard(ending.world, ending.cube);
-            ending.arena.restoreNow();
-        });
-        ENDINGS.clear();
+    // Read from a save: its arena again, and the cube if it was up.
+    private static void restore(ServerWorld world, Ending ending) {
+        ending.arena = PupilArena.of(world, ending.saved);
+        PupilArena arena = ending.arena;
+        if (ending.age >= PULL_END && (ending.burstAt < 0 || ending.age < ending.burstAt)) {
+            float size = ending.ring >= arena.radius ? CUBE_START : CUBE_START + (CUBE_END - CUBE_START) * (arena.radius - ending.ring) / arena.radius;
+            double height = Math.min(CUBE_HEIGHT, CUBE_HEIGHT * (ending.age - PULL_END) / RISE_TICKS);
+            ending.cube = CoppercaDisplays.summonBlock(world, arena.surface(arena.centre.x, arena.centre.z), ending.block, PupilBoss.FX_TAG,
+                    cubeTransform(size, height), 1);
+        }
     }
 
     private static boolean step(ServerWorld world, Ending ending) {

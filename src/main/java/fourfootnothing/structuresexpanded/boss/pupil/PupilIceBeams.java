@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.Frozen;
@@ -14,6 +17,7 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.MathHelper;
@@ -26,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,7 +39,7 @@ import java.util.UUID;
 // path (2s), stops following 0.75s before it fires (a chance to get out of the way), then fires a giant icicle along it.
 // Icicles grow out from the caster, thinner the further they reach: blue ice, then packed ice, then ice at the tip.
 // Both are locked once aimed, so they can be dodged; they stop at the first block (ice spikes give cover). The Pupil's freeze
-// whoever they hit for 1s; clones fire weak ones that don't.
+// whoever they hit for 1s; clones fire weak ones that don't. Saved with the world (icicle and flying banner made again).
 public final class PupilIceBeams {
 
     private static final int BEAM_WARN = 30, BANNER_WARN = 40, BANNER_RISE = 20, FIRE_TICKS = 14, SHRINK = 4, BANNER_RETURN = 15;
@@ -49,7 +54,33 @@ public final class PupilIceBeams {
     private static final BlockState BASE = Blocks.BLUE_ICE.getDefaultState(), MIDDLE = Blocks.PACKED_ICE.getDefaultState(), END = Blocks.ICE.getDefaultState();
 
     private static final class Beam {
-        final ServerWorld world;
+        static final Codec<Beam> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("caster").forGetter(b -> b.caster),
+                Codec.FLOAT.fieldOf("damage").forGetter(b -> b.damage),
+                Codec.INT.fieldOf("freeze").forGetter(b -> b.freeze),
+                Codec.BOOL.fieldOf("banner").forGetter(b -> b.banner),
+                Uuids.INT_STREAM_CODEC.listOf().xmap(list -> (Set<UUID>) new HashSet<>(list), List::copyOf).fieldOf("hit").forGetter(b -> b.hit),
+                Vec3d.CODEC.optionalFieldOf("from").forGetter(b -> Optional.ofNullable(b.from)),
+                Vec3d.CODEC.optionalFieldOf("dir").forGetter(b -> Optional.ofNullable(b.dir)),
+                Codec.DOUBLE.fieldOf("length").forGetter(b -> b.length),
+                Codec.INT.fieldOf("age").forGetter(b -> b.age),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("target").forGetter(b -> Optional.ofNullable(b.target)),
+                ItemStack.OPTIONAL_CODEC.fieldOf("banner_stack").forGetter(b -> b.bannerStack)
+        ).apply(instance, (caster, damage, freeze, banner, hit, from, dir, length, age, target, stack) -> {
+            Beam b = new Beam(null, caster, damage, freeze, banner);
+            b.hit.addAll(hit);
+            b.from = from.orElse(null);
+            b.dir = dir.orElse(null);
+            b.length = length;
+            b.age = age;
+            b.target = target.orElse(null);
+            b.bannerStack = stack;
+            b.loaded = true;
+            return b;
+        }));
+
+        ServerWorld world; // null: read from a save, set on its first tick
+        boolean loaded; // read from a save: its icicle and banner are made again
         final UUID caster;
         final float damage;
         final int freeze;
@@ -89,45 +120,74 @@ public final class PupilIceBeams {
         }
     }
 
-    private static final List<Beam> BEAMS = new ArrayList<>();
+    private static final SavedList<Beam> BEAMS = new SavedList<>("pupil_beams", Beam.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     // A thin icicle from the caster's eyes at the player (the Pupil freezes, clones don't).
     public static void beam(ServerWorld world, MobEntity caster, ServerPlayerEntity target, float damage, boolean freezes) {
         Beam beam = new Beam(world, caster.getUuid(), damage, freezes ? FREEZE_TICKS : 0, false);
         aim(beam, caster.getEyePos(), target);
-        BEAMS.add(beam);
+        BEAMS.of(world).add(beam);
         CoppercaDisplays.playSound(world, caster.getPos(), "minecraft:entity.evoker.prepare_attack", 1.5F, 1.4F);
     }
 
     // The banner leaves its head, rises above it, then aims at whoever is nearest.
     static void banner(ServerWorld world, MobEntity pupil) {
         ItemStack stack = pupil.getEquippedStack(EquipmentSlot.HEAD);
-        if (stack.isEmpty() || bannerOut(pupil.getUuid())) {
+        if (stack.isEmpty() || bannerOut(world, pupil.getUuid())) {
             return;
         }
         Beam beam = new Beam(world, pupil.getUuid(), BANNER_DAMAGE, FREEZE_TICKS, true);
         beam.bannerStack = stack.copy();
         pupil.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        beam.bannerDisplay = CoppercaDisplays.summonItem(world, bannerSpot(pupil, 0), beam.bannerStack, PupilBoss.FX_TAG,
-                CoppercaDisplays.transform(new float[] {2, 2, 2}, new float[] {0, 0, 0}, Math.PI), 2); // turned so the pattern, not the frame, faces its target
-        BEAMS.add(beam);
+        beam.bannerDisplay = bannerDisplay(world, beam, bannerSpot(pupil, 0));
+        BEAMS.of(world).add(beam);
         CoppercaDisplays.playSound(world, pupil.getPos(), "minecraft:item.armor.equip_elytra", 2F, 0.6F);
         CoppercaDisplays.playSound(world, pupil.getPos(), "minecraft:entity.illusioner.prepare_mirror", 2F, 0.8F);
     }
 
     // Its banner is up in the air right now (not on its head).
-    static boolean bannerOut(UUID caster) {
-        return BEAMS.stream().anyMatch(beam -> beam.banner && beam.caster.equals(caster));
+    static boolean bannerOut(ServerWorld world, UUID caster) {
+        return BEAMS.of(world).stream().anyMatch(beam -> beam.banner && beam.caster.equals(caster));
+    }
+
+    private static UUID bannerDisplay(ServerWorld world, Beam beam, Vec3d at) {
+        return CoppercaDisplays.summonItem(world, at, beam.bannerStack, PupilBoss.FX_TAG,
+                CoppercaDisplays.transform(new float[] {2, 2, 2}, new float[] {0, 0, 0}, Math.PI), 2); // turned so the pattern, not the frame, faces its target
+    }
+
+    // Read from a save: the banner where it was, the icicle grown as far as it had.
+    private static void restore(ServerWorld world, Beam beam, MobEntity caster) {
+        beam.loaded = false;
+        if (beam.banner) {
+            beam.bannerDisplay = bannerDisplay(world, beam, beam.age < beam.aimAt() || beam.from == null
+                    ? bannerSpot(caster, CoppercaDisplays.easeOut(beam.age / (double) BANNER_RISE)) : beam.from);
+            if (beam.dir != null) {
+                face(world, beam);
+            }
+        }
+        int growing = beam.age - beam.fireAt();
+        if (growing > 0 && growing < FIRE_TICKS) {
+            for (int i = 0; i < growing; i++) {
+                grow(world, beam);
+            }
+        }
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Beam> it = BEAMS.iterator();
+        Iterator<Beam> it = BEAMS.of(world).iterator();
         while (it.hasNext()) {
             Beam beam = it.next();
-            if (beam.world != world) {
+            beam.world = world;
+            if (SavedList.waits(world, beam.caster)) {
                 continue;
             }
             Entity caster = world.getEntity(beam.caster);
+            if (beam.loaded && caster instanceof MobEntity mob) {
+                restore(world, beam, mob);
+            }
             if (!(caster instanceof MobEntity mob) || !caster.isAlive() || !step(world, beam, mob)) {
                 end(world, beam, caster instanceof MobEntity mob && caster.isAlive() ? mob : null);
                 it.remove();
@@ -280,17 +340,13 @@ public final class PupilIceBeams {
 
     // A fight is over: its beams stop now (banner back on its head).
     public static void clear(ServerWorld world, UUID caster) {
-        BEAMS.removeIf(beam -> {
-            if (beam.world == world && beam.caster.equals(caster)) {
+        BEAMS.of(world).removeIf(beam -> {
+            if (beam.caster.equals(caster)) {
                 end(world, beam, world.getEntity(caster) instanceof MobEntity mob && mob.isAlive() ? mob : null);
                 return true;
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        BEAMS.clear(); // displays are swept as orphans
     }
 
     private static Vec3d bannerSpot(MobEntity caster, double rise) {

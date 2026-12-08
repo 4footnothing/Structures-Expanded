@@ -1,50 +1,58 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 // Moves a player along a path for the Illusioner's Pupil (blasted to the circle's edge, pulled in when it dies).
-// Moved server-side and teleported each tick, so nothing can hold them; no fall damage after.
+// Moved server-side and teleported each tick, so nothing can hold them; no fall damage after. Saved with the world (a player who left
+// the game goes on along it when back).
 public final class PupilPull {
 
-    private record Pull(ServerWorld world, List<Vec3d> path, double speed) {
+    private record Pull(UUID player, List<Vec3d> path, double speed) {
+        static final Codec<Pull> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("player").forGetter(Pull::player),
+                Vec3d.CODEC.listOf().xmap(list -> (List<Vec3d>) new ArrayList<>(list), List::copyOf).fieldOf("path").forGetter(Pull::path),
+                Codec.DOUBLE.fieldOf("speed").forGetter(Pull::speed)
+        ).apply(instance, Pull::new));
     }
 
-    private static final Map<UUID, Pull> PULLS = new HashMap<>();
+    private static final SavedList<Pull> PULLS = new SavedList<>("pupil_pulls", Pull.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     public static void start(ServerPlayerEntity player, double speed, Vec3d... path) {
-        PULLS.put(player.getUuid(), new Pull(player.getWorld(), new ArrayList<>(List.of(path)), speed));
+        List<Pull> pulls = PULLS.of(player.getWorld());
+        pulls.removeIf(pull -> pull.player().equals(player.getUuid()));
+        pulls.add(new Pull(player.getUuid(), new ArrayList<>(List.of(path)), speed));
     }
 
     // Also while the ice hand has them (PupilIceHand).
     public static boolean isPulled(ServerPlayerEntity player) {
-        return PULLS.containsKey(player.getUuid()) || PupilIceHand.isHeld(player);
-    }
-
-    static void clear() {
-        PULLS.clear();
+        return PULLS.of(player.getWorld()).stream().anyMatch(pull -> pull.player().equals(player.getUuid())) || PupilIceHand.isHeld(player);
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Map.Entry<UUID, Pull>> it = PULLS.entrySet().iterator();
+        Iterator<Pull> it = PULLS.of(world).iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, Pull> entry = it.next();
-            Pull pull = entry.getValue();
-            if (pull.world != world) {
-                continue;
+            Pull pull = it.next();
+            ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(pull.player());
+            if (player == null) {
+                continue; // left the game: goes on when back
             }
-            ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(entry.getKey());
-            if (player == null || !player.isAlive() || player.getWorld() != world || pull.path.isEmpty()) {
+            if (!player.isAlive() || player.getWorld() != world || pull.path.isEmpty()) {
                 it.remove();
                 continue;
             }

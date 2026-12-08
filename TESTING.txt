@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.51 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.52 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -157,6 +157,11 @@
 [ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [ ] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
+[ ] NEW: saved fight: quit mid-intro (roof coming down, being pulled onto the circle), rejoin: the intro goes on from there, the roof and circle as they were
+[ ] NEW: saved fight: quit in phase 1 with ice spikes up and the shield orbiting, rejoin: spikes, shield and strays where they were, the Pupil frozen until you are back, then it goes on
+[ ] NEW: saved fight: quit in phase 2/3 with a beam aimed, the banner laser up, ice balls / snowballs / ice rain / a wave under way: rejoin and each carries on (icicle regrown, banner back in the air)
+[ ] NEW: saved fight: quit while held by the ice hand: rejoin and the hand finishes the grab; quit during the death animation: the circle goes and the roof comes back after rejoining
+[ ] NEW: LAN / server: one player leaves the game mid-fight, nobody else near: the fight pauses (clones and strays frozen) until they are back; walking away still resets it
 [ x] Reach ring lifts you up; ice circle arena; roof taken down and rebuilt afterwards
 [ x] Clones, ice balls / beams / rain, water pillars / wave, minions; the ice hand grabs players who leave
 [ x] Only melee hurts it, not through a shield; double damage while its ice ball is down

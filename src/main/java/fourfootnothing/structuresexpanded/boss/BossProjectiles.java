@@ -141,6 +141,7 @@ public class BossProjectiles {
             Projectile.CODEC.listOf().xmap(ArrayList::new, list -> list));
     private static final List<Projectile> PROJECTILES = new ArrayList<>();
     private static final List<Projectile> LAUNCHED = new ArrayList<>(); // launched from a hit/break callback mid-tick (the Pupil's bursting ice balls)
+    private static final List<Projectile> LAUNCHED_SAVED = new ArrayList<>(); // the same for saved throws (into the ticking world's list after)
     private static boolean ticking;
 
     public static void register() {
@@ -191,7 +192,11 @@ public class BossProjectiles {
         p.stack = entity instanceof DisplayEntity.ItemDisplayEntity shown ? shown.getItemStack().copy() : state == null ? ItemStack.EMPTY : null;
         p.axe = axe;
         face(world, display, velocity);
-        world.getAttachedOrCreate(SAVED, ArrayList::new).add(p);
+        if (ticking) {
+            LAUNCHED_SAVED.add(p);
+        } else {
+            world.getAttachedOrCreate(SAVED, ArrayList::new).add(p);
+        }
     }
 
     private static void face(ServerWorld world, UUID display, Vec3d velocity) {
@@ -219,6 +224,10 @@ public class BossProjectiles {
             ticking = false;
             PROJECTILES.addAll(LAUNCHED); // they fly from next tick
             LAUNCHED.clear();
+            if (!LAUNCHED_SAVED.isEmpty()) {
+                world.getAttachedOrCreate(SAVED, ArrayList::new).addAll(LAUNCHED_SAVED);
+                LAUNCHED_SAVED.clear();
+            }
         }
     }
 
@@ -327,5 +336,6 @@ public class BossProjectiles {
     public static void clearAll() {
         PROJECTILES.clear();
         LAUNCHED.clear();
+        LAUNCHED_SAVED.clear();
     }
 }

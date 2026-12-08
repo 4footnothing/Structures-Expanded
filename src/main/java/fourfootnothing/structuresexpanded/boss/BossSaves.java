@@ -36,6 +36,7 @@ public final class BossSaves {
 
     private static final Map<String, Saved> SAVED = new HashMap<>(); // by boss tag
     private static final Set<UUID> PAUSED = new HashSet<>();
+    private static final Set<UUID> HELD = new HashSet<>(); // paused fights of bosses that run their own (Pupil, Illusioner, Copperca)
 
     private BossSaves() {
     }
@@ -62,7 +63,16 @@ public final class BossSaves {
     }
 
     public static boolean isPaused(@Nullable UUID boss) {
-        return boss != null && PAUSED.contains(boss);
+        return boss != null && (PAUSED.contains(boss) || HELD.contains(boss));
+    }
+
+    // A boss running its own fight pauses or goes on: its throws (BossProjectiles) and saved attacks (SavedList) wait meanwhile.
+    public static void hold(UUID boss, boolean held) {
+        if (held) {
+            HELD.add(boss);
+        } else {
+            HELD.remove(boss);
+        }
     }
 
     // Loaded: in a fight when it was saved (it waits, paused, for its players).
@@ -135,5 +145,6 @@ public final class BossSaves {
 
     static void clear() {
         PAUSED.clear();
+        HELD.clear();
     }
 }

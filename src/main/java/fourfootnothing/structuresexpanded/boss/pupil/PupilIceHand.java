@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
 import net.minecraft.block.BlockState;
@@ -13,6 +16,7 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -21,10 +25,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 // The Illusioner's Pupil's ice hand: a player who leaves the circle (falls, is knocked or flies off with an elytra) is grabbed by a frozen
@@ -32,7 +34,8 @@ import java.util.UUID;
 // thumb snapping shut over their head, lifts them on the stretching arm, clenches, then swings over and slams them down on a free spot
 // next to the Pupil (PupilArena.towerSpot), bursting on impact. The arm pivots on the rim and the hand always follows it: palm up reaching
 // out, palm down in the slam. Moved server-side and teleported each tick like PupilPull (which counts them as pulled), so nothing can hold
-// them; no fall damage after, only the slam's. Arm and spikes stay where they rose.
+// them; no fall damage after, only the slam's. Arm and spikes stay where they rose. Grabs are saved with the world (the hand made again
+// as far into the grab as it was; the spikes round the rim aren't).
 public final class PupilIceHand {
 
     private static final int BURST = 5, SNAP = 3, RISE = 18, HANG = 6, SLAM = 7; // ticks
@@ -97,23 +100,40 @@ public final class PupilIceHand {
     }
 
     private static final class Grab {
-        final ServerWorld world;
-        final UUID pupil;
-        final PupilArena arena;
-        final Vec3d from, apex;
-        final Rig rig;
+        static final Codec<Grab> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("player").forGetter(g -> g.player),
+                Uuids.INT_STREAM_CODEC.fieldOf("pupil").forGetter(g -> g.pupil),
+                Vec3d.CODEC.fieldOf("from").forGetter(g -> g.from),
+                Vec3d.CODEC.fieldOf("apex").forGetter(g -> g.apex),
+                Vec3d.CODEC.fieldOf("land").forGetter(g -> g.land),
+                Vec3d.CODEC.fieldOf("rim").forGetter(g -> g.rim),
+                Vec3d.CODEC.fieldOf("out").forGetter(g -> g.out),
+                Codec.FLOAT.fieldOf("scale").forGetter(g -> g.scale),
+                Codec.INT.fieldOf("age").forGetter(g -> g.age)
+        ).apply(instance, (player, pupil, from, apex, land, rim, out, scale, age) -> {
+            Grab g = new Grab(player, pupil, from, apex, land, rim, out, scale);
+            g.age = age;
+            return g;
+        }));
+
+        final UUID player, pupil;
+        PupilArena arena; // its fight's (PupilArena.ofOwner)
+        final Vec3d from, apex, rim, out;
+        final float scale;
+        Rig rig; // null: read from a save, made again
         final List<Spike> spikes = new ArrayList<>();
         Vec3d land;
         int age;
 
-        Grab(ServerWorld world, UUID pupil, PupilArena arena, Vec3d from, Vec3d apex, Vec3d land, Rig rig) {
-            this.world = world;
+        Grab(UUID player, UUID pupil, Vec3d from, Vec3d apex, Vec3d land, Vec3d rim, Vec3d out, float scale) {
+            this.player = player;
             this.pupil = pupil;
-            this.arena = arena;
             this.from = from;
             this.apex = apex;
             this.land = land;
-            this.rig = rig;
+            this.rim = rim;
+            this.out = out;
+            this.scale = scale;
         }
     }
 
@@ -288,8 +308,11 @@ public final class PupilIceHand {
         }
     }
 
-    private static final Map<UUID, Grab> GRABS = new HashMap<>();
-    private static final List<Fading> FADING = new ArrayList<>();
+    private static final SavedList<Grab> GRABS = new SavedList<>("pupil_hand_grabs", Grab.CODEC);
+    private static final List<Fading> FADING = new ArrayList<>(); // broken pieces going (not saved: displays aren't)
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void grab(ServerPlayerEntity player, Entity pupil, PupilArena arena) {
         grab(player, pupil, arena, 1);
@@ -305,10 +328,13 @@ public final class PupilIceHand {
         double distance = flat.length();
         Vec3d out = distance < 0.01 ? new Vec3d(1, 0, 0) : flat.multiply(1 / distance);
         Vec3d rim = middle.add(out.multiply(Math.min(distance, arena.radius))).subtract(0, 0.5, 0);
-        Grab grab = new Grab(world, pupil.getUuid(), arena, from, apex, arena.towerSpot(from, LAND), new Rig(world, rim, out, scale, PupilBoss.FX_TAG));
+        Grab grab = new Grab(player.getUuid(), pupil.getUuid(), from, apex, arena.towerSpot(from, LAND), rim, out, scale);
+        grab.arena = arena;
+        grab.rig = new Rig(world, rim, out, scale, PupilBoss.FX_TAG);
         grab.rig.aim(from);
         erupt(world, rim, SPIKES, 1.2 * scale, 2.6 * scale, grab.spikes);
-        GRABS.put(player.getUuid(), grab);
+        GRABS.of(world).removeIf(other -> other.player.equals(player.getUuid()));
+        GRABS.of(world).add(grab);
         player.stopGliding();
         CoppercaDisplays.particle(world, BITS, rim.x, rim.y + 0.5, rim.z, 50, 1.4, 0.3, 1.4, 0.25);
         CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, from.x, from.y + 0.5, from.z, 30, 0.8, 0.5, 0.8, 0.05);
@@ -319,18 +345,21 @@ public final class PupilIceHand {
     }
 
     static boolean isHeld(ServerPlayerEntity player) {
-        return GRABS.containsKey(player.getUuid());
+        return GRABS.of(player.getWorld()).stream().anyMatch(grab -> grab.player.equals(player.getUuid()));
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Map.Entry<UUID, Grab>> it = GRABS.entrySet().iterator();
+        Iterator<Grab> it = GRABS.of(world).iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, Grab> entry = it.next();
-            Grab grab = entry.getValue();
-            if (grab.world != world) {
+            Grab grab = it.next();
+            grab.arena = PupilArena.ofOwner(grab.pupil);
+            if (SavedList.waits(world, grab.pupil) || grab.arena == null) {
                 continue;
             }
-            ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(entry.getKey());
+            if (grab.rig == null) {
+                restore(world, grab);
+            }
+            ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(grab.player);
             if (player == null || !player.isAlive() || player.getWorld() != world || !step(world, grab, player)) {
                 shatter(world, grab);
                 it.remove();
@@ -340,6 +369,16 @@ public final class PupilIceHand {
     }
 
     // One tick of a grab; false once they've landed.
+    // Read from a save: the arm and hand again, posed as far into the grab as it was.
+    private static void restore(ServerWorld world, Grab grab) {
+        grab.rig = new Rig(world, grab.rim, grab.out, grab.scale, PupilBoss.FX_TAG);
+        int age = Math.max(0, grab.age - 1);
+        Vec3d pos = age < BURST ? grab.rim.lerp(grab.from, easeOutBack((age + 1) / (double) BURST)) : path(grab, age >= LIFT ? age + LEAD : age);
+        grab.rig.aim(age < BURST ? grab.from : pos);
+        grab.rig.curl(world, age >= LIFT + RISE ? CLENCHED : age >= BURST ? 1 : WIDE, 1);
+        grab.rig.move(world, pos, 1);
+    }
+
     private static boolean step(ServerWorld world, Grab grab, ServerPlayerEntity player) {
         int age = grab.age++;
         Vec3d pos = path(grab, age);
@@ -563,9 +602,11 @@ public final class PupilIceHand {
 
     // This Pupil's fight is over: everyone it holds is let go (the death pull / reset takes over).
     public static void clear(ServerWorld world, UUID pupil) {
-        GRABS.values().removeIf(grab -> {
-            if (grab.world == world && grab.pupil.equals(pupil)) {
-                shatter(world, grab);
+        GRABS.of(world).removeIf(grab -> {
+            if (grab.pupil.equals(pupil)) {
+                if (grab.rig != null) {
+                    shatter(world, grab);
+                }
                 return true;
             }
             return false;
@@ -573,7 +614,6 @@ public final class PupilIceHand {
     }
 
     static void clearAll() {
-        GRABS.clear(); // displays are swept as orphans
-        FADING.clear();
+        FADING.clear(); // displays are swept as orphans
     }
 }

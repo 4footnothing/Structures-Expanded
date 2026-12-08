@@ -418,6 +418,7 @@ public class IllusionerBoss {
         boss.setAttached(HOME, saved);
         Fight fight = new Fight(world, boss.getUuid(), arena, saved);
         FIGHTS.put(boss.getUuid(), fight);
+        PupilArena.register(boss.getUuid(), fight.arena); // the ice hand's saved grabs find it
         BossScaling.onFightStart(boss, world.getServer());
         boss.setAiDisabled(true);
         boss.setVelocity(Vec3d.ZERO);
@@ -772,6 +773,7 @@ public class IllusionerBoss {
     private static void onDeath(ServerWorld world, MobEntity boss) {
         IDLE.remove(boss.getUuid());
         Fight fight = FIGHTS.remove(boss.getUuid());
+        PupilArena.register(boss.getUuid(), null);
         if (fight == null) { // killed outside a fight (/kill): the loot drops where it stood
             PupilDeath.drop(world, TAG, boss.getPos(), XP);
             return;
@@ -784,6 +786,7 @@ public class IllusionerBoss {
     // Fight over without a winner: everything back as it was (boss null if it unloaded).
     private static void reset(Fight fight, @Nullable MobEntity boss) {
         FIGHTS.remove(fight.id);
+        PupilArena.register(fight.id, null);
         endAttacks(fight.world, fight);
         fight.arena.restoreNow();
         if (boss != null) {

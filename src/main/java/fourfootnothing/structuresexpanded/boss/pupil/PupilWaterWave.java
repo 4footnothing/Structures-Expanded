@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.pupil;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.boss.SavedList;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.Frozen;
@@ -12,6 +15,7 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
@@ -23,7 +27,7 @@ import java.util.UUID;
 
 // Phases 2-3 of the Illusioner's Pupil, every 12s: it sends a curved wave of water rolling across the circle at a player; the strip of
 // floor it will cross lights up for two seconds first.
-// Anyone it catches takes a little damage and is frozen for 3s (Freeze). It's knee high, so it can be jumped.
+// Anyone it catches takes a little damage and is frozen for 3s (Freeze). It's knee high, so it can be jumped. Saved with the world.
 final class PupilWaterWave {
 
     private static final int HALF_WIDTH = 3, WARN = 40;  // 7 blocks wide
@@ -35,19 +39,33 @@ final class PupilWaterWave {
     private static final BlockState WATER = Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState();
 
     private static final class Wave {
-        final ServerWorld world;
+        static final Codec<Wave> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("pupil").forGetter(w -> w.pupil),
+                Vec3d.CODEC.fieldOf("origin").forGetter(w -> w.origin),
+                Vec3d.CODEC.fieldOf("dir").forGetter(w -> w.dir),
+                Uuids.INT_STREAM_CODEC.listOf().xmap(list -> (Set<UUID>) new HashSet<>(list), List::copyOf).fieldOf("hit").forGetter(w -> w.hit),
+                Codec.DOUBLE.fieldOf("travelled").forGetter(w -> w.travelled),
+                Codec.INT.fieldOf("age").forGetter(w -> w.age)
+        ).apply(instance, (pupil, origin, dir, hit, travelled, age) -> {
+            Wave w = new Wave(pupil, origin, dir);
+            w.hit.addAll(hit);
+            w.travelled = travelled;
+            w.age = age;
+            w.loaded = age >= WARN;
+            return w;
+        }));
+
         final UUID pupil;
-        final PupilArena arena;
+        PupilArena arena; // its fight's (PupilArena.ofOwner)
         final Vec3d origin, dir, side;
         final List<UUID> parts = new ArrayList<>();
         final Set<UUID> hit = new HashSet<>();
         double travelled;
         int age;
+        boolean loaded; // read from a save with the water out: made again
 
-        Wave(ServerWorld world, UUID pupil, PupilArena arena, Vec3d origin, Vec3d dir) {
-            this.world = world;
+        Wave(UUID pupil, Vec3d origin, Vec3d dir) {
             this.pupil = pupil;
-            this.arena = arena;
             this.origin = origin;
             this.dir = dir;
             this.side = new Vec3d(-dir.z, 0, dir.x);
@@ -59,22 +77,35 @@ final class PupilWaterWave {
         }
     }
 
-    private static final List<Wave> WAVES = new ArrayList<>();
+    private static final SavedList<Wave> WAVES = new SavedList<>("pupil_waves", Wave.CODEC);
+
+    static void register() { // loads the saved list's type at startup
+    }
 
     static void start(ServerWorld world, MobEntity pupil, ServerPlayerEntity target, PupilArena arena) {
         Vec3d origin = arena.surface(pupil.getX(), pupil.getZ());
         Vec3d toward = new Vec3d(target.getX() - origin.x, 0, target.getZ() - origin.z);
-        Wave wave = new Wave(world, pupil.getUuid(), arena, origin, toward.lengthSquared() < 1e-4 ? new Vec3d(1, 0, 0) : toward.normalize());
-        WAVES.add(wave);
+        Wave wave = new Wave(pupil.getUuid(), origin, toward.lengthSquared() < 1e-4 ? new Vec3d(1, 0, 0) : toward.normalize());
+        WAVES.of(world).add(wave);
         CoppercaDisplays.playSound(world, origin, "minecraft:entity.evoker.prepare_wololo", 2F, 0.8F);
         CoppercaDisplays.playSound(world, origin, "minecraft:item.bucket.empty", 2F, 0.6F);
     }
 
     static void tick(ServerWorld world) {
-        Iterator<Wave> it = WAVES.iterator();
+        Iterator<Wave> it = WAVES.of(world).iterator();
         while (it.hasNext()) {
             Wave wave = it.next();
-            if (wave.world == world && !step(world, wave)) {
+            wave.arena = PupilArena.ofOwner(wave.pupil);
+            if (SavedList.waits(world, wave.pupil) || wave.arena == null) {
+                continue;
+            }
+            if (wave.loaded) {
+                wave.loaded = false;
+                for (int offset = -HALF_WIDTH; offset <= HALF_WIDTH; offset++) {
+                    wave.parts.add(part(world, wave.at(offset)));
+                }
+            }
+            if (!step(world, wave)) {
                 wave.parts.forEach(id -> CoppercaDisplays.discard(world, id));
                 it.remove();
             }
@@ -93,8 +124,7 @@ final class PupilWaterWave {
         }
         if (age == WARN) {
             for (int offset = -HALF_WIDTH; offset <= HALF_WIDTH; offset++) {
-                wave.parts.add(CoppercaDisplays.summonBlock(world, wave.at(offset), WATER, PupilBoss.FX_TAG,
-                        new float[] {1.1F, HEIGHT, 1.1F}, new float[] {-0.55F, 0, -0.55F}));
+                wave.parts.add(part(world, wave.at(offset)));
             }
             CoppercaDisplays.playSound(world, wave.origin, "minecraft:entity.player.splash.high_speed", 2F, 0.8F);
         }
@@ -125,6 +155,10 @@ final class PupilWaterWave {
         return true;
     }
 
+    private static UUID part(ServerWorld world, Vec3d at) {
+        return CoppercaDisplays.summonBlock(world, at, WATER, PupilBoss.FX_TAG, new float[] {1.1F, HEIGHT, 1.1F}, new float[] {-0.55F, 0, -0.55F});
+    }
+
     // Its whole path over the circle, curved like the wave.
     private static void mark(ServerWorld world, Wave wave) {
         for (double along = 1; along <= wave.arena.radius * 2 + 4; along += MARK_STEP) {
@@ -138,16 +172,12 @@ final class PupilWaterWave {
     }
 
     static void clear(ServerWorld world, UUID pupil) {
-        WAVES.removeIf(wave -> {
-            if (wave.world == world && wave.pupil.equals(pupil)) {
+        WAVES.of(world).removeIf(wave -> {
+            if (wave.pupil.equals(pupil)) {
                 wave.parts.forEach(id -> CoppercaDisplays.discard(world, id));
                 return true;
             }
             return false;
         });
-    }
-
-    static void clearAll() {
-        WAVES.clear(); // displays are swept as orphans
     }
 }

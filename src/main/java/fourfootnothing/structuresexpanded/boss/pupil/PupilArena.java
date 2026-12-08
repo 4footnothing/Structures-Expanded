@@ -17,6 +17,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -29,6 +30,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 // The Illusioner's Pupil's arena: an ice circle (radius 23) around the snow tower at the floor of its room (the tower's own floor layer
 // turns to ice with it and comes back when the circle goes), and the tower's roof above that floor, taken down layer by layer at the
@@ -47,9 +49,26 @@ public final class PupilArena {
     public static final RegistryKey<Structure> TOWER = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("tower/snow_tower"));
     private static final BlockState CIRCLE = Blocks.PACKED_ICE.getDefaultState(), RIM = Blocks.BLUE_ICE.getDefaultState();
 
+    private static final Map<Identifier, Kind> KINDS = new HashMap<>(); // by structure, for saved arenas
+    private static final Map<UUID, PupilArena> BY_OWNER = new HashMap<>(); // running fights' arenas (saved attacks find theirs)
+
     // What an arena is like. saveFloor: the structure's own floor layer inside the circle is saved with the roof and the circle is laid
     // over all of it, not just into air (it comes back with the roof). floor: the circle's block at each spot.
     public record Kind(RegistryKey<Structure> structure, int radius, int reach, int reachBelow, boolean saveFloor, Floor floor) {
+        public Kind {
+            KINDS.put(structure.getValue(), this);
+        }
+    }
+
+    // What makes an arena again after a load: its kind (by structure), home, the saved roof, roof blocks taken down / built back so far.
+    public record State(Identifier kind, BlockPos home, List<Saved> roof, int removed, int built) {
+        public static final Codec<State> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Identifier.CODEC.fieldOf("kind").forGetter(State::kind),
+                BlockPos.CODEC.fieldOf("home").forGetter(State::home),
+                Saved.CODEC.listOf().fieldOf("roof").forGetter(State::roof),
+                Codec.INT.fieldOf("removed").forGetter(State::removed),
+                Codec.INT.fieldOf("built").forGetter(State::built)
+        ).apply(instance, State::new));
     }
 
     public interface Floor {
@@ -98,6 +117,44 @@ public final class PupilArena {
         // the pieces' own box: getBoundingBox() is padded for terrain adaptation
         BlockBox tower = start.hasChildren() ? BlockBox.encompass(start.getChildren().stream().map(StructurePiece::getBoundingBox).toList()).orElse(null) : null;
         return new PupilArena(world, kind, home, tower, new ArrayList<>(roof));
+    }
+
+    public State state() {
+        return new State(kind.structure().getValue(), BlockPos.ofFloored(centre), List.copyOf(roof), removed, built);
+    }
+
+    public static PupilArena of(ServerWorld world, State state) {
+        PupilArena arena = of(world, KINDS.get(state.kind()), state.home(), state.roof());
+        arena.removed = state.removed();
+        arena.built = state.built();
+        return arena;
+    }
+
+    // Roof blocks the intro has taken down so far (kept in a saved fight).
+    public int removed() {
+        return removed;
+    }
+
+    public void removed(int count) {
+        removed = count;
+    }
+
+    // A running fight's arena, by its boss (null: none).
+    public static void register(UUID owner, @Nullable PupilArena arena) {
+        if (arena == null) {
+            BY_OWNER.remove(owner);
+        } else {
+            BY_OWNER.put(owner, arena);
+        }
+    }
+
+    @Nullable
+    public static PupilArena ofOwner(UUID owner) {
+        return BY_OWNER.get(owner);
+    }
+
+    public static void clearOwners() {
+        BY_OWNER.clear();
     }
 
     @Nullable
