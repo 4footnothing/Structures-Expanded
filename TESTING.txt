@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.45 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.46 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -128,6 +128,9 @@
 [ x] Copperca killed in phase 4 (/structuresexpanded bossphase copperca 4, then a one-shot) dies once: no tilted Copperca left running about,
     boss bar gone, loot once
   GOLEM (Villager Compound, 1000 HP)
+[ ] NEW: quit (or stop the server) mid-fight and come back: same health and timers (debug overlay); an anvil over you, his iron
+    ring or a dirt block in his hands / in the air comes back where it was; he waits frozen until you are back within 45 blocks, then
+    chases again (45-block chase); multiplayer: everyone in his fight leaves the game: he freezes until one of you is back
 [ x] a lead can't be put on him (an ordinary iron golem still takes one)
 [ x] Below 50%: frenzy (2x speed), iron ring; anvils / throws; projectiles bounce off with a clang
 [x] Victory music after the kill; drops iron ingots + Protection V books

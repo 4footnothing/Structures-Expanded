@@ -1,7 +1,6 @@
 package fourfootnothing.structuresexpanded.boss;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
-import fourfootnothing.structuresexpanded.boss.motherspider.MotherSpiderBoss;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -11,25 +10,31 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-// Saved fights: a boss's fight state lives in data attachments on the boss (each boss its own, MotherSpiderBoss.FIGHT), written with the entity
-// (quitting, a server stop, its chunk unloading) and read back with it. FIGHTERS: the players in the fight, there while it is on. A fight whose
-// players all left the game, or one just loaded, is paused: the boss and its minions frozen (no AI, PAUSED_TAG), its timers and attacks stopped,
-// until a fighter is in range again. Walking away still ends a fight. Bosses in MINIONS only (the others still start over).
+// Saved fights: a boss's fight state lives in data attachments on the boss (each boss its own, e.g. MotherSpiderBoss.FIGHT), its in-flight
+// throws in one on the world (BossProjectiles), written with them (quitting, a server stop, a chunk unloading) and read back with them.
+// FIGHTERS: the players in the fight, there while it is on. A fight whose players all left the game, or one just loaded, is paused: the boss
+// and its minions frozen (no AI, PAUSED_TAG), its timers and attacks stopped, until a fighter is in range again. Walking away still ends a
+// fight. Each saved boss registers itself (save()): its minions, and what to set up again when it goes on (unsaved modifiers, anger).
 public final class BossSaves {
 
     private static final AttachmentType<List<UUID>> FIGHTERS = AttachmentRegistry.createPersistent(Structuresexpanded.id("boss_fighters"), Uuids.INT_STREAM_CODEC.listOf());
     private static final String PAUSED_TAG = "boss_paused";
-    // the bosses whose fights are saved, and which mobs are their minions (frozen with them)
-    private static final Map<StructureBosses.Spec, Predicate<Entity>> MINIONS = Map.of(
-            StructureBosses.MOTHER_SPIDER, entity -> entity.getCommandTags().contains(MotherSpiderBoss.SPIDERLING_TAG));
+
+    private record Saved(Predicate<Entity> minions, Consumer<MobEntity> resumed) {
+    }
+
+    private static final Map<String, Saved> SAVED = new HashMap<>(); // by boss tag
     private static final Set<UUID> PAUSED = new HashSet<>();
 
     private BossSaves() {
@@ -43,12 +48,21 @@ public final class BossSaves {
         });
     }
 
+    // A boss whose fight is saved: which mobs are its minions (frozen with it), and what to do as its fight goes on after a pause.
+    public static void save(StructureBosses.Spec spec, Predicate<Entity> minions, Consumer<MobEntity> resumed) {
+        SAVED.put(spec.tag(), new Saved(minions, resumed));
+    }
+
     static boolean saves(StructureBosses.Spec spec) {
-        return MINIONS.containsKey(spec);
+        return SAVED.containsKey(spec.tag());
     }
 
     static boolean isPaused(Entity boss) {
         return PAUSED.contains(boss.getUuid());
+    }
+
+    public static boolean isPaused(@Nullable UUID boss) {
+        return boss != null && PAUSED.contains(boss);
     }
 
     // Loaded: in a fight when it was saved (it waits, paused, for its players).
@@ -79,6 +93,10 @@ public final class BossSaves {
                     }
                 }
             }
+            Saved saved = SAVED.get(StructureBosses.spec(boss) == null ? "" : StructureBosses.spec(boss).tag());
+            if (saved != null && boss.isAlive()) {
+                saved.resumed().accept(boss);
+            }
         }
     }
 
@@ -93,8 +111,8 @@ public final class BossSaves {
         }
         PAUSED.add(boss.getUuid());
         boss.setAiDisabled(true);
-        Predicate<Entity> minion = MINIONS.get(StructureBosses.spec(boss));
-        for (Entity entity : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), minion)) {
+        Saved saved = SAVED.get(StructureBosses.spec(boss).tag());
+        for (Entity entity : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), saved.minions())) {
             if (entity instanceof MobEntity mob && !mob.isAiDisabled()) {
                 mob.setAiDisabled(true);
                 mob.addCommandTag(PAUSED_TAG);
@@ -105,11 +123,10 @@ public final class BossSaves {
 
     // Fight over (walked away, or the boss died): nothing saved any more, its minions free.
     static void ended(MobEntity boss, ServerWorld world) {
-        boss.removeAttached(FIGHTERS);
         if (PAUSED.contains(boss.getUuid())) {
             inRange(boss, world, List.of());
-            boss.removeAttached(FIGHTERS);
         }
+        boss.removeAttached(FIGHTERS);
     }
 
     // Unloaded or died: its saved state goes with it.

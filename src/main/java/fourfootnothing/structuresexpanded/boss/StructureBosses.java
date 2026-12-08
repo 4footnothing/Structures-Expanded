@@ -222,6 +222,7 @@ public class StructureBosses {
         IllagossaBoss.register();
         WitheredBoss.register();
         MotherSpiderBoss.register();
+        GolemBoss.register();
         BossSaves.register();
         SlimeKingBoss.register();
         BossArenas.register();
@@ -240,7 +241,6 @@ public class StructureBosses {
             BOSSES.values().forEach(tracked -> tracked.bar().clearPlayers());
             BOSSES.clear();
             ENGAGED.clear();
-            GolemBoss.clear();
             AlexnosederBoss.clear();
             RaverphalasRoar.clear();
             AlexnosederTotemShield.clear();
@@ -315,7 +315,7 @@ public class StructureBosses {
     // Fight over (everyone left) or the boss is gone: stop its attacks and clean up.
     private static void disengage(UUID id, ServerWorld world, @Nullable MobEntity boss) {
         ENGAGED.remove(id);
-        GolemBoss.end(id, world, boss instanceof IronGolemEntity golem ? golem : null);
+        GolemBoss.end(world, boss instanceof IronGolemEntity golem ? golem : null);
         AlexnosederBoss.end(id);
         IllagerCampBosses.end(id, boss == null);
         RaverphalasRoar.end(id);

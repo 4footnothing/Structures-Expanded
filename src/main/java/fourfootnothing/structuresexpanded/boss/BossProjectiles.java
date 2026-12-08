@@ -1,28 +1,42 @@
 package fourfootnothing.structuresexpanded.boss;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 // Thrown display "projectiles" for the structure bosses (Golem's dirt and roses, Alexnoseder's axe).
 // Flies with gravity, optionally tumbles, hits survival players (callback) or breaks on blocks.
+// Saved ones (a Kind: what a hit / landing does, by name, with its owner and some data) live in a persistent attachment on their world, so
+// they fly on after a restart (a new display where the old one was); they wait while their owner's fight is paused (BossSaves) or their
+// chunk isn't loaded. Launched with plain callbacks they aren't saved (bosses whose fights aren't saved yet).
 public class BossProjectiles {
 
     public static final String TAG = "structure_boss_projectile";
@@ -38,9 +52,59 @@ public class BossProjectiles {
         void breakAt(ServerWorld world, Vec3d impact);
     }
 
+    // A saved projectile's effects: owner is its boss (null once gone), data what it was launched with.
+    public interface KindHit {
+        void hit(ServerWorld world, @Nullable Entity owner, ServerPlayerEntity player, Vec3d impact, NbtCompound data);
+    }
+
+    public interface KindLand {
+        void land(ServerWorld world, @Nullable Entity owner, Vec3d impact, NbtCompound data);
+    }
+
+    public record Kind(String id, KindHit hit, KindLand land) {
+    }
+
+    private static final Map<String, Kind> KINDS = new HashMap<>();
+
+    // Registered once per kind (a static field of the attack's class), before any is launched or loaded.
+    public static Kind kind(String id, KindHit hit, KindLand land) {
+        Kind kind = new Kind(id, hit, land);
+        KINDS.put(id, kind);
+        return kind;
+    }
+
     private static final class Projectile {
-        final ServerWorld world;
-        final UUID display;
+        static final Codec<Projectile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("kind").forGetter(p -> p.kind),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("owner").forGetter(p -> Optional.ofNullable(p.owner)),
+                NbtCompound.CODEC.fieldOf("data").forGetter(p -> p.data),
+                Uuids.INT_STREAM_CODEC.fieldOf("display").forGetter(p -> p.display),
+                BlockState.CODEC.optionalFieldOf("state").forGetter(p -> Optional.ofNullable(p.state)),
+                ItemStack.OPTIONAL_CODEC.optionalFieldOf("stack").forGetter(p -> Optional.ofNullable(p.stack)),
+                Codec.FLOAT.fieldOf("size").forGetter(p -> p.size),
+                Codec.FLOAT.fieldOf("spin").forGetter(p -> p.spin),
+                Codec.BOOL.fieldOf("axe").forGetter(p -> p.axe),
+                Codec.DOUBLE.fieldOf("gravity").forGetter(p -> p.gravity),
+                Vec3d.CODEC.fieldOf("pos").forGetter(p -> p.pos),
+                Vec3d.CODEC.fieldOf("velocity").forGetter(p -> p.velocity),
+                Codec.FLOAT.fieldOf("angle").forGetter(p -> p.angle),
+                Codec.INT.fieldOf("age").forGetter(p -> p.age)
+        ).apply(instance, (kind, owner, data, display, state, stack, size, spin, axe, gravity, pos, velocity, angle, age) -> {
+            Projectile p = new Projectile(null, display, state.isPresent(), size, spin, gravity, null, null, pos, velocity);
+            p.kind = kind;
+            p.owner = owner.orElse(null);
+            p.data = data;
+            p.state = state.orElse(null);
+            p.stack = stack.orElse(null);
+            p.axe = axe;
+            p.angle = angle;
+            p.age = age;
+            p.loaded = true;
+            return p;
+        }));
+
+        final ServerWorld world; // unsaved ones only (saved ones belong to the world holding them)
+        UUID display;
         final boolean block;
         final float size;
         final float spin; // radians per tick (0 = no tumbling)
@@ -48,6 +112,12 @@ public class BossProjectiles {
         final double gravity;
         final OnHit onHit;
         final OnBreak onBreak;
+        String kind; // saved ones: their Kind, owner, data and look (to make the display again)
+        UUID owner;
+        NbtCompound data;
+        BlockState state;
+        ItemStack stack;
+        boolean loaded;
         Vec3d pos;
         Vec3d velocity;
         float angle;
@@ -67,6 +137,8 @@ public class BossProjectiles {
         }
     }
 
+    private static final AttachmentType<List<Projectile>> SAVED = AttachmentRegistry.createPersistent(Structuresexpanded.id("boss_projectiles"),
+            Projectile.CODEC.listOf().xmap(ArrayList::new, list -> list));
     private static final List<Projectile> PROJECTILES = new ArrayList<>();
     private static final List<Projectile> LAUNCHED = new ArrayList<>(); // launched from a hit/break callback mid-tick (the Pupil's bursting ice balls)
     private static boolean ticking;
@@ -100,12 +172,32 @@ public class BossProjectiles {
     }
 
     private static void launch(ServerWorld world, UUID display, boolean block, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak, boolean axe) {
-        if (world.getEntity(display) instanceof DisplayEntity entity) {
-            entity.setYaw((float) (MathHelper.atan2(-velocity.x, velocity.z) * MathHelper.DEGREES_PER_RADIAN)); // tumble along the flight path
-        }
+        face(world, display, velocity);
         Projectile projectile = new Projectile(world, display, block, size, spin, gravity, onHit, onBreak, pos, velocity);
         projectile.axe = axe;
         (ticking ? LAUNCHED : PROJECTILES).add(projectile);
+    }
+
+    // A saved launch: its look is read off the display (made again from it after a restart).
+    public static void launch(ServerWorld world, Kind kind, @Nullable Entity owner, NbtCompound data, UUID display, float size, float spin, Vec3d pos, Vec3d velocity,
+                              double gravity, boolean axe) {
+        Entity entity = world.getEntity(display);
+        BlockState state = entity instanceof DisplayEntity.BlockDisplayEntity shown ? shown.getBlockState() : null;
+        Projectile p = new Projectile(null, display, state != null, size, spin, gravity, null, null, pos, velocity);
+        p.kind = kind.id();
+        p.owner = owner == null ? null : owner.getUuid();
+        p.data = data;
+        p.state = state;
+        p.stack = entity instanceof DisplayEntity.ItemDisplayEntity shown ? shown.getItemStack().copy() : state == null ? ItemStack.EMPTY : null;
+        p.axe = axe;
+        face(world, display, velocity);
+        world.getAttachedOrCreate(SAVED, ArrayList::new).add(p);
+    }
+
+    private static void face(ServerWorld world, UUID display, Vec3d velocity) {
+        if (world.getEntity(display) instanceof DisplayEntity entity) {
+            entity.setYaw((float) (MathHelper.atan2(-velocity.x, velocity.z) * MathHelper.DEGREES_PER_RADIAN)); // tumble along the flight path
+        }
     }
 
     // Velocity that reaches 'to' in 'ticks' ticks with this gravity (velocity is updated before each move).
@@ -131,11 +223,24 @@ public class BossProjectiles {
     }
 
     private static void tickProjectiles(ServerWorld world) {
-        Iterator<Projectile> it = PROJECTILES.iterator();
+        tickList(world, PROJECTILES.iterator(), false);
+        List<Projectile> saved = world.getAttached(SAVED);
+        if (saved != null) {
+            tickList(world, saved.iterator(), true);
+        }
+    }
+
+    private static void tickList(ServerWorld world, Iterator<Projectile> it, boolean saved) {
         while (it.hasNext()) {
             Projectile p = it.next();
-            if (p.world != world) {
+            if (!saved && p.world != world) {
                 continue;
+            }
+            if (saved && (BossSaves.isPaused(p.owner) || !world.getChunkManager().isChunkLoaded(MathHelper.floor(p.pos.x) >> 4, MathHelper.floor(p.pos.z) >> 4))) {
+                continue; // waits with its fight
+            }
+            if (saved && (p.loaded || world.getEntity(p.display) == null)) {
+                reload(world, p); // read from a save, or its chunk was unloaded (fight displays aren't saved)
             }
             Entity display = world.getEntity(p.display);
             if (display == null || ++p.age > MAX_AGE) {
@@ -152,7 +257,14 @@ public class BossProjectiles {
             Vec3d impact = null;
             if (hitPlayer != null) {
                 impact = hitPlayer.getBoundingBox().getCenter();
-                p.onHit.hit(world, hitPlayer, impact);
+                if (saved) {
+                    Kind kind = KINDS.get(p.kind);
+                    if (kind != null) {
+                        kind.hit().hit(world, owner(world, p), hitPlayer, impact, p.data);
+                    }
+                } else {
+                    p.onHit.hit(world, hitPlayer, impact);
+                }
             } else if (p.age > 2) { // don't break on the thrower's own feet
                 HitResult blockHit = world.raycast(new RaycastContext(from, next, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, display));
                 if (blockHit.getType() == HitResult.Type.BLOCK) {
@@ -160,7 +272,14 @@ public class BossProjectiles {
                 }
             }
             if (impact != null) {
-                p.onBreak.breakAt(world, impact);
+                if (saved) {
+                    Kind kind = KINDS.get(p.kind);
+                    if (kind != null) {
+                        kind.land().land(world, owner(world, p), impact, p.data);
+                    }
+                } else {
+                    p.onBreak.breakAt(world, impact);
+                }
                 CoppercaDisplays.discard(world, p.display);
                 it.remove();
                 continue;
@@ -172,6 +291,20 @@ public class BossProjectiles {
                 CoppercaDisplays.animate(world, p.display, p.axe ? axeTransform(p.size, p.angle) : spinTransform(p.size, p.angle, p.block), 2);
             }
         }
+    }
+
+    @Nullable
+    private static Entity owner(ServerWorld world, Projectile p) {
+        return p.owner == null ? null : world.getEntity(p.owner);
+    }
+
+    // Read from a save: the old display (if loaded) goes, a new one stands where it was.
+    private static void reload(ServerWorld world, Projectile p) {
+        p.loaded = false;
+        CoppercaDisplays.discard(world, p.display);
+        p.display = p.state != null ? CoppercaDisplays.summonBlock(world, p.pos, p.state, TAG, spinTransform(p.size, p.angle, true), 1)
+                : CoppercaDisplays.summonItem(world, p.pos, p.stack, TAG, p.axe ? axeTransform(p.size, p.angle) : spinTransform(p.size, p.angle, false), 1);
+        face(world, p.display, p.velocity);
     }
 
     private static boolean hits(Box box, Vec3d from, Vec3d to) {

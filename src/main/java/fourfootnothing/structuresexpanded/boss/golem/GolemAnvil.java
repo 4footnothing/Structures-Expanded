@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.golem;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.Blocks;
@@ -9,14 +11,14 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 // Golem's anvil (above half health, every 13s): an anvil appears high over his target and follows them, stops for a moment, then
 // slams straight down. It's a display, so it falls through roofs and walls: cover doesn't help, only stepping out from under it.
+// One at a time, kept in his saved fight (GolemBoss.Fight): a loaded one gets its anvil back where it was.
 public class GolemAnvil {
 
     public static final String TAG = "golem_anvil";
@@ -26,44 +28,52 @@ public class GolemAnvil {
     private static final DustParticleEffect SHADOW = CoppercaDisplays.dust(0x3A3A3A, 1.2F), LOCKED = CoppercaDisplays.dust(0xB02020, 1.2F);
     private static final BlockStateParticleEffect BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.ANVIL.getDefaultState());
 
-    private static final class Drop {
-        final ServerWorld world;
-        final UUID target, display;
+    static final class Drop {
+        static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Uuids.INT_STREAM_CODEC.fieldOf("target").forGetter(drop -> drop.target),
+                Vec3d.CODEC.fieldOf("spot").forGetter(drop -> drop.spot),
+                Codec.INT.fieldOf("age").forGetter(drop -> drop.age)
+        ).apply(instance, (target, spot, age) -> {
+            Drop drop = new Drop(target, null, spot);
+            drop.age = age;
+            return drop;
+        }));
+
+        final UUID target;
+        UUID display; // null: read from a save, made again on its first tick
         Vec3d spot; // under the anvil
         int age;
 
-        Drop(ServerWorld world, UUID target, UUID display, Vec3d spot) {
-            this.world = world;
+        Drop(UUID target, UUID display, Vec3d spot) {
             this.target = target;
             this.display = display;
             this.spot = spot;
         }
     }
 
-    private static final Map<UUID, Drop> DROPS = new HashMap<>(); // per golem, one at a time
-
-    static void clear() {
-        DROPS.clear(); // displays are swept as orphans
-    }
-
-    static void start(IronGolemEntity golem, ServerWorld world) {
+    static void start(IronGolemEntity golem, ServerWorld world, GolemBoss.Fight fight) {
         ServerPlayerEntity target = golem.getTarget() instanceof ServerPlayerEntity player && CoppercaDisplays.isFighter(player)
                 ? player : StructureBosses.nearestFighter(world, golem.getPos(), StructureBosses.FIGHT_RANGE);
-        if (target == null || DROPS.containsKey(golem.getUuid())) {
+        if (target == null || fight.drop != null) {
             return;
         }
         Vec3d spot = target.getPos();
-        UUID display = CoppercaDisplays.summonBlock(world, spot.add(0, HEIGHT, 0), Blocks.ANVIL.getDefaultState(), TAG,
-                new float[] {1, 1, 1}, new float[] {-0.5F, 0, -0.5F});
-        DROPS.put(golem.getUuid(), new Drop(world, target.getUuid(), display, spot));
+        fight.drop = new Drop(target.getUuid(), anvil(world, spot.add(0, HEIGHT, 0)), spot);
         CoppercaDisplays.particle(world, ParticleTypes.CLOUD, spot.x, spot.y + HEIGHT + 0.5, spot.z, 12, 0.4, 0.3, 0.4, 0.02);
         CoppercaDisplays.playSound(world, spot.add(0, HEIGHT, 0), "minecraft:block.anvil.place", 1.5F, 0.6F);
     }
 
-    static void tick(IronGolemEntity golem, ServerWorld world) {
-        Drop drop = DROPS.get(golem.getUuid());
+    private static UUID anvil(ServerWorld world, Vec3d at) {
+        return CoppercaDisplays.summonBlock(world, at, Blocks.ANVIL.getDefaultState(), TAG, new float[] {1, 1, 1}, new float[] {-0.5F, 0, -0.5F});
+    }
+
+    static void tick(IronGolemEntity golem, ServerWorld world, GolemBoss.Fight fight) {
+        Drop drop = fight.drop;
         if (drop == null) {
             return;
+        }
+        if (drop.display == null) {
+            drop.display = anvil(world, drop.spot.add(0, height(drop.age), 0));
         }
         int age = drop.age++;
         if (age < FOLLOW) {
@@ -74,11 +84,10 @@ public class GolemAnvil {
         } else if (age == FOLLOW) {
             CoppercaDisplays.playSound(world, drop.spot.add(0, HEIGHT, 0), "minecraft:block.anvil.use", 1.5F, 0.5F);
         } else if (age >= FOLLOW + LOCK) {
-            double t = (age - FOLLOW - LOCK + 1) / (double) FALL;
-            CoppercaDisplays.move(world, drop.display, drop.spot.add(0, HEIGHT * (1 - t * t), 0));
+            CoppercaDisplays.move(world, drop.display, drop.spot.add(0, height(age + 1), 0));
             if (age >= FOLLOW + LOCK + FALL - 1) {
                 slam(golem, world, drop);
-                stop(golem.getUuid(), world);
+                stop(world, fight);
                 return;
             }
         }
@@ -89,6 +98,12 @@ public class GolemAnvil {
                 CoppercaDisplays.particle(world, dust, drop.spot.x + Math.cos(angle) * HIT_RADIUS, drop.spot.y + 0.1, drop.spot.z + Math.sin(angle) * HIT_RADIUS);
             }
         }
+    }
+
+    // The anvil's height over its spot this far into the drop.
+    private static double height(int age) {
+        double t = Math.max(0, age - FOLLOW - LOCK) / (double) FALL;
+        return HEIGHT * (1 - t * t);
     }
 
     // Everyone under it gets hit, whatever is above them.
@@ -105,10 +120,10 @@ public class GolemAnvil {
     }
 
     // Fight over or the anvil has landed.
-    static void stop(UUID golem, ServerWorld world) {
-        Drop drop = DROPS.remove(golem);
-        if (drop != null) {
-            CoppercaDisplays.discard(drop.world, drop.display);
+    static void stop(ServerWorld world, GolemBoss.Fight fight) {
+        if (fight.drop != null) {
+            CoppercaDisplays.discard(world, fight.drop.display);
+            fight.drop = null;
         }
     }
 }

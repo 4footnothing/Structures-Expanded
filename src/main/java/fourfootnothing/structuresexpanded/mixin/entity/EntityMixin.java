@@ -34,6 +34,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 
+    // Fight displays are made again from their fight's saved state (BossSaves): never written with a chunk, so no stale copy comes back.
+    @Inject(method = "saveSelfData", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$noFightDisplays(net.minecraft.storage.WriteView view, CallbackInfoReturnable<Boolean> cir) {
+        if (CoppercaDisplays.isFightDisplay((Entity) (Object) this)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     // A frozen player (Freeze) can't turn.
     @Inject(method = "changeLookDirection", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$frozenView(double cursorDeltaX, double cursorDeltaY, CallbackInfo ci) {

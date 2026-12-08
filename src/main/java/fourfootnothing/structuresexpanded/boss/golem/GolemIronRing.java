@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.golem;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.block.Blocks;
@@ -15,14 +17,13 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 // Golem's iron ring (below half health, every 15s): iron blocks circle him, then beams lock onto every
 // survival player within 15 blocks and drag them right up against him. The drag moves them server-side and
 // teleports the client there each tick, so sneaking can't hold them on an edge and walking away doesn't work.
+// Kept in his saved fight (GolemBoss.Fight): a loaded ring gets its blocks back where they were.
 public class GolemIronRing {
 
     public static final String TAG = "golem_iron_ring";
@@ -39,44 +40,49 @@ public class GolemIronRing {
     private static final DustParticleEffect BEAM = CoppercaDisplays.dust(0xD8D8D8, 1.2F);
     private static final BlockStateParticleEffect IRON_BITS = new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.getDefaultState());
 
-    private static final class Ring {
-        final ServerWorld world;
-        final List<UUID> blocks = new ArrayList<>();
+    static final class Ring {
+        static final Codec<Ring> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("age").forGetter(ring -> ring.age),
+                Codec.DOUBLE.fieldOf("angle").forGetter(ring -> ring.angle)
+        ).apply(instance, (age, angle) -> {
+            Ring ring = new Ring();
+            ring.age = age;
+            ring.angle = angle;
+            return ring;
+        }));
+
+        final List<UUID> blocks = new ArrayList<>(); // empty: read from a save, made again on its first tick
         int age;
         double angle;
-
-        Ring(ServerWorld world) {
-            this.world = world;
-        }
     }
 
-    private static final Map<UUID, Ring> RINGS = new HashMap<>();
-
-    static void clear() {
-        RINGS.clear(); // displays are swept as orphans
-    }
-
-    static void start(IronGolemEntity golem, ServerWorld world) {
-        if (RINGS.containsKey(golem.getUuid())) {
+    static void start(IronGolemEntity golem, ServerWorld world, GolemBoss.Fight fight) {
+        if (fight.ring != null) {
             return;
         }
-        Ring ring = new Ring(world);
-        for (int i = 0; i < BLOCKS; i++) {
-            ring.blocks.add(CoppercaDisplays.summonBlock(world, position(golem, i, 0), Blocks.IRON_BLOCK.getDefaultState(), TAG,
-                    CoppercaDisplays.transform(new float[] {BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE}, CoppercaDisplays.centred(BLOCK_SIZE, 0), 0), 2));
-        }
-        RINGS.put(golem.getUuid(), ring);
+        fight.ring = new Ring();
+        place(golem, world, fight.ring);
         CoppercaDisplays.playSound(world, golem.getPos(), "minecraft:block.anvil.place", 1.0F, 0.5F);
         CoppercaDisplays.playSound(world, golem.getPos(), "minecraft:block.beacon.activate", 1.0F, 1.4F);
     }
 
-    static void tick(IronGolemEntity golem, ServerWorld world) {
-        Ring ring = RINGS.get(golem.getUuid());
+    private static void place(IronGolemEntity golem, ServerWorld world, Ring ring) {
+        for (int i = 0; i < BLOCKS; i++) {
+            ring.blocks.add(CoppercaDisplays.summonBlock(world, position(golem, i, ring.angle), Blocks.IRON_BLOCK.getDefaultState(), TAG,
+                    CoppercaDisplays.transform(new float[] {BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE}, CoppercaDisplays.centred(BLOCK_SIZE, 0), 0), 2));
+        }
+    }
+
+    static void tick(IronGolemEntity golem, ServerWorld world, GolemBoss.Fight fight) {
+        Ring ring = fight.ring;
         if (ring == null) {
             return;
         }
+        if (ring.blocks.isEmpty()) {
+            place(golem, world, ring);
+        }
         if (++ring.age >= DURATION) {
-            stop(golem.getUuid(), world);
+            stop(world, fight);
             return;
         }
         ring.angle += SPIN;
@@ -112,17 +118,18 @@ public class GolemIronRing {
         player.networkHandler.requestTeleport(new PlayerPosition(player.getPos(), Vec3d.ZERO, 0, 0), PositionFlag.ROT); // keeps their view
     }
 
-    static void stop(UUID golem, ServerWorld world) {
-        Ring ring = RINGS.remove(golem);
+    static void stop(ServerWorld world, GolemBoss.Fight fight) {
+        Ring ring = fight.ring;
         if (ring == null) {
             return;
         }
+        fight.ring = null;
         for (UUID block : ring.blocks) {
-            if (ring.world.getEntity(block) != null) {
-                Vec3d pos = ring.world.getEntity(block).getPos();
-                CoppercaDisplays.particle(ring.world, IRON_BITS, pos.x, pos.y, pos.z, 6, 0.15, 0.15, 0.15, 0.1);
+            if (world.getEntity(block) != null) {
+                Vec3d pos = world.getEntity(block).getPos();
+                CoppercaDisplays.particle(world, IRON_BITS, pos.x, pos.y, pos.z, 6, 0.15, 0.15, 0.15, 0.1);
             }
-            CoppercaDisplays.discard(ring.world, block);
+            CoppercaDisplays.discard(world, block);
         }
     }
 

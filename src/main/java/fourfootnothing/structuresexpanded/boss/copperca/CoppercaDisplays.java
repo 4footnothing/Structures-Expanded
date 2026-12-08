@@ -203,6 +203,11 @@ public final class CoppercaDisplays {
         particles.clear();
     }
 
+    // A display with one of the fight tags: never saved with its chunk (EntityMixin), its fight makes it again.
+    public static boolean isFightDisplay(Entity entity) {
+        return entity instanceof DisplayEntity && !TAGS.isEmpty() && !Collections.disjoint(entity.getCommandTags(), TAGS);
+    }
+
     // Makes the sweep also catch displays with this tag before any have been spawned this session.
     public static void registerTag(String tag) {
         TAGS.add(tag);

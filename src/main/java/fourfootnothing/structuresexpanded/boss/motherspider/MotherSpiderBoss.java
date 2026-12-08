@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss.motherspider;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -106,6 +107,8 @@ public class MotherSpiderBoss {
 
     public static void register() {
         CoppercaDisplays.registerTag(MotherSpiderWebs.TAG);
+        BossSaves.save(StructureBosses.MOTHER_SPIDER, entity -> entity.getCommandTags().contains(SPIDERLING_TAG), boss -> {
+        });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (!blocked && entity instanceof ServerPlayerEntity player && source.isOf(DamageTypes.MOB_ATTACK) && source.getAttacker() instanceof MobEntity mother
                     && isMother(mother) && fight(mother).bites.merge(player.getUuid(), 1, Integer::sum) % POISON_EVERY == 0) {
