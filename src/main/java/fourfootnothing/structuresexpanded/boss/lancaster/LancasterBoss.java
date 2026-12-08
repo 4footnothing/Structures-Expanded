@@ -3,6 +3,8 @@ package fourfootnothing.structuresexpanded.boss.lancaster;
 import fourfootnothing.structuresexpanded.block.ModBlocks;
 import net.minecraft.item.ItemStack;
 import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
+import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.BadDealer;
 import fourfootnothing.structuresexpanded.effect.Negotiator;
@@ -73,6 +75,8 @@ public class LancasterBoss {
 
     public static void register() {
         LancasterShip.register();
+        BossSaves.save(StructureBosses.LANCASTER, entity -> entity.getCommandTags().contains(GOLEM_TAG), lancaster -> {
+        }); // all of his fight is on entities already (golems, tags, health): it only waits for its players
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof IronGolemEntity && entity.getCommandTags().contains(GOLEM_TAG)) {
                 GOLEMS.put(entity.getUuid(), world);

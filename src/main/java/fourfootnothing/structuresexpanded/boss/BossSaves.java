@@ -102,16 +102,15 @@ public final class BossSaves {
 
     // Nobody in range: true (and paused) if one of its fighters left the game; false: they walked away, the fight ends.
     static boolean pauseIfLeft(MobEntity boss, ServerWorld world, MinecraftServer server) {
-        if (PAUSED.contains(boss.getUuid())) {
-            return true;
+        if (!PAUSED.contains(boss.getUuid())) {
+            List<UUID> fighters = boss.getAttached(FIGHTERS);
+            if (fighters == null || fighters.stream().allMatch(id -> server.getPlayerManager().getPlayer(id) != null)) {
+                return false;
+            }
+            PAUSED.add(boss.getUuid());
+            boss.setAiDisabled(true);
         }
-        List<UUID> fighters = boss.getAttached(FIGHTERS);
-        if (fighters == null || fighters.stream().allMatch(id -> server.getPlayerManager().getPlayer(id) != null)) {
-            return false;
-        }
-        PAUSED.add(boss.getUuid());
-        boss.setAiDisabled(true);
-        Saved saved = SAVED.get(StructureBosses.spec(boss).tag());
+        Saved saved = SAVED.get(StructureBosses.spec(boss).tag()); // again while paused: minions loaded after the boss
         for (Entity entity : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), saved.minions())) {
             if (entity instanceof MobEntity mob && !mob.isAiDisabled()) {
                 mob.setAiDisabled(true);

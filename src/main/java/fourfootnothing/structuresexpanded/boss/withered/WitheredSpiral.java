@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.withered;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -14,7 +16,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import java.util.UUID;
 
 // Black and grey spirals: the Withered's entrance, his return after a vanish, and (phase 3) traps that open near his target for 5s.
 // Stepping in one holds a player in place for 5s (no walking or jumping; transient modifiers, so nothing sticks after a restart).
+// Open traps are kept in his saved fight (WitheredBoss.Fight); a held player is let go when they leave the game.
 class WitheredSpiral {
 
     static final DustParticleEffect BLACK = CoppercaDisplays.dust(0x101010, 1.4F), GREY = CoppercaDisplays.dust(0x7A7A7A, 1.1F);
@@ -30,22 +32,27 @@ class WitheredSpiral {
     private static final Identifier HOLD_ID = Structuresexpanded.id("withered_trap");
     private static final List<RegistryEntry<EntityAttribute>> HELD_ATTRIBUTES = List.of(EntityAttributes.MOVEMENT_SPEED, EntityAttributes.JUMP_STRENGTH);
 
-    private static final class Trap {
-        final ServerWorld world;
+    static final class Trap {
+        static final Codec<Trap> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3d.CODEC.fieldOf("centre").forGetter(trap -> trap.centre),
+                Codec.INT.fieldOf("age").forGetter(trap -> trap.age)
+        ).apply(instance, (centre, age) -> {
+            Trap trap = new Trap(centre);
+            trap.age = age;
+            return trap;
+        }));
+
         final Vec3d centre;
         int age;
 
-        Trap(ServerWorld world, Vec3d centre) {
-            this.world = world;
+        Trap(Vec3d centre) {
             this.centre = centre;
         }
     }
 
-    private static final List<Trap> TRAPS_OPEN = new ArrayList<>();
     private static final Map<UUID, Integer> HELD = new HashMap<>(); // player -> ticks left
 
     static void clear() {
-        TRAPS_OPEN.clear();
         HELD.clear();
     }
 
@@ -69,21 +76,19 @@ class WitheredSpiral {
         CoppercaDisplays.particle(world, BLACK, pos.x, pos.y + 1.2, pos.z, 40, 0.5, 0.9, 0.5, 0);
     }
 
-    static void openTraps(ServerWorld world, ServerPlayerEntity target) {
+    static void openTraps(ServerWorld world, ServerPlayerEntity target, WitheredBoss.Fight fight) {
         for (int i = 0; i < TRAPS; i++) {
             Vec3d spot = WitheredSummoning.spotNear(world, target.getPos(), 2, 5);
             if (spot != null) {
-                TRAPS_OPEN.add(new Trap(world, spot));
+                fight.traps.add(new Trap(spot));
                 CoppercaDisplays.playSound(world, spot, "block.sculk_shrieker.shriek", 0.6F, 0.5F);
             }
         }
     }
 
-    static void tickWorld(ServerWorld world) {
-        TRAPS_OPEN.removeIf(trap -> {
-            if (trap.world != world) {
-                return false;
-            }
+    // His open traps, with his fight (they wait while it is paused).
+    static void tickTraps(ServerWorld world, WitheredBoss.Fight fight) {
+        fight.traps.removeIf(trap -> {
             draw(world, trap.centre, trap.age, TRAP_RADIUS, 1.2);
             for (ServerPlayerEntity player : world.getPlayers(player -> CoppercaDisplays.isFighter(player) && !HELD.containsKey(player.getUuid())
                     && player.getPos().subtract(trap.centre).horizontalLength() <= TRAP_RADIUS && Math.abs(player.getY() - trap.centre.y) < 1.5)) {
@@ -93,6 +98,9 @@ class WitheredSpiral {
             }
             return ++trap.age >= TRAP_TICKS;
         });
+    }
+
+    static void tickWorld(ServerWorld world) {
         HELD.entrySet().removeIf(entry -> {
             ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(entry.getKey());
             if (player == null) {

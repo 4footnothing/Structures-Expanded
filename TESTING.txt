@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.46 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.47 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -153,6 +153,8 @@
 [ x] Only melee hurts it, not through a shield; double damage while its ice ball is down
 [ x] Tower and circle can't be broken, built on or exploded while it lives; death animation; ice drops
   LANCASTER (Trading Airship, 200 HP)
+[ ] NEW: quit mid-fight and come back: same health, his golems still after their players; he and his golems wait frozen until you are
+    back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
 [ x] Rerolled trades, always Negotiator and locator books; ship chests open every 3 trades with him
 [ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
 [ x] /summon works anywhere (the ship lock only applies on his own ship)
@@ -162,6 +164,9 @@
 [ ] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator
 [ x] TNT, thrown axes, flown-in vindicators + vexes, crew dragged back aboard
   THE WITHERED (Nether fortress, 200 HP, 3 phases)
+[ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase and timers (debug overlay), his skull guards, open
+    spiral traps (still open for the rest of their 5 s), skulls hovering again; mid vanish / phase shift he finishes it; he and his
+    skeletons wait frozen until you are back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
 [ ] Rises after 50 wither skeleton kills in one fortress, only once per fortress (saved over restarts)
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal

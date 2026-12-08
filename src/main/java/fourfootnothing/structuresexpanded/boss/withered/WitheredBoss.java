@@ -1,8 +1,14 @@
 package fourfootnothing.structuresexpanded.boss.withered;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossTimers;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.entity.Entity;
@@ -24,8 +30,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 // The Withered (wither skeleton, tag the_withered): rises in a nether fortress after 50 wither skeleton kills there (WitheredSummoning).
@@ -34,6 +41,7 @@ import java.util.UUID;
 // and a ground slam every 12s (WitheredSlam). Below 30%: the skulls become two netherite skeletons, he fires 3 skulls at once every 10s,
 // spiral traps open near his target every 8s (WitheredSpiral), and the slam goes on. A shockwave between phases (WitheredPhaseShift).
 // Stuck 3s (or in lava): digs toward a target in a gap too low for him (WitheredMining), else vanishes and comes back out of a spiral next to them.
+// His fight (timers, phase, a vanish / phase shift / dig under way, open traps) is kept on him (FIGHT), so it is saved with him (BossSaves).
 public class WitheredBoss {
 
     public static final String TAG = "the_withered";
@@ -49,10 +57,36 @@ public class WitheredBoss {
     private static final float PHASE_TWO = 0.6F, PHASE_THREE = 0.3F; // 120 / 60 of 200 HP
 
     static final class Fight {
-        @Nullable UUID[] skulls; // the two hovering skull displays
+        private static final Codec<int[]> TIMERS = Codec.INT_STREAM.xmap(stream -> stream.toArray(), java.util.Arrays::stream);
+        static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                TIMERS.fieldOf("timers").forGetter(f -> new int[] {f.skull, f.volley, f.minion, f.slam, f.trap, f.stuck, f.vanish, f.shift, f.phase}),
+                Codec.BOOL.fieldOf("mining").forGetter(f -> f.mining),
+                Vec3d.CODEC.optionalFieldOf("destination").forGetter(f -> Optional.ofNullable(f.destination)),
+                WitheredSpiral.Trap.CODEC.listOf().fieldOf("traps").forGetter(f -> f.traps)
+        ).apply(instance, (timers, mining, destination, traps) -> {
+            Fight f = new Fight();
+            if (timers.length == 9) {
+                f.skull = timers[0];
+                f.volley = timers[1];
+                f.minion = timers[2];
+                f.slam = timers[3];
+                f.trap = timers[4];
+                f.stuck = timers[5];
+                f.vanish = timers[6];
+                f.shift = timers[7];
+                f.phase = timers[8];
+            }
+            f.mining = mining;
+            f.destination = destination.orElse(null);
+            f.traps.addAll(traps);
+            return f;
+        }));
+
+        @Nullable UUID[] skulls; // the two hovering skull displays (made again after a load)
         int skull, volley, minion, slam, trap, stuck, vanish, shift, phase; // phase 0: not seen yet
         boolean mining;
         @Nullable Vec3d lastPos, destination;
+        final List<WitheredSpiral.Trap> traps = new ArrayList<>();
 
         Fight() {
             restart();
@@ -69,11 +103,15 @@ public class WitheredBoss {
         }
     }
 
-    private static final Map<UUID, Fight> FIGHTS = new HashMap<>();
+    private static final AttachmentType<Fight> FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("withered_fight"), Fight.CODEC);
+
+    private static Fight fight(MobEntity boss) {
+        return boss.getAttachedOrCreate(FIGHT, Fight::new);
+    }
 
     // Debug overlay: the running phase's attacks.
     public static String timers(MobEntity boss) {
-        Fight fight = FIGHTS.get(boss.getUuid());
+        Fight fight = boss.getAttached(FIGHT);
         if (fight == null || fight.phase == 0) {
             return "";
         }
@@ -94,8 +132,17 @@ public class WitheredBoss {
     public static void register() {
         CoppercaDisplays.registerTag(WitheredSkulls.TAG);
         WitheredSummoning.register();
+        BossSaves.save(StructureBosses.WITHERED, WitheredBoss::isHisSkeleton, boss -> { // mid vanish / phase shift his AI stays off
+            Fight fight = boss.getAttached(FIGHT);
+            if (fight != null && (fight.vanish > 0 || fight.shift > 0)) {
+                boss.setAiDisabled(true);
+            }
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isWithered(entity) && entity.getWorld() instanceof ServerWorld world) {
+                if (entity instanceof MobEntity boss && boss.getAttached(FIGHT) != null) {
+                    WitheredSkulls.remove(world, boss.getAttached(FIGHT));
+                }
                 ExperienceOrbEntity.spawn(world, entity.getPos(), pointsToLevel(MathHelper.nextBetween(world.getRandom(), XP_MIN_LEVEL, XP_MAX_LEVEL)));
             }
         });
@@ -121,22 +168,16 @@ public class WitheredBoss {
         WitheredSpiral.tickWorld(world);
     }
 
-    // Fight over (gone: died or unloaded, so his skulls go too).
-    public static void end(UUID id, ServerWorld world, boolean gone) {
-        Fight fight = FIGHTS.get(id);
-        if (fight == null) {
-            return;
-        }
-        if (gone) {
-            WitheredSkulls.remove(world, fight);
-            FIGHTS.remove(id);
-        } else if (fight.vanish == 0) {
+    // Fight over (walked away): attacks start over, his traps close. Unloaded or dead: nothing (his fight stays saved on him).
+    public static void end(ServerWorld world, @Nullable MobEntity boss) {
+        Fight fight = boss == null ? null : boss.getAttached(FIGHT);
+        if (fight != null && fight.vanish == 0) {
             fight.restart();
+            fight.traps.clear();
         }
     }
 
     public static void clear() {
-        FIGHTS.clear();
         WitheredSummoning.clear();
         WitheredSlam.clear();
         WitheredSpiral.clear();
@@ -147,7 +188,8 @@ public class WitheredBoss {
         if (WitheredSummoning.isBuilding(boss)) {
             return;
         }
-        Fight fight = FIGHTS.computeIfAbsent(boss.getUuid(), id -> new Fight());
+        Fight fight = fight(boss);
+        WitheredSpiral.tickTraps(world, fight);
         if (fight.vanish > 0) {
             tickVanish(boss, world, fight);
             return;
@@ -198,7 +240,7 @@ public class WitheredBoss {
             fight.slam = SLAM_INTERVAL;
         }
         if (phase == 3 && --fight.trap <= 0) {
-            WitheredSpiral.openTraps(world, target);
+            WitheredSpiral.openTraps(world, target, fight);
             fight.trap = TRAP_INTERVAL;
         }
         if (fight.mining) {
