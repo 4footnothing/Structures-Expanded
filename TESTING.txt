@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.43 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.44 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -309,8 +309,8 @@
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
 --------------------------------------------------------------------------------
-[ ] NEW: zoom in / out: the stone gradient scales with the tree like a picture (smaller tiles zoomed out), no tile changes its stone
-    while zooming, no ghosting or flicker; the copper ingot stays on its middle; dragging moves it with the tree (Dec 8: it changed and ghosted)
+[ ] NEW: advancement background as in 0.12.40 (Dec 8: both later tries reverted): the stone gradient fills the page as first opened,
+    moves with drags only, zooming doesn't shift it
 [ ] Recent ones grant correctly and NOT before every condition is met:
     Orange You Glad, The Purple Perp, PINK! (pink axolotl on a lead), Bright White (polar bear + snow fox on leads),
     Flying Fish (pull a flying mob; NEW: now under What Type Of Fish Is This?, Come Here is gone), Faster Farming (Replant hoe),
@@ -391,7 +391,7 @@
 [ x] perk lines gold (Blade of Alexnoseder, Pigticus's Axe, Indiana's Iron, Harold's Hoe, Slime Crown, Copper Guard, Snow Piercer, Golden Genesis); flavour lore purple
 [ x] upgrade stars after a name: cerami orange, iridium green, iceolite blue, in the order applied (cerami, iridium, cerami II -> 2 orange 1 green)
 [ x] the true king's crown sits at the guard crown's level (2 px down)
-[ x] upgrade stars (✪) show over the item name above the hotbar when switching to it
+[ x] upgrade stars (âœª) show over the item name above the hotbar when switching to it
 [ x] Slime King / guard take no lava damage, don't burn, and lava under them turns to slime blocks (back to lava 3 s after)
 [ x] crown catch costs 4 (healing) / 2 (full health); Deflection bounce costs the chestplate 1, never heals; both worn: only the crown pays
 [ x] upgraded stat lines end in the star colour "(+x Attack Speed)" / "(+x Armor Toughness)", Life Steal line all green
