@@ -100,7 +100,7 @@ public final class CoppercaSave {
                 && player.squaredDistanceTo(copperca) <= WATCH_RANGE * WATCH_RANGE);
         PlayerManager players = world.getServer().getPlayerManager();
         Set<UUID> fighters = FIGHTERS.computeIfAbsent(id, key -> new HashSet<>());
-        fighters.removeIf(player -> players.getPlayer(player) != null); // online: only while near
+        fighters.removeIf(player -> !near.isEmpty() || players.getPlayer(player) != null); // someone near: just them (one who left for good can't hold it forever)
         near.forEach(player -> fighters.add(player.getUuid()));
         boolean someoneLeft = fighters.size() > near.size();
         boolean progress = CoppercaOrbitEvents.hasFightProgress(copperca);

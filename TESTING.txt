@@ -123,6 +123,7 @@
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
 [ ] NEW: summon him from a corner of the temple: he appears in the middle, where the temple puts him
+[ ] NEW: LAN / server: player A logs off mid-fight, player B walks away: the fight resets after 5s (it no longer waits for A forever)
 [ ] NEW: creative players near him don't hold his fight: with only creative players near it resets after 5s (and they don't wake a paused one)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
 [ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
@@ -214,6 +215,7 @@
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
 [ ] NEW: summon him (summon boss illusioner / /summon) from the bottom of the spire: he appears in his room at the top and the arena is built round the spire
+[ ] NEW: LAN / server: player A logs off mid-fight, player B walks away: the fight resets (arena gone, tip back) instead of waiting for A forever
 [ ] NEW: LAN / server: evokers of a fight that reset while their chunk was unloaded are gone once they load near the spire
 [ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
 [ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on

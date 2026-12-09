@@ -641,8 +641,8 @@ public class IllusionerBoss {
                 PupilIceHand.grab(player, boss, arena, HAND_SCALE);
             }
         }
-        fight.inside.removeIf(id -> world.getServer().getPlayerManager().getPlayer(id) != null
-                && players.stream().noneMatch(player -> player.getUuid().equals(id))); // died or left (logged off: kept, the fight waits for them)
+        fight.inside.removeIf(id -> (!players.isEmpty() || world.getServer().getPlayerManager().getPlayer(id) != null)
+                && players.stream().noneMatch(player -> player.getUuid().equals(id))); // died or left (logged off with nobody else fighting: kept, the fight waits for them)
         return players;
     }
 
