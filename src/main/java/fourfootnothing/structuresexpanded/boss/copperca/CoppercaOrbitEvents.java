@@ -273,6 +273,7 @@ public class CoppercaOrbitEvents {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(CoppercaOrbitEvents::serverTick);
+        CoppercaDisplays.register();
         CoppercaFightEffects.register();
         CoppercaHiddenGear.register();
         CoppercaRooftop.register();

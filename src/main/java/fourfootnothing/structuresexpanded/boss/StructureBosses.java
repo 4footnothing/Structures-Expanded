@@ -68,7 +68,7 @@ public class StructureBosses {
     private static final double PARTNER_BONUS = 1.5;
     private static final double ALEX_RAGE_DAMAGE = 0.85; // enraged Alexnoseder hits 15% softer than the full bonus
     private static final int RESCAN_INTERVAL = 40;  // also catch bosses tagged after they loaded (/tag add)
-    private static final int CHECK_INTERVAL = 10;   // engagement + Raverphalas's rider
+    static final int CHECK_INTERVAL = 10;   // engagement + Raverphalas's rider
     private static final Identifier SPEED_ID = Structuresexpanded.id("boss_speed");
     private static final Identifier DAMAGE_ID = Structuresexpanded.id("boss_damage");
     private static final Identifier SCALE_ID = Structuresexpanded.id("boss_scale");
@@ -235,8 +235,8 @@ public class StructureBosses {
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            IllusionerBoss.clear(); // first: puts the ice spire's tip back while the worlds are still there
-            PupilBoss.clear(); // also finishes both bosses' death animations (PupilDeath)
+            IllusionerBoss.clear(); // only memory: fights stay saved on the bosses, death animations in the world (PupilDeath)
+            PupilBoss.clear();
             GolemVictoryMusic.clear();
             BOSSES.values().forEach(tracked -> tracked.bar().clearPlayers());
             BOSSES.clear();
@@ -337,6 +337,7 @@ public class StructureBosses {
                 world.iterateEntities().forEach(entity -> track(entity, world));
             }
             BossProjectiles.tick(world);
+            BossSaves.tickWorld(world);
             AlexnosederArrowRain.tickWorld(world);
             RaverphalasRoar.tickPops(world);
             AlexnosederTotemShield.tick(world);
@@ -355,7 +356,8 @@ public class StructureBosses {
             Entity entity = tracked.world().getEntity(entry.getKey());
             if (!(entity instanceof MobEntity boss) || !boss.isAlive() || spec(boss) != tracked.spec()) { // died, unloaded or untagged
                 tracked.bar().clearPlayers();
-                disengage(entry.getKey(), tracked.world(), null);
+                // untagged mid-fight: it ends like a walk-away (a paused one moves again); died or unloaded: kept saved on it
+                disengage(entry.getKey(), tracked.world(), entity instanceof MobEntity mob && mob.isAlive() && ENGAGED.contains(entry.getKey()) ? mob : null);
                 BossArenas.release(entry.getKey());
                 it.remove();
                 continue;

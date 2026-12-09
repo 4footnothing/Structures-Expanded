@@ -32,6 +32,7 @@ public final class PupilDeath {
     private static final int PULL_END = 30, RISE_TICKS = 30, RING_TICKS = 2, SHAKE_TICKS = 20, REBUILD_DELAY = 20, LAYER_TICKS = 2;
     private static final float CUBE_START = 1F, CUBE_END = 3.2F;
     private static final double CUBE_HEIGHT = 3, LOOT_DISTANCE = 2.5, PULL_DISTANCE = 3;
+    private static final double WATCH_RANGE = 80; // a player this near its middle: it goes on (the Illusioner's circle has a radius of 44)
     private static final int XP = 5345; // level 0 -> 50
     private static final BlockState CUBE = Blocks.ICE.getDefaultState();
 
@@ -109,6 +110,10 @@ public final class PupilDeath {
         Iterator<Ending> it = ENDINGS.of(world).iterator();
         while (it.hasNext()) {
             Ending ending = it.next();
+            Vec3d at = ending.arena != null ? ending.arena.centre : Vec3d.ofBottomCenter(ending.saved.home());
+            if (!world.isPlayerInRange(at.x, at.y, at.z, WATCH_RANGE)) {
+                continue; // nobody near (a restart): it waits, rather than loading the arena's chunks for no one
+            }
             if (ending.arena == null) {
                 restore(world, ending);
             }

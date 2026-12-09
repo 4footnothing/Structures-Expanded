@@ -53,8 +53,10 @@ final class PupilMinions {
             if (pending.world() != world || world.getTime() < pending.at()) {
                 return false;
             }
-            if (!PupilBoss.anyFight(world) && world.getEntity(pending.id()) != null) {
-                world.getEntity(pending.id()).discard();
+            Entity entity = world.getEntity(pending.id());
+            if (!PupilBoss.anyFight(world) && entity != null) {
+                PupilIceBeams.clear(world, entity.getUuid()); // a fake's beam would wait for it forever
+                entity.discard();
             }
             return true;
         });

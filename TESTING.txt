@@ -98,6 +98,10 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
+[ ] NEW: LAN / server: while a fight is paused (its player left) its minions' clocks stand still: vexes don't die of old age, the Slime King's bombs / meteors don't burst the moment it goes on
+[ ] NEW: LAN / server: a minion frozen in a chunk nobody had loaded when its fight ended (boss killed or reset) moves again about 5s after it loads
+[ ] NEW: a paused fight doesn't stop building in its structure (the airship / camp further than 45 blocks from the boss)
 [ ] NEW: can't be pushed into a boat or a minecart (try pushing it onto a boat / along rails into a cart)
 [ ] NEW: doesn't go through a nether or end portal (lure it into one)
 [ ] NEW: fire lit on its structure burns out without taking blocks (flint and steel on wood / wool)
@@ -118,6 +122,7 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] NEW: creative players near him don't hold his fight: with only creative players near it resets after 5s (and they don't wake a paused one)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
 [ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
 [ ] NEW: saved fight: quit during the phase 3 rise (rods appearing) or with the rooftop spreading: rejoin, it goes on (rods count, slam, rooftop finishes, you go up)
@@ -134,6 +139,7 @@
 [ x] Copperca killed in phase 4 (/structuresexpanded bossphase copperca 4, then a one-shot) dies once: no tilted Copperca left running about,
     boss bar gone, loot once
   GOLEM (Villager Compound, 1000 HP)
+[ ] NEW: LAN / server: the Golem unloads while his anvil / iron ring / lifted dirt stays loaded, then loads again: one anvil / ring / dirt block, no doubles
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health and timers (debug overlay); an anvil over you, his iron
     ring or a dirt block in his hands / in the air comes back where it was; he waits frozen until you are back within 45 blocks, then
     chases again (45-block chase); multiplayer: everyone in his fight leaves the game: he freezes until one of you is back
@@ -151,6 +157,8 @@
 [ x] Partner dies: the other gets x1.5 stats (3x damage); drops: Blade of Alexnoseder, saddle, Blast Protection V books
 [ x] No building in the camp while either lives
   NETHER CAGE PIGLINS (Porky, Piggy, Pigspeare, Pigticus)
+[ ] NEW: a paused cage fight (its player left): a thrown axe hangs until it goes on; Pigticus's piglins frozen in a chunk that unloaded move again after the cage resets
+[ ] NEW: quit mid-fight standing so some piglins' chunks unload before others (edge of view distance), rejoin: the fight goes on from the latest state (right piglin out)
 [ ] NEW: quit (or stop the server) mid-fight inside the cage and come back: the same piglin is out with the same health and timers
     (debug overlay), the others still on their perches; lasers / sweep / grab / dash / fire trail / ripple under way go on, thrown axes
     still land, Pigticus's piglins are still there; everything waits frozen until you are inside the cage again (walking out still resets
@@ -163,6 +171,8 @@
 [ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [ ] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
+[ ] NEW: server: restart during the death animation with nobody near: it waits until someone is within 80 blocks, then finishes (circle, loot, roof)
+[ ] NEW: LAN / server: quit while being blasted to the edge, the fight ends without you (circle gone), rejoin: you aren't dragged to where the circle was
 [ ] NEW: saved fight: quit mid-intro (roof coming down, being pulled onto the circle), rejoin: the intro goes on from there, the roof and circle as they were
 [ ] NEW: saved fight: quit in phase 1 with ice spikes up and the shield orbiting, rejoin: spikes, shield and strays where they were, the Pupil frozen until you are back, then it goes on
 [ ] NEW: saved fight: quit in phase 2/3 with a beam aimed, the banner laser up, ice balls / snowballs / ice rain / a wave under way: rejoin and each carries on (icicle regrown, banner back in the air)
@@ -179,6 +189,9 @@
 [ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
 [ x] /summon works anywhere (the ship lock only applies on his own ship)
   ILLAGOSSA (Illager Airship, 400 HP, 4 phases)
+[ ] NEW: come to the airship from the side a scout ship is parked on (it at the edge of view distance): its pillagers stay
+[ ] NEW: LAN / server: she unloads while a scout ship stays loaded, then loads again: one scout ship, not two; /kill her while paused: her scouts blow up
+[ ] NEW: shoot a scout down, quit before the shell lands, rejoin: the shell hangs until the fight goes on, then the scout blows up
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase and timers (debug overlay); marked TNT still drops,
     TNT / axes / cannonballs in the air still land, a broadside under way finishes, flown-in vindicators still mid-swoop land on deck,
     scout airships come back where they were (still flying in, or parked and healing her with their cannon glowing; shooting one still
@@ -189,6 +202,7 @@
 [ ] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator
 [ x] TNT, thrown axes, flown-in vindicators + vexes, crew dragged back aboard
   THE WITHERED (Nether fortress, 200 HP, 3 phases)
+[ ] NEW: saved fight: quit while he has vanished, rejoin: he's still invisible (no gear) until he comes back out of the spiral
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase and timers (debug overlay), his skull guards, open
     spiral traps (still open for the rest of their 5 s), skulls hovering again; mid vanish / phase shift he finishes it; he and his
     skeletons wait frozen until you are back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
@@ -196,6 +210,7 @@
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
+[ ] NEW: LAN / server: evokers of a fight that reset while their chunk was unloaded are gone once they load near the spire
 [ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
 [ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
 [ ] NEW: saved fight: quit in phase 3 with the giant cubes and the orbit up, decoys round you and a fang pattern showing: rejoin, all back where they were
@@ -209,6 +224,7 @@
 [ ] Melee only, projectiles caught in ice; Tears plays in the spire after; drops Snow Piercer
 [ ] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
   MOTHER SPIDER (Spiders Nest, 300 HP)
+[ ] NEW: saved fight: quit in phase 2 while she is invisible, rejoin: still hidden (no name tag) until she shows; after the fight her name tag is back
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, spiderlings, timers (debug overlay), a web in the air
     lands; she and her spiderlings wait frozen until you are back within 45 blocks, then carry on where they were
 [ ] NEW: multiplayer (LAN / server): everyone in her fight leaves the game: she and her spiderlings freeze (timers stopped) until one of
@@ -216,6 +232,7 @@
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)
+[ ] NEW: LAN / server: the guard's fight paused: the king's enrage timer (debug overlay) stands still
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, size and timers (debug overlay: guard and king's
     enrage), a burst under way goes on, bombs / falling slimes / slime balls in the air land as before; he, the king and his slimes wait
     frozen until you are back within 45 blocks (slime blocks under him melt on a stop and come back as he moves); multiplayer: everyone

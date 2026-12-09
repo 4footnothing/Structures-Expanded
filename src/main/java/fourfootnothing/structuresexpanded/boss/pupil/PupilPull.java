@@ -8,16 +8,19 @@ import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 // Moves a player along a path for the Illusioner's Pupil (blasted to the circle's edge, pulled in when it dies).
 // Moved server-side and teleported each tick, so nothing can hold them; no fall damage after. Saved with the world (a player who left
-// the game goes on along it when back).
+// the game goes on along it when back, unless the circle it ends on is gone by then).
 public final class PupilPull {
 
     private record Pull(UUID player, List<Vec3d> path, double speed) {
@@ -29,6 +32,7 @@ public final class PupilPull {
     }
 
     private static final SavedList<Pull> PULLS = new SavedList<>("pupil_pulls", Pull.CODEC);
+    private static final Set<UUID> AWAY = new HashSet<>(); // pulled players seen out of the game (after a restart: everyone at first)
 
     static void register() { // loads the saved list's type at startup
     }
@@ -50,9 +54,11 @@ public final class PupilPull {
             Pull pull = it.next();
             ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(pull.player());
             if (player == null) {
+                AWAY.add(pull.player());
                 continue; // left the game: goes on when back
             }
-            if (!player.isAlive() || player.getWorld() != world || pull.path.isEmpty()) {
+            if (!player.isAlive() || player.getWorld() != world || pull.path.isEmpty()
+                    || AWAY.remove(pull.player()) && world.getBlockState(BlockPos.ofFloored(pull.path.getLast()).down()).isAir()) { // back, its circle gone
                 it.remove();
                 continue;
             }

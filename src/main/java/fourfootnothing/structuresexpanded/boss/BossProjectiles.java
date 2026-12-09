@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -35,8 +36,9 @@ import java.util.UUID;
 // Thrown display "projectiles" for the structure bosses (Golem's dirt and roses, Alexnoseder's axe).
 // Flies with gravity, optionally tumbles, hits survival players (callback) or breaks on blocks.
 // Saved ones (a Kind: what a hit / landing does, by name, with its owner and some data) live in a persistent attachment on their world, so
-// they fly on after a restart (a new display where the old one was); they wait while their owner's fight is paused (BossSaves) or their
-// chunk isn't loaded. Launched with plain callbacks they aren't saved (bosses whose fights aren't saved yet).
+// they fly on after a restart (a new display where the old one was); they wait while their owner's fight is paused (BossSaves), their
+// owner isn't loaded (yet: entities load after their chunks) or their chunk isn't loaded; an owner killed or discarded lets them go on
+// without it. Launched with plain callbacks they aren't saved (bosses whose fights aren't saved yet).
 public class BossProjectiles {
 
     public static final String TAG = "structure_boss_projectile";
@@ -146,6 +148,12 @@ public class BossProjectiles {
 
     public static void register() {
         CoppercaDisplays.registerTag(TAG); // leftovers after a restart are swept
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+            List<Projectile> saved = world.getAttached(SAVED);
+            if (saved != null && entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy()) {
+                saved.stream().filter(p -> entity.getUuid().equals(p.owner)).forEach(p -> p.owner = null); // gone for good: they stop waiting for it
+            }
+        });
     }
 
     // A centred block display (e.g. a held block before it's thrown).
@@ -183,6 +191,9 @@ public class BossProjectiles {
     public static void launch(ServerWorld world, Kind kind, @Nullable Entity owner, NbtCompound data, UUID display, float size, float spin, Vec3d pos, Vec3d velocity,
                               double gravity, boolean axe) {
         Entity entity = world.getEntity(display);
+        if (!(entity instanceof DisplayEntity)) {
+            return; // nothing to show: it would fly on invisible after a reload
+        }
         BlockState state = entity instanceof DisplayEntity.BlockDisplayEntity shown ? shown.getBlockState() : null;
         Projectile p = new Projectile(null, display, state != null, size, spin, gravity, null, null, pos, velocity);
         p.kind = kind.id();
@@ -245,8 +256,9 @@ public class BossProjectiles {
             if (!saved && p.world != world) {
                 continue;
             }
-            if (saved && (BossSaves.isPaused(p.owner) || !world.getChunkManager().isChunkLoaded(MathHelper.floor(p.pos.x) >> 4, MathHelper.floor(p.pos.z) >> 4))) {
-                continue; // waits with its fight
+            if (saved && (BossSaves.isPaused(p.owner) || p.owner != null && world.getEntity(p.owner) == null
+                    || !world.getChunkManager().isChunkLoaded(MathHelper.floor(p.pos.x) >> 4, MathHelper.floor(p.pos.z) >> 4))) {
+                continue; // waits with its fight (paused, or its boss not loaded)
             }
             if (saved && (p.loaded || world.getEntity(p.display) == null)) {
                 reload(world, p); // read from a save, or its chunk was unloaded (fight displays aren't saved)

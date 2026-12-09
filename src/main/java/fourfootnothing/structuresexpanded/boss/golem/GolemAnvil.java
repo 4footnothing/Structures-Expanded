@@ -14,6 +14,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 
+import java.util.Optional;
 import java.util.UUID;
 
 // Golem's anvil (above half health, every 13s): an anvil appears high over his target and follows them, stops for a moment, then
@@ -32,15 +33,18 @@ public class GolemAnvil {
         static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Uuids.INT_STREAM_CODEC.fieldOf("target").forGetter(drop -> drop.target),
                 Vec3d.CODEC.fieldOf("spot").forGetter(drop -> drop.spot),
-                Codec.INT.fieldOf("age").forGetter(drop -> drop.age)
-        ).apply(instance, (target, spot, age) -> {
+                Codec.INT.fieldOf("age").forGetter(drop -> drop.age),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("display").forGetter(drop -> Optional.ofNullable(drop.display != null ? drop.display : drop.old))
+        ).apply(instance, (target, spot, age, display) -> {
             Drop drop = new Drop(target, null, spot);
             drop.age = age;
+            drop.old = display.orElse(null);
             return drop;
         }));
 
         final UUID target;
         UUID display; // null: read from a save, made again on its first tick
+        UUID old;     // the one it had when saved: goes then (still there if only he unloaded)
         Vec3d spot; // under the anvil
         int age;
 
@@ -73,6 +77,8 @@ public class GolemAnvil {
             return;
         }
         if (drop.display == null) {
+            CoppercaDisplays.discard(world, drop.old);
+            drop.old = null;
             drop.display = anvil(world, drop.spot.add(0, height(drop.age), 0));
         }
         int age = drop.age++;
@@ -123,6 +129,7 @@ public class GolemAnvil {
     static void stop(ServerWorld world, GolemBoss.Fight fight) {
         if (fight.drop != null) {
             CoppercaDisplays.discard(world, fight.drop.display);
+            CoppercaDisplays.discard(world, fight.drop.old);
             fight.drop = null;
         }
     }

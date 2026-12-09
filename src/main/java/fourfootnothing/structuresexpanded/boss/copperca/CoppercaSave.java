@@ -96,7 +96,8 @@ public final class CoppercaSave {
         if (holder != null && holder.loaded() != null) {
             restore(world, copperca, holder.loaded());
         }
-        List<ServerPlayerEntity> near = world.getPlayers(player -> !player.isSpectator() && player.squaredDistanceTo(copperca) <= WATCH_RANGE * WATCH_RANGE);
+        List<ServerPlayerEntity> near = world.getPlayers(player -> !player.isSpectator() && !player.isCreative() // creative ones neither go on with nor hold his fight
+                && player.squaredDistanceTo(copperca) <= WATCH_RANGE * WATCH_RANGE);
         PlayerManager players = world.getServer().getPlayerManager();
         Set<UUID> fighters = FIGHTERS.computeIfAbsent(id, key -> new HashSet<>());
         fighters.removeIf(player -> players.getPlayer(player) != null); // online: only while near

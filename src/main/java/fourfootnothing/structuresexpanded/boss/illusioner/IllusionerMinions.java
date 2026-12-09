@@ -28,6 +28,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 // Evokers of the Illusioner's scout party called into its fight (2 in phase 2, 4 more in phase 3, one out of each hand broken in phase 5):
 // its banner, all in one scout group so they don't fight each other. They drop no totem. All their fangs bite; the phase 2-3 ones' vexes
 // vanish as they appear, phase 5's summon one stray a cast (ScoutEvoker). Kept on the circle, frozen during its
@@ -37,11 +41,20 @@ final class IllusionerMinions {
     static final String TAG = "illusioner_minion";
     private static final int STRAY_ARROW_TICKS = 60;
 
+    private record Pending(ServerWorld world, UUID id, long at) {
+    }
+
+    private static final List<Pending> PENDING = new ArrayList<>(); // loaded evokers, checked a little later (their Illusioner may load after them)
+    private static final int LEFTOVER_CHECK = 100;
+    private static final double LEFTOVER_RANGE = 96;
+
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             Entity owner = entity instanceof VexEntity vex ? vex.getOwner() : null; // fangs always bite
             if (owner != null && owner.getCommandTags().contains(TAG) && !owner.getCommandTags().contains(ScoutEvoker.TAG)) { // stray evokers: vexes become strays
                 world.getServer().execute(entity::discard); // not while it's still being added
+            } else if (entity.getCommandTags().contains(TAG)) {
+                PENDING.add(new Pending(world, entity.getUuid(), world.getTime() + LEFTOVER_CHECK));
             }
         });
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
@@ -49,6 +62,32 @@ final class IllusionerMinions {
                 drops.removeIf(stack -> stack.isOf(Items.TOTEM_OF_UNDYING));
             }
         });
+    }
+
+    // Evokers whose fight is over (it ended while they were unloaded), checked once an Illusioner near has loaded (it puts its fight back
+    // as it does); with none near they're checked again later. Their strays are let go (BossSaves) and despawn like any.
+    static void tickWorld(ServerWorld world) {
+        List<Pending> again = new ArrayList<>();
+        PENDING.removeIf(pending -> {
+            if (pending.world() != world || world.getTime() < pending.at()) {
+                return false;
+            }
+            if (world.getEntity(pending.id()) instanceof MobEntity evoker && evoker.isAlive()) {
+                List<MobEntity> near = world.getEntitiesByClass(MobEntity.class, evoker.getBoundingBox().expand(LEFTOVER_RANGE, 256, LEFTOVER_RANGE),
+                        boss -> IllusionerBoss.isIllusioner(boss) && boss.isAlive());
+                if (near.isEmpty()) {
+                    again.add(new Pending(world, pending.id(), world.getTime() + LEFTOVER_CHECK));
+                } else if (near.stream().map(IllusionerBoss::group).noneMatch(group -> group != null && evoker.getCommandTags().contains(group))) {
+                    evoker.discard();
+                }
+            }
+            return true;
+        });
+        PENDING.addAll(again);
+    }
+
+    static void clearAll() {
+        PENDING.clear();
     }
 
     // Strays' arrows go 3s after landing, so they don't pile up on the arena.

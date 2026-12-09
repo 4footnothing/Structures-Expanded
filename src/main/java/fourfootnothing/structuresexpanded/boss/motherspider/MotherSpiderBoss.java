@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -108,6 +109,12 @@ public class MotherSpiderBoss {
     public static void register() {
         CoppercaDisplays.registerTag(MotherSpiderWebs.TAG);
         BossSaves.save(StructureBosses.MOTHER_SPIDER, entity -> entity.getCommandTags().contains(SPIDERLING_TAG), boss -> {
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> { // saved while hidden: hidden again (mobs don't save it)
+            if (entity instanceof MobEntity mother && isMother(mother) && mother.getAttached(FIGHT) instanceof Fight fight
+                    && fight.rage && fight.hide >= HIDE_CYCLE - HIDE_TICKS) {
+                mother.setInvisible(true);
+            }
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
             if (!blocked && entity instanceof ServerPlayerEntity player && source.isOf(DamageTypes.MOB_ATTACK) && source.getAttacker() instanceof MobEntity mother
@@ -210,9 +217,9 @@ public class MotherSpiderBoss {
         }
     }
 
-    // Seen or hidden (name tag too); a puff of silk when it changes.
+    // Seen or hidden (name tag too); a puff of silk when it changes. Checks both: a load makes her visible (mobs don't save it), not her name.
     private static void show(MobEntity boss, boolean visible) {
-        if (boss.isInvisible() != visible) {
+        if (boss.isInvisible() != visible && boss.isCustomNameVisible() == visible) {
             return;
         }
         boss.setInvisible(!visible);

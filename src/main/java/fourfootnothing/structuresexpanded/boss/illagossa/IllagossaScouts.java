@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.mixin.world.StructureTemplateAccessor;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -12,6 +13,7 @@ import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -90,13 +92,15 @@ public class IllagossaScouts {
                 Codec.INT.fieldOf("age").forGetter(scout -> scout.age),
                 Codec.INT.fieldOf("fuse").forGetter(scout -> scout.fuse),
                 Uuids.INT_STREAM_CODEC.optionalFieldOf("shooter").forGetter(scout -> Optional.ofNullable(scout.shooter)),
-                Part.CODEC.listOf().fieldOf("crew").forGetter(scout -> scout.crew)
-        ).apply(instance, (tip, facing, park, flyFrom, rotation, age, fuse, shooter, crew) -> {
+                Part.CODEC.listOf().fieldOf("crew").forGetter(scout -> scout.crew),
+                Uuids.INT_STREAM_CODEC.listOf().optionalFieldOf("displays", List.of()).forGetter(Scout::displays)
+        ).apply(instance, (tip, facing, park, flyFrom, rotation, age, fuse, shooter, crew, displays) -> {
             Scout scout = new Scout(null, new IllagossaCannons.Cannon(tip, facing), park, flyFrom, rotation);
             scout.age = age;
             scout.fuse = fuse;
             scout.shooter = shooter.orElse(null);
             scout.crew.addAll(crew);
+            scout.old = displays;
             crew.forEach(part -> CREW.add(part.id())); // its pillagers aren't leftovers
             scout.at = age < FLY_TICKS ? flying(park, flyFrom, age) : park;
             scout.loaded = true;
@@ -115,6 +119,7 @@ public class IllagossaScouts {
         int age, fuse = -1; // fuse: ticks until the TNT shot lands
         @Nullable UUID shell, shooter;
         boolean loaded; // read from a save: its blocks (displays aren't saved) are made again
+        List<UUID> old = List.of(); // its displays when saved: they go then (still there if only she unloaded)
 
         Scout(ServerWorld world, IllagossaCannons.Cannon cannon, Vec3d park, Vec3d flyFrom, BlockRotation rotation) {
             this.world = world;
@@ -127,6 +132,21 @@ public class IllagossaScouts {
 
         boolean parked() {
             return age >= FLY_TICKS && fuse < 0;
+        }
+
+        List<UUID> displays() {
+            if (loaded) {
+                return old;
+            }
+            List<UUID> ids = new ArrayList<>(glow);
+            blocks.forEach(part -> ids.add(part.id()));
+            return ids;
+        }
+
+        // The displays it had when saved go (made again by restore).
+        void dropOld() {
+            old.forEach(id -> CoppercaDisplays.discard(world, id));
+            old = List.of();
         }
     }
 
@@ -156,6 +176,7 @@ public class IllagossaScouts {
     private static final Set<UUID> CREW = new HashSet<>(); // scout pillagers of known scouts; any other with CREW_TAG is a leftover
     private static final List<Pending> PENDING = new ArrayList<>(); // loaded scout pillagers, checked a little later (their Illagossa may load after them)
     private static final int LEFTOVER_CHECK = 100;
+    private static final double LEFTOVER_RANGE = 96; // an Illagossa this near has loaded her scouts' crews
 
     static void register() {
         CoppercaDisplays.registerTag(GLOW_TAG);
@@ -168,10 +189,10 @@ public class IllagossaScouts {
             if (world.isClient() || player.isSpectator() || !(player instanceof ServerPlayerEntity shooter)) {
                 return ActionResult.PASS;
             }
-            for (Scouting scouting : ACTIVE.values()) {
-                for (Scout scout : scouting.scouts) {
+            for (Map.Entry<UUID, Scouting> entry : ACTIVE.entrySet()) {
+                for (Scout scout : entry.getValue().scouts) {
                     if (scout != null && scout.world == world && scout.parked() && scout.trigger.contains(hit.getBlockPos())) {
-                        fire(scout, shooter);
+                        fire(scout, shooter, scout.world.getEntity(entry.getKey()));
                         return ActionResult.SUCCESS;
                     }
                 }
@@ -186,25 +207,36 @@ public class IllagossaScouts {
         PENDING.clear();
     }
 
-    // Scout pillagers that no saved scout claims, a while after loading: left over.
+    // Scout pillagers that no saved scout claims, a while after loading, with an Illagossa loaded near (she claims hers as she loads): left
+    // over. With none near they're checked again later.
     static void tickWorld(ServerWorld world) {
+        List<Pending> again = new ArrayList<>();
         PENDING.removeIf(pending -> {
             if (pending.world() != world || world.getTime() < pending.at()) {
                 return false;
             }
-            if (!CREW.contains(pending.id()) && world.getEntity(pending.id()) != null) {
-                world.getEntity(pending.id()).discard();
+            Entity pillager = world.getEntity(pending.id());
+            if (pillager != null && !CREW.contains(pending.id())) {
+                if (world.getEntitiesByClass(MobEntity.class, pillager.getBoundingBox().expand(LEFTOVER_RANGE), IllagossaBoss::isIllagossa).isEmpty()) {
+                    again.add(new Pending(world, pending.id(), world.getTime() + LEFTOVER_CHECK));
+                } else {
+                    pillager.discard();
+                }
             }
             return true;
         });
+        PENDING.addAll(again);
     }
 
     // Fight over (walked away: the scouts just go) or she unloaded (null: they stay in her saved fight).
-    static void end(UUID id, @Nullable Scouting scouting) {
+    static void end(UUID id, @Nullable MobEntity boss, @Nullable Scouting scouting) {
         ACTIVE.remove(id);
-        if (scouting != null) {
+        if (scouting != null && boss != null && boss.getWorld() instanceof ServerWorld world) {
             for (int i = 0; i < MAX_SCOUTS; i++) {
-                if (scouting.scouts[i] != null && scouting.scouts[i].world != null) {
+                if (scouting.scouts[i] != null) {
+                    if (scouting.scouts[i].world == null) { // read from a save, not ticked yet (her fight was paused)
+                        scouting.scouts[i].world = world;
+                    }
                     remove(scouting.scouts[i]);
                 }
                 scouting.scouts[i] = null;
@@ -212,18 +244,28 @@ public class IllagossaScouts {
         }
     }
 
-    // She died: her scouts blow up with her (nobody's shootdown).
+    // She died: her scouts blow up with her (nobody's shootdown); ones read from a save that never ticked (paused) are made first.
     static void onDeath(MobEntity boss, @Nullable Scouting scouting) {
         ACTIVE.remove(boss.getUuid());
-        if (scouting != null) {
-            Arrays.stream(scouting.scouts).filter(scout -> scout != null && scout.world != null).forEach(IllagossaScouts::blowUp);
+        if (scouting != null && boss.getWorld() instanceof ServerWorld world) {
+            for (Scout scout : scouting.scouts) {
+                if (scout != null) {
+                    if (scout.loaded) {
+                        restore(world, scout);
+                    }
+                    blowUp(scout);
+                }
+            }
         }
     }
 
-    // Survival players can't build inside a parked scout (BossArenas.blocksBuilding).
+    // Survival players can't build inside a parked scout (BossArenas.blocksBuilding), unless her fight is paused.
     public static boolean guards(World world, BlockPos pos) {
-        for (Scouting scouting : ACTIVE.values()) {
-            for (Scout scout : scouting.scouts) {
+        for (Map.Entry<UUID, Scouting> entry : ACTIVE.entrySet()) {
+            if (BossSaves.isPaused(entry.getKey())) {
+                continue;
+            }
+            for (Scout scout : entry.getValue().scouts) {
                 if (scout != null && scout.world == world && scout.box != null && scout.box.contains(pos)) {
                     return true;
                 }
@@ -293,6 +335,7 @@ public class IllagossaScouts {
     private static void restore(ServerWorld world, Scout scout) {
         scout.loaded = false;
         scout.world = world;
+        scout.dropOld();
         build(world, scout);
         if (scout.parked()) {
             fixtures(scout);
@@ -430,7 +473,7 @@ public class IllagossaScouts {
     }); // the scout's own fuse blows it up
 
     // Its cannon fires a TNT shot straight at the froglight.
-    private static void fire(Scout scout, ServerPlayerEntity shooter) {
+    private static void fire(Scout scout, ServerPlayerEntity shooter, @Nullable Entity boss) {
         ServerWorld world = scout.world;
         IllagossaCannons.fire(world, scout.cannon, false);
         scout.glow.forEach(id -> CoppercaDisplays.discard(world, id));
@@ -438,7 +481,8 @@ public class IllagossaScouts {
         Vec3d from = scout.cannon.muzzle();
         int ticks = BossProjectiles.flightTicks(from, scout.at, SHOT_SPEED, 4, 40);
         scout.shell = BossProjectiles.summonBlock(world, from, Blocks.TNT.getDefaultState(), 0.6F);
-        BossProjectiles.launch(world, SHELL, null, new NbtCompound(), scout.shell, 0.6F, 0.4F, from, BossProjectiles.aim(from, scout.at, ticks, SHOT_GRAVITY),
+        // hers: it waits while her fight is paused, like its fuse
+        BossProjectiles.launch(world, SHELL, boss, new NbtCompound(), scout.shell, 0.6F, 0.4F, from, BossProjectiles.aim(from, scout.at, ticks, SHOT_GRAVITY),
                 SHOT_GRAVITY, false);
         scout.fuse = ticks;
         scout.shooter = shooter.getUuid();
@@ -474,6 +518,7 @@ public class IllagossaScouts {
     // Gone without a trace.
     private static void remove(Scout scout) {
         ServerWorld world = scout.world;
+        scout.dropOld();
         scout.blocks.forEach(part -> CoppercaDisplays.discard(world, part.id()));
         scout.glow.forEach(id -> CoppercaDisplays.discard(world, id));
         CoppercaDisplays.discard(world, scout.shell);

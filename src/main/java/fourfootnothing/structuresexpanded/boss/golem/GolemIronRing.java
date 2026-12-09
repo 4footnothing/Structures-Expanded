@@ -14,6 +14,7 @@ import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
@@ -43,15 +44,18 @@ public class GolemIronRing {
     static final class Ring {
         static final Codec<Ring> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.fieldOf("age").forGetter(ring -> ring.age),
-                Codec.DOUBLE.fieldOf("angle").forGetter(ring -> ring.angle)
-        ).apply(instance, (age, angle) -> {
+                Codec.DOUBLE.fieldOf("angle").forGetter(ring -> ring.angle),
+                Uuids.INT_STREAM_CODEC.listOf().optionalFieldOf("blocks", List.of()).forGetter(ring -> ring.blocks.isEmpty() ? ring.old : ring.blocks)
+        ).apply(instance, (age, angle, blocks) -> {
             Ring ring = new Ring();
             ring.age = age;
             ring.angle = angle;
+            ring.old = blocks;
             return ring;
         }));
 
         final List<UUID> blocks = new ArrayList<>(); // empty: read from a save, made again on its first tick
+        List<UUID> old = List.of(); // the ones it had when saved: go then (still there if only he unloaded)
         int age;
         double angle;
     }
@@ -79,6 +83,8 @@ public class GolemIronRing {
             return;
         }
         if (ring.blocks.isEmpty()) {
+            ring.old.forEach(id -> CoppercaDisplays.discard(world, id));
+            ring.old = List.of();
             place(golem, world, ring);
         }
         if (++ring.age >= DURATION) {
@@ -124,6 +130,7 @@ public class GolemIronRing {
             return;
         }
         fight.ring = null;
+        ring.old.forEach(id -> CoppercaDisplays.discard(world, id));
         for (UUID block : ring.blocks) {
             if (world.getEntity(block) != null) {
                 Vec3d pos = world.getEntity(block).getPos();

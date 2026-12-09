@@ -1,17 +1,21 @@
 package fourfootnothing.structuresexpanded.boss;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.mixin.entity.VexEntityAccessor;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -26,17 +30,26 @@ import java.util.function.Predicate;
 // FIGHTERS: the players in the fight, there while it is on. A fight whose players all left the game, or one just loaded, is paused: the boss
 // and its minions frozen (no AI, PAUSED_TAG), its timers and attacks stopped, until a fighter is in range again. Walking away still ends a
 // fight. Each saved boss registers itself (save()): its minions, and what to set up again when it goes on (unsaved modifiers, anger).
+// Frozen minions' clocks (age, a vex's life) stand still too. A frozen minion that loads with no paused boss near is let go (its fight
+// ended while it was unloaded).
 public final class BossSaves {
 
     private static final AttachmentType<List<UUID>> FIGHTERS = AttachmentRegistry.createPersistent(Structuresexpanded.id("boss_fighters"), Uuids.INT_STREAM_CODEC.listOf());
     public static final String PAUSED_TAG = "boss_paused";
+    private static final String KEPT_TAG = "boss_paused_kept"; // had no AI already when frozen (a crew flight): gets none back
+    private static final int LEFTOVER_CHECK = 100;
+    private static final double LEFTOVER_RANGE = 128; // across: a paused boss this near (any height) may still want its frozen minion
 
     private record Saved(Predicate<Entity> minions, Consumer<MobEntity> resumed) {
     }
 
+    private record Pending(ServerWorld world, UUID id, long at) {
+    }
+
     private static final Map<String, Saved> SAVED = new HashMap<>(); // by boss tag
     private static final Set<UUID> PAUSED = new HashSet<>();
-    private static final Set<UUID> HELD = new HashSet<>(); // paused fights of bosses that run their own (Pupil, Illusioner, Copperca)
+    private static final Set<UUID> HELD = new HashSet<>(); // paused fights of bosses that run their own (Pupil, Illusioner, Copperca, a nether cage)
+    private static final List<Pending> PENDING = new ArrayList<>(); // frozen minions loaded, checked a little later (their boss may load after them)
 
     private BossSaves() {
     }
@@ -47,6 +60,55 @@ public final class BossSaves {
                 ended(boss, world); // killed while paused (/kill): its frozen minions move again
             }
         });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity.getCommandTags().contains(PAUSED_TAG)) {
+                PENDING.add(new Pending(world, entity.getUuid(), world.getTime() + LEFTOVER_CHECK));
+            }
+        });
+    }
+
+    // Every tick per world: frozen minions loaded a while ago with no paused boss near are let go.
+    // shortcut: one whose paused boss is still unloaded moves again until that boss loads (it freezes them again then).
+    static void tickWorld(ServerWorld world) {
+        PENDING.removeIf(pending -> {
+            if (pending.world() != world || world.getTime() < pending.at()) {
+                return false;
+            }
+            Entity entity = world.getEntity(pending.id());
+            if (entity != null && entity.getCommandTags().contains(PAUSED_TAG) && !pausedBossNear(world, entity)) {
+                unfreeze(world, entity);
+            }
+            return true;
+        });
+    }
+
+    private static boolean pausedBossNear(ServerWorld world, Entity entity) {
+        for (Set<UUID> bosses : List.of(PAUSED, HELD)) {
+            for (UUID id : bosses) {
+                Entity boss = world.getEntity(id);
+                if (boss != null && Math.abs(boss.getX() - entity.getX()) <= LEFTOVER_RANGE && Math.abs(boss.getZ() - entity.getZ()) <= LEFTOVER_RANGE) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void unfreeze(ServerWorld world, Entity minion) {
+        minion.removeCommandTag(PAUSED_TAG);
+        if (minion.removeCommandTag(KEPT_TAG) || !(minion instanceof MobEntity mob)) {
+            return;
+        }
+        mob.setAiDisabled(false);
+        if (mob.getTarget() == null) {
+            mob.setTarget(StructureBosses.nearestFighter(world, mob.getPos(), StructureBosses.FIGHT_RANGE));
+        }
+    }
+
+    @Nullable
+    private static Saved savedOf(MobEntity boss) {
+        StructureBosses.Spec spec = StructureBosses.spec(boss);
+        return spec == null ? null : SAVED.get(spec.tag());
     }
 
     // A boss whose fight is saved: which mobs are its minions (frozen with it), and what to do as its fight goes on after a pause.
@@ -96,19 +158,14 @@ public final class BossSaves {
         if (resumed) {
             boss.setAiDisabled(false);
         }
+        Saved saved = savedOf(boss);
         if (resumed || world.getTime() % 20 == 0) { // also minions loaded after it went on
-            for (Entity minion : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), entity -> entity.getCommandTags().contains(PAUSED_TAG))) {
-                minion.removeCommandTag(PAUSED_TAG);
-                if (minion instanceof MobEntity mob) {
-                    mob.setAiDisabled(false);
-                    if (mob.getTarget() == null) {
-                        mob.setTarget(StructureBosses.nearestFighter(world, mob.getPos(), StructureBosses.FIGHT_RANGE));
-                    }
-                }
+            for (Entity minion : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), entity -> entity.getCommandTags().contains(PAUSED_TAG)
+                    && (saved == null || saved.minions().test(entity)))) { // only its own (other bosses freeze with the same tag); untagged: all
+                unfreeze(world, minion);
             }
         }
         if (resumed) {
-            Saved saved = SAVED.get(StructureBosses.spec(boss) == null ? "" : StructureBosses.spec(boss).tag());
             if (saved != null && boss.isAlive()) {
                 saved.resumed().accept(boss);
             }
@@ -125,11 +182,21 @@ public final class BossSaves {
             PAUSED.add(boss.getUuid());
             boss.setAiDisabled(true);
         }
-        Saved saved = SAVED.get(StructureBosses.spec(boss).tag()); // again while paused: minions loaded after the boss
+        Saved saved = SAVED.get(StructureBosses.spec(boss).tag()); // again every check while paused: minions loaded after the boss
         for (Entity entity : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), saved.minions())) {
-            if (entity instanceof MobEntity mob && !mob.isAiDisabled()) {
+            if (!(entity instanceof MobEntity mob)) {
+                continue;
+            }
+            if (mob.addCommandTag(PAUSED_TAG)) {
+                if (mob.isAiDisabled()) {
+                    mob.addCommandTag(KEPT_TAG);
+                }
                 mob.setAiDisabled(true);
-                mob.addCommandTag(PAUSED_TAG);
+            } else { // frozen since the last check: its clocks stand still (bombs that burst by age, a vex's life)
+                mob.age -= StructureBosses.CHECK_INTERVAL;
+                if (mob instanceof VexEntity vex && ((VexEntityAccessor) vex).structuresexpanded$alive()) {
+                    ((VexEntityAccessor) vex).structuresexpanded$setLifeTicks(((VexEntityAccessor) vex).structuresexpanded$lifeTicks() + StructureBosses.CHECK_INTERVAL);
+                }
             }
         }
         return true;
@@ -151,5 +218,6 @@ public final class BossSaves {
     static void clear() {
         PAUSED.clear();
         HELD.clear();
+        PENDING.clear();
     }
 }

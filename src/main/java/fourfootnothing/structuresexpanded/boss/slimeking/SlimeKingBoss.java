@@ -256,7 +256,8 @@ public class SlimeKingBoss {
         if (!onGuard(king)) {
             SlimeKingWater.tick(king, world); // on his own he walks on water and lava too
         }
-        SlimeKingEnrage.tick(king, world, engaged || (onGuard(king) && StructureBosses.isEngaged(king.getVehicle())));
+        SlimeKingEnrage.tick(king, world, engaged || (onGuard(king) && StructureBosses.isEngaged(king.getVehicle())
+                && !BossSaves.isPaused(king.getVehicle().getUuid()))); // the guard's fight paused: his timer waits too
     }
 
     // The guard, every tick from StructureBosses.

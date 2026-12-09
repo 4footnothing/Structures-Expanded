@@ -75,7 +75,7 @@ public class BossArenas {
             return true;
         }
         for (Area area : AREAS.values()) {
-            if (area.world() == world && area.box() != null && area.box().contains(pos) && (!area.buildable() || StructureBosses.isEngaged(area.boss()))) {
+            if (area.world() == world && area.box() != null && area.box().contains(pos) && (!area.buildable() || StructureBosses.isEngaged(area.boss()) && !BossSaves.isPaused(area.boss()))) { // a paused fight doesn't hold it
                 return true;
             }
         }

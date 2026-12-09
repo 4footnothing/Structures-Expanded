@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -206,6 +207,15 @@ public final class CoppercaDisplays {
     // A display with one of the fight tags: never saved with its chunk (EntityMixin), its fight makes it again.
     public static boolean isFightDisplay(Entity entity) {
         return entity instanceof DisplayEntity && !TAGS.isEmpty() && !Collections.disjoint(entity.getCommandTags(), TAGS);
+    }
+
+    // A display unloading with its chunk is gone for good (fight displays aren't saved): no longer in use.
+    static void register() {
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+            if (entity instanceof DisplayEntity && entity.getRemovalReason() != null) { // not just untracked (a border chunk): that one comes back
+                live.remove(entity.getUuid());
+            }
+        });
     }
 
     // Makes the sweep also catch displays with this tag before any have been spawned this session.

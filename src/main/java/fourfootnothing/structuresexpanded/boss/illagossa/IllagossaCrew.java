@@ -158,6 +158,9 @@ public class IllagossaCrew {
                 continue;
             }
             Flight flight = mob.getAttached(FLIGHT);
+            if (mob.getCommandTags().contains(BossSaves.PAUSED_TAG)) {
+                continue; // her fight is paused: it hangs where it is
+            }
             if (flight != null) {
                 tickFlight(world, mob, flight);
             } else if (check) {

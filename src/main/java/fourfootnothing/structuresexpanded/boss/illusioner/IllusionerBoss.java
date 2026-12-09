@@ -287,6 +287,7 @@ public class IllusionerBoss {
         IDLE.clear();
         IllusionerFangRings.clearAll();
         IllusionerDash.clearAll();
+        IllusionerMinions.clearAll();
     }
 
     // Its copies, decoys and afterimages: never saved (EntityMixin), a saved fight makes them again.
@@ -316,6 +317,13 @@ public class IllusionerBoss {
 
     static Collection<Fight> fights() {
         return FIGHTS.values();
+    }
+
+    // Its fight's evoker group (saved on it, put back yet or not); null out of a fight.
+    @Nullable
+    static String group(MobEntity boss) {
+        Fight fight = boss.getAttached(FIGHT);
+        return fight == null ? null : fight.group;
     }
 
     // A block of a living Illusioner's spire or its arena's space (no breaking, building or explosions; creative players still can).
@@ -511,6 +519,7 @@ public class IllusionerBoss {
         IllusionerDecoys.tick(world);
         IllusionerWalls.tick(world);
         IllusionerDash.tickWorld(world);
+        IllusionerMinions.tickWorld(world);
         for (Fight fight : List.copyOf(FIGHTS.values())) {
             if (fight.world == world && world.getEntity(fight.id) == null) {
                 FIGHTS.remove(fight.id);

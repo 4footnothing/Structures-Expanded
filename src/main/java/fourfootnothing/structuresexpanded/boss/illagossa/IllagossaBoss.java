@@ -161,7 +161,7 @@ public class IllagossaBoss {
     // Walked away: her scouts go, the next fight starts over. Unloaded / dead (null): her fight stays saved on her.
     public static void end(UUID id, @Nullable MobEntity boss) {
         Fight fight = boss == null ? null : boss.getAttached(FIGHT);
-        IllagossaScouts.end(id, fight == null ? null : fight.scouting);
+        IllagossaScouts.end(id, boss, fight == null ? null : fight.scouting);
         if (fight != null) {
             boss.removeAttached(FIGHT);
         }

@@ -10,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -136,6 +137,11 @@ public class WitheredBoss {
             Fight fight = boss.getAttached(FIGHT);
             if (fight != null && (fight.vanish > 0 || fight.shift > 0)) {
                 boss.setAiDisabled(true);
+            }
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> { // saved mid-vanish: hidden again (mobs don't save it), his gear is off
+            if (isWithered(entity) && entity instanceof MobEntity boss && boss.getAttached(FIGHT) instanceof Fight fight && fight.vanish > 0) {
+                boss.setInvisible(true);
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

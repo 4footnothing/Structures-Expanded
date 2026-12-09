@@ -94,7 +94,8 @@ public class NetherCageBosses {
     private record Key(ServerWorld world, BlockBox box) {
     }
 
-    // A cage's fight: one object attached to all its piglins, so whichever loads first brings it back.
+    // A cage's fight: one object attached to all its piglins, so whichever loads first brings it back; a piglin loading with a newer copy
+    // (it was saved later: its neighbours unloaded earlier) replaces it while the fight can't have moved on (paused or off).
     private static final class CageFight {
         static final Codec<CageFight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.BOOL.fieldOf("active").forGetter(c -> c.active),
@@ -102,8 +103,9 @@ public class NetherCageBosses {
                 Codec.BOOL.fieldOf("shooting").forGetter(c -> c.shooting),
                 Codec.INT.fieldOf("start_at").forGetter(c -> c.startAt),
                 Codec.INT.fieldOf("delay").forGetter(c -> c.delay),
-                Uuids.INT_STREAM_CODEC.listOf().fieldOf("fighters").forGetter(c -> c.fighters)
-        ).apply(instance, (active, current, shooting, startAt, delay, fighters) -> {
+                Uuids.INT_STREAM_CODEC.listOf().fieldOf("fighters").forGetter(c -> c.fighters),
+                Codec.LONG.optionalFieldOf("stamp", 0L).forGetter(c -> c.stamp)
+        ).apply(instance, (active, current, shooting, startAt, delay, fighters, stamp) -> {
             CageFight c = new CageFight();
             c.active = active;
             c.current = current.orElse(null);
@@ -111,6 +113,7 @@ public class NetherCageBosses {
             c.startAt = startAt;
             c.delay = delay;
             c.fighters = fighters;
+            c.stamp = stamp;
             return c;
         }));
 
@@ -120,6 +123,17 @@ public class NetherCageBosses {
         int startAt;            // index in ORDER the next fight starts from (bossphase command), the ones before come last
         int delay;
         List<UUID> fighters = List.of(); // the players inside, last time someone was
+        long stamp;             // world time it last moved on (fight ticking, started, reset): the newest copy wins
+
+        void copy(CageFight other) {
+            active = other.active;
+            current = other.current;
+            shooting = other.shooting;
+            startAt = other.startAt;
+            delay = other.delay;
+            fighters = other.fighters;
+            stamp = other.stamp;
+        }
     }
 
     private static final AttachmentType<CageFight> CAGE_FIGHT = AttachmentRegistry.createPersistent(Structuresexpanded.id("nether_cage_fight"), CageFight.CODEC);
@@ -425,11 +439,22 @@ public class NetherCageBosses {
         BlockBox box = BlockBox.encompass(start.getChildren().stream().map(StructurePiece::getBoundingBox).toList()).orElseThrow();
         CageFight saved = piglin.getAttached(CAGE_FIGHT);
         cage = CAGES.computeIfAbsent(new Key(world, box), key -> new Cage(world, key.box(), saved));
+        if (saved != null && saved != cage.state && saved.stamp > cage.state.stamp && (cage.paused || !cage.state.active)) {
+            if (cage.state.current != null) {
+                BossSaves.hold(cage.state.current, false);
+            }
+            cage.state.copy(saved);
+            cage.paused = cage.state.active;
+            if (cage.paused) {
+                freeze(world, cage, true);
+            }
+        }
         piglin.setAttached(CAGE_FIGHT, cage.state);
         cage.members.put(id, perch);
         CAGE_OF.put(id, cage);
         if (cage.paused && id.equals(cage.state.current)) {
             piglin.setAiDisabled(true);
+            BossSaves.hold(id, true); // its throws wait
         }
         return cage;
     }
@@ -457,6 +482,7 @@ public class NetherCageBosses {
                 return dead || piglin == null;
             });
             if (state.current != null && died.contains(state.current)) {
+                BossSaves.hold(state.current, false);
                 if (world.getEntity(state.current) instanceof MobEntity piglin) {
                     end(world, piglin);
                 }
@@ -469,6 +495,9 @@ public class NetherCageBosses {
                     CoppercaDisplays.playSound(world, cage.inside.getCenter(), "minecraft:block.vault.open_shutter", 2F, 0.8F); // chests unlocked
                     killTheRest(world, cage);
                 }
+                if (state.current != null) {
+                    BossSaves.hold(state.current, false); // unloaded: held again if it loads paused
+                }
                 it.remove();
                 continue;
             }
@@ -479,6 +508,7 @@ public class NetherCageBosses {
                 }
                 if (!inside.isEmpty()) {
                     state.active = true;
+                    state.stamp = world.getTime();
                     state.delay = START_DELAY;
                     state.fighters = inside.stream().map(Entity::getUuid).toList();
                     cage.empty = 0;
@@ -500,11 +530,15 @@ public class NetherCageBosses {
                 }
             } else {
                 state.fighters = inside.stream().map(Entity::getUuid).toList();
+                state.stamp = world.getTime();
                 calmArena(world, cage);
                 cage.empty = 0;
                 if (world.getTime() % 20 == 0) { // Pigticus's piglins loaded (frozen) after it went on
                     world.getEntitiesByClass(PiglinEntity.class, Box.from(cage.box), helper -> helper.isAiDisabled() && helper.getCommandTags().contains(PigticusPiglins.TAG))
-                            .forEach(helper -> helper.setAiDisabled(false));
+                            .forEach(helper -> {
+                                helper.setAiDisabled(false);
+                                helper.removeCommandTag(BossSaves.PAUSED_TAG);
+                            });
                 }
                 if (state.current == null && --state.delay <= 0) {
                     release(world, cage);
@@ -513,13 +547,24 @@ public class NetherCageBosses {
         }
     }
 
-    // A paused fight's piglin out and Pigticus's piglins stand still (no AI) until it goes on.
+    // A paused fight's piglin out and Pigticus's piglins stand still (no AI) until it goes on; its throws wait (BossSaves.hold), and
+    // helpers still frozen when they load after the fight is over are let go (BossSaves, PAUSED_TAG).
     private static void freeze(ServerWorld world, Cage cage, boolean frozen) {
-        if (cage.state.current != null && world.getEntity(cage.state.current) instanceof MobEntity piglin) {
-            piglin.setAiDisabled(frozen);
+        if (cage.state.current != null) {
+            BossSaves.hold(cage.state.current, frozen);
+            if (world.getEntity(cage.state.current) instanceof MobEntity piglin) {
+                piglin.setAiDisabled(frozen);
+            }
         }
         world.getEntitiesByClass(PiglinEntity.class, Box.from(cage.box), helper -> helper.getCommandTags().contains(PigticusPiglins.TAG))
-                .forEach(helper -> helper.setAiDisabled(frozen));
+                .forEach(helper -> {
+                    helper.setAiDisabled(frozen);
+                    if (frozen) {
+                        helper.addCommandTag(BossSaves.PAUSED_TAG);
+                    } else {
+                        helper.removeCommandTag(BossSaves.PAUSED_TAG);
+                    }
+                });
     }
 
     // During a fight: magma cubes (spawner, splits) vanish, and the blazes inside the cage are silent and only shoot between two piglins.
@@ -556,6 +601,7 @@ public class NetherCageBosses {
         cage.paused = false;
         cage.state.active = false;
         cage.state.shooting = false;
+        cage.state.stamp = cage.world.getTime();
         if (cage.state.current != null) {
             if (cage.world.getEntity(cage.state.current) instanceof MobEntity piglin) {
                 end(cage.world, piglin);

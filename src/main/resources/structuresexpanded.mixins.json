@@ -16,6 +16,7 @@
 		"entity.TemptationsSensorMixin",
 		"entity.ClampedEntityAttributeMixin",
 		"entity.TntEntityAccessor",
+		"entity.VexEntityAccessor",
 		"entity.PersistentProjectileAccessor",
 		"entity.EntityInvoker",
 		"screen.AdvancementDisplaysMixin",

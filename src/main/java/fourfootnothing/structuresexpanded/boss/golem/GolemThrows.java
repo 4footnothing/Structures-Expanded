@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.boss.golem;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.boss.BossProjectiles;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
@@ -22,10 +23,12 @@ import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEvents;
 
+import java.util.Optional;
 import java.util.UUID;
 
 // Golem's throws: ground slam -> lifts a dirt block over his head -> hurls it at his target (3.5 hearts + Slowness I 3s);
@@ -49,13 +52,22 @@ public class GolemThrows {
     private static final ItemStackParticleEffect ROSE_BITS = new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.POPPY));
 
     static final class Held {
-        static final Codec<Held> CODEC = Codec.INT.xmap(age -> {
+        static final Codec<Held> CODEC = Codec.withAlternative(RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("age").forGetter(held -> held.age),
+                Uuids.INT_STREAM_CODEC.optionalFieldOf("display").forGetter(held -> Optional.ofNullable(held.display != null ? held.display : held.old))
+        ).apply(instance, (age, display) -> {
+            Held held = new Held(null);
+            held.age = age;
+            held.old = display.orElse(null);
+            return held;
+        })), Codec.INT.xmap(age -> { // saved before its display was
             Held held = new Held(null);
             held.age = age;
             return held;
-        }, held -> held.age);
+        }, held -> held.age));
 
         UUID display; // null: read from a save, made again on its first tick
+        UUID old;     // the one it had when saved: goes then (still there if only he unloaded)
         int age;
 
         Held(UUID display) {
@@ -82,6 +94,7 @@ public class GolemThrows {
     static void cancel(ServerWorld world, GolemBoss.Fight fight) {
         if (fight.held != null) {
             CoppercaDisplays.discard(world, fight.held.display);
+            CoppercaDisplays.discard(world, fight.held.old);
             fight.held = null;
         }
     }
@@ -107,6 +120,8 @@ public class GolemThrows {
             return;
         }
         if (held.display == null) {
+            CoppercaDisplays.discard(world, held.old);
+            held.old = null;
             held.display = BossProjectiles.summonBlock(world, golem.getPos().add(0, 0.4, 0), DIRT, DIRT_SIZE);
         }
         int age = ++held.age;
