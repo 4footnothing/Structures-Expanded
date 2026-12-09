@@ -11,16 +11,27 @@ import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilArena;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.mixin.world.SinglePoolElementAccessor;
+import fourfootnothing.structuresexpanded.mixin.world.StructureTemplateAccessor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.StructureTemplate;
+import net.minecraft.structure.StructureTemplateManager;
+import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.text.Text;
+import net.minecraft.util.BlockMirror;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.gen.structure.Structure;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -57,8 +68,29 @@ public class BossSummons {
                 throw new SimpleCommandExceptionType(Text.literal("This boss can only be summoned inside a cleared " + home.name())).create();
             }
             StructureRebuild.rebuild(world, start);
+            Vec3d spot = spot(world, start, home.tag()); // its fight is built round where it stands first (the Pupil's ring, the spire's arena, ...)
+            if (spot != null) {
+                entity.refreshPositionAndAngles(spot.x, spot.y, spot.z, entity.getYaw(), entity.getPitch());
+            }
         }
         CoppercaTemple.setUp(world, entity); // out in his gear, once the checks above passed
+    }
+
+    // Where its structure placed it: the template entity with its tag, turned with its piece (as StructureTemplate places entities).
+    @Nullable
+    private static Vec3d spot(ServerWorld world, StructureStart start, String tag) {
+        StructureTemplateManager templates = world.getServer().getStructureTemplateManager();
+        for (StructurePiece piece : start.getChildren()) {
+            if (piece instanceof PoolStructurePiece pool && pool.getPoolElement() instanceof SinglePoolElement element) {
+                StructureTemplate template = ((SinglePoolElementAccessor) element).structuresexpanded$getLocation().map(templates::getTemplateOrBlank, found -> found);
+                for (StructureTemplate.StructureEntityInfo info : ((StructureTemplateAccessor) template).structuresexpanded$getEntities()) {
+                    if (info.nbt.getListOrEmpty("Tags").stream().anyMatch(tagged -> tagged instanceof NbtString string && string.value().equals(tag))) {
+                        return StructureTemplate.transformAround(info.pos, BlockMirror.NONE, pool.getRotation(), BlockPos.ORIGIN).add(Vec3d.of(pool.getPos()));
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     public static boolean standalone(Entity entity) {

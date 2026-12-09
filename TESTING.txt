@@ -122,6 +122,7 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] NEW: summon him from a corner of the temple: he appears in the middle, where the temple puts him
 [ ] NEW: creative players near him don't hold his fight: with only creative players near it resets after 5s (and they don't wake a paused one)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
 [ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
@@ -171,6 +172,7 @@
 [ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [ ] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
+[ ] NEW: summon the Pupil (summon boss pupil / /summon) from the bottom of the tower: it appears at the top and its ice ring is built round the tower, not where you stand
 [ ] NEW: server: restart during the death animation with nobody near: it waits until someone is within 80 blocks, then finishes (circle, loot, roof)
 [ ] NEW: LAN / server: quit while being blasted to the edge, the fight ends without you (circle gone), rejoin: you aren't dragged to where the circle was
 [ ] NEW: saved fight: quit mid-intro (roof coming down, being pulled onto the circle), rejoin: the intro goes on from there, the roof and circle as they were
@@ -189,6 +191,7 @@
 [ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
 [ x] /summon works anywhere (the ship lock only applies on his own ship)
   ILLAGOSSA (Illager Airship, 400 HP, 4 phases)
+[ ] NEW: summon her anywhere on the ship (below deck too): she appears at her own spot on the top deck
 [ ] NEW: come to the airship from the side a scout ship is parked on (it at the edge of view distance): its pillagers stay
 [ ] NEW: LAN / server: she unloads while a scout ship stays loaded, then loads again: one scout ship, not two; /kill her while paused: her scouts blow up
 [ ] NEW: shoot a scout down, quit before the shell lands, rejoin: the shell hangs until the fight goes on, then the scout blows up
@@ -210,6 +213,7 @@
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
+[ ] NEW: summon him (summon boss illusioner / /summon) from the bottom of the spire: he appears in his room at the top and the arena is built round the spire
 [ ] NEW: LAN / server: evokers of a fight that reset while their chunk was unloaded are gone once they load near the spire
 [ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
 [ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
