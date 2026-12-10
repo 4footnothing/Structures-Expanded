@@ -454,11 +454,7 @@ public class PupilBoss {
             }
             resume(pupil, fight);
         }
-        fight.age++;
-        if (fight.age % 20 == 0) {
-            freeze(world, fight, false); // fakes and strays loaded after it went on
-        }
-        if (fighters.isEmpty()) {
+        if (fighters.isEmpty()) { // before its clock moves: a tick it skips must not skip a step (a ring of the circle)
             if (someoneLeft) {
                 pause(world, pupil, fight);
                 return;
@@ -469,6 +465,10 @@ public class PupilBoss {
             return;
         }
         fight.empty = 0;
+        fight.age++;
+        if (fight.age % 20 == 0) {
+            freeze(world, fight, false); // fakes and strays loaded after it went on
+        }
         fight.inside.removeIf(id -> fighters.stream().noneMatch(player -> player.getUuid().equals(id))); // died or got away
         fighters.forEach(player -> keepIn(player, pupil, fight));
         if (fight.phase == Phase.INTRO) {

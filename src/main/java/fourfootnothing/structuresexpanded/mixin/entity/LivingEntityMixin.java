@@ -73,6 +73,16 @@ public abstract class LivingEntityMixin {
         }
     }
 
+    // A Poison shield's poison reaches undead too (vanilla's ignores_poison_and_regen tag). Bosses stay immune.
+    @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$shieldPoison(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (effect.getEffectType() == StatusEffects.POISON && !entity.getWorld().isClient() && ShieldEnchants.canPoison(entity)
+                && !StructureBosses.hasBossImmunities(entity) && !CoppercaOrbitEvents.isCopperca(entity)) {
+            cir.setReturnValue(true);
+        }
+    }
+
     // Heated Up: Freeze and Nature's Wrath can't take hold. Bosses (ours and vanilla's) are never frozen.
     @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
     private void structuresexpanded$heatedUpNoFreeze(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {

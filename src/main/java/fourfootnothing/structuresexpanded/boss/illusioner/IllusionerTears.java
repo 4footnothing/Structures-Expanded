@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.Box;
 
 // Tears (the music disc) plays inside an ice spire whose Illusioner is dead, like the Copper Temple's music once Copperca is (CoppercaMusic).
+// A living one counts anywhere over its arena (it fights out past the spire's walls), and its fight music always wins.
 public final class IllusionerTears {
 
     private IllusionerTears() {
@@ -18,7 +19,11 @@ public final class IllusionerTears {
         if (spire == null || !spire.contains(player.getBlockPos())) {
             return CoppercaMusicPayload.OFF;
         }
-        boolean alive = !player.getWorld().getEntitiesByClass(IllusionerEntity.class, Box.from(spire), IllusionerBoss::isIllusioner).isEmpty();
+        if (IllusionerBoss.musicFor(player) != CoppercaMusicPayload.NONE) {
+            return CoppercaMusicPayload.OFF;
+        }
+        Box arena = Box.from(spire).expand(IllusionerBoss.RADIUS + 4, 0, IllusionerBoss.RADIUS + 4);
+        boolean alive = !player.getWorld().getEntitiesByClass(IllusionerEntity.class, arena, IllusionerBoss::isIllusioner).isEmpty();
         return alive ? CoppercaMusicPayload.OFF : CoppercaMusicPayload.ON;
     }
 }

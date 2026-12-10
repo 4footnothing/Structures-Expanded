@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.UUID;
 
 // Phase 3, every 15s: six copies of the Illusioner (IllusionerClones: harmless, a hit makes one vanish) appear round a player and
-// spin round them for 8s, always facing them, to distract them from the real one. Saved with the world (the copies aren't: made again).
+// spin round them for 8s, always facing them, to distract them from the real one (also round every player in its last stand,
+// IllusionerLastStand). Saved with the world (the copies aren't: made again).
 final class IllusionerDecoys {
 
     private static final int COUNT = 6, LIFE = 160;
@@ -54,7 +55,10 @@ final class IllusionerDecoys {
         if (players.isEmpty()) {
             return;
         }
-        ServerPlayerEntity player = players.get(world.getRandom().nextInt(players.size()));
+        ring(world, boss, fight, players.get(world.getRandom().nextInt(players.size())));
+    }
+
+    static void ring(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight, ServerPlayerEntity player) {
         Ring ring = new Ring(fight.id, player.getUuid());
         spawn(world, boss, ring, player);
         RINGS.of(world).add(ring);

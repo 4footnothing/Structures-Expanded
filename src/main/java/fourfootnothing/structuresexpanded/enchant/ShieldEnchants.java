@@ -30,7 +30,7 @@ import java.util.WeakHashMap;
 // Hits a shield blocks (LivingEntityMixin; melee only, same as a shield's vanilla knockback). A blocked hit never reaches post_attack,
 // so a shield's Thorns (vanilla's chance and damage, tag structuresexpanded:thorns_items) is run from here.
 // Poison (shields, I; data/structuresexpanded/enchantment/poison.json): a player's block gives the attacker 3 s of Poison III, then
-// 10 s cooldown (undead and bosses can't be poisoned, so they don't start it). Book: witches 2%, bogged 1%, player kills only.
+// 10 s cooldown. Undead take it too (vanilla makes them immune: canPoison lets this poison through, LivingEntityMixin); bosses don't. Book: witches 2%, bogged 1%, player kills only.
 // The damage that poison does counts for the blocker's Am I A Pufferfish? (ProgressAdvancements).
 public class ShieldEnchants {
 
@@ -67,10 +67,21 @@ public class ShieldEnchants {
         }
         EnchantmentHelper.forEachEnchantment(shield, LivingEntity.getSlotForHand(blocker.getActiveHand()), blocker, (enchantment, level, context) ->
                 enchantment.value().onTargetDamaged(world, level, context, EnchantmentEffectTarget.VICTIM, blocker, source));
-        if (blocker instanceof PlayerEntity && EnchantLevels.level(shield, POISON) > 0 && world.getTime() >= POISON_READY.getOrDefault(blocker, 0L)
-                && attacker.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, POISON_TICKS, POISON_AMPLIFIER), blocker)) {
-            POISON_READY.put(blocker, world.getTime() + POISON_COOLDOWN);
-            POISONED.put(attacker, new Poisoner(blocker.getUuid(), world.getTime() + POISON_TICKS));
+        if (blocker instanceof PlayerEntity && EnchantLevels.level(shield, POISON) > 0 && world.getTime() >= POISON_READY.getOrDefault(blocker, 0L)) {
+            Poisoner before = POISONED.put(attacker, new Poisoner(blocker.getUuid(), world.getTime() + POISON_TICKS)); // first: canPoison reads it
+            if (attacker.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, POISON_TICKS, POISON_AMPLIFIER), blocker)) {
+                POISON_READY.put(blocker, world.getTime() + POISON_COOLDOWN);
+            } else if (before == null) {
+                POISONED.remove(attacker);
+            } else {
+                POISONED.put(attacker, before);
+            }
         }
+    }
+
+    // A shield's poison is going on this entity: it takes Poison even if it's undead (LivingEntityMixin.canHaveStatusEffect).
+    public static boolean canPoison(LivingEntity entity) {
+        Poisoner poisoner = POISONED.get(entity);
+        return poisoner != null && entity.getWorld().getTime() <= poisoner.until();
     }
 }

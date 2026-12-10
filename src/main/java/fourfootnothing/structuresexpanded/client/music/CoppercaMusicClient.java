@@ -51,7 +51,7 @@ public class CoppercaMusicClient {
         }
         float bossTarget = target(bossState);
         float pigTarget = target(pigState);
-        float tearsTarget = target(tearsState);
+        float tearsTarget = bossTarget > 0 || pigTarget > 0 || structureTrack != CoppercaMusicPayload.NONE ? -1 : target(tearsState); // a fight's music always wins over a cleared structure's
         boss = update(client, boss, BOSS_MUSIC, bossTarget, true);
         pig = update(client, pig, PIG_MUSIC, pigTarget, true);
         tears = update(client, tears, TEARS_MUSIC, tearsTarget, false); // once per visit to the spire

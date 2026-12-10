@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -89,9 +90,10 @@ final class IllusionerVindicators {
     // Counts down; true once the 15s are over and the last five are dead (the caller starts a hand and sets vindicatorsIn again).
     static boolean due(ServerWorld world, IllusionerBoss.Fight fight) {
         fight.vindicators.removeIf(id -> !(world.getEntity(id) instanceof VindicatorEntity vindicator && vindicator.isAlive()));
-        if (world.getTime() % 20 == 0) { // one without a living target takes a player of the fight, wherever on the arena
+        if (world.getTime() % 10 == 0) { // always after a player of the fight, wherever on the arena: vanilla drops one out of sight for 3s, and strays' stray arrows turned them on the strays
             for (UUID id : fight.vindicators) {
-                if (world.getEntity(id) instanceof VindicatorEntity vindicator && (vindicator.getTarget() == null || !vindicator.getTarget().isAlive())) {
+                if (world.getEntity(id) instanceof VindicatorEntity vindicator && !(vindicator.getTarget() instanceof ServerPlayerEntity player
+                        && player.isAlive() && fight.inside.contains(player.getUuid()))) {
                     vindicator.setTarget(IllusionerBoss.target(world, vindicator, fight));
                 }
             }

@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.61 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.62 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -102,6 +102,8 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: no water / lava bucket can be poured in a boss's structure where blocks can't be placed (e.g. on the Illusioner's circle while it lives; the client doesn't show it for a moment either); creative still can
+[ ] NEW: kill a boss, resummon it and start its fight: only its fight music plays, its cleared-structure music (Tears, temple) stops
 [ ] NEW: every boss's particles look as before in every phase (sent as one compact packet a tick now); a second player sees them too
 [ ] NEW: vanilla Particles: Minimal = no fight particles at all (Copperca's phase flash too), Decreased = fewer, All = as before
 [ ] NEW: No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it
@@ -188,6 +190,8 @@
 [x] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [x] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
+[ ] NEW: quit (or walk away and come back) while the circle spreads: no ring missing or left as tower blocks
+[ ] NEW: after it dies it doesn't start snowing (and nothing makes it snow for ever)
 [ ] NEW: server: restart during the death animation with nobody near: it waits until someone is within 80 blocks, then finishes (circle, loot, roof)
 [ ] NEW: LAN / server: quit while being blasted to the edge, the fight ends without you (circle gone), rejoin: you aren't dragged to where the circle was
 [ ] NEW: saved fight: quit mid-intro (roof coming down, being pulled onto the circle), rejoin: the intro goes on from there, the roof and circle as they were
@@ -229,6 +233,14 @@
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
+[ ] NEW: quit (Save and Quit) just after the spire's tip blows up, rejoin: the whole tip is gone and the circle has no spire blocks left in it and no gaps
+[ ] NEW: /structuresexpanded bossphase illusioner 5 from phase 1: only phase 5's change plays (no phase 2-4 spins), the 10 arms are there at once and split for phase 5
+[ ] NEW: phase 5, hit it under a hand: it vanishes and is at the next hand a moment later, never seen standing between the two hands (name tag too)
+[ ] NEW: phase 5 vindicators come after you wherever you are on the circle, also while you hit the Illusioner far away
+[ ] NEW: phase 5, every 18 s each floating hand picks a player: a snow circle (radius 5) under them, the hand flies over, trembles, and slams flat into it 3 s after the snow showed (10 damage, thrown); the snow turns back to ice
+[ ] NEW: phase 5 floating hands do one thing at a time (no hand throws a block while slamming vindicators or slamming a player)
+[ ] NEW: phase 5, last hand broken: it runs round the circle (often at you), shooting, dashing away when you're close, among 8 running copies and a spinning ring of copies round each player every 10 s; hits do normal damage; copies vanish when hit (runners come back); quit and rejoin: the runners come back
+[ ] NEW: after it dies it snows for 10 minutes, then stops (also with /gamerule doWeatherCycle false); no snow is started if it was already raining
 [ ] NEW: LAN / server: evokers of a fight that reset while their chunk was unloaded are gone once they load near the spire
 [ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
 [ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
@@ -355,6 +367,7 @@
 --------------------------------------------------------------------------------
   9. ENCHANTMENTS
 --------------------------------------------------------------------------------
+[ ] NEW: Poison shield: blocking a melee hit poisons zombies, husks, skeletons / wither skeletons that hit you, mineshaft mobs, as well as others; bosses still don't; 10 s cooldown
 [ x] Replant: each replanted crop costs the hoe 1 durability
 [ x] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
     Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,
@@ -377,6 +390,7 @@
 --------------------------------------------------------------------------------
   10. POTIONS AND EFFECTS
 --------------------------------------------------------------------------------
+[ ] NEW: Heated Up: your light stays in a slab, trapdoor, sign, chain, fence, bamboo... (it moves to the nearest free block); under water you glow too (the water is back when you leave)
 [ x] Brew each: Copper Cure, Heated Up (melts snow, lights your way, no freezing), Golden Touch, Ice Walker, Everlasting Swiftness I-II,
     Rower I-II (boat 1.5x / 5x); the unlock advancements gate the brews
 [ x] Negotiator (25% cheaper trades); Bad Dealer; Freeze; Degradation

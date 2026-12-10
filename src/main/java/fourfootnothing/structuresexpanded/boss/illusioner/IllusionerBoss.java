@@ -8,6 +8,7 @@ import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.BossArenas;
 import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossScaling;
+import fourfootnothing.structuresexpanded.boss.BossSnow;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaGuards;
@@ -102,7 +103,7 @@ public class IllusionerBoss {
     public static final RegistryKey<Structure> SPIRE = RegistryKey.of(RegistryKeys.STRUCTURE, Structuresexpanded.id("ice_spire"));
     static final String FX_TAG = "illusioner_fx";
     public static final double FIGHT_RANGE = 80;        // from the arena's middle: music, bar, kill credit
-    static final int RADIUS = 44;
+    public static final int RADIUS = 44;
     private static final int REACH = 30, REACH_BELOW = 175; // close to the spire from the ground up: brought in (and warned before)
     private static final double ROOM = 5, ROOM_HEIGHT = 8;  // its room around its spot: walking in starts the fight
     private static final int RESET_TICKS = 60, TRIGGER_INTERVAL = 5, FATIGUE_EVERY = 20;
@@ -110,6 +111,7 @@ public class IllusionerBoss {
     private static final float[] PHASE_ENDS = {0.8F, 0.6F, 0.4F, 0.2F}; // health share phases 1-4 stop at
     private static final float FIRE_ASPECT = 1.3F;
     private static final int XP = 30970; // level 0 -> 100
+    private static final int SNOW_TICKS = 12000; // 10 minutes of snow after its death
     private static final int SPIKES_FIRST = 100, SPIKES = 300, SPIKE_COUNT = 10;
     private static final int FANGS = 120, SNOWBALLS = 120, SNOWFALL_FROM = 4, BLADE_FIRST = 200, BLADE = 600, DECOYS_FIRST = 200, DECOYS = 500,
             WALLS_FIRST = 120, WALLS = 240;
@@ -264,6 +266,7 @@ public class IllusionerBoss {
         IllusionerWalls.register();
         IllusionerGiantCubes.register();
         IllusionerOrbit.register();
+        BossSnow.register();
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> player.isCreative() || !guards(world, pos));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (isIllusioner(entity) && entity.getWorld() instanceof ServerWorld world) {
@@ -376,7 +379,7 @@ public class IllusionerBoss {
         if (fight == null || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return amount;
         }
-        if (fight.phase == Phase.FIVE) {
+        if (held(fight)) {
             return entity.getHealth() * IllusionerArms.hitShare(fight.arms);
         }
         if (source.getAttacker() instanceof LivingEntity attacker && attacker.getMainHandStack().getEnchantments().getEnchantments().stream()
@@ -493,7 +496,7 @@ public class IllusionerBoss {
         fight.paused = false;
         fight.empty = 0;
         BossSaves.hold(fight.id, false);
-        boss.setAiDisabled(fight.phase == Phase.INTRO || fight.phase.shielded || fight.phase == Phase.FIVE || fight.pillar != null);
+        boss.setAiDisabled(fight.phase == Phase.INTRO || fight.phase.shielded || held(fight) || fight.pillar != null);
         freeze(fight.world, fight, false);
     }
 
@@ -520,6 +523,7 @@ public class IllusionerBoss {
         IllusionerWalls.tick(world);
         IllusionerDash.tickWorld(world);
         IllusionerMinions.tickWorld(world);
+        BossSnow.tick(world);
         for (Fight fight : List.copyOf(FIGHTS.values())) {
             if (fight.world == world && world.getEntity(fight.id) == null) {
                 FIGHTS.remove(fight.id);
@@ -570,6 +574,17 @@ public class IllusionerBoss {
             }
             resume(boss, fight);
         }
+        if (players.isEmpty()) { // before its clock moves: a tick it skips must not skip a step (a ring of the circle, a quarter of the tip)
+            if (someoneLeft) {
+                pause(world, boss, fight);
+                return;
+            }
+            if (++fight.empty >= RESET_TICKS) {
+                reset(fight, boss);
+            }
+            return;
+        }
+        fight.empty = 0;
         fight.age++;
         fight.phaseAge++;
         if (fight.age == fight.castEnd) {
@@ -581,17 +596,6 @@ public class IllusionerBoss {
         if (fight.age % 20 == 0) {
             freeze(world, fight, false); // its group loaded after it went on
         }
-        if (players.isEmpty()) {
-            if (someoneLeft) {
-                pause(world, boss, fight);
-                return;
-            }
-            if (++fight.empty >= RESET_TICKS) {
-                reset(fight, boss);
-            }
-            return;
-        }
-        fight.empty = 0;
         if (fight.age % TRIGGER_INTERVAL == 0) {
             PupilTriggerRing.show(world, fight.id, arena, player -> !fight.inside.contains(player.getUuid()));
         }
@@ -805,18 +809,23 @@ public class IllusionerBoss {
     // The running phase's attacks; a change starts once its health share is gone.
     private static void attack(ServerWorld world, MobEntity boss, Fight fight) {
         Phase next = phaseFor(boss);
-        if (next.number > fight.phase.number) { // one change at a time (bossphase can skip health: phase 5 needs phase 4's arms)
-            enter(world, boss, fight, switch (fight.phase.number + 1) {
+        if (next.number > fight.phase.number) { // bossphase can skip phases (a hit can't): only the last change plays
+            enter(world, boss, fight, switch (next.number) {
                 case 2 -> Phase.TWO_IN;
                 case 3 -> Phase.THREE_IN;
                 case 4 -> Phase.FOUR_IN;
                 default -> Phase.FIVE_IN;
             });
+            if (fight.arms == null && fight.phase == Phase.FIVE_IN) { // phase 4 skipped: its arms are there at once for phase 5's split
+                fight.arms = IllusionerArms.create();
+                IllusionerArms.instant(world, fight);
+            }
             return;
         }
         PupilArena arena = fight.arena;
         Phase phase = fight.phase;
-        if (phase != Phase.FIVE) {
+        boolean held = held(fight);
+        if (!held) {
             keepInside(boss, arena);
         }
         ServerPlayerEntity target = boss.getTarget() instanceof ServerPlayerEntity current && fight.age % 10 != 0 && isTarget(current, fight)
@@ -824,14 +833,14 @@ public class IllusionerBoss {
         if (target != null && boss.getTarget() != target) {
             boss.setTarget(target);
         }
-        if (phase == Phase.FIVE && target != null) { // its AI is off under the arm: it still turns to them
+        if (held && target != null) { // its AI is off under the arm: it still turns to them
             float yaw = (float) Math.toDegrees(Math.atan2(target.getZ() - boss.getZ(), target.getX() - boss.getX())) - 90;
             boss.setYaw(yaw);
             boss.setHeadYaw(yaw);
             boss.setBodyYaw(yaw);
             boss.setPitch((float) -Math.toDegrees(Math.atan2(target.getEyeY() - boss.getEyeY(), Math.hypot(target.getX() - boss.getX(), target.getZ() - boss.getZ()))));
         }
-        if (phase != Phase.FIVE && fight.dash == null && fight.pillar == null) {
+        if (!held && fight.dash == null && fight.pillar == null) {
             IllusionerDash.maybe(world, boss, fight, target);
         }
         if (phase == Phase.TWO) {
@@ -850,7 +859,7 @@ public class IllusionerBoss {
             cast(boss, fight, CAST_TICKS);
             fight.spikes = SPIKES;
         }
-        if (phase != Phase.FIVE && boss.isInsideWall()) { // walked into a spike or wall after all: out to the nearest free spot
+        if (!held && boss.isInsideWall()) { // walked into a spike or wall after all: out to the nearest free spot
             Vec3d free = arena.towerSpot(boss.getPos(), Math.max(3, arena.horizontalDistance(boss.getPos())));
             boss.refreshPositionAndAngles(free.x, free.y, free.z, boss.getYaw(), boss.getPitch());
             CoppercaDisplays.particle(world, ParticleTypes.CLOUD, free.x, free.y + 1, free.z, 12, 0.3, 0.6, 0.3, 0.03);
@@ -890,6 +899,11 @@ public class IllusionerBoss {
         }
     }
 
+    // Phase 5 until its last hand breaks: it stands under a hand, AI off, each hit taking a share of its health (IllusionerArms).
+    private static boolean held(Fight fight) {
+        return fight.phase == Phase.FIVE && !IllusionerArms.loose(fight.arms);
+    }
+
     // Arms raised, casting, for a while (clients show it while a spell is set).
     static void cast(MobEntity boss, Fight fight, int ticks) {
         if (boss instanceof SpellcastingIllagerEntity) {
@@ -925,7 +939,7 @@ public class IllusionerBoss {
         }
         endAttacks(world, fight);
         PupilDeath.start(world, fight.arena, TAG, BLUE, XP, "minecraft:entity.illusioner.death");
-        world.setWeather(0, 12000, true, false); // it snows over the ice spikes for a while
+        BossSnow.start(world, SNOW_TICKS); // it snows over the ice spikes for a while
     }
 
     // Fight over without a winner: everything back as it was (boss null if it unloaded).

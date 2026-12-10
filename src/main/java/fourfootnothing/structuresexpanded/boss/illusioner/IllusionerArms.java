@@ -64,7 +64,11 @@ final class IllusionerArms {
     private static final int WINDUP = 14, WARN = 32, SLAM = 4, HOLD = 16, BACK = 20, RAISE = 16, SHAKE = 32;
     private static final int HAIL_SPOTS = 34, HAIL_EVERY = 30, HAIL_SPOTS_FIVE = 12, GUARD_TICKS = 300, SHIELD_HITS = 3;
     private static final double CUP_BACK = 3.2, CUP_SIDE = 1.1, CUP_HEIGHT = 2.9, CUP_CURL = 1, HITBOX = 9, HITBOX_HEIGHT = 7;
-    private static final int REAPPEAR = 10; // ticks hidden while it moves to another hand: mob positions reach clients every 3 ticks, then glide 3 (4 showed it midway)
+    // Moving to another hand: clients glide any jump under 64 blocks over 3 ticks (and an invisible illusioner is still drawn, as its
+    // mirror copies), so it drops HIDE under the floor first, then HOP ticks later (its new spot has reached clients by then) on to the new
+    // hand: both jumps are over 64 blocks, so clients snap it. Its name tag shows again REAPPEAR ticks after it left.
+    private static final int REAPPEAR = 10, HOP = 4;
+    private static final double HIDE = 70;
     private static final float SLAM_DAMAGE = 10;
     private static final int POP_RADIUS = 7;
     private static final String HITBOX_TAG = "illusioner_hand";
@@ -194,8 +198,9 @@ final class IllusionerArms {
                 Codec.INT_STREAM.xmap(stream -> stream.toArray(), Arrays::stream).fieldOf("timers").forGetter(a -> new int[] {a.age, a.guard, a.moveAt, a.reappear}),
                 Codec.BOOL.fieldOf("exposed").forGetter(a -> a.exposed),
                 Uuids.INT_STREAM_CODEC.optionalFieldOf("hitbox").forGetter(a -> Optional.ofNullable(a.hitbox)),
-                ItemStack.OPTIONAL_CODEC.fieldOf("bow").forGetter(a -> a.bow)
-        ).apply(instance, (saved, floating, clones, wall, timers, exposed, hitbox, bow) -> {
+                ItemStack.OPTIONAL_CODEC.fieldOf("bow").forGetter(a -> a.bow),
+                Codec.BOOL.optionalFieldOf("loose", false).forGetter(a -> a.loose)
+        ).apply(instance, (saved, floating, clones, wall, timers, exposed, hitbox, bow, loose) -> {
             Arms arms = new Arms(floating);
             arms.saved = saved;
             arms.clones = clones.orElse(null);
@@ -209,6 +214,7 @@ final class IllusionerArms {
             arms.exposed = exposed;
             arms.hitbox = hitbox.orElse(null);
             arms.bow = bow;
+            arms.loose = loose;
             return arms;
         }));
 
@@ -223,6 +229,10 @@ final class IllusionerArms {
         UUID hitbox;
         int reappear;                    // ticks until it shows again after moving to another hand
         ItemStack bow = ItemStack.EMPTY; // what it held meanwhile (invisible mobs still show it)
+        boolean loose;                   // its last hand is broken: it fights loose among copies (IllusionerLastStand)
+        final List<IllusionerLastStand.Runner> runners = new ArrayList<>(); // not saved: made again
+        boolean runnersUp;
+        Vec3d goal; // where it runs to next in its last stand
 
         Arms(IllusionerFloatingHands.Hands floating) {
             this.floating = floating;
@@ -296,6 +306,10 @@ final class IllusionerArms {
         return arms != null && arms.exposed;
     }
 
+    static boolean loose(Arms arms) {
+        return arms != null && arms.loose;
+    }
+
     // Phase 5: hands broken so far (its music grows with them).
     static int broken(Arms arms) {
         return arms == null ? 0 : (int) arms.arms.stream().filter(arm -> !arm.alive).count();
@@ -361,6 +375,18 @@ final class IllusionerArms {
         tickArms(world, boss, fight);
     }
 
+    // Phase 4 skipped (bossphase straight to 5): every cube on the rim and every arm out at rest, with none of the rise.
+    static void instant(ServerWorld world, IllusionerBoss.Fight fight) {
+        Arms arms = fight.arms;
+        for (int i = 0; i < COUNT; i++) {
+            Arm arm = new Arm(fight.arena, i);
+            arm.cubeId = CoppercaDisplays.summonBlock(world, arm.cube, CUBE_STATE, IllusionerBoss.FX_TAG, BossProjectiles.spinTransform(CUBE, (float) Math.PI * 2, true), 1);
+            arm.rig = new PupilIceHand.Rig(world, arm.root, arm.out, SCALE, IllusionerBoss.FX_TAG).smooth();
+            apply(world, arm, arm.rest(), 1);
+            arms.arms.add(arm);
+        }
+    }
+
     // Phase 4: slams and hail on their timers.
     static void tickFour(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
         Arms arms = fight.arms;
@@ -394,25 +420,10 @@ final class IllusionerArms {
     static void tickFive(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
         Arms arms = fight.arms;
         arms.age++;
-        if (arms.reappear > 0 && --arms.reappear == 0) { // there: it shows again
-            boss.setInvisible(false);
-            boss.setCustomNameVisible(true);
-            boss.equipStack(EquipmentSlot.MAINHAND, arms.bow);
-            IllusionerClones.poof(world, boss.getPos());
-        }
-        Arm guard = arms.guard >= 0 ? arms.arms.get(arms.guard) : null;
-        if (guard != null && boss.getPos().squaredDistanceTo(guard.stand) > 0.1) { // it holds its spot
-            boss.refreshPositionAndAngles(guard.stand.x, guard.stand.y, guard.stand.z, boss.getYaw(), boss.getPitch());
-        }
-        boss.setVelocity(Vec3d.ZERO); // a hit's knockback can't slide it off
-        if (arms.exposed && arms.age % 4 == 0) { // a ring of frost round it while it can be hit
-            for (int i = 0; i < 12; i++) {
-                double angle = i * Math.PI / 6 + arms.age * 0.1;
-                CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, boss.getX() + Math.cos(angle) * 1.2, boss.getY() + 1, boss.getZ() + Math.sin(angle) * 1.2);
-            }
-        }
-        if (arms.age >= arms.moveAt) {
-            move(world, boss, fight);
+        if (arms.loose) {
+            IllusionerLastStand.tick(world, boss, fight);
+        } else {
+            holdGuard(world, boss, fight);
         }
         long inSky = arms.arms.stream().filter(arm -> arm.alive && arm.action == Action.SKY).count();
         if (inSky < SKY_HOLDERS) {
@@ -430,6 +441,40 @@ final class IllusionerArms {
         IllusionerFloatingHands.tick(world, boss, fight, arms.floating); // they throw the giant ice blocks
         IllusionerClones.tick(world, boss, fight);
         tickArms(world, boss, fight);
+    }
+
+    // It stands under its guard hand (moving to another every 15s), hidden for a moment as it moves.
+    private static void holdGuard(ServerWorld world, MobEntity boss, IllusionerBoss.Fight fight) {
+        Arms arms = fight.arms;
+        if (arms.reappear > 0) {
+            arms.reappear--;
+            if (arms.reappear == REAPPEAR - HOP && arms.guard >= 0) { // out of sight under the floor: on to its new hand
+                Arm to = arms.arms.get(arms.guard);
+                boss.refreshPositionAndAngles(to.stand.x, to.stand.y, to.stand.z, yawToMiddle(to), 0);
+                IllusionerClones.poof(world, to.stand);
+            }
+            if (arms.reappear == 0) { // there: its name shows again
+                boss.setCustomNameVisible(true);
+                if (boss.isInvisible()) { // a fight saved by an older version, mid-move (it hid by invisibility then)
+                    boss.setInvisible(false);
+                    boss.equipStack(EquipmentSlot.MAINHAND, arms.bow);
+                }
+            }
+        }
+        Arm guard = arms.guard >= 0 ? arms.arms.get(arms.guard) : null;
+        if (guard != null && arms.reappear <= REAPPEAR - HOP && boss.getPos().squaredDistanceTo(guard.stand) > 0.1) { // it holds its spot
+            boss.refreshPositionAndAngles(guard.stand.x, guard.stand.y, guard.stand.z, boss.getYaw(), boss.getPitch());
+        }
+        boss.setVelocity(Vec3d.ZERO); // a hit's knockback can't slide it off
+        if (arms.exposed && arms.age % 4 == 0) { // a ring of frost round it while it can be hit
+            for (int i = 0; i < 12; i++) {
+                double angle = i * Math.PI / 6 + arms.age * 0.1;
+                CoppercaDisplays.particle(world, ParticleTypes.SNOWFLAKE, boss.getX() + Math.cos(angle) * 1.2, boss.getY() + 1, boss.getZ() + Math.sin(angle) * 1.2);
+            }
+        }
+        if (arms.age >= arms.moveAt) {
+            move(world, boss, fight);
+        }
     }
 
     // The guard hand was hit: it cracks, and the third hit shatters it.
@@ -460,13 +505,16 @@ final class IllusionerArms {
         IllusionerMinions.spawnStrayEvoker(world, fight, fight.arena.surface(at.x, at.z)); // out of the broken hand
         if (world.getEntity(fight.id) instanceof MobEntity boss) {
             IllusionerBlade.start(world, boss, fight.arena); // and the ice line sweeps the arena
+            if (standing(arms).isEmpty()) { // the last one: it fights loose
+                IllusionerLastStand.start(world, boss, fight);
+            }
         }
         CoppercaDisplays.playSound(world, at, "minecraft:entity.illusioner.hurt", 3F, 0.6F);
     }
 
     // It took its hit (IllusionerBoss AFTER_DAMAGE): it moves on to another arm.
     static void struck(ServerWorld world, IllusionerBoss.Fight fight, MobEntity boss) {
-        if (fight.arms.exposed) {
+        if (fight.arms.exposed && !fight.arms.loose) {
             move(world, boss, fight);
         }
     }
@@ -494,17 +542,19 @@ final class IllusionerArms {
         Arm arm = arms.arms.get(index);
         int left = arms.guard;
         Vec3d from = boss.getPos();
-        CoppercaDisplays.particle(world, ParticleTypes.CLOUD, from.x, from.y + 1, from.z, 20, 0.4, 0.8, 0.4, 0.05);
-        if (vanish && arms.reappear == 0) {
-            arms.bow = boss.getMainHandStack().copy();
-            boss.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            boss.setInvisible(true);
-            boss.setCustomNameVisible(false); // an invisible mob's name tag still shows (and would glide across)
+        if (vanish) { // under the floor first, then on to the new hand (tickFive): clients snap it both times
+            if (arms.reappear <= REAPPEAR - HOP) { // not under the floor already
+                CoppercaDisplays.particle(world, ParticleTypes.CLOUD, from.x, from.y + 1, from.z, 20, 0.4, 0.8, 0.4, 0.05);
+                boss.refreshPositionAndAngles(from.x, from.y - HIDE, from.z, boss.getYaw(), 0);
+            }
+            boss.setCustomNameVisible(false); // name tags show through blocks
+            arms.reappear = REAPPEAR;
+        } else {
+            CoppercaDisplays.particle(world, ParticleTypes.CLOUD, from.x, from.y + 1, from.z, 20, 0.4, 0.8, 0.4, 0.05);
+            boss.refreshPositionAndAngles(arm.stand.x, arm.stand.y, arm.stand.z, yawToMiddle(arm), 0);
+            CoppercaDisplays.particle(world, ParticleTypes.CLOUD, arm.stand.x, arm.stand.y + 1, arm.stand.z, 20, 0.4, 0.8, 0.4, 0.05);
         }
-        arms.reappear = vanish ? REAPPEAR : arms.reappear;
-        boss.refreshPositionAndAngles(arm.stand.x, arm.stand.y, arm.stand.z, yawToMiddle(arm), 0);
         boss.setVelocity(Vec3d.ZERO);
-        CoppercaDisplays.particle(world, ParticleTypes.CLOUD, arm.stand.x, arm.stand.y + 1, arm.stand.z, 20, 0.4, 0.8, 0.4, 0.05);
         CoppercaDisplays.playSound(world, arm.stand, "minecraft:entity.illusioner.mirror_move", 3F, 0.8F);
         arms.guard = index;
         arms.exposed = false;
@@ -829,6 +879,7 @@ final class IllusionerArms {
         }
         arms.arms.clear();
         IllusionerFloatingHands.clear(world, arms.floating);
+        IllusionerLastStand.clear(world, arms);
         IllusionerHandWall.remove(world, arms.wall);
         arms.rising.forEach(cube -> CoppercaDisplays.discard(world, cube.id()));
         arms.rising.clear();

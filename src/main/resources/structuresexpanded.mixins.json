@@ -28,6 +28,7 @@
 		"screen.EnchantmentScreenHandlerMixin",
 		"item.LoreComponentMixin",
 		"item.BlockItemMixin",
+		"item.BucketItemMixin",
 		"item.BowItemMixin",
 		"item.CrossbowItemMixin",
 		"item.DecorationItemMixin",

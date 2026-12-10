@@ -27,7 +27,8 @@ import java.util.UUID;
 
 // Heated Up (potion: Fire Resistance + magma cream 0:15, + blaze powder 0:45, + blaze rod 2:00): can't be frozen (Freeze is refused
 // and removed, LivingEntityMixin; powder snow never freezes them, canFreeze), snow under and around the feet melts, a torch-bright
-// light follows them (an invisible light block at head height, only in air) and a little flame burns on top of their head.
+// light follows them (an invisible light block at head height, or the nearest free spot round it when the head is in a slab, chain,
+// trapdoor...; waterlogged under water) and a little flame burns on top of their head.
 // Gliding with elytra, both wing tips leave a fire trail and they get The Phoenix.
 public class HeatedUp {
 
@@ -109,18 +110,32 @@ public class HeatedUp {
         }
     }
 
-    // shortcut: the light block is only placed in air (not under water) and a crash leaves it behind; a fluid-aware dynamic light would need client lighting changes.
+    // shortcut: a crash leaves the light block behind; a true dynamic light would need client lighting changes.
+    // The head's block first; in a non-full block (slab, chain, trapdoor...) the nearest free one round it. Kept while it's still the best.
     private static void moveLight(ServerWorld world, ServerPlayerEntity player) {
-        BlockPos target = BlockPos.ofFloored(player.getEyePos());
+        BlockPos eye = BlockPos.ofFloored(player.getEyePos());
         Light current = LIGHTS.get(player.getUuid());
-        if (current != null && current.world() == world && current.pos().equals(target)) {
-            return;
+        for (BlockPos pos : new BlockPos[] {eye, eye.up(), player.getBlockPos(), eye.down(), eye.north(), eye.south(), eye.east(), eye.west()}) {
+            if (current != null && current.world() == world && current.pos().equals(pos)) {
+                return;
+            }
+            BlockState light = lightFor(world.getBlockState(pos));
+            if (light != null) {
+                removeLight(player.getUuid());
+                world.setBlockState(pos, light, Block.NOTIFY_LISTENERS);
+                LIGHTS.put(player.getUuid(), new Light(world, pos));
+                return;
+            }
         }
         removeLight(player.getUuid());
-        if (world.getBlockState(target).isAir()) {
-            world.setBlockState(target, LIGHT, Block.NOTIFY_LISTENERS);
-            LIGHTS.put(player.getUuid(), new Light(world, target));
+    }
+
+    // The light block that can go here: in air, or waterlogged in still water (it's put back to water after); null anywhere else.
+    private static BlockState lightFor(BlockState state) {
+        if (state.isAir()) {
+            return LIGHT;
         }
+        return state.isOf(Blocks.WATER) && state.getFluidState().isStill() ? LIGHT.with(LightBlock.WATERLOGGED, true) : null;
     }
 
     private static void removeLight(UUID player) {
@@ -131,8 +146,9 @@ public class HeatedUp {
     }
 
     private static void clear(Light light) {
-        if (light.world().getBlockState(light.pos()).isOf(Blocks.LIGHT)) {
-            light.world().setBlockState(light.pos(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+        BlockState state = light.world().getBlockState(light.pos());
+        if (state.isOf(Blocks.LIGHT)) {
+            light.world().setBlockState(light.pos(), state.get(LightBlock.WATERLOGGED) ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
         }
     }
 }
