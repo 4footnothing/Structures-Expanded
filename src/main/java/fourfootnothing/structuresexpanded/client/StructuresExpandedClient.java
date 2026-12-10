@@ -48,6 +48,7 @@ public class StructuresExpandedClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        BossParticles.register();
         CoppercaMusicClient.init();
         JukeboxTunes.init();
         CoppercaOrbClient.init();

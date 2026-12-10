@@ -360,6 +360,8 @@
   "biome.structuresexpanded.cold_plains": "Cold Plains",
   "biome.structuresexpanded.lush_jungle": "Lush Jungle",
   "options.structuresexpanded.cloud_height": "Cloud Height",
+  "options.structuresexpanded.boss_particles": "Boss Fight Particles",
+  "options.structuresexpanded.boss_particles.tooltip": "How many of boss fight particles (and this mod's effect particles: Slam, Frozen, Heated Up...) you see. Lower it if fights run slowly on your computer. Vanilla's Particles setting applies on top (Minimal shows none).",
   "biome.structuresexpanded.dense_forest": "Dense Forest",
   "biome.structuresexpanded.webbed_caves": "Webbed Caves",
   "biome.structuresexpanded.montane_jungle": "Montane Jungle",

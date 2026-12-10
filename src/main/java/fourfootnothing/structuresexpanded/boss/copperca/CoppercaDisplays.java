@@ -1,6 +1,14 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import java.util.LinkedHashMap;
+import java.nio.ByteBuffer;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.network.RegistryByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import io.netty.buffer.Unpooled;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import fourfootnothing.structuresexpanded.boss.ParticleBatch;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -18,6 +26,7 @@ import net.minecraft.network.packet.s2c.play.BundleS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticlesMode;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -59,6 +68,7 @@ public final class CoppercaDisplays {
     private static final double FORCED_PARTICLE_RANGE = 512.0;
     // Client limit per bundle is 4096 packets.
     private static final int MAX_BUNDLE = 4000;
+    private static final int MAX_BATCH = 8192; // particles in one ParticleBatch (kept well under the 1 MiB payload limit)
 
     private static final Quaternionf NO_ROTATION = new Quaternionf();
 
@@ -66,7 +76,14 @@ public final class CoppercaDisplays {
     private static final Set<String> TAGS = new HashSet<>();
     private static final Set<UUID> live = new HashSet<>();
 
-    private record QueuedParticle(ParticleS2CPacket packet, double x, double y, double z, boolean force) {
+    private record QueuedParticle(ParticleEffect effect, boolean force, double x, double y, double z, float dx, float dy, float dz, float speed, int count) {
+        ParticleS2CPacket packet() {
+            return new ParticleS2CPacket(effect, force, false, x, y, z, dx, dy, dz, speed, count);
+        }
+    }
+
+    // Particles of one kind (same effect, same force) in a batch: equal effects encode to the same bytes, even when made separately (dust(...)).
+    private record Kind(ByteBuffer effect, boolean force) {
     }
 
     private static final Map<ServerWorld, List<QueuedParticle>> particles = new IdentityHashMap<>();
@@ -308,29 +325,92 @@ public final class CoppercaDisplays {
     }
 
     private static void queue(ServerWorld world, ParticleEffect effect, boolean force, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
-        ParticleS2CPacket packet = new ParticleS2CPacket(effect, force, false, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count);
-        particles.computeIfAbsent(world, w -> new ArrayList<>()).add(new QueuedParticle(packet, x, y, z, force));
+        particles.computeIfAbsent(world, w -> new ArrayList<>()).add(new QueuedParticle(effect, force, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count));
     }
 
-    // Sends this world's queued particles: one bundle per nearby player instead of one packet per particle.
+    // Sends this world's queued particles to each player in range: one ParticleBatch (or, to a client without it, one bundle of vanilla packets).
     public static void flush(ServerWorld world) {
         List<QueuedParticle> queued = particles.remove(world); // removed so old worlds aren't kept in memory
         if (queued == null) {
             return;
         }
+        Kind[] kinds = null;
         for (ServerPlayerEntity player : world.getPlayers()) {
-            List<Packet<? super ClientPlayPacketListener>> bundle = new ArrayList<>();
-            for (QueuedParticle p : queued) {
-                if (player.getBlockPos().isWithinDistance(new Vec3d(p.x, p.y, p.z), p.force ? FORCED_PARTICLE_RANGE : PARTICLE_RANGE)) {
-                    bundle.add(p.packet);
+            if (player.getClientOptions().particleStatus() == ParticlesMode.MINIMAL) {
+                continue; // their client shows none of these (forced ones too, unlike vanilla's rule): nothing to send
+            }
+            IntArrayList near = new IntArrayList();
+            for (int i = 0; i < queued.size(); i++) {
+                QueuedParticle p = queued.get(i);
+                double range = p.force ? FORCED_PARTICLE_RANGE : PARTICLE_RANGE;
+                if (player.squaredDistanceTo(p.x, p.y, p.z) < range * range) {
+                    near.add(i);
+                }
+            }
+            if (near.isEmpty()) {
+                continue;
+            }
+            if (!ServerPlayNetworking.canSend(player, ParticleBatch.ID)) {
+                List<Packet<? super ClientPlayPacketListener>> bundle = new ArrayList<>();
+                for (int i : near) {
+                    bundle.add(queued.get(i).packet());
                     if (bundle.size() >= MAX_BUNDLE) {
                         send(player, bundle);
                         bundle = new ArrayList<>();
                     }
                 }
+                send(player, bundle);
+                continue;
             }
-            send(player, bundle);
+            if (kinds == null) {
+                kinds = kinds(world, queued);
+            }
+            for (int from = 0; from < near.size(); from += MAX_BATCH) {
+                player.networkHandler.sendPacket(ServerPlayNetworking.createS2CPacket(batch(near.subList(from, Math.min(near.size(), from + MAX_BATCH)), queued, kinds)));
+            }
         }
+    }
+
+    private static Kind[] kinds(ServerWorld world, List<QueuedParticle> queued) {
+        Map<ParticleEffect, ByteBuffer> encoded = new IdentityHashMap<>();
+        Kind[] kinds = new Kind[queued.size()];
+        for (int i = 0; i < kinds.length; i++) {
+            QueuedParticle p = queued.get(i);
+            kinds[i] = new Kind(encoded.computeIfAbsent(p.effect, effect -> {
+                RegistryByteBuf buf = new RegistryByteBuf(Unpooled.buffer(), world.getRegistryManager());
+                ParticleTypes.PACKET_CODEC.encode(buf, effect);
+                byte[] bytes = new byte[buf.readableBytes()];
+                buf.readBytes(bytes);
+                buf.release();
+                return ByteBuffer.wrap(bytes);
+            }), p.force);
+        }
+        return kinds;
+    }
+
+    private static ParticleBatch batch(List<Integer> near, List<QueuedParticle> queued, Kind[] kinds) {
+        Map<Kind, List<QueuedParticle>> groups = new LinkedHashMap<>();
+        for (int i : near) {
+            groups.computeIfAbsent(kinds[i], kind -> new ArrayList<>()).add(queued.get(i));
+        }
+        List<ParticleBatch.Group> out = new ArrayList<>(groups.size());
+        for (List<QueuedParticle> group : groups.values()) {
+            QueuedParticle anchor = group.getFirst();
+            float[] e = new float[group.size() * ParticleBatch.STRIDE];
+            int i = 0;
+            for (QueuedParticle p : group) {
+                e[i++] = (float) (p.x - anchor.x);
+                e[i++] = (float) (p.y - anchor.y);
+                e[i++] = (float) (p.z - anchor.z);
+                e[i++] = p.dx;
+                e[i++] = p.dy;
+                e[i++] = p.dz;
+                e[i++] = p.speed;
+                e[i++] = p.count;
+            }
+            out.add(new ParticleBatch.Group(anchor.effect, anchor.force, anchor.x, anchor.y, anchor.z, e));
+        }
+        return new ParticleBatch(out);
     }
 
     private static void send(ServerPlayerEntity player, List<Packet<? super ClientPlayPacketListener>> packets) {

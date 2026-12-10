@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.60 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.61 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -102,6 +102,8 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: every boss's particles look as before in every phase (sent as one compact packet a tick now); a second player sees them too
+[ ] NEW: vanilla Particles: Minimal = no fight particles at all (Copperca's phase flash too), Decreased = fewer, All = as before
 [ ] NEW: No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it
 [ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
 [x] LAN / server: a paused fight's boss (its player logged off, nobody within 45 blocks) can't be hurt: arrows / tridents from
@@ -491,6 +493,8 @@
 --------------------------------------------------------------------------------
   15. SETTINGS
 --------------------------------------------------------------------------------
+[ ] NEW: Video Settings > Boss Fight Particles (after Cloud Height): 100% by default; 75 / 50 / 25% shows that share of fight particles
+    (attack warnings still drawn, just sparser); kept after a restart, and Cloud Height still keeps its value
 [ ] Settings screen opens (World Generation, Flora, Optimisation); values save with the world (game rules)
 [ ] Custom World Generation, Natural Grass, Tree Variants, Sparse Leaves, Custom Plants: off = vanilla in new chunks
 [ ] Entity amount, Paintings, Item Frames, Armor Stands: fewer structure entities, bosses / named mobs kept
