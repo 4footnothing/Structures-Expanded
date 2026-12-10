@@ -452,9 +452,9 @@ public class NetherCageBosses {
         piglin.setAttached(CAGE_FIGHT, cage.state);
         cage.members.put(id, perch);
         CAGE_OF.put(id, cage);
-        if (cage.paused && id.equals(cage.state.current)) {
-            piglin.setAiDisabled(true);
-            BossSaves.hold(id, true); // its throws wait
+        if (id.equals(cage.state.current)) { // saved frozen: it moves again if the cage went on before it loaded
+            piglin.setAiDisabled(cage.paused);
+            BossSaves.hold(id, cage.paused); // its throws wait
         }
         return cage;
     }

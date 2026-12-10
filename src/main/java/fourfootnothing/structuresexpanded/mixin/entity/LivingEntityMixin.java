@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import fourfootnothing.structuresexpanded.boss.BossSaves;
 import fourfootnothing.structuresexpanded.boss.BossScaling;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.ArrowTrailEvents;
@@ -242,8 +243,8 @@ public abstract class LivingEntityMixin {
         if (!boss && !CoppercaOrbitEvents.isCopperca(entity)) {
             return;
         }
-        // Nether cage piglins waiting for their turn can't be hurt at all (/kill still works).
-        if (boss && NetherCageBosses.isWaiting(entity) && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        // Nether cage piglins waiting for their turn, and bosses whose saved fight is paused (shots from afar), can't be hurt at all (/kill still works).
+        if (boss && (NetherCageBosses.isWaiting(entity) || BossSaves.isPaused(entity.getUuid())) && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             cir.setReturnValue(false);
             return;
         }

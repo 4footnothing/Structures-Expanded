@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.54 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.58 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -17,12 +17,12 @@
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
-[ ] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
-[ ] The advancement criteria self-check at start logs no problems
-[ ] Save and quit mid boss fight, rejoin: no leftover displays / orbs / boss bars; the boss is there at full or kept health
 [ ] Quit to title and open a DIFFERENT world: no boss bar, music, fight effects or locks carried over
-[ ] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
 [ ] Two players on a server: boss bars, music and books work for both (see section 16)
+[x] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
+[x] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
+[x] The advancement criteria self-check at start logs no problems
+[x] Save and quit mid boss fight, rejoin: no leftover displays / orbs / boss bars; the boss is there at full or kept health
 [x ] a new world gets past 0% within a few seconds (the Copper Temple / ice spire ring search used to take ~29 s)
 [x ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
 
@@ -98,10 +98,13 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: LAN / server: restart with an illager camp / illager airship fight paused (its player offline), come with another player and stay
+    45+ blocks from the boss: the chests stay locked and blocks can't be broken
 [ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
 [ ] NEW: LAN / server: while a fight is paused (its player left) its minions' clocks stand still: vexes don't die of old age, the Slime King's bombs / meteors don't burst the moment it goes on
 [ ] NEW: LAN / server: a minion frozen in a chunk nobody had loaded when its fight ended (boss killed or reset) moves again about 5s after it loads
-[ ] NEW: a paused fight doesn't stop building in its structure (the airship / camp further than 45 blocks from the boss)
+[ ] NEW: a paused fight doesn't stop building in its structure (the airship further than 45 blocks from Illagossa; the camp never
+    allows building while its bosses live)
 [ ] NEW: can't be pushed into a boat or a minecart (try pushing it onto a boat / along rails into a cart)
 [ ] NEW: doesn't go through a nether or end portal (lure it into one)
 [ ] NEW: fire lit on its structure burns out without taking blocks (flint and steel on wood / wool)
@@ -117,6 +120,8 @@
 [ ] Drops its loot once (see CONTENT.txt 2a), its kill advancement is granted
 [ ] Arena lock while it lives: blocks can't be broken, chests / barrels can't be opened, explosions and mob griefing take nothing
 [ ] Ordinary mobs of the same kind still ride boats, take leads, use portals (the guards only touch bosses)
+[x] LAN / server: a paused fight's boss (its player logged off, nobody within 45 blocks) can't be hurt: arrows / tridents from
+    further away do nothing until a fighter is back
 
 --------------------------------------------------------------------------------
   4. BOSSES - EACH ONE
@@ -159,19 +164,21 @@
 [ x] Partner dies: the other gets x1.5 stats (3x damage); drops: Blade of Alexnoseder, saddle, Blast Protection V books
 [ x] No building in the camp while either lives
   NETHER CAGE PIGLINS (Porky, Piggy, Pigspeare, Pigticus)
+[ ] NEW: quit mid-fight with the piglin out at the edge of view distance, rejoin and walk into the cage before its chunk loads: once it
+    loads it fights (never left standing frozen while the fight goes on)
 [ ] NEW: a paused cage fight (its player left): a thrown axe hangs until it goes on; Pigticus's piglins frozen in a chunk that unloaded move again after the cage resets
 [ ] NEW: quit mid-fight standing so some piglins' chunks unload before others (edge of view distance), rejoin: the fight goes on from the latest state (right piglin out)
 [ ] NEW: quit (or stop the server) mid-fight inside the cage and come back: the same piglin is out with the same health and timers
     (debug overlay), the others still on their perches; lasers / sweep / grab / dash / fire trail / ripple under way go on, thrown axes
     still land, Pigticus's piglins are still there; everything waits frozen until you are inside the cage again (walking out still resets
     it after 1s); multiplayer: everyone in the cage leaves the game: the fight pauses instead of resetting
-[ ] NEW: a piglin summoned outside a cage (/structuresexpanded summon boss): its fight is saved like the other bosses'
 [ ] NEW: a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
 [ ] NEW: pistons can't move the cage's blocks (or the 2 round it) until all four die
 [ ] Fought one by one: the next drops from its perch; waiting ones can't be hurt; resets when nobody is inside
 [ ] Force field; Pigstep plays near the fight
 [ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [ ] Pigticus drops Pigticus's Axe and Fire Protection V books
+[x] a piglin summoned outside a cage (/structuresexpanded summon boss): its fight is saved like the other bosses'
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
 [ ] NEW: summon the Pupil (summon boss pupil / /summon) from the bottom of the tower: it appears at the top and its ice ring is built round the tower, not where you stand
 [ ] NEW: server: restart during the death animation with nobody near: it waits until someone is within 80 blocks, then finishes (circle, loot, roof)

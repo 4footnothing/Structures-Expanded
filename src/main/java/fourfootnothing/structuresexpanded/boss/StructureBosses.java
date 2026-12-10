@@ -388,6 +388,11 @@ public class StructureBosses {
                 IllagerCampBosses.mountRider(boss, world);
             }
         }
+        if (tracked.spec() == ALEXNOSEDER || tracked.spec() == RAVERPHALAS) { // before the pause: a camp loaded with a paused fight stays locked
+            BossArenas.guard(boss, world, () -> BossArenas.structureBox(world, boss.getBlockPos(), IllagerCampBosses.CAMP), false);
+        } else if (tracked.spec() == ILLAGOSSA) {
+            IllagossaBoss.guard(boss, world);
+        }
         if (BossSaves.isPaused(boss)) {
             updateBar(boss, tracked, true); // frozen until a fighter is back
             return;
@@ -399,11 +404,9 @@ public class StructureBosses {
         if (tracked.spec() == GOLEM && boss instanceof IronGolemEntity golem) {
             GolemBoss.tick(golem, world, engaged, ticks);
         } else if (tracked.spec() == ALEXNOSEDER) {
-            BossArenas.guard(boss, world, () -> BossArenas.structureBox(world, boss.getBlockPos(), IllagerCampBosses.CAMP), false);
             AlexnosederBoss.tick(boss, world, engaged);
             IllagerCampBosses.tickReinforcements(boss, world, engaged, ticks);
         } else if (tracked.spec() == RAVERPHALAS) {
-            BossArenas.guard(boss, world, () -> BossArenas.structureBox(world, boss.getBlockPos(), IllagerCampBosses.CAMP), false);
             RaverphalasRoar.tick(boss, world, engaged);
             RaverphalasRampage.tick(boss, world, engaged);
             IllagerCampBosses.tickReinforcements(boss, world, engaged, ticks);

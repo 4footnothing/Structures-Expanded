@@ -212,13 +212,17 @@ public class IllagossaBoss {
         return health > 0.75F ? 0 : health > 0.5F ? 1 : health > 0.25F ? 2 : 3;
     }
 
+    // Every tick from StructureBosses while she's loaded, paused fight too: her airship's lock.
+    public static void guard(MobEntity boss, ServerWorld world) {
+        BossArenas.guard(boss, world, ship(boss, world)::box, true); // players may build up to the ship until she fights them
+    }
+
     // Every tick from StructureBosses while she's loaded.
     public static void tick(MobEntity boss, ServerWorld world, boolean engaged) {
         if (boss.addCommandTag(BANNERED_TAG)) {
             wearBanner(boss, world);
         }
         Ship ship = ship(boss, world);
-        BossArenas.guard(boss, world, ship::box, true); // players may build up to the ship until she fights them
         IllagossaCannons.defend(boss, world, ship);
         Fight fight = boss.getAttached(FIGHT);
         if (fight != null) {

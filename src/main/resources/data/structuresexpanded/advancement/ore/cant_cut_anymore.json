@@ -538,6 +538,9 @@
     "cerami_brick_wall": {
       "trigger": "minecraft:impossible"
     },
+    "chiseled_cerami_bricks": {
+      "trigger": "minecraft:impossible"
+    },
     "cracked_stone_brick_slab": {
       "trigger": "minecraft:impossible"
     },

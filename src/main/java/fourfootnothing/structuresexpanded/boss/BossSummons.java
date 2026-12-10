@@ -58,7 +58,8 @@ public class BossSummons {
     public static void prepare(ServerWorld world, Entity entity) throws CommandSyntaxException {
         if (STANDALONE.stream().anyMatch(entity.getCommandTags()::contains)) {
             entity.addCommandTag(SUMMONED_TAG);
-        }        for (Home home : HOMES) {
+        }
+        for (Home home : HOMES) {
             if (!entity.getCommandTags().contains(home.tag())) {
                 continue;
             }
