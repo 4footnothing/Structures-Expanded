@@ -27,6 +27,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.explosion.Explosion;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -84,6 +85,14 @@ public abstract class EntityMixin {
     private void structuresexpanded$noBossVehicles(Entity vehicle, CallbackInfoReturnable<Boolean> cir) {
         if (vehicle instanceof VehicleEntity && StructureBosses.isAnyBoss((Entity) (Object) this)) {
             cir.setReturnValue(false);
+        }
+    }
+
+    // Explosions don't push bosses either: blasted off their airship or into a wall, the fall / suffocation hurt them.
+    @Inject(method = "isImmuneToExplosion", at = @At("HEAD"), cancellable = true)
+    private void structuresexpanded$bossesStayPut(Explosion explosion, CallbackInfoReturnable<Boolean> cir) {
+        if (StructureBosses.isAnyBoss((Entity) (Object) this)) {
+            cir.setReturnValue(true);
         }
     }
 

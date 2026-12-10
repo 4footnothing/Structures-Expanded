@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.58 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.59 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -17,7 +17,6 @@
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
-[ ] Quit to title and open a DIFFERENT world: no boss bar, music, fight effects or locks carried over
 [ ] Two players on a server: boss bars, music and books work for both (see section 16)
 [x] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
 [x] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
@@ -25,6 +24,7 @@
 [x] Save and quit mid boss fight, rejoin: no leftover displays / orbs / boss bars; the boss is there at full or kept health
 [x ] a new world gets past 0% within a few seconds (the Copper Temple / ice spire ring search used to take ~29 s)
 [x ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
+[x] Quit to title and open a DIFFERENT world: no boss bar, music, fight effects or locks carried over
 
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
@@ -98,53 +98,54 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
-[ ] NEW: LAN / server: restart with an illager camp / illager airship fight paused (its player offline), come with another player and stay
-    45+ blocks from the boss: the chests stay locked and blocks can't be broken
 [ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
-[ ] NEW: LAN / server: while a fight is paused (its player left) its minions' clocks stand still: vexes don't die of old age, the Slime King's bombs / meteors don't burst the moment it goes on
-[ ] NEW: LAN / server: a minion frozen in a chunk nobody had loaded when its fight ended (boss killed or reset) moves again about 5s after it loads
-[ ] NEW: a paused fight doesn't stop building in its structure (the airship further than 45 blocks from Illagossa; the camp never
-    allows building while its bosses live)
-[ ] NEW: can't be pushed into a boat or a minecart (try pushing it onto a boat / along rails into a cart)
-[ ] NEW: doesn't go through a nether or end portal (lure it into one)
-[ ] NEW: fire lit on its structure burns out without taking blocks (flint and steel on wood / wool)
-[ ] NEW: a hopper or hopper minecart under one of its chests pulls nothing until it dies
-[ ] NEW: pistons can't push its blocks, pull them out, push blocks into it or crush anything in it (the piston just stays put);
-    once the boss is dead, the same piston works again on its next redstone change
-[ ] Boss bar with its name and colour appears near it, hides when you leave (45 blocks)
-[ ] Fight starts when a survival player hits it or it targets one; ends (resets) when nobody is within 45 blocks
-[ ] Max health +10% per player at the fight start (max +100%), damage +2% per player
-[ ] Ignores potions (splash, lingering, tipped arrows), can't burn, explosions and lightning don't hurt it,
-    only players (and their projectiles) can hurt it
-[ ] /structuresexpanded bossphase <boss> <n> jumps to each phase; the debug overlay shows the phase
-[ ] Drops its loot once (see CONTENT.txt 2a), its kill advancement is granted
-[ ] Arena lock while it lives: blocks can't be broken, chests / barrels can't be opened, explosions and mob griefing take nothing
-[ ] Ordinary mobs of the same kind still ride boats, take leads, use portals (the guards only touch bosses)
 [x] LAN / server: a paused fight's boss (its player logged off, nobody within 45 blocks) can't be hurt: arrows / tridents from
     further away do nothing until a fighter is back
+[x] LAN / server: restart with an illager camp / illager airship fight paused (its player offline), come with another player and stay
+    45+ blocks from the boss: the chests stay locked and blocks can't be broken
+[x] LAN / server: while a fight is paused (its player left) its minions' clocks stand still: vexes don't die of old age, the Slime King's bombs / meteors don't burst the moment it goes on (nor when two paused bosses share them: the Slime King and his guard, the camp pair)
+[x] LAN / server: a minion frozen in a chunk nobody had loaded when its fight ended (boss killed or reset) moves again about 5s after it loads
+[x] a paused fight doesn't stop building in its structure (the airship further than 45 blocks from Illagossa; the camp never
+    allows building while its bosses live)
+[x] can't be pushed into a boat or a minecart (try pushing it onto a boat / along rails into a cart)
+[x] doesn't go through a nether or end portal (lure it into one)
+[x] fire lit on its structure burns out without taking blocks (flint and steel on wood / wool)
+[x] a hopper or hopper minecart under one of its chests pulls nothing until it dies
+[x] pistons can't push its blocks, pull them out, push blocks into it or crush anything in it (the piston just stays put);
+    once the boss is dead, the same piston works again on its next redstone change
+[x] Boss bar with its name and colour appears near it, hides when you leave (45 blocks)
+[x] Fight starts when a survival player hits it or it targets one; ends (resets) when nobody is within 45 blocks
+[x] Max health +10% per player at the fight start (max +100%), damage +2% per player
+[x] Ignores potions (splash, lingering, tipped arrows), can't burn, explosions and lightning don't hurt it,
+    only players (and their projectiles) can hurt it
+[x] /structuresexpanded bossphase <boss> <n> jumps to each phase; the debug overlay shows the phase
+[x] Drops its loot once (see CONTENT.txt 2a), its kill advancement is granted
+[x] Arena lock while it lives: blocks can't be broken, chests / barrels can't be opened, explosions and mob griefing take nothing
+[x] Ordinary mobs of the same kind still ride boats, take leads, use portals (the guards only touch bosses)
+[x] TNT, creepers and wind charges don't push it (no fall / suffocation damage from a blast; Illagossa stays on her deck)
 
 --------------------------------------------------------------------------------
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
-[ ] NEW: summon him from a corner of the temple: he appears in the middle, where the temple puts him
-[ ] NEW: LAN / server: player A logs off mid-fight, player B walks away: the fight resets after 5s (it no longer waits for A forever)
-[ ] NEW: creative players near him don't hold his fight: with only creative players near it resets after 5s (and they don't wake a paused one)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
 [ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
 [ ] NEW: saved fight: quit during the phase 3 rise (rods appearing) or with the rooftop spreading: rejoin, it goes on (rods count, slam, rooftop finishes, you go up)
 [ ] NEW: saved fight: quit in phase 5 (guards circling / weathering / slamming, a guard block in the air, sky rods falling, a crush closing, orb shards flying): rejoin, all of it back where it was
-[ ] NEW: saved fight: rejoin while he is paused: he and his skeletons stand frozen and can't be hurt until you are within 45 blocks
-[ ] NEW: LAN / server: one player leaves mid-fight, nobody else near: he freezes until they are back; everyone walking away (all online) still resets him
 [ ] Phase 2 (75%): orb shield + trials, then phase 3 moves to the stone brick rooftop over the dome
 [ ] Phase 4 (50%): projectiles don't hurt him; phase 5 (25%): four copper guards circle the temple, slam attacks
 [ ] Copper skeleton minions, degradation arrows, music; temple restored after the fight; ripple copper never left behind
-[ ] Drops The Bow Of Copperca, Copperca's Armour, The Potion Of Copperca
 [ x] /summon fails outside the temple or while a Copperca lives there
 [ x] Copperca comes out already in his gear (new Copper Temple, /structuresexpanded summon boss copperca, /summon skeleton{Tags:["copperca"]}
     in a cleared temple): never a plain skeleton first
 [ x] Copperca killed in phase 4 (/structuresexpanded bossphase copperca 4, then a one-shot) dies once: no tilted Copperca left running about,
     boss bar gone, loot once
+[x] summon him from a corner of the temple: he appears in the middle, where the temple puts him
+[x] LAN / server: player A logs off mid-fight, player B walks away: the fight resets after 5s (it no longer waits for A forever)
+[x] creative players near him don't hold his fight: with only creative players near it resets after 5s (and they don't wake a paused one)
+[x] saved fight: rejoin while he is paused: he and his skeletons stand frozen and can't be hurt until you are within 45 blocks
+[x] LAN / server: one player leaves mid-fight, nobody else near: he freezes until they are back; everyone walking away (all online) still resets him
+[x] Drops The Bow Of Copperca and Copperca's Armour (The Potion Of Copperca comes from the temple's chests, not from him)
   GOLEM (Villager Compound, 1000 HP)
 [ ] NEW: LAN / server: the Golem unloads while his anvil / iron ring / lifted dirt stays loaded, then loads again: one anvil / ring / dirt block, no doubles
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health and timers (debug overlay); an anvil over you, his iron
@@ -172,26 +173,26 @@
     (debug overlay), the others still on their perches; lasers / sweep / grab / dash / fire trail / ripple under way go on, thrown axes
     still land, Pigticus's piglins are still there; everything waits frozen until you are inside the cage again (walking out still resets
     it after 1s); multiplayer: everyone in the cage leaves the game: the fight pauses instead of resetting
-[ ] NEW: a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
-[ ] NEW: pistons can't move the cage's blocks (or the 2 round it) until all four die
 [ ] Fought one by one: the next drops from its perch; waiting ones can't be hurt; resets when nobody is inside
 [ ] Force field; Pigstep plays near the fight
-[ ] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
-[ ] Pigticus drops Pigticus's Axe and Fire Protection V books
 [x] a piglin summoned outside a cage (/structuresexpanded summon boss): its fight is saved like the other bosses'
+[x] a hopper / hopper minecart under a cage chest pulls nothing until all four die, then works
+[x] pistons can't move the cage's blocks (or the 2 round it) until all four die
+[x] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
+[x] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
-[ ] NEW: summon the Pupil (summon boss pupil / /summon) from the bottom of the tower: it appears at the top and its ice ring is built round the tower, not where you stand
 [ ] NEW: server: restart during the death animation with nobody near: it waits until someone is within 80 blocks, then finishes (circle, loot, roof)
 [ ] NEW: LAN / server: quit while being blasted to the edge, the fight ends without you (circle gone), rejoin: you aren't dragged to where the circle was
 [ ] NEW: saved fight: quit mid-intro (roof coming down, being pulled onto the circle), rejoin: the intro goes on from there, the roof and circle as they were
 [ ] NEW: saved fight: quit in phase 1 with ice spikes up and the shield orbiting, rejoin: spikes, shield and strays where they were, the Pupil frozen until you are back, then it goes on
 [ ] NEW: saved fight: quit in phase 2/3 with a beam aimed, the banner laser up, ice balls / snowballs / ice rain / a wave under way: rejoin and each carries on (icicle regrown, banner back in the air)
 [ ] NEW: saved fight: quit while held by the ice hand: rejoin and the hand finishes the grab; quit during the death animation: the circle goes and the roof comes back after rejoining
-[ ] NEW: LAN / server: one player leaves the game mid-fight, nobody else near: the fight pauses (clones and strays frozen) until they are back; walking away still resets it
 [ x] Reach ring lifts you up; ice circle arena; roof taken down and rebuilt afterwards
 [ x] Clones, ice balls / beams / rain, water pillars / wave, minions; the ice hand grabs players who leave
 [ x] Only melee hurts it, not through a shield; double damage while its ice ball is down
 [ x] Tower and circle can't be broken, built on or exploded while it lives; death animation; ice drops
+[x] summon the Pupil (summon boss pupil / /summon) from the bottom of the tower: it appears at the top and its ice ring is built round the tower, not where you stand
+[x] LAN / server: one player leaves the game mid-fight, nobody else near: the fight pauses (clones and strays frozen) until they are back; walking away still resets it
   LANCASTER (Trading Airship, 200 HP)
 [ ] NEW: quit mid-fight and come back: same health, his golems still after their players; he and his golems wait frozen until you are
     back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
@@ -199,7 +200,6 @@
 [ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
 [ x] /summon works anywhere (the ship lock only applies on his own ship)
   ILLAGOSSA (Illager Airship, 400 HP, 4 phases)
-[ ] NEW: summon her anywhere on the ship (below deck too): she appears at her own spot on the top deck
 [ ] NEW: come to the airship from the side a scout ship is parked on (it at the edge of view distance): its pillagers stay
 [ ] NEW: LAN / server: she unloads while a scout ship stays loaded, then loads again: one scout ship, not two; /kill her while paused: her scouts blow up
 [ ] NEW: shoot a scout down, quit before the shell lands, rejoin: the shell hangs until the fight goes on, then the scout blows up
@@ -210,8 +210,9 @@
     in her fight leaves: all freeze until one is back
 [ ] Cannons on the blackstone barrel tips, also shoot players climbing the sides
 [ ] Healing scout airships every 30 s (18 s later); the glowing cannon shoots them down
-[ ] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator
 [ x] TNT, thrown axes, flown-in vindicators + vexes, crew dragged back aboard
+[x] summon her anywhere on the ship (below deck too): she appears at her own spot on the top deck
+[x] Building blocked on the airship only while fighting; drops a totem, Feather Falling VI, Illager Camp locator
   THE WITHERED (Nether fortress, 200 HP, 3 phases)
 [ ] NEW: saved fight: quit while he has vanished, rejoin: he's still invisible (no gear) until he comes back out of the spiral
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase and timers (debug overlay), his skull guards, open
@@ -221,21 +222,21 @@
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
-[ ] NEW: summon him (summon boss illusioner / /summon) from the bottom of the spire: he appears in his room at the top and the arena is built round the spire
-[ ] NEW: LAN / server: player A logs off mid-fight, player B walks away: the fight resets (arena gone, tip back) instead of waiting for A forever
 [ ] NEW: LAN / server: evokers of a fight that reset while their chunk was unloaded are gone once they load near the spire
 [ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
 [ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
 [ ] NEW: saved fight: quit in phase 3 with the giant cubes and the orbit up, decoys round you and a fang pattern showing: rejoin, all back where they were
 [ ] NEW: saved fight: quit in phase 4/5 (arms slamming, hail, walls, a vindicator hand on its way, the guard hand cracked once or twice, floating hands holding a block): rejoin, arms, cracks, copies under the arms, floating hands and the hand wall all back
 [ ] NEW: an arrow / trident caught by its ward as you quit drops on the floor after rejoining (not lost)
-[ ] NEW: LAN / server: one player leaves mid-fight, nobody else near: it and its group freeze until they are back; walking away still resets it
 [ ] Spire tip blown up and rebuilt (also when the server stops mid-fight); snowflake arena (radius 40)
 [ ] Dashes with afterimages; phase 2 ice pillar with the platform spiral and spinning blades, slammed down once hit on top
 [ ] Giant cubes, orbiting cubes, fang rings, 10 giant arms; phase 4 hand slams 5 vindicators every 15 s
 [ ] Phase 5 copies under the arms; broken hands float outside the rim throwing ice; music layers add per phase
 [ ] Melee only, projectiles caught in ice; Tears plays in the spire after; drops Snow Piercer
-[ ] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
+[x] summon him (summon boss illusioner / /summon) from the bottom of the spire: he appears in his room at the top and the arena is built round the spire
+[x] LAN / server: player A logs off mid-fight, player B walks away: the fight resets (arena gone, tip back) instead of waiting for A forever
+[x] LAN / server: one player leaves mid-fight, nobody else near: it and its group freeze until they are back; walking away still resets it
+[x] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
   MOTHER SPIDER (Spiders Nest, 300 HP)
 [ ] NEW: saved fight: quit in phase 2 while she is invisible, rejoin: still hidden (no name tag) until she shows; after the fight her name tag is back
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, spiderlings, timers (debug overlay), a web in the air
@@ -258,18 +259,20 @@
 --------------------------------------------------------------------------------
   5. EXPLOIT AND PROTECTION CHECKS (player tricks)
 --------------------------------------------------------------------------------
-[ ] Logger IV on a tree that touches a protected structure's logs: the structure's logs stay ("You can't break this while its boss lives")
 [ ] Logger in spawn protection / adventure mode: only logs you could break by hand fall
-[ ] Strip Miner next to a protected structure: the protected blocks stay
-[ ] Axe Throw: with the axe out, the stand-in can't be dropped (Q), clicked, shift-clicked, swapped (F / number keys), put in a bundle,
-    an item frame, an allay, a decorated pot, or (NEW) onto an armour stand
-[ ] Axe Throw: log out while the axe flies, log in: the axe is back once; die while it flies: it breaks (no copy left anywhere)
-[ ] Locked chests (cage, arenas, Lancaster's ship): no way in by hopper, hopper minecart, explosion, breaking, enderman
-[ ] TNT / creepers / withers / ravagers / endermen near an arena while its boss lives: no arena blocks lost
 [ ] Copperca's orb hits only count in range and once per cooldown (spam-clicking from far away does nothing)
-[ ] Every /structuresexpanded command needs op (level 2)
-[ ] Boosted / Long Road carrot: second carrot on the same horse refused
-[ ] Enderman Pearl, Portal Pearl: never used up, 5 s cooldown on the Portal Pearl
+[x] Logger IV on a tree that touches a protected structure's logs: the structure's logs stay ("You can't break this while its boss lives")
+[x] Strip Miner next to a protected structure: the protected blocks stay
+[x] Axe Throw: with the axe out, the stand-in can't be dropped (Q), clicked, shift-clicked, swapped (F / number keys), put in a bundle,
+    an item frame, an allay, a decorated pot, or onto an armour stand
+[x] Axe Throw: log out while the axe flies, log in: the axe is back once; die while it flies: it breaks (no copy left anywhere)
+[x] Locked chests (cage, arenas, Lancaster's ship): no way in by hopper, hopper minecart, explosion, breaking, enderman
+[x] TNT / creepers / withers / ravagers / endermen near an arena while its boss lives: no arena blocks lost
+[x] Every /structuresexpanded command needs op (level 2)
+[x] Boosted / Long Road carrot: second carrot on the same horse refused
+[x] Enderman Pearl, Portal Pearl: never used up, 5 s cooldown on the Portal Pearl
+[x] Withers / ravagers can't break the nether cage's blocks or chests while its piglins live; a locked container on Lancaster's ship broken
+    by a mob drops nothing (as in an explosion)
 
 --------------------------------------------------------------------------------
   6. OTHER MOBS
@@ -490,9 +493,9 @@
 --------------------------------------------------------------------------------
 [ ] Jukebox tunes and note block changes play
 [ ] Two players: each sees bars and hears music; boss scaling counts both; kill credit / drops go right
-[ ] One player logs out mid-fight: the fight carries on for the other, ends when nobody is in range
 [ x] no music in a cleared Copper Temple after Copperca dies (his fight music still plays)
 [ x] Boss music fades in / out client-side, stops after the fight and on quitting; Pigstep near the cage; Tears in the spire
+[x] One player logs out mid-fight: the fight carries on for the other, ends when nobody is in range
 
 --------------------------------------------------------------------------------
   16b. DEC 6 BATCH
@@ -529,5 +532,4 @@
   - Peaceful difficulty removes hostile mobs, bosses included (vanilla rule): that structure loses its boss (an op can /summon
     a new one inside it).
   - Water / lava buckets can wash away torches and other non-solid blocks inside arenas.
-  - Fight state (phase, shield, trials) lives in memory: a server restart mid-fight starts that fight again.
   - Portal Pearl's Nether ledge (only when nowhere safe within 24 blocks) clears a 3x3x3 space at y 70.

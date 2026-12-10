@@ -50,6 +50,8 @@ public final class BossSaves {
     private static final Set<UUID> PAUSED = new HashSet<>();
     private static final Set<UUID> HELD = new HashSet<>(); // paused fights of bosses that run their own (Pupil, Illusioner, Copperca, a nether cage)
     private static final List<Pending> PENDING = new ArrayList<>(); // frozen minions loaded, checked a little later (their boss may load after them)
+    private static final Set<UUID> HELD_NOW = new HashSet<>(); // minions whose clocks a paused boss held this tick (the Slime King and his guard, the camp pair share theirs)
+    private static long heldTick = -1;
 
     private BossSaves() {
     }
@@ -187,12 +189,13 @@ public final class BossSaves {
             if (!(entity instanceof MobEntity mob)) {
                 continue;
             }
+            boolean first = heldOnce(world, mob);
             if (mob.addCommandTag(PAUSED_TAG)) {
                 if (mob.isAiDisabled()) {
                     mob.addCommandTag(KEPT_TAG);
                 }
                 mob.setAiDisabled(true);
-            } else { // frozen since the last check: its clocks stand still (bombs that burst by age, a vex's life)
+            } else if (first) { // frozen since the last check: its clocks stand still (bombs that burst by age, a vex's life)
                 mob.age -= StructureBosses.CHECK_INTERVAL;
                 if (mob instanceof VexEntity vex && ((VexEntityAccessor) vex).structuresexpanded$alive()) {
                     ((VexEntityAccessor) vex).structuresexpanded$setLifeTicks(((VexEntityAccessor) vex).structuresexpanded$lifeTicks() + StructureBosses.CHECK_INTERVAL);
@@ -200,6 +203,15 @@ public final class BossSaves {
             }
         }
         return true;
+    }
+
+    // Once a tick per minion: two paused bosses sharing it would run its clocks backwards.
+    private static boolean heldOnce(ServerWorld world, Entity minion) {
+        if (world.getTime() != heldTick) {
+            HELD_NOW.clear();
+            heldTick = world.getTime();
+        }
+        return HELD_NOW.add(minion.getUuid());
     }
 
     // Fight over (walked away, or the boss died): nothing saved any more, its minions free.
