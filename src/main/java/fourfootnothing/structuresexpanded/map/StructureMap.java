@@ -1,5 +1,7 @@
 package fourfootnothing.structuresexpanded.map;
 
+import java.util.Optional;
+import fourfootnothing.structuresexpanded.locator.KnownSpots;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -226,11 +228,27 @@ public class StructureMap {
     // SameTypeSpacing and CreekClearance). Only the wanted structures matter (null for any other): a spot none of them can start at
     // (FlatLandStructure.mayStart: biome) is skipped before laying anything out. The pick order doesn't depend on what fails, so it's drawn first:
     // a wanted structure is tried before the ones ahead of it, which only get laid out (one of them would take the spot) when it fits.
+    // A spot KnownSpots knows (generated, or replayed before) isn't replayed again; a certain answer is kept there.
     @Nullable
     public static Found locate(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk, Predicate<String> wanted) {
         if (!set.placement().shouldGenerate(calculator, chunk.x, chunk.z)) {
             return null; // exclusion zone or frequency
         }
+        Identifier id = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE_SET).getId(set);
+        boolean known = id != null && set.structures().stream().anyMatch(entry -> ours(entry.structure()));
+        Optional<Found> spot = known ? KnownSpots.get(world, id, chunk) : null;
+        if (spot != null) {
+            return spot.filter(found -> wanted.test(found.id())).orElse(null);
+        }
+        Found found = replay(world, calculator, set, chunk, wanted);
+        if (known && (found != null || set.structures().stream().allMatch(entry -> wanted(entry, wanted)))) { // null is certain only when all were asked for
+            KnownSpots.replayed(world, id, chunk, found);
+        }
+        return found;
+    }
+
+    @Nullable
+    private static Found replay(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk, Predicate<String> wanted) {
         List<StructureSet.WeightedEntry> order = pickOrder(set, calculator.getStructureSeed(), chunk);
         if (order.stream().noneMatch(entry -> wanted(entry, wanted) && mayStart(world, calculator, entry, chunk))) {
             return null;
@@ -283,7 +301,7 @@ public class StructureMap {
         return order;
     }
 
-    private static boolean ours(RegistryEntry<Structure> structure) {
+    public static boolean ours(RegistryEntry<Structure> structure) {
         return structure.getKey().map(key -> key.getValue().getNamespace().equals(Structuresexpanded.MOD_ID)).orElse(false);
     }
 
@@ -363,7 +381,7 @@ public class StructureMap {
     }
 
     @Nullable
-    private static String path(RegistryEntry<Structure> structure) {
+    public static String path(RegistryEntry<Structure> structure) {
         return structure.getKey().map(key -> name(key.getValue())).orElse(null);
     }
 

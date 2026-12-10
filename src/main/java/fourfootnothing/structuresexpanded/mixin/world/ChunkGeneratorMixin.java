@@ -1,5 +1,8 @@
 package fourfootnothing.structuresexpanded.mixin.world;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Inject;
+import fourfootnothing.structuresexpanded.locator.KnownSpots;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -59,5 +62,12 @@ public abstract class ChunkGeneratorMixin {
             StructureClearance.remember(structure, pos, start); // trees far from the start chunk see its pieces
         }
         return start;
+    }
+
+    // What our sets' spots in the chunk got, for locator books and the structure map (KnownSpots).
+    @Inject(method = "setStructureStarts", at = @At("TAIL"))
+    private void structuresexpanded$knownSpots(DynamicRegistryManager registryManager, StructurePlacementCalculator calculator, StructureAccessor structureAccessor,
+            Chunk chunk, StructureTemplateManager templateManager, RegistryKey<World> dimension, CallbackInfo ci) {
+        KnownSpots.generated(dimension, calculator, chunk);
     }
 }

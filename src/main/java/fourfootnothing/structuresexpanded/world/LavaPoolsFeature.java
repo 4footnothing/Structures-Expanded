@@ -78,6 +78,7 @@ public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
                         BlockState floor = (random.nextFloat() < 0.3F ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE).getDefaultState();
                         world.setBlockState(pos.setY(y), y > level - depth ? Blocks.LAVA.getDefaultState() : floor, 2);
                     }
+                    ModFeatures.dropLoose(world, pos, level + 1, natural + 4);
                     continue;
                 }
                 boolean spot = past >= ORANGE && past < DIORITE && NOISE.sample(x / 3.5 + 90, z / 3.5) > 0.55; // blackstone in spots
@@ -96,6 +97,7 @@ public class LavaPoolsFeature extends Feature<DefaultFeatureConfig> {
                 } else if (target > natural) {
                     world.setBlockState(pos.setY(target), Blocks.STONE.getDefaultState(), 2);
                 }
+                ModFeatures.dropLoose(world, pos, target + 1, natural + 4);
             }
         }
         return changed;

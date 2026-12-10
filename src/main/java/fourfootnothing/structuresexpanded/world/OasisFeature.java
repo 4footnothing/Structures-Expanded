@@ -74,6 +74,7 @@ public class OasisFeature extends Feature<DefaultFeatureConfig> {
                     for (int y = Math.min(natural, level - depth); y <= level; y++) {
                         world.setBlockState(pos.setY(y), (y > level - depth ? Blocks.WATER : Blocks.SAND).getDefaultState(), 2);
                     }
+                    ModFeatures.dropLoose(world, pos, level + 1, natural + 3);
                     if (world.isAir(pos.setY(level + 1))) {
                         lilyPad(world, pos, colonies, random);
                     }
@@ -92,6 +93,7 @@ public class OasisFeature extends Feature<DefaultFeatureConfig> {
                 boolean moss = grassy && NOISE.sample(x / 5.0 + 40, z / 5.0) > 0.35;
                 BlockState top = (moss ? Blocks.MOSS_BLOCK : grassy ? Blocks.GRASS_BLOCK : Blocks.SAND).getDefaultState();
                 cover(world, pos, target, natural, top, (grassy ? Blocks.DIRT : Blocks.SAND).getDefaultState());
+                ModFeatures.dropLoose(world, pos.set(x, 0, z), target + 1, natural + 3);
                 if (!world.isAir(pos.set(x, target + 1, z))) {
                     continue;
                 }

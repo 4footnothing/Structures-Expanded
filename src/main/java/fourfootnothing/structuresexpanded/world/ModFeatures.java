@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.world;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -9,6 +10,8 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
@@ -163,5 +166,15 @@ public class ModFeatures {
     private static void add(String name, List<RegistryKey<Biome>> biomes, GenerationStep.Feature step) {
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(biomes), step,
                 RegistryKey.of(RegistryKeys.PLACED_FEATURE, Identifier.of("structuresexpanded", name)));
+    }
+
+    // Plants, snow and the like left on ground a feature took away (worldgen sends no block updates); bottom up, so a tall plant's top goes too.
+    public static void dropLoose(WorldAccess world, BlockPos.Mutable pos, int from, int to) {
+        for (int y = from; y <= to; y++) {
+            BlockState state = world.getBlockState(pos.setY(y));
+            if (!state.isAir() && !state.canPlaceAt(world, pos)) {
+                world.setBlockState(pos, Blocks.AIR.getDefaultState(), 2);
+            }
+        }
     }
 }

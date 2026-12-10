@@ -126,6 +126,7 @@ public class LushBushFeature extends Feature<DefaultFeatureConfig> {
                                 .getDefaultState().with(LeavesBlock.PERSISTENT, true)); // no log nearby, so they'd decay otherwise
                     }
                 }
+                ModFeatures.dropLoose(world, ground.mutableCopy(), ground.getY() + top + 1, ground.getY() + top + 1); // a tall grass's top over the leaves
             }
         }
     }

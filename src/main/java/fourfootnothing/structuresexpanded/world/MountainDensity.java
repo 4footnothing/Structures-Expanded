@@ -61,8 +61,11 @@ public record MountainDensity(DensityFunction inner, long seed, DensityFunction 
             return density;
         }
         Mountains.Mountain mountain = at(pos.blockX(), pos.blockZ());
-        if (mountain != null && mountain.kind() == Mountains.Kind.STONE_FLATS && mountain.flatness(pos.blockX(), pos.blockZ()) > 0) {
-            return flats(density, pos, y, mountain);
+        if (mountain != null && mountain.kind() == Mountains.Kind.STONE_FLATS) {
+            if (mountain.flatness(pos.blockX(), pos.blockZ()) > 0) {
+                return flats(density, pos, y, mountain);
+            }
+            mountain = null; // on vanilla's rivers and sea the flats leave its land alone (as a mountain they filled the sea up to their top)
         }
         if (estimate || density > 0) {
             return density;

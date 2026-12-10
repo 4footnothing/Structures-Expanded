@@ -106,7 +106,7 @@ final class ExplorationBookItems {
             ItemStack book = BookData.recipeResult(registries, kind + "_locator");
             topics.add(BookParts.item(BookData.name(book).getString(), List.of(book), List.of(fact("Finds", LOCATED.get(kind) + "."),
                             fact("From", "Crafted (once unlocked). Lancaster sells two." + LOCATOR_DROPS.getOrDefault(kind, ""))),
-                    "Use it to list the nearest ones, with their coordinates and distance.", List.of(recipes.get(i))));
+                    "Use it to list the nearest ones, with their coordinates and distance. One search at a time per world; land already explored answers at once.", List.of(recipes.get(i))));
         }
         return topics;
     }

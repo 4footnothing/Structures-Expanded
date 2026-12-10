@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.59 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.60 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -29,6 +29,10 @@
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
 --------------------------------------------------------------------------------
+[ ] NEW: round stony flats (new chunks): no flat grass land laid over the sea or rivers past their rim (world 378: -3797 -3531, -3900 -4011),
+    rivers by the flats run through instead of being dammed
+[ ] NEW: no floating blocks: sparse leaves under dark forest huge mushrooms, tall grass tops on lush jungle azalea bushes, dead bushes / snow
+    round oasis and lava pool pools
 [ ] NEW: no creek runs through or within 40 blocks of a calcite cliff (no funnel cut down into a cliff)
 [ ] NEW: Montane Jungle and Calcite Cliffs about 10% more common (biome map); igloos back to vanilla (may float on slopes again)
 [ x] biome map: picking a biome outlines it (dark + white edge, same width at any zoom) and only slightly fades the rest
@@ -98,6 +102,7 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it
 [ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
 [x] LAN / server: a paused fight's boss (its player logged off, nobody within 45 blocks) can't be hurt: arrows / tridents from
     further away do nothing until a fighter is back
@@ -433,6 +438,10 @@
 --------------------------------------------------------------------------------
   13. BOOKS AND LOCATORS
 --------------------------------------------------------------------------------
+[ ] NEW: one locator search per world: while a book searches, using any other book (yours or another player's) says "<name>'s <book> is
+    still searching: wait for it to finish"; the searcher still cancels with crouch + use; leaving the world ends it
+[ ] NEW: a book answers at once where the land is already generated (walked, flown, Chunky) or was mapped with /structuresexpanded map
+    structure, also after a restart; same spots as a full search; a fresh area searches as before
 [ x!] NEW: a new world's books list just the nearest (Locator Results 1); a search takes seconds, not minutes, and moving round while it
     runs doesn't stutter or stop new chunks loading; the spot it gives really has the structure (it skips spots on creeks, like generation)
 [ x] locator book: crouch + use while it searches cancels ("Search cancelled.", usable again at once); a plain use says "Still searching...

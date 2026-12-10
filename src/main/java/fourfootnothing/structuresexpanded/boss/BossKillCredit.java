@@ -1,6 +1,7 @@
 package fourfootnothing.structuresexpanded.boss;
 
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
+import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
 import fourfootnothing.structuresexpanded.boss.illagossa.IllagossaBoss;
 import fourfootnothing.structuresexpanded.boss.lancaster.LancasterBoss;
@@ -9,6 +10,7 @@ import fourfootnothing.structuresexpanded.boss.slimeking.SlimeKingBoss;
 import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
+import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
 import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -16,7 +18,7 @@ import net.minecraft.server.world.ServerWorld;
 
 import java.util.Map;
 
-// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade, Breaking The Ice, Mothers Passing, Slip and Slime) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
+// Boss kill advancements (Copper Clean-up, Army With No Leader, Four Little Piggies, Class Dismissed, Air Superiority, Bad Trade, Breaking The Ice, Mothers Passing, Slip and Slime, No More Protector, Withered Away) count for everyone in the fight (non-spectators within 45 blocks), not just whoever landed the last hit.
 // Otherwise a group splitting the four piglins (or the camp pair) between players could never get them.
 public class BossKillCredit {
 
@@ -34,7 +36,9 @@ public class BossKillCredit {
             Map.entry(LancasterBoss.TAG, "sky/bad_trade"),
             Map.entry(IllusionerBoss.TAG, "ice_spire/breaking_the_ice"),
             Map.entry(MotherSpiderBoss.TAG, "outpost/mothers_passing"),
-            Map.entry(SlimeKingBoss.TAG, "combat/slip_n_slime"));
+            Map.entry(SlimeKingBoss.TAG, "combat/slip_n_slime"),
+            Map.entry(GolemBoss.TAG, "combat/no_more_protector"),
+            Map.entry(WitheredBoss.TAG, "combat/withered_away"));
 
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

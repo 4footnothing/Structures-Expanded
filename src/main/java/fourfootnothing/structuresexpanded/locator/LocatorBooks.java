@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
@@ -47,6 +48,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -82,15 +84,20 @@ public class LocatorBooks {
     private static final int MAX_RADIUS = 8000; // blocks searched at most
     private static final int COOLDOWN = 40, SEARCH_HOLD = 72000; // greyed out while it searches (an hour at most), then the short cooldown
     private static final int RING_BATCH = 3; // rings checked together: a ring's few slow spots (layouts) kept the other threads idle
-    private static final Map<UUID, Search> SEARCHING = new ConcurrentHashMap<>(); // one search per player at a time
+    private static final AtomicReference<Search> SEARCHING = new AtomicReference<>(); // one search on the whole server at a time (each is heavy)
 
     // A running search: crouch + use the book cancels it; it also stops at the locator timeout (game rule, /structuresexpanded locator timeout).
     private static final class Search {
         final long started = System.currentTimeMillis(), deadline;
+        final UUID owner;
+        final String ownerName, bookName;
         volatile boolean cancelled;
 
-        Search(int seconds) {
+        Search(int seconds, PlayerEntity player, Book book) {
             deadline = started + seconds * 1000L;
+            owner = player.getUuid();
+            ownerName = player.getName().getString();
+            bookName = book.name();
         }
 
         boolean stopped() {
@@ -126,7 +133,13 @@ public class LocatorBooks {
 
     public static void register() {
         BOOKS.forEach(book -> Registry.register(Registries.ITEM, Structuresexpanded.id(book.id()), book.item()));
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> SEEN.clear());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            SEEN.clear();
+            Search running = SEARCHING.getAndSet(null); // the next world's books mustn't wait for this one's search
+            if (running != null) {
+                running.cancelled = true;
+            }
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal(Structuresexpanded.MOD_ID)
                         .then(CommandManager.literal("locator").requires(source -> source.hasPermissionLevel(2))
@@ -166,8 +179,12 @@ public class LocatorBooks {
             if (!(world instanceof ServerWorld serverWorld) || !(player instanceof ServerPlayerEntity serverPlayer)) {
                 return ActionResult.SUCCESS;
             }
-            Search search = new Search(serverWorld.getGameRules().getInt(StructureSettings.LOCATOR_TIMEOUT));
-            Search running = SEARCHING.putIfAbsent(player.getUuid(), search);
+            Search search = new Search(serverWorld.getGameRules().getInt(StructureSettings.LOCATOR_TIMEOUT), player, book);
+            Search running = SEARCHING.compareAndExchange(null, search);
+            if (running != null && !running.owner.equals(player.getUuid())) {
+                player.sendMessage(Text.literal(running.ownerName + "'s " + running.bookName + " is still searching: wait for it to finish").formatted(Formatting.GRAY), true);
+                return ActionResult.SUCCESS;
+            }
             if (running != null) {
                 if (player.isSneaking()) {
                     running.cancelled = true; // the search thread stops at its next spot and lifts the cooldown
@@ -215,7 +232,7 @@ public class LocatorBooks {
             } catch (RuntimeException | StackOverflowError e) { // still reported below, so the book isn't greyed out for the hour
                 Structuresexpanded.LOGGER.error("Locator book search failed", e);
             } finally {
-                SEARCHING.remove(id);
+                SEARCHING.compareAndSet(search, null);
             }
             List<StructureMap.Found> result = found;
             long took = System.currentTimeMillis() - search.started;

@@ -78,6 +78,7 @@ import fourfootnothing.structuresexpanded.item.Insomniac;
 import fourfootnothing.structuresexpanded.item.MusicDiscs;
 import fourfootnothing.structuresexpanded.item.SpawnEggs;
 import fourfootnothing.structuresexpanded.item.CreativeTab;
+import fourfootnothing.structuresexpanded.locator.KnownSpots;
 import fourfootnothing.structuresexpanded.locator.LocatorBooks;
 import fourfootnothing.structuresexpanded.map.BiomeMap;
 import fourfootnothing.structuresexpanded.map.StructureMap;
@@ -107,6 +108,7 @@ public class Structuresexpanded implements ModInitializer {
 		ModStructureTypes.register();
 		ArrowTrailEvents.register();
 		LocatorBooks.register();
+		KnownSpots.register();
 		CoppercaOrbitEvents.register();
 		CoppercaTemple.register();
 		ModBlocks.register();
