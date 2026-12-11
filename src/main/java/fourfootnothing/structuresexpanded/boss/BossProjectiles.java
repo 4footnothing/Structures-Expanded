@@ -38,7 +38,7 @@ import java.util.UUID;
 // Saved ones (a Kind: what a hit / landing does, by name, with its owner and some data) live in a persistent attachment on their world, so
 // they fly on after a restart (a new display where the old one was); they wait while their owner's fight is paused (BossSaves), their
 // owner isn't loaded (yet: entities load after their chunks) or their chunk isn't loaded; an owner killed or discarded lets them go on
-// without it. Launched with plain callbacks they aren't saved (bosses whose fights aren't saved yet).
+// without it. Launched with plain callbacks they aren't saved (falling debris: scout ship parts, ice shards, platform and spire pieces).
 public class BossProjectiles {
 
     public static final String TAG = "structure_boss_projectile";
@@ -170,21 +170,10 @@ public class BossProjectiles {
         return CoppercaDisplays.summonItem(world, centre, stack, TAG, axeTransform(size, 0), 1);
     }
 
-    // Launches a display from summonAxe: it spins forwards in the plane of its flight, blade leading.
-    public static void launchAxe(ServerWorld world, UUID display, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak) {
-        launch(world, display, false, size, spin, pos, velocity, gravity, onHit, onBreak, true);
-    }
-
-    // Launches a display from summonBlock/summonItem.
+    // Launches a display from summonBlock/summonItem, unsaved (falling debris).
     public static void launch(ServerWorld world, UUID display, boolean block, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak) {
-        launch(world, display, block, size, spin, pos, velocity, gravity, onHit, onBreak, false);
-    }
-
-    private static void launch(ServerWorld world, UUID display, boolean block, float size, float spin, Vec3d pos, Vec3d velocity, double gravity, OnHit onHit, OnBreak onBreak, boolean axe) {
         face(world, display, velocity);
-        Projectile projectile = new Projectile(world, display, block, size, spin, gravity, onHit, onBreak, pos, velocity);
-        projectile.axe = axe;
-        (ticking ? LAUNCHED : PROJECTILES).add(projectile);
+        (ticking ? LAUNCHED : PROJECTILES).add(new Projectile(world, display, block, size, spin, gravity, onHit, onBreak, pos, velocity));
     }
 
     // A saved launch: its look is read off the display (made again from it after a restart).
