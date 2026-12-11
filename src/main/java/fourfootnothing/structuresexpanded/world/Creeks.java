@@ -104,11 +104,11 @@ public final class Creeks {
         final Hit[] hits = new Hit[16];
     }
 
-    // The nearest creek within REACH blocks (Hit.NONE if none). The biome source asks each column at every height: the last 16 columns a
-    // thread asked about are kept.
+    // The nearest creek within REACH blocks (Hit.NONE if none). The biome source asks each column at every height: a chunk's 16 biome
+    // columns are kept per thread.
     public static Hit find(Land land, int x, int z) {
         Cache cache = CACHE.get();
-        int slot = (x & 3) << 2 | z & 3;
+        int slot = (x >> 2 & 3) << 2 | z >> 2 & 3; // by 4-block cell: the biome source always asks a cell's middle (x & 3 is always 2)
         long key = ((long) x << 32 ^ z & 0xFFFFFFFFL) ^ land.seed() * 0x9E3779B97F4A7C15L;
         if (cache.keys[slot] == key && cache.hits[slot] != null) {
             return cache.hits[slot];

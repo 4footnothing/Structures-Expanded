@@ -36,7 +36,8 @@ public class IcePeaksFeature extends Feature<DefaultFeatureConfig> {
 
     private static final RegistryKey<StructureSet> SPIRES = RegistryKey.of(RegistryKeys.STRUCTURE_SET, Structuresexpanded.id("ice_spire"));
     private static final int INNER = 42, OUTER = 140, PEAKS = 18, SINK = 2;
-    private static final int REACH = (OUTER + 16) / 16 + 1; // chunks from a spire's spot to the furthest peak column
+    private static final int SHIFT = 25 + 96; // the spire's middle lies up to half its template + its search_radius off the ring spot
+    private static final int REACH = (OUTER + 16 + SHIFT) / 16 + 1; // chunks from a spire's spot to the furthest peak column
     private static final Map<Long, List<Peak>> SPOTS = new ConcurrentHashMap<>(); // per structure seed and ring spot: its peaks (none: no spire)
 
     // One spike: its middle, base radius and height; its outline wobbles with lobes, so the sides look chipped.

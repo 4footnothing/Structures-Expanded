@@ -63,6 +63,9 @@ public final class Mountains {
         final boolean[] known = new boolean[9];
         final long[] columns = new long[256], flatColumns = new long[256];
         final double[] heights = new double[256], flatness = new double[256];
+        final Mountain[] owners = new Mountain[256]; // a neighbouring cell's landform reaching in (the montane's foothills): its heights
+        final long[] otherColumns = new long[256];
+        final double[] otherHeights = new double[256];
     }
 
     // top: a mountain's highest ground.
@@ -72,11 +75,16 @@ public final class Mountains {
         // How high the ground is to be in this block column, 0 outside.
         public double height(int blockX, int blockZ) {
             Last last = LAST.get();
-            if (last.mountain != this) {
-                return compute(blockX, blockZ);
-            }
             int slot = (blockX & 15) << 4 | blockZ & 15;
             long column = ChunkPos.toLong(blockX, blockZ);
+            if (last.mountain != this) { // a neighbour's: asked for every block where its foothills reach in, so kept too
+                if (last.owners[slot] != this || last.otherColumns[slot] != column) {
+                    last.owners[slot] = this;
+                    last.otherColumns[slot] = column;
+                    last.otherHeights[slot] = compute(blockX, blockZ);
+                }
+                return last.otherHeights[slot];
+            }
             if (last.columns[slot] != column) {
                 last.columns[slot] = column;
                 last.heights[slot] = compute(blockX, blockZ);

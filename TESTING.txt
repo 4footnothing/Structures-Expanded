@@ -29,6 +29,8 @@
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
 --------------------------------------------------------------------------------
+[ ] NEW: new land chunks load faster (creek lookup cached again); creeks, their banks and the creek biome lie where they did on the same seed
+[ ] NEW: land round a montane jungle's foothills past its own cell loads faster and looks the same (no walls or steps at the cell edge)
 [ ] NEW: creeks take the look of the land round them (new chunks): sand bed and banks in deserts and on beaches; stone and gravel, no grass,
     mud, lily pads or sugar cane on stony shores and in the stony flats; grassy creeks as before
 [ ] NEW: a creek through high land has steep sides down to the water, like a river (no wide gentle slope, also at its mouth); low land keeps gentle banks
@@ -76,6 +78,8 @@
 --------------------------------------------------------------------------------
   For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
   chests have loot, no trees growing through it, mobs inside as built.
+[ ] NEW: ice spire (new chunks): every ice peak round it is whole, none cut straight at a chunk line or missing on one side, also when
+    the spire stands well off its ring spot (fly round the outer peaks, 100-150 blocks out)
 [ ] NEW: Neighbouring spots of a biome-specific set don't give the same structure twice in a row, except tents: two tents may stand
     close together (often a different variant)
 [ x] Plains Ruins come in 5 kinds (/structuresexpanded map structure or a few /locate): the two new ones generate on the ground
