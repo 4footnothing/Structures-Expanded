@@ -84,6 +84,9 @@ public class LocatorBooks {
     private static final int MAX_RADIUS = 8000; // blocks searched at most
     private static final int COOLDOWN = 40, SEARCH_HOLD = 72000; // greyed out while it searches (an hour at most), then the short cooldown
     private static final int RING_BATCH = 3; // rings checked together: a ring's few slow spots (layouts) kept the other threads idle
+    // How far a structure's centre can lie from its ring slot's centre (the temple / spire slide to flat ground: search_radius + half the
+    // build, diagonal) or past its start chunk (the others reach 32 blocks): a search only stops once nothing further out can come closer.
+    private static final int SLOT_SLACK = 144, START_SLACK = 32;
     private static final AtomicReference<Search> SEARCHING = new AtomicReference<>(); // one search on the whole server at a time (each is heavy)
 
     // A running search: crouch + use the book cancels it; it also stops at the locator timeout (game rule, /structuresexpanded locator timeout).
@@ -227,14 +230,17 @@ public class LocatorBooks {
         boolean fast = world.getGameRules().getBoolean(StructureSettings.FAST_SEARCH);
         Thread thread = new Thread(() -> {
             List<StructureMap.Found> found = List.of();
+            boolean broke = false;
             try {
                 found = nearest(world, calculator, sets, paths, from, results, fast, search);
             } catch (RuntimeException | StackOverflowError e) { // still reported below, so the book isn't greyed out for the hour
                 Structuresexpanded.LOGGER.error("Locator book search failed", e);
+                broke = true;
             } finally {
                 SEARCHING.compareAndSet(search, null);
             }
             List<StructureMap.Found> result = found;
+            boolean failed = broke;
             long took = System.currentTimeMillis() - search.started;
             boolean gaveUp = !search.cancelled && search.timedOut();
             server.execute(() -> {
@@ -243,6 +249,10 @@ public class LocatorBooks {
                     online.getItemCooldownManager().set(new ItemStack(book.item()), COOLDOWN);
                     DebugCommand.report(online.getCommandSource(), book.name() + " search" + (search.cancelled ? " (cancelled)" : gaveUp ? " (gave up)" : ""), took);
                     if (search.cancelled) {
+                        return;
+                    }
+                    if (failed) { // not "none found": there may well be one
+                        online.sendMessage(Text.literal("Search failed (see the log)").formatted(Formatting.RED), true);
                         return;
                     }
                     if (gaveUp && result.isEmpty()) {
@@ -274,7 +284,7 @@ public class LocatorBooks {
                 List<ChunkPos> slots = new ArrayList<>(calculator.getPlacementPositions(rings));
                 slots.sort(Comparator.comparingDouble(chunk -> Math.hypot(chunk.getCenterX() - from.getX(), chunk.getCenterZ() - from.getZ())));
                 for (ChunkPos slot : slots) {
-                    if (search.stopped() || found.size() >= results && Math.hypot(slot.getCenterX() - from.getX(), slot.getCenterZ() - from.getZ()) - 16 > distance(from, found.get(results - 1))) {
+                    if (search.stopped() || found.size() >= results && Math.hypot(slot.getCenterX() - from.getX(), slot.getCenterZ() - from.getZ()) - SLOT_SLACK > distance(from, found.get(results - 1))) {
                         break;
                     }
                     StructureMap.Found result = check.apply(slot);
@@ -290,7 +300,7 @@ public class LocatorBooks {
             int cellX = Math.floorDiv(from.getX() >> 4, spacing), cellZ = Math.floorDiv(from.getZ() >> 4, spacing);
             int last = MAX_RADIUS / cellBlocks + 1, batch = fast ? RING_BATCH : 1;
             for (int ring = 0; ring <= last; ring += batch) {
-                if (search.stopped() || found.size() >= results && (ring - 1) * cellBlocks > distance(from, found.get(results - 1))) {
+                if (search.stopped() || found.size() >= results && (ring - 1) * cellBlocks - START_SLACK > distance(from, found.get(results - 1))) {
                     break;
                 }
                 List<ChunkPos> cells = new ArrayList<>();

@@ -473,6 +473,11 @@
 --------------------------------------------------------------------------------
   13. BOOKS AND LOCATORS
 --------------------------------------------------------------------------------
+[ ] NEW: Ice Spire / Copper Temple locator standing about halfway between two of them: the nearest one is listed (the other only if
+    Locator Results is 2+), also when one stands well off its ring spot
+[ ] NEW: a world made with Generate Structures OFF: every locator book says "No ... found nearby." (no coordinates of empty land);
+    /structuresexpanded map structure all shows no structures
+[ ] NEW: a locator search that breaks (an error in the log) says "Search failed (see the log)" in red, not "No ... found nearby."
 [ x] locator book: crouch + use while it searches cancels ("Search cancelled.", usable again at once); a plain use says "Still searching...
     (crouch to cancel)"; /structuresexpanded locator timeout <seconds> (default 120, help lists it) ends a long search: "Gave up after N s" or
     the ones found by then; debug on: "[debug] ... search (cancelled / gave up) took N ms"

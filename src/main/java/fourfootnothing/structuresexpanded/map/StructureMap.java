@@ -231,6 +231,9 @@ public class StructureMap {
     // A spot KnownSpots knows (generated, or replayed before) isn't replayed again; a certain answer is kept there.
     @Nullable
     public static Found locate(ServerWorld world, StructurePlacementCalculator calculator, StructureSet set, ChunkPos chunk, Predicate<String> wanted) {
+        if (!world.getServer().getSaveProperties().getGeneratorOptions().shouldGenerateStructures()) {
+            return null; // "Generate Structures: Off": no chunk starts any (books and the map pointed at empty land)
+        }
         if (!set.placement().shouldGenerate(calculator, chunk.x, chunk.z)) {
             return null; // exclusion zone or frequency
         }
