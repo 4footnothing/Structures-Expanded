@@ -84,8 +84,13 @@ final class SwampRegions {
 
     private static boolean swamp(ServerWorld world, int gx, int gz) {
         MultiNoiseUtil.MultiNoiseSampler noise = world.getChunkManager().getNoiseConfig().getMultiNoiseSampler();
-        return isSwamp(world.getChunkManager().getChunkGenerator().getBiomeSource().getBiome(BiomeCoords.fromBlock(gx * GRID), BiomeCoords.fromBlock(SURFACE_Y),
-                BiomeCoords.fromBlock(gz * GRID), noise));
+        ModBiomes.NO_CREEKS.set(true); // creeks don't change "is it swamp"; tracing them across a whole swamp stalled its first kill
+        try {
+            return isSwamp(world.getChunkManager().getChunkGenerator().getBiomeSource().getBiome(BiomeCoords.fromBlock(gx * GRID), BiomeCoords.fromBlock(SURFACE_Y),
+                    BiomeCoords.fromBlock(gz * GRID), noise));
+        } finally {
+            ModBiomes.NO_CREEKS.set(false);
+        }
     }
 
     private static long key(int gx, int gz) {

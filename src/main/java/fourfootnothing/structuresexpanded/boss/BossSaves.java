@@ -161,7 +161,7 @@ public final class BossSaves {
             boss.setAiDisabled(false);
         }
         Saved saved = savedOf(boss);
-        if (resumed || world.getTime() % 20 == 0) { // also minions loaded after it went on
+        if (resumed || world.getServer().getTicks() % 20 == 0) { // also minions loaded after it went on (server ticks, as the caller's check: world time is offset)
             for (Entity minion : world.getOtherEntities(boss, boss.getBoundingBox().expand(StructureBosses.FIGHT_RANGE), entity -> entity.getCommandTags().contains(PAUSED_TAG)
                     && (saved == null || saved.minions().test(entity)))) { // only its own (other bosses freeze with the same tag); untagged: all
                 unfreeze(world, minion);

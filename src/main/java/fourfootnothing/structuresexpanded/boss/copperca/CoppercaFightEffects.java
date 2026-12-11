@@ -1,9 +1,10 @@
 package fourfootnothing.structuresexpanded.boss.copperca;
 
+import fourfootnothing.structuresexpanded.LoadedEntities;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -33,9 +34,11 @@ public class CoppercaFightEffects {
         });
     }
 
+    private static final LoadedEntities<LightningEntity> BOLTS = LoadedEntities.of(LightningEntity.class); // a whole-world scan every tick otherwise
+
     // Removes fire around his lightning the tick it appears (only called while a Copperca is loaded).
     public static void tick(ServerWorld world) {
-        world.getEntitiesByType(EntityType.LIGHTNING_BOLT, bolt -> bolt.getCommandTags().contains(LIGHTNING_TAG)).forEach(bolt -> {
+        BOLTS.in(world).stream().filter(bolt -> bolt.getCommandTags().contains(LIGHTNING_TAG)).forEach(bolt -> {
             BlockPos centre = bolt.getBlockPos();
             for (BlockPos pos : BlockPos.iterate(centre.add(-FIRE_CLEAR_RADIUS, -FIRE_CLEAR_RADIUS, -FIRE_CLEAR_RADIUS), centre.add(FIRE_CLEAR_RADIUS, FIRE_CLEAR_RADIUS, FIRE_CLEAR_RADIUS))) {
                 if (world.getBlockState(pos).getBlock() instanceof AbstractFireBlock) {

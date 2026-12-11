@@ -107,6 +107,7 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: LAN / server: a paused fight goes on (its player is back) while one of its minions is still unloaded: walk over so it loads, it moves within about 1 s (not 5 s)
 [ ] NEW: no mobs spawn on the Pupil's or the Illusioner's ice circle (nor on the Illusioner's ice walls, platforms, pillar) during the fight
 [ ] NEW: vanilla Particles: Minimal = no fight particles at all (Copperca's phase flash too), Decreased = fewer, All = as before
 [ ] NEW: No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it
@@ -143,6 +144,7 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] NEW: phase 3: his rod hits' lightning still leaves no fire (on the rooftop, and on grass / wood near the temple)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
 [ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
 [ ] NEW: saved fight: quit during the phase 3 rise (rods appearing) or with the rooftop spreading: rejoin, it goes on (rods count, slam, rooftop finishes, you go up)
@@ -272,6 +274,7 @@
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)
+[ ] NEW: the first slime killed in a big swamp after a restart: no hitch; kills still count (50 in one swamp brings him) also with a creek through it
 [ ] NEW: LAN / server: the guard's fight paused: the king's enrage timer (debug overlay) stands still
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, size and timers (debug overlay: guard and king's
     enrage), a burst under way goes on, bombs / falling slimes / slime balls in the air land as before; he, the king and his slimes wait
