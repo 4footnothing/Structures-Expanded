@@ -25,6 +25,7 @@ public final class CalciteCliffs {
     private static final double LINE = 60; // the shoreline: where vanilla's ground crosses this going inland
     private static final double INLAND = 0.9, ENDS = 0.35, SEAWARD = 40; // the inland slope's share of the depth, the ends' share of the length, how far past the shoreline it may raise land
     private static final double COVER = 0.15; // the biome covers where the land is raised this much of the way
+    private static final double WANDER = 0.06, DITHER = 0.1; // the edge's wander and dithered band (each about 6-12 blocks inland)
     private static final SimplexNoiseSampler NOISE = new SimplexNoiseSampler(new CheckedRandom(SALT));
     private static final Map<Long, Coast> COASTS = new ConcurrentHashMap<>();
     private static final Coast NONE = new Coast(0, 0, 0, 0, 0);
@@ -60,8 +61,10 @@ public final class CalciteCliffs {
         return raise <= 0 ? 0 : MathHelper.lerp(raise, ground.getAsDouble(), TOP + 6 * NOISE.sample(x / 70.0, z / 70.0) + 2 * NOISE.sample(x / 23.0, z / 23.0));
     }
 
+    // The biome's edge wanders and is dithered (per biome cell) over a few blocks, so the biomes blend into each other, not meet on a straight line.
     public static boolean covers(long seed, DensityFunction temperature, DensityFunction depth, int x, int z) {
-        return raise(seed, temperature, depth, x, z, () -> ground(depth, x, z)) > COVER;
+        double dither = ((MathHelper.hashCode(x >> 2, 0, z >> 2) >>> 24 & 0xFF) / 255.0 - 0.5) * DITHER;
+        return raise(seed, temperature, depth, x, z, () -> ground(depth, x, z)) > COVER + WANDER * NOISE.sample(x / 32.0 + 512, z / 32.0) + dither;
     }
 
     // Vanilla's estimate of the ground here (its depth function is 0 about at its surface, falling 1/128 a block).

@@ -40,7 +40,7 @@ final class ExplorationBookBiomes {
                     "A birch forest's.", "Birches, wildflowers and grass."),
             biome("Oasis", Items.SAND, "oasis", "Sand and water in the middle of a desert.", "A desert's.", null),
             biome("Creek", Items.WATER_BUCKET, "creek", "Creeks that run downhill from low land into a river, lake or the sea.", "Those of the land round it.",
-                    "Half have mud banks, sugar cane and lily pads; the others are plain, like a small river."),
+                    "Half have mud banks, sugar cane and lily pads; the others are plain, like a small river. They take the look of the land round them: sand in deserts and on beaches, stone and gravel on stony shores and the stony flats."),
             biome("Lush Jungle", Items.MOSS_BLOCK, "lush_jungle", "Small patches inside jungles, thick with azalea trees, moss and azalea bushes.",
                     "The jungle's, and bees.", "Azalea trees (now and then with a beehive), moss and moss carpets, azalea bushes and saplings, bougainvillea, and the jungle's plants and ores."));
 

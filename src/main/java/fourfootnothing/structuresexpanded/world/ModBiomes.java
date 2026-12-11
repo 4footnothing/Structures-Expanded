@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 // are laid over its pick instead (MultiNoiseBiomeSourceMixin), first the surface biome of the column, then a cave biome under it:
 // - montane jungle, alpine taiga, stony flats, coloured badlands: the footprints of our landforms (Mountains), top to
 //   bottom; vanilla's jungle on the montane's foothills where they stand over the land round them (not over rivers, beaches or the sea).
-// - lava pools (the stony flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.35 of the 64-block
+// - lava pools (the stony flats' JSON without plants, the hot springs from LavaPoolsFeature): blobs of radius 10-14 in 0.42 of the 64-block
 //   cells, the blob's middle within 0.72 of a stony flats' radius on flat ground: springs anywhere in the flats.
 // - dense forest, dense taiga, savanna grassland: slices of vanilla's own climate inside its forest / taiga / savanna, as a biome mod adds
 //   biomes to the climate table, so their edges follow the same humidity contours as vanilla's biomes (weirdness left alone: its 0 is
@@ -62,7 +62,7 @@ public final class ModBiomes {
     private static final long CAVES_SALT = 0x3EBBEDCAL, OASIS_SALT = 0x0A515L, DESERT_CAVES_SALT = 0xDE5E27L, LAVA_SALT = 0x1A7A9L, LUSH_SALT = 0x1B5C7L;
     private static final int FOOTHILL_RISE = 3; // the foothills are jungle where they stand this much over vanilla's ground
     private static final int OASIS_CELL = 384, OASIS_MIN = 13, OASIS_MAX = 19;
-    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.35F; // springs spread over the whole flats (fields of them kept to a few patches, often only by the rim)
+    private static final float OASIS_CHANCE = 0.4F, LAVA_CHANCE = 0.42F; // springs spread over the whole flats (fields of them kept to a few patches, often only by the rim)
     public static final int LAVA_CELL = 64; // lines up with chunks (LavaPoolsFeature)
     private static final int LAVA_MIN = 10, LAVA_MAX = 14;
     private static final double LAVA_RIM = 0.72; // the blob's middle this far out in the flats at most (their biome ends at 0.8)

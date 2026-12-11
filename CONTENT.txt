@@ -449,7 +449,8 @@
                                round it blends into it over the outer 45% of its radius, hills
                                sloping smoothly down into it; vanilla's water tables never stand over
                                its level where it reshapes land
-    Lava Pools ............... stony flats with lava pools, scattered anywhere in the flats
+    Lava Pools ............... stony flats with lava pools (radius 10-14, in 42% of the 64-block
+                               cells), scattered anywhere in the flats
     Coloured Badlands ........ badlands mounds with coloured bands
     Savanna Grassland ........ open savanna grass (the driest savanna, 60% of its old size)
     Cold Plains .............. plains in the cold (vanilla's plains next to its taigas), taiga
@@ -460,12 +461,16 @@
                                a steep white slope into the sea, a long gentle slope inland; grass
                                on top over 1-2 dirt and a dirt / diorite band, calcite with
                                diorite pockets under it and down the faces, the beach's sandstone
-                               to diorite; birches 1-3 a chunk
+                               to diorite; birches 1-3 a chunk; its inland edge wanders and mixes
+                               into the land round it over a few blocks
     Oasis .................... sand and water in the desert (no magma blocks)
     Creek .................... creeks running downhill into rivers, lakes or the sea; half with mud
-                               banks, sugar cane and lily pads, half plain like a small river; our
-                               structures never stand on one; grass and leaves keep the colours of
-                               the land round them
+                               banks, sugar cane and lily pads, half plain like a small river; the
+                               look of the land round them (sand all through in deserts / on
+                               beaches, stone and gravel with no mud, grass or sugar cane on stony
+                               shores and the stony flats); steep sides through high land, like a
+                               river's; our structures never stand on one; grass and leaves keep
+                               the colours of the land round them
     Lush Jungle .............. small patches (radius 20-34) inside jungle, sparse jungle and bamboo
                                jungle: the jungle's plants and mobs plus lots of azalea trees (1 in 20
                                with a beehive), moss + moss carpets, azalea bushes and saplings,
@@ -865,7 +870,7 @@
     Orange Mycena ............ caves below y 0, beside lava only (glows) ........ 1 orange dye
     Pink Mycena .............. caves, not the deep dark / lush caves, rarer (glows) 1 pink dye
                                (bowl + any two mycena but orange: suspicious stew, Glowing 2 min + Poison 10 s;
-                               bowl + any mycena + an orange one: Fire Resistance 30 s + Glowing 1 min; bone meal sets a new
+                               bowl + any mycena + an orange one: Fire Resistance 30 s + Glowing 1 min; bone meal sets a new
                                mycena on free floor within 2 blocks)
 
   OTHER

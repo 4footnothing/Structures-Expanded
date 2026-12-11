@@ -45,6 +45,12 @@ public final class Creeks {
                     : Math.max(estimate, mountain.height(x, z));
         }
 
+        // Inside a stony flats' biome (their rock is laid after the creek is cut: the surface is still grass then).
+        public boolean flats(int x, int z) {
+            Mountains.Mountain mountain = Mountains.at(seed, temperature, humidity, continents, erosion, depth, ridges, x, z);
+            return mountain != null && mountain.kind() == Mountains.Kind.STONE_FLATS && mountain.covers(x, z);
+        }
+
         // A line with a point whose valley (REACH round it) would cut into a calcite cliff: the cut carved whole cliffs into funnels.
         private boolean cliffs(List<double[]> points) {
             for (double[] point : points) {

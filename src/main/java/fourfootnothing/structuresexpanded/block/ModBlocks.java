@@ -155,11 +155,11 @@ public class ModBlocks {
             .mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.MOSS_BLOCK)); // steps sound like moss (inside_step_sound_blocks)
     // Savanna bush, like the vanilla bush (grass-tinted, shears or silk touch).
     public static final Block BALL_BUSH = registerPlant("ball_bush", BushBlock::new, AbstractBlock.Settings.copy(Blocks.BUSH));
-    // Boss arena ice and snow that let light through (ArenaIceBlock); no items, they drop nothing.
-    public static final Block ARENA_PACKED_ICE = registerBlock("arena_packed_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.PACKED_ICE).dropsNothing());
-    public static final Block ARENA_BLUE_ICE = registerBlock("arena_blue_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.BLUE_ICE).dropsNothing());
-    public static final Block ARENA_ICE = registerBlock("arena_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.ICE).dropsNothing());
-    public static final Block ARENA_SNOW = registerBlock("arena_snow", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.SNOW_BLOCK).dropsNothing());
+    // Boss arena ice and snow that let light through (ArenaIceBlock); no items, they drop nothing, no mob spawns on them.
+    public static final Block ARENA_PACKED_ICE = registerBlock("arena_packed_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.PACKED_ICE).dropsNothing().allowsSpawning(ArenaIceBlock::noSpawns));
+    public static final Block ARENA_BLUE_ICE = registerBlock("arena_blue_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.BLUE_ICE).dropsNothing().allowsSpawning(ArenaIceBlock::noSpawns));
+    public static final Block ARENA_ICE = registerBlock("arena_ice", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.ICE).dropsNothing().allowsSpawning(ArenaIceBlock::noSpawns));
+    public static final Block ARENA_SNOW = registerBlock("arena_snow", ArenaIceBlock::new, AbstractBlock.Settings.copy(Blocks.SNOW_BLOCK).dropsNothing().allowsSpawning(ArenaIceBlock::noSpawns));
 
     public static void register() {
         Registry.register(Registries.BLOCK, ICEOLITE_ORE_KEY, ICEOLITE_ORE);

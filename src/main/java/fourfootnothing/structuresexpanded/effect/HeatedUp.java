@@ -116,8 +116,8 @@ public class HeatedUp {
         BlockPos eye = BlockPos.ofFloored(player.getEyePos());
         Light current = LIGHTS.get(player.getUuid());
         for (BlockPos pos : new BlockPos[] {eye, eye.up(), player.getBlockPos(), eye.down(), eye.north(), eye.south(), eye.east(), eye.west()}) {
-            if (current != null && current.world() == world && current.pos().equals(pos)) {
-                return;
+            if (current != null && current.world() == world && current.pos().equals(pos) && world.getBlockState(pos).isOf(Blocks.LIGHT)) {
+                return; // still there (a block placed into it replaces it: look again)
             }
             BlockState light = lightFor(world.getBlockState(pos));
             if (light != null) {

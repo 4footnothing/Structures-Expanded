@@ -1,6 +1,6 @@
 ================================================================================
   STRUCTURES EXPANDED - TEST CHECKLIST
-  Version 21.8-0.12.62 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
+  Version 21.8-0.12.63 (add a line for every new feature, fix or exploit guard, as "[ ] NEW:" in its topic)
 ================================================================================
 
   HOW TO USE
@@ -29,6 +29,11 @@
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
 --------------------------------------------------------------------------------
+[ ] NEW: creeks take the look of the land round them (new chunks): sand bed and banks in deserts and on beaches; stone and gravel, no grass,
+    mud, lily pads or sugar cane on stony shores and in the stony flats; grassy creeks as before
+[ ] NEW: a creek through high land has steep sides down to the water, like a river (no wide gentle slope, also at its mouth); low land keeps gentle banks
+[ ] NEW: the calcite cliffs biome edge (grass colour, birches) wanders and mixes into the land round it over a few blocks, not a straight line
+[ ] NEW: about 20% more lava pools in the stony flats
 [ ] NEW: round stony flats (new chunks): no flat grass land laid over the sea or rivers past their rim (world 378: -3797 -3531, -3900 -4011),
     rivers by the flats run through instead of being dammed
 [ ] NEW: no floating blocks: sparse leaves under dark forest huge mushrooms, tall grass tops on lush jungle azalea bushes, dead bushes / snow
@@ -102,9 +107,7 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
-[ ] NEW: no water / lava bucket can be poured in a boss's structure where blocks can't be placed (e.g. on the Illusioner's circle while it lives; the client doesn't show it for a moment either); creative still can
-[ ] NEW: kill a boss, resummon it and start its fight: only its fight music plays, its cleared-structure music (Tears, temple) stops
-[ ] NEW: every boss's particles look as before in every phase (sent as one compact packet a tick now); a second player sees them too
+[ ] NEW: no mobs spawn on the Pupil's or the Illusioner's ice circle (nor on the Illusioner's ice walls, platforms, pillar) during the fight
 [ ] NEW: vanilla Particles: Minimal = no fight particles at all (Copperca's phase flash too), Decreased = fewer, All = as before
 [ ] NEW: No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it
 [ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
@@ -132,6 +135,9 @@
 [x] Arena lock while it lives: blocks can't be broken, chests / barrels can't be opened, explosions and mob griefing take nothing
 [x] Ordinary mobs of the same kind still ride boats, take leads, use portals (the guards only touch bosses)
 [x] TNT, creepers and wind charges don't push it (no fall / suffocation damage from a blast; Illagossa stays on her deck)
+[x] no water / lava bucket can be poured in a boss's structure where blocks can't be placed (e.g. on the Illusioner's circle while it lives; the client doesn't show it for a moment either); creative still can
+[x] kill a boss, resummon it and start its fight: only its fight music plays, its cleared-structure music (Tears, temple) stops
+[x] every boss's particles look as before in every phase (sent as one compact packet a tick now)
 
 --------------------------------------------------------------------------------
   4. BOSSES - EACH ONE
@@ -190,7 +196,6 @@
 [x] Chests don't open and can't be broken (nor the blocks under them / the perches) until all four die
 [x] Pigticus drops Pigticus's Axe and Fire Protection V books
   THE ILLUSIONER'S PUPIL (Snow Tower, 600 HP, 3 phases)
-[ ] NEW: quit (or walk away and come back) while the circle spreads: no ring missing or left as tower blocks
 [ ] NEW: after it dies it doesn't start snowing (and nothing makes it snow for ever)
 [ ] NEW: server: restart during the death animation with nobody near: it waits until someone is within 80 blocks, then finishes (circle, loot, roof)
 [ ] NEW: LAN / server: quit while being blasted to the edge, the fight ends without you (circle gone), rejoin: you aren't dragged to where the circle was
@@ -204,6 +209,7 @@
 [ x] Tower and circle can't be broken, built on or exploded while it lives; death animation; ice drops
 [x] summon the Pupil (summon boss pupil / /summon) from the bottom of the tower: it appears at the top and its ice ring is built round the tower, not where you stand
 [x] LAN / server: one player leaves the game mid-fight, nobody else near: the fight pauses (clones and strays frozen) until they are back; walking away still resets it
+[x] quit (or walk away and come back) while the circle spreads: no ring missing or left as tower blocks
   LANCASTER (Trading Airship, 200 HP)
 [ ] NEW: quit mid-fight and come back: same health, his golems still after their players; he and his golems wait frozen until you are
     back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
@@ -233,17 +239,9 @@
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
   THE ILLUSIONER (Ice Spire, 1000 HP, 5 phases of 200)
-[ ] NEW: quit (Save and Quit) just after the spire's tip blows up, rejoin: the whole tip is gone and the circle has no spire blocks left in it and no gaps
-[ ] NEW: /structuresexpanded bossphase illusioner 5 from phase 1: only phase 5's change plays (no phase 2-4 spins), the 10 arms are there at once and split for phase 5
-[ ] NEW: phase 5, hit it under a hand: it vanishes and is at the next hand a moment later, never seen standing between the two hands (name tag too)
-[ ] NEW: phase 5 vindicators come after you wherever you are on the circle, also while you hit the Illusioner far away
-[ ] NEW: phase 5, every 18 s each floating hand picks a player: a snow circle (radius 5) under them, the hand flies over, trembles, and slams flat into it 3 s after the snow showed (10 damage, thrown); the snow turns back to ice
-[ ] NEW: phase 5 floating hands do one thing at a time (no hand throws a block while slamming vindicators or slamming a player)
-[ ] NEW: phase 5, last hand broken: it runs round the circle (often at you), shooting, dashing away when you're close, among 8 running copies and a spinning ring of copies round each player every 10 s; hits do normal damage; copies vanish when hit (runners come back); quit and rejoin: the runners come back
-[ ] NEW: after it dies it snows for 10 minutes, then stops (also with /gamerule doWeatherCycle false); no snow is started if it was already raining
+[ ] NEW: last stand (last hand broken): the real Illusioner has a turning ring of blue flames over its head, its copies don't; seen from across the arena
 [ ] NEW: LAN / server: evokers of a fight that reset while their chunk was unloaded are gone once they load near the spire
 [ ] NEW: saved fight: quit in the intro or a phase change, rejoin: it goes on from there (spire tip, circle, the change's spin and burst)
-[ ] NEW: saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
 [ ] NEW: saved fight: quit in phase 3 with the giant cubes and the orbit up, decoys round you and a fang pattern showing: rejoin, all back where they were
 [ ] NEW: saved fight: quit in phase 4/5 (arms slamming, hail, walls, a vindicator hand on its way, the guard hand cracked once or twice, floating hands holding a block): rejoin, arms, cracks, copies under the arms, floating hands and the hand wall all back
 [ ] NEW: an arrow / trident caught by its ward as you quit drops on the floor after rejoining (not lost)
@@ -256,6 +254,15 @@
 [x] LAN / server: player A logs off mid-fight, player B walks away: the fight resets (arena gone, tip back) instead of waiting for A forever
 [x] LAN / server: one player leaves mid-fight, nobody else near: it and its group freeze until they are back; walking away still resets it
 [x] The spire's own pistons do nothing while the Illusioner lives, and work again after the fight
+[x] quit (Save and Quit) just after the spire's tip blows up, rejoin: the whole tip is gone and the circle has no spire blocks left in it and no gaps
+[x] /structuresexpanded bossphase illusioner 5 from phase 1: only phase 5's change plays (no phase 2-4 spins), the 10 arms are there at once and split for phase 5
+[x] phase 5, hit it under a hand: it vanishes and is at the next hand a moment later, never seen standing between the two hands (name tag too)
+[x] phase 5 vindicators come after you wherever you are on the circle, also while you hit the Illusioner far away
+[x] phase 5, every 18 s each floating hand picks a player: a snow circle (radius 5) under them, the hand flies over, trembles, and slams flat into it 3 s after the snow showed (10 damage, thrown); the snow turns back to ice
+[x] phase 5 floating hands do one thing at a time (no hand throws a block while slamming vindicators or slamming a player)
+[x] phase 5, last hand broken: it runs round the circle (often at you), shooting, dashing away when you're close, among 8 running copies and a spinning ring of copies round each player every 10 s; hits do normal damage; copies vanish when hit (runners come back); quit and rejoin: the runners come back
+[x] after it dies it snows for 10 minutes, then stops (also with /gamerule doWeatherCycle false); no snow is started if it was already raining
+[x] saved fight: quit in phase 2 with the ice line spinning, strays on their platforms and the pillar rising (its lines spinning): rejoin, all of it goes on
   MOTHER SPIDER (Spiders Nest, 300 HP)
 [ ] NEW: saved fight: quit in phase 2 while she is invisible, rejoin: still hidden (no name tag) until she shows; after the fight her name tag is back
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, spiderlings, timers (debug overlay), a web in the air
@@ -367,7 +374,6 @@
 --------------------------------------------------------------------------------
   9. ENCHANTMENTS
 --------------------------------------------------------------------------------
-[ ] NEW: Poison shield: blocking a melee hit poisons zombies, husks, skeletons / wither skeletons that hit you, mineshaft mobs, as well as others; bosses still don't; 10 s cooldown
 [ x] Replant: each replanted crop costs the hoe 1 durability
 [ x] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
     Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,
@@ -386,11 +392,12 @@
 [ x] Food Fortune I-III on hoes: grown crops drop 2x / 3x / 5x (seeds too, with Fortune on top); not with Replant (either way);
     master farmer trade (rare, I); Harold's Hoe has III (new compounds only)
 [ x] /enchant takes levels past the max (Protection V, Reset V, Food Fortune III on a hoe); ours show in its list
+[x] Poison shield: blocking a melee hit poisons zombies, husks, skeletons / wither skeletons that hit you, mineshaft mobs, as well as others; bosses still don't; 10 s cooldown
 
 --------------------------------------------------------------------------------
   10. POTIONS AND EFFECTS
 --------------------------------------------------------------------------------
-[ ] NEW: Heated Up: your light stays in a slab, trapdoor, sign, chain, fence, bamboo... (it moves to the nearest free block); under water you glow too (the water is back when you leave)
+[ ] NEW: Heated Up: your light stays in a slab, trapdoor, sign, chain, fence, bamboo... (it moves to the nearest free block), also when you place one into the block your head is in; under water you glow too (the water is back when you leave)
 [ x] Brew each: Copper Cure, Heated Up (melts snow, lights your way, no freezing), Golden Touch, Ice Walker, Everlasting Swiftness I-II,
     Rower I-II (boat 1.5x / 5x); the unlock advancements gate the brews
 [ x] Negotiator (25% cheaper trades); Bad Dealer; Freeze; Degradation
@@ -454,12 +461,6 @@
 --------------------------------------------------------------------------------
   13. BOOKS AND LOCATORS
 --------------------------------------------------------------------------------
-[ ] NEW: one locator search per world: while a book searches, using any other book (yours or another player's) says "<name>'s <book> is
-    still searching: wait for it to finish"; the searcher still cancels with crouch + use; leaving the world ends it
-[ ] NEW: a book answers at once where the land is already generated (walked, flown, Chunky) or was mapped with /structuresexpanded map
-    structure, also after a restart; same spots as a full search; a fresh area searches as before
-[ x!] NEW: a new world's books list just the nearest (Locator Results 1); a search takes seconds, not minutes, and moving round while it
-    runs doesn't stutter or stop new chunks loading; the spot it gives really has the structure (it skips spots on creeks, like generation)
 [ x] locator book: crouch + use while it searches cancels ("Search cancelled.", usable again at once); a plain use says "Still searching...
     (crouch to cancel)"; /structuresexpanded locator timeout <seconds> (default 120, help lists it) ends a long search: "Gave up after N s" or
     the ones found by then; debug on: "[debug] ... search (cancelled / gave up) took N ms"
@@ -468,6 +469,12 @@
 [ x] every list in the Items chapter in alphabetical order; Ball Bush under Flowers and Shrubs, Lycoris under Flowers and Shrubs;
     both mycena stews on the mycena pages and Suspicious Stew; Long Road Carrot / Portal Pearl recipes
 [ x] Locator books: each kind lists the nearest structures with coordinates; Fast Search on / off; /structuresexpanded locator 1|2|3
+[x] one locator search per world: while a book searches, using any other book (yours or another player's) says "<name>'s <book> is
+    still searching: wait for it to finish"; the searcher still cancels with crouch + use; leaving the world ends it
+[x] a book answers at once where the land is already generated (walked, flown, Chunky) or was mapped with /structuresexpanded map
+    structure, also after a restart; same spots as a full search; a fresh area searches as before
+[x] a new world's books list just the nearest (Locator Results 1); a search takes seconds, not minutes, and moving round while it
+    runs doesn't stutter or stop new chunks loading; the spot it gives really has the structure (it skips spots on creeks, like generation)
 
 --------------------------------------------------------------------------------
   14. COMMANDS

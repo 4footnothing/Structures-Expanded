@@ -3,6 +3,7 @@ package fourfootnothing.structuresexpanded.boss.illusioner;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
@@ -19,7 +20,7 @@ import java.util.UUID;
 // when hit; a lost runner comes back out of it every 2s. Runners aren't saved: a loaded last stand makes them all again.
 final class IllusionerLastStand {
 
-    private static final int RUNNERS = 8, TOP_UP = 40, RINGS_EVERY = 200;
+    private static final int RUNNERS = 8, TOP_UP = 40, RINGS_EVERY = 200, MARK_EVERY = 2, MARK_FLAMES = 5;
     private static final double SPEED = 0.3, BOSS_CHASE = 2 / 3.0, RUNNER_CHASE = 1 / 3.0;
 
     static final class Runner {
@@ -67,6 +68,18 @@ final class IllusionerLastStand {
             if (arms.goal == null || run(world, fight, boss, arms.goal, false)) {
                 arms.goal = goal(world, fight, BOSS_CHASE);
             }
+        }
+        if (arms.age % MARK_EVERY == 0) {
+            mark(world, boss, arms.age);
+        }
+    }
+
+    // The real one's mark, so it can be told from its copies: a turning ring of soul flames over its head (forced: seen across the arena).
+    private static void mark(ServerWorld world, MobEntity boss, int age) {
+        double y = boss.getY() + boss.getHeight() + 0.45;
+        for (int i = 0; i < MARK_FLAMES; i++) {
+            double angle = age * 0.2 + i * Math.PI * 2 / MARK_FLAMES;
+            CoppercaDisplays.forcedParticle(world, ParticleTypes.SOUL_FIRE_FLAME, boss.getX() + Math.cos(angle) * 0.45, y, boss.getZ() + Math.sin(angle) * 0.45, 1, 0, 0, 0, 0);
         }
     }
 
