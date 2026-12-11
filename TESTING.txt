@@ -78,6 +78,9 @@
 --------------------------------------------------------------------------------
   For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
   chests have loot, no trees growing through it, mobs inside as built.
+[ ] NEW: Nature's Followers houses (new chunks): no hidden hollow under them: dig down about 15 blocks under the house and its yard,
+    solid ground (only natural caves); the yard and the land round it look as before
+[ ] NEW: ice spire (new chunks): never cut straight through at a chunk line, also when it stands well off its ring spot
 [ ] NEW: ice spire (new chunks): every ice peak round it is whole, none cut straight at a chunk line or missing on one side, also when
     the spire stands well off its ring spot (fly round the outer peaks, 100-150 blocks out)
 [ ] NEW: Neighbouring spots of a biome-specific set don't give the same structure twice in a row, except tents: two tents may stand
@@ -341,6 +344,8 @@
 --------------------------------------------------------------------------------
   8. WEAPONS, ARMOUR, ITEMS
 --------------------------------------------------------------------------------
+[ ] NEW: carrying the Blade of Alexnoseder in a NEW illager camp whose bosses are dead: the pillagers / vindicators inside its tents
+    leave you alone too (like the rest of the camp); hit one and that one fights
 [ x] The Bow Of Copperca (a new kill): no Punch among its enchantments, gold perk line "Deals large amount of damage and knocks
     away enemies on full charge."; a full charge knocks a mob far (Punch V), a weaker shot only as far as the Punch I / II put on it;
     an older bow shows the new perk line; Copperca's own arrows still knock you back, his phase 3 rods don't

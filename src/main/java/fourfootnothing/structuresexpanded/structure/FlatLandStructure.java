@@ -160,7 +160,7 @@ public final class FlatLandStructure extends Structure {
         Integer flat = null;
         for (BlockPos offset : offsets(this.searchRadius)) {
             BlockBox moved = laidOut.offset(offset.getX(), 0, offset.getZ());
-            if (this.searchRadius > 0 && !biomeAllows(context, moved.getCenter()) || this.wholeBiome && !inBiomeEverywhere(context, moved)) {
+            if (this.searchRadius > 0 && (!inReach(moved, chunkPos) || !biomeAllows(context, moved.getCenter())) || this.wholeBiome && !inBiomeEverywhere(context, moved)) {
                 continue;
             }
             flat = flatGround(context, moved);
@@ -221,6 +221,13 @@ public final class FlatLandStructure extends Structure {
         }
         offsets.sort(Comparator.comparingInt(offset -> offset.getX() * offset.getX() + offset.getZ() * offset.getZ()));
         return offsets;
+    }
+
+    // Vanilla places a start's pieces only within 8 chunks of its chunk (blocks -128..143) and blends the terrain 12 past them: a box moved
+    // further was cut at a chunk line.
+    private static boolean inReach(BlockBox box, ChunkPos start) {
+        return box.getMinX() >= start.getStartX() - 116 && box.getMaxX() <= start.getStartX() + 131
+                && box.getMinZ() >= start.getStartZ() - 116 && box.getMaxZ() <= start.getStartZ() + 131;
     }
 
     // Wrong biome at the start, or a skipped spot in a crowded biome: stop before the layout and terrain checks (/locate tries every candidate spot).

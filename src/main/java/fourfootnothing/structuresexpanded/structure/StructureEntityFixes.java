@@ -28,13 +28,13 @@ public class StructureEntityFixes {
     private static final List<String> LEFTOVERS = List.of("minecraft:item", "minecraft:experience_orb");
     private static final String AIRSHIP_TEMPLATES = "illager_airship/";
     private static final List<String> CREW = List.of("minecraft:pillager", "minecraft:vindicator");
-    private static final String CAMP = "outpost/illager_camp";
+    private static final String CAMP = "outpost/illager_camp", CAMP_TENTS = "tent/illager_camp_tent"; // the tents' residents are his army too
     private static final List<String> ILLAGERS = List.of("minecraft:pillager", "minecraft:vindicator", "minecraft:evoker");
     private static final String NETHER_SPIRE = "tower/nether_spire";
 
     public static List<StructureTemplate.StructureEntityInfo> fix(List<StructureTemplate.StructureEntityInfo> entities, Identifier template, BlockPos pos,
             BlockMirror mirror, BlockRotation rotation, BlockPos pivot) {
-        boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES), spire = template.getPath().equals(NETHER_SPIRE), camp = template.getPath().equals(CAMP);
+        boolean airship = template.getPath().startsWith(AIRSHIP_TEMPLATES), spire = template.getPath().equals(NETHER_SPIRE), camp = template.getPath().equals(CAMP) || template.getPath().startsWith(CAMP_TENTS);
         int piglins = 0;
         List<StructureTemplate.StructureEntityInfo> fixed = new ArrayList<>(entities.size());
         for (StructureTemplate.StructureEntityInfo info : entities) {

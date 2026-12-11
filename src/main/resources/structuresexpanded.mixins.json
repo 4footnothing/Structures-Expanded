@@ -117,6 +117,7 @@
 		"world.ScatteredOreFeatureMixin",
 		"world.GeodeFeatureMixin",
 		"world.StructurePlacementCalculatorMixin",
+		"world.StructureWeightSamplerMixin",
 		"entity.VillagerEntityMixin",
 		"world.WorldMixin",
 		"entity.ZombieEntityMixin",

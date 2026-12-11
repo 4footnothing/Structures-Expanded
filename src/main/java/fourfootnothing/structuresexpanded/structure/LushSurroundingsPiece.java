@@ -26,7 +26,7 @@ import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 // A lush ring around a flat_land structure with "lush_surroundings" (the Nature's Followers' house): azalea and oak trees grown
 // tightly round it, moss with moss carpets, azaleas and little azalea-leaf bushes, all thinning out over RING blocks. Vanilla trees
 // stay out of the ring (StructureClearance counts it as ours), these are let through. Low ground by the walls is built up first.
-// Every roll comes from the column, so all chunks agree.
+// Every roll comes from the column, so all chunks agree. Its box takes no part in terrain blending (StructureWeightSamplerMixin).
 public class LushSurroundingsPiece extends StructurePiece {
 
     private static final int RING = 9;
