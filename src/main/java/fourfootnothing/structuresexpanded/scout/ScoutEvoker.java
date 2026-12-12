@@ -54,7 +54,7 @@ public class ScoutEvoker {
         BlockPos pos = vex.getBlockPos();
         vex.discard();
         String group = ScoutParties.group(evoker);
-        long[] cast = CASTS.computeIfAbsent(evoker.getUuid(), id -> new long[2]); // shortcut: entries stay after the evoker dies, a few bytes each
+        long[] cast = CASTS.computeIfAbsent(evoker.getUuid(), id -> new long[2]); // shortcut: entries stay after the evoker dies, a few bytes each; remove them on its death if a long-running server's memory climbs
         if (cast[0] != world.getTime()) {
             cast[0] = world.getTime(); // a new summon: its vexes all arrive in the same tick
             cast[1] = 0;

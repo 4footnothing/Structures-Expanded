@@ -70,7 +70,7 @@ public final class BossSaves {
     }
 
     // Every tick per world: frozen minions loaded a while ago with no paused boss near are let go.
-    // shortcut: one whose paused boss is still unloaded moves again until that boss loads (it freezes them again then).
+    // shortcut: one whose paused boss is still unloaded moves again until that boss loads (it freezes them again then); keep them frozen by their boss's UUID if paused minions are seen wandering off.
     static void tickWorld(ServerWorld world) {
         PENDING.removeIf(pending -> {
             if (pending.world() != world || world.getTime() < pending.at()) {

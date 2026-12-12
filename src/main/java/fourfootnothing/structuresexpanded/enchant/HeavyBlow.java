@@ -31,7 +31,7 @@ public class HeavyBlow {
     private static final int[] HITS_PER_STUN = {0, 40, 35, 25, 10};
     private static final int TICKS = 40;
     private static final float SHIELD_SECONDS = 5; // an axe's
-    // shortcut: counted per player in memory (a count on the sword would replay its equip animation every hit), lost on restart
+    // shortcut: counted per player in memory (a count on the sword would replay its equip animation every hit), lost on restart; save it as a player attachment if a lost count gets noticed
     private static final Map<UUID, Integer> HITS = new ConcurrentHashMap<>();
 
     public static void register() {

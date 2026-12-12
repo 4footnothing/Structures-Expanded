@@ -243,7 +243,7 @@ public class StructureClearance {
     private record Known(Structure structure, long chunk) {
     }
 
-    // shortcut: kept until the server stops, a few boxes per structure made; starts from before a restart aren't known (their chunks stay clear).
+    // shortcut: kept until the server stops, a few boxes per structure made; starts from before a restart aren't known (their chunks stay clear); drop a structure's boxes once its chunks are done if a long-running server's memory climbs.
     private static final Map<Known, List<BlockBox>> KNOWN = new ConcurrentHashMap<>();
 
     // Our structures' piece boxes as their start is made (ChunkGeneratorMixin), for chunks too far from the start to read it.

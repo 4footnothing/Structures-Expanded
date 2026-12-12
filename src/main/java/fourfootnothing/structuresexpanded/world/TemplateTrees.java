@@ -23,7 +23,7 @@ import java.util.function.BiConsumer;
 // A template's trunk base is its log at y 0.
 public class TemplateTrees {
 
-    // shortcut: a folder's template list is read once per game, new .nbt files need a restart
+    // shortcut: a folder's template list is read once per game, new .nbt files need a restart; clear it on /reload if tree templates get edited during play
     private static final Map<Identifier, List<Identifier>> FOLDERS = new ConcurrentHashMap<>();
 
     // Calls 'block' with each template block's world position and its turned / mirrored state. Nothing if no template is found.

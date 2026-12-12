@@ -78,7 +78,7 @@ public final class CalciteCliffs {
         Coast coast = COASTS.get(blob.hash());
         if (coast == null) {
             if (COASTS.size() > 4096) {
-                COASTS.clear(); // shortcut: dropped wholesale, the blobs in use get worked out again
+                COASTS.clear(); // shortcut: dropped wholesale, the blobs in use get worked out again; make it an LRU if profiling shows the refill costing
             }
             coast = find(blob, temperature, depth);
             COASTS.put(blob.hash(), coast);

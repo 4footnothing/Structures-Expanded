@@ -394,7 +394,7 @@ public class IllagossaScouts {
         Scout scout = new Scout(world, cannon, park, Vec3d.of(ahead.getVector()).multiply(-FLY_DISTANCE).add(0, -FLY_RISE, 0), rotation);
         build(world, scout);
         float yaw = out.getOpposite().getPositiveHorizontalDegrees(); // looking at her ship
-        for (StructureTemplate.StructureEntityInfo info : parts.structuresexpanded$getEntities()) { // shortcut: every template entity becomes a pillager
+        for (StructureTemplate.StructureEntityInfo info : parts.structuresexpanded$getEntities()) { // shortcut: every template entity becomes a pillager, read each one's id if the scout template gets other mobs
             Vec3d offset = rotate(info.pos.subtract(Vec3d.ofCenter(light)), rotation);
             PillagerEntity pillager = EntityType.PILLAGER.create(world, SpawnReason.EVENT);
             if (pillager == null) {

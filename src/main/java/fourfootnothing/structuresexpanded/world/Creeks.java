@@ -152,7 +152,7 @@ public final class Creeks {
         List<Line> lines = NETWORKS.get(key);
         if (lines == null) {
             if (NETWORKS.size() > CACHE_SIZE) {
-                NETWORKS.clear(); // shortcut: dropped wholesale, a few hundred cells get traced again
+                NETWORKS.clear(); // shortcut: dropped wholesale, a few hundred cells get traced again; make it an LRU if profiling shows the retracing costing
             }
             lines = trace(land, cellX, cellZ);
             NETWORKS.put(key, lines);

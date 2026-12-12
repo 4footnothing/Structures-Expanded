@@ -303,7 +303,7 @@ public final class Mountains {
         Optional<Mountain> mountain = CELLS.get(key);
         if (mountain == null) {
             if (CELLS.size() > CACHE_SIZE) {
-                CELLS.clear(); // shortcut: dropped wholesale, the cells in use get made again
+                CELLS.clear(); // shortcut: dropped wholesale, the cells in use get made again; make it an LRU if profiling shows the refill costing
             }
             mountain = Optional.ofNullable(create(hash, cellX, cellZ, temperature, humidity, continents, erosion, depth, ridges));
             CELLS.put(key, mountain);
