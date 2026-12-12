@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.scout;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.world.VillagerCompoundVillage;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -275,7 +276,7 @@ public class RevengeRaids {
         if (won) {
             for (ServerPlayerEntity player : raid.bar.getPlayers()) {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, HERO_TICKS, 0, false, false, true));
-                ScoutParties.grant(player, raid.kind.advancement, "defeated");
+                ProgressAdvancements.grant(player, raid.kind.advancement, "defeated");
                 if (VillagerCompoundVillage.contains(raid.world, raid.centre)) {
                     VillagerCompoundVillage.defended(player);
                 }

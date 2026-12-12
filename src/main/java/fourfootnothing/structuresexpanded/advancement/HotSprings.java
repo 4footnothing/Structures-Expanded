@@ -4,6 +4,7 @@ import fourfootnothing.structuresexpanded.world.LavaPoolsFeature;
 import fourfootnothing.structuresexpanded.world.ModBiomes;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -24,6 +25,7 @@ public final class HotSprings {
     }
 
     public static void register() {
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SOAKED.remove(handler.getPlayer().getUuid())); // logging out starts over
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayerEntity player && source.isOf(DamageTypes.LAVA) && player.getWorld() instanceof ServerWorld world
                     && world.getRegistryKey() == World.OVERWORLD && world.getBiome(player.getBlockPos()).matchesKey(ModBiomes.LAVA_POOLS)

@@ -1,9 +1,9 @@
 package fourfootnothing.structuresexpanded.effect;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -67,7 +67,7 @@ public class HeatedUp {
             moveLight(world, player);
             if (player.isGliding()) {
                 fireTrail(world, player);
-                ScoutParties.grant(player, "potion/the_phoenix", "flew");
+                ProgressAdvancements.grant(player, "potion/the_phoenix", "flew");
             } else if (server.getTicks() % FLAME_INTERVAL == 0) {
                 CoppercaDisplays.particle(world, ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + player.getHeight() + 0.15, player.getZ(), 1, 0.04, 0.02, 0.04, 0.005);
             }

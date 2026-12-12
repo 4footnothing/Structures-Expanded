@@ -1,7 +1,7 @@
 package fourfootnothing.structuresexpanded.world;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -24,6 +24,6 @@ public class VillagerCompoundVillage {
     }
 
     public static void defended(ServerPlayerEntity player) {
-        ScoutParties.grant(player, "outpost/fortress", "defended");
+        ProgressAdvancements.grant(player, "outpost/fortress", "defended");
     }
 }

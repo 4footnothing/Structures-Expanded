@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.scout;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
@@ -14,7 +15,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
-import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -142,15 +142,15 @@ public class ScoutParties {
                 rivals(world, player);
                 for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(SEEN_RANGE), mob -> mob.isAlive() && (isMember(mob) || faction(mob) != null))) {
                     if (isMember(mob)) {
-                        grant(player, "scout/scout_party", "seen");
+                        ProgressAdvancements.grant(player, "scout/scout_party", "seen");
                     }
                     String faction = faction(mob);
                     if (faction != null) {
-                        grant(player, "faction/factions", "seen");
-                        grant(player, faction, "seen"); // The Blues / The Reds / The Greens
+                        ProgressAdvancements.grant(player, "faction/factions", "seen");
+                        ProgressAdvancements.grant(player, faction, "seen"); // The Blues / The Reds / The Greens
                         FollowerSect sect = FollowerSect.of(mob);
                         if (sect != null) {
-                            grant(player, sect.advancement(), "seen");
+                            ProgressAdvancements.grant(player, sect.advancement(), "seen");
                         }
                     }
                 }
@@ -357,10 +357,10 @@ public class ScoutParties {
         }
         String advancement = entity.getCommandTags().contains(ALEXNOSEDER_TAG) ? "scout/slowing_alexnoseders_conquest" : "scout/eyes_of_the_illusioner";
         for (ServerPlayerEntity player : world.getPlayers(player -> player.squaredDistanceTo(entity) <= CREDIT_RANGE * CREDIT_RANGE)) {
-            grant(player, advancement, "defeated");
+            ProgressAdvancements.grant(player, advancement, "defeated");
         }
         if (source.getAttacker() instanceof ServerPlayerEntity killer) {
-            grant(killer, advancement, "defeated");
+            ProgressAdvancements.grant(killer, advancement, "defeated");
         }
     }
 
@@ -437,10 +437,4 @@ public class ScoutParties {
                 wolf -> wolf.getCommandTags().contains(WOLF_TAG) && wolf.getCommandTags().contains(group));
     }
 
-    public static void grant(ServerPlayerEntity player, String path, String criterion) {
-        AdvancementEntry advancement = player.getWorld().getServer().getAdvancementLoader().get(Structuresexpanded.id(path));
-        if (advancement != null) {
-            player.getAdvancementTracker().grantCriterion(advancement, criterion);
-        }
-    }
 }

@@ -2,7 +2,6 @@ package fourfootnothing.structuresexpanded.advancement;
 
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.mixin.world.SinglePoolElementAccessor;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -49,7 +48,7 @@ public class VariantAdvancements {
                     if (piece instanceof PoolStructurePiece pool && pool.getPoolElement() instanceof SinglePoolElement element
                             && piece.getBoundingBox().contains(pos)) {
                         ((SinglePoolElementAccessor) element).structuresexpanded$getLocation().left()
-                                .ifPresent(template -> ScoutParties.grant(player, entry.getValue(), template.getPath().substring(template.getPath().lastIndexOf('/') + 1)));
+                                .ifPresent(template -> ProgressAdvancements.grant(player, entry.getValue(), template.getPath().substring(template.getPath().lastIndexOf('/') + 1)));
                     }
                 }
             }

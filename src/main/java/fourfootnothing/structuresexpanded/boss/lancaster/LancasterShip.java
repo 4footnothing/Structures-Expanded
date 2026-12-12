@@ -1,12 +1,12 @@
 package fourfootnothing.structuresexpanded.boss.lancaster;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.BossSummons;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import fourfootnothing.structuresexpanded.effect.NegotiatorEffect;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -232,7 +232,7 @@ public class LancasterShip {
             }
             updateMarkers(lancaster, world, now);
             if (now.unlocked() == now.containers().size() && lancaster.getCustomer() instanceof ServerPlayerEntity player) {
-                ScoutParties.grant(player, "trade/lancasters_friend", "unlocked");
+                ProgressAdvancements.grant(player, "trade/lancasters_friend", "unlocked");
             }
         }
     }

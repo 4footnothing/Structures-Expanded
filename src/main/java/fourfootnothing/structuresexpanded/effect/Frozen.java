@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.effect;
 
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Entity;
@@ -130,7 +130,7 @@ public class Frozen {
             player.onLanding(); // held in the air: no fall damage built up
             if (player.age % 20 == 0 && world.isRaining() && world.isSkyVisible(player.getBlockPos().up())
                     && world.getBiome(player.getBlockPos()).value().getPrecipitation(player.getBlockPos(), world.getSeaLevel()) == Biome.Precipitation.SNOW) {
-                ScoutParties.grant(player, "potion/frostbite", "frozen"); // frozen where it's snowing on them
+                ProgressAdvancements.grant(player, "potion/frostbite", "frozen"); // frozen where it's snowing on them
             }
         }
         List<UUID> thawed = new ArrayList<>();

@@ -1,6 +1,6 @@
 package fourfootnothing.structuresexpanded.effect;
 
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.passive.MerchantEntity;
@@ -26,7 +26,7 @@ public class BadDealer {
                 merchant.playSound(merchant instanceof WanderingTraderEntity ? SoundEvents.ENTITY_WANDERING_TRADER_NO : SoundEvents.ENTITY_VILLAGER_NO);
             }
             if (player instanceof ServerPlayerEntity server) {
-                ScoutParties.grant(server, "trade/no_deal", "refused");
+                ProgressAdvancements.grant(server, "trade/no_deal", "refused");
             }
             return ActionResult.SUCCESS; // checked on both sides, so the trade screen never opens
         });

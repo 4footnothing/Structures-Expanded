@@ -1,8 +1,8 @@
 package fourfootnothing.structuresexpanded.boss.illagercamp;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.BossArenas;
 import fourfootnothing.structuresexpanded.boss.StructureBosses;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.raid.RaiderEntity;
@@ -36,7 +36,7 @@ public class CampCleared {
             }
             for (ServerPlayerEntity player : world.getPlayers(player -> !player.isSpectator()
                     && player.squaredDistanceTo(entity) <= StructureBosses.FIGHT_RANGE * StructureBosses.FIGHT_RANGE)) {
-                ScoutParties.grant(player, "outpost/kill_vindicator_illager_camp", "cleared");
+                ProgressAdvancements.grant(player, "outpost/kill_vindicator_illager_camp", "cleared");
             }
         });
     }

@@ -1,7 +1,7 @@
 package fourfootnothing.structuresexpanded.enchant;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -21,7 +21,7 @@ public class Leap {
     public static void jumped(ServerPlayerEntity player) {
         StatusEffectInstance boost = player.getStatusEffect(StatusEffects.JUMP_BOOST);
         if (boost != null && boost.getAmplifier() >= JUMP_BOOST_TWO && EnchantLevels.level(player.getEquippedStack(EquipmentSlot.LEGS), KEY) >= MAX) {
-            ScoutParties.grant(player, "potion/frog_legs", "jump");
+            ProgressAdvancements.grant(player, "potion/frog_legs", "jump");
         }
     }
 }

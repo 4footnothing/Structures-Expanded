@@ -1,5 +1,6 @@
 package fourfootnothing.structuresexpanded.boss;
 
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import fourfootnothing.structuresexpanded.boss.golem.GolemBoss;
 import fourfootnothing.structuresexpanded.boss.illagercamp.IllagerCampBosses;
@@ -11,7 +12,6 @@ import fourfootnothing.structuresexpanded.boss.nethercage.NetherCageBosses;
 import fourfootnothing.structuresexpanded.boss.illusioner.IllusionerBoss;
 import fourfootnothing.structuresexpanded.boss.pupil.PupilBoss;
 import fourfootnothing.structuresexpanded.boss.withered.WitheredBoss;
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -53,7 +53,7 @@ public class BossKillCredit {
                 String criterion = tag.equals(CoppercaOrbitEvents.COPPERCA_TAG) ? "kill" : tag;
                 double range = tag.equals(IllusionerBoss.TAG) ? IllusionerBoss.FIGHT_RANGE * 2 : StructureBosses.FIGHT_RANGE; // it can die at its arena's far side
                 for (ServerPlayerEntity player : world.getPlayers(player -> !player.isSpectator() && player.squaredDistanceTo(entity) <= range * range)) {
-                    ScoutParties.grant(player, advancement, criterion);
+                    ProgressAdvancements.grant(player, advancement, criterion);
                 }
             }
         });

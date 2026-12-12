@@ -1,6 +1,5 @@
 package fourfootnothing.structuresexpanded.advancement;
 
-import fourfootnothing.structuresexpanded.scout.ScoutParties;
 import net.minecraft.entity.passive.MerchantEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
@@ -16,14 +15,14 @@ public class TradeAdvancements {
     public static void onTrade(MerchantEntity merchant, TradeOffer offer) {
         ItemStack price = offer.getDisplayedFirstBuyItem();
         if (merchant.getCustomer() instanceof ServerPlayerEntity player && price.getMaxCount() > 1 && price.getCount() >= price.getMaxCount()) {
-            ScoutParties.grant(player, "trade/dumb_deal", "trade");
+            ProgressAdvancements.grant(player, "trade/dumb_deal", "trade");
         }
         if (merchant.getCustomer() instanceof ServerPlayerEntity player && price.getCount() == 1 && offer.getOriginalFirstBuyItem().getCount() > 1) {
-            ScoutParties.grant(player, "trade/delicious_deal", "trade");
+            ProgressAdvancements.grant(player, "trade/delicious_deal", "trade");
         }
         if (merchant instanceof VillagerEntity && merchant.getCustomer() instanceof ServerPlayerEntity player
                 && merchant.getOffers().stream().allMatch(TradeOffer::isDisabled)) {
-            ScoutParties.grant(player, "trade/bulk_buy", "trade");
+            ProgressAdvancements.grant(player, "trade/bulk_buy", "trade");
         }
     }
 }

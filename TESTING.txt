@@ -437,6 +437,8 @@
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
 --------------------------------------------------------------------------------
+[ ] NEW: Scout party / faction / Frostbite / Bulk Buy / Fly High / Tied To The Sea / camp cleared advancements still grant (they now share one grant helper)
+[ ] NEW: It's Not As Hot As You Think: logging out in a lava pools spring starts the 30 seconds over
 [ ] NEW: advancement background as in 0.12.40 (Dec 8: both later tries reverted): the stone gradient fills the page as first opened,
     moves with drags only, zooming doesn't shift it
 [ ] Recent ones grant correctly and NOT before every condition is met:
