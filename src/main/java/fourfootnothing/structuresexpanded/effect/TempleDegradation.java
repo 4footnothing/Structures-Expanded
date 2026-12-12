@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-// Players tagged copper_fatigue (inside Copperca's temple, set by the fatigue_add / fatigue_remove functions) have Degradation.
+// Players tagged copper_fatigue (within 45 blocks of the Copper Temple's zones, set by CoppercaTemple) have Degradation.
 // Re-applied if it's removed (e.g. milk) while still inside; taken off once they leave.
 public class TempleDegradation {
 

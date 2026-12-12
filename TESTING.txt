@@ -427,6 +427,7 @@
 --------------------------------------------------------------------------------
   11. PLANTS
 --------------------------------------------------------------------------------
+[ ] NEW: Adventure mode: bone meal on tall grass, tall dry grass or a lily pad does nothing (survival still grows them)
 [ ] Settings "Custom Plants" off: none generate (new chunks)
 [ x] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
 [ x] Bone meal: tall grass -> thick grass, lily pad -> water hyacinths / white water lily / red water lily; refused where there's no room

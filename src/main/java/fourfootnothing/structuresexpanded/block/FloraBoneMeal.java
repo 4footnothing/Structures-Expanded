@@ -24,7 +24,7 @@ public class FloraBoneMeal {
             ItemStack stack = player.getStackInHand(hand);
             BlockPos pos = hit.getBlockPos();
             BlockState state = world.getBlockState(pos);
-            if (!stack.isOf(Items.BONE_MEAL) || !grow(world, pos, state)) {
+            if (!stack.isOf(Items.BONE_MEAL) || !player.canModifyBlocks() || !grow(world, pos, state)) { // adventure / spectator: vanilla's check comes after this event
                 return ActionResult.PASS;
             }
             stack.decrementUnlessCreative(1, player);
