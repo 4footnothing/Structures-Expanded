@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "structuresexpanded-gametest",
+	"version": "1.0.0",
+	"name": "Structures Expanded game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"fourfootnothing.structuresexpanded.gametest.FightSavesTest"
+		]
+	},
+	"depends": {
+		"structuresexpanded": "*"
+	}
+}

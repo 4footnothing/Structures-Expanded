@@ -17,6 +17,17 @@ loom {
 	accessWidenerPath = file("src/main/resources/structuresexpanded.accesswidener")
 }
 
+// ./gradlew runGameTest: a headless server runs src/gametest (saved boss fights still load: FightSavesTest)
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "structuresexpanded-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+		eula = true
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
