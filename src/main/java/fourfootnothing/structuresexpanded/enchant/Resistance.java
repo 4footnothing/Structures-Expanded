@@ -5,13 +5,11 @@ import fourfootnothing.structuresexpanded.boss.StructureBosses;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaOrbitEvents;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 
 // Resistance (any armour piece; data/structuresexpanded/enchantment/resistance.json): +25% knockback resistance per piece, all four = none.
 // Bosses (Copperca, structure bosses) still knock the wearer back: their hits and arrows ignore it
@@ -20,7 +18,6 @@ public class Resistance {
 
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("resistance"));
     private static final double PER_PIECE = 0.25;
-    private static final List<EquipmentSlot> ARMOUR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static int bossKnockbacks; // > 0 while a boss's knockback is applied (server thread)
 
     public static boolean isBoss(@Nullable Entity entity) {
@@ -48,8 +45,6 @@ public class Resistance {
 
     // Knockback resistance minus what Resistance adds.
     public static double withoutResistance(LivingEntity entity, double value) {
-        long pieces = ARMOUR.stream().filter(slot -> entity.getEquippedStack(slot).getEnchantments().getEnchantments().stream()
-                .anyMatch(enchantment -> enchantment.matchesKey(KEY))).count();
-        return Math.max(0, value - pieces * PER_PIECE);
+        return Math.max(0, value - EnchantLevels.pieces(entity, KEY) * PER_PIECE);
     }
 }

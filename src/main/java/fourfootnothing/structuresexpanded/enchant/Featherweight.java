@@ -15,7 +15,6 @@ public class Featherweight {
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("featherweight"));
 
     public static boolean isWorn(Entity entity) {
-        return entity instanceof LivingEntity living && living.getEquippedStack(EquipmentSlot.FEET).getEnchantments().getEnchantments().stream()
-                .anyMatch(enchantment -> enchantment.matchesKey(KEY));
+        return entity instanceof LivingEntity living && EnchantLevels.level(living.getEquippedStack(EquipmentSlot.FEET), KEY) > 0;
     }
 }

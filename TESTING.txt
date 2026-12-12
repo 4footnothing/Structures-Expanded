@@ -392,6 +392,8 @@
 --------------------------------------------------------------------------------
   9. ENCHANTMENTS
 --------------------------------------------------------------------------------
+[ ] NEW: Axe Throw: an axe that breaks on its hit stays broken if you quit before it flies back (and a worn one keeps its wear)
+[ ] NEW: Hasty: placing and breaking torches / flowers no longer counts towards its next Efficiency level (stone still does)
 [ x] Replant: each replanted crop costs the hoe 1 durability
 [ x] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
     Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,

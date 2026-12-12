@@ -30,7 +30,7 @@ public class Hasty {
 
     public static void register() {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
-            if (world instanceof ServerWorld serverWorld) {
+            if (world instanceof ServerWorld serverWorld && state.getHardness(world, pos) > 0) { // instant breaks (torches, flowers) don't count
                 mined(serverWorld, player, player.getMainHandStack());
             }
         });

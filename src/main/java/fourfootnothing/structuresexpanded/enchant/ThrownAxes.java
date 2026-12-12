@@ -9,6 +9,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ContainerComponent;
+import fourfootnothing.structuresexpanded.item.ThrownAxe;
 import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -208,6 +210,12 @@ public final class ThrownAxes {
 
     private static void wear(Flight flight, ServerPlayerEntity player) {
         flight.axe.damage(1, flight.world, player, item -> flight.axe = ItemStack.EMPTY);
+        for (int slot = 0; slot < player.getInventory().size(); slot++) { // the stand-in keeps the worn axe: quitting mid-flight can't undo the wear
+            ItemStack stack = player.getInventory().getStack(slot);
+            if (flight.id.equals(ThrownAxe.id(stack))) {
+                stack.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(List.of(flight.axe.copy())));
+            }
+        }
     }
 
     private static void hitBlock(Flight flight, ServerPlayerEntity player, BlockHitResult hit) {

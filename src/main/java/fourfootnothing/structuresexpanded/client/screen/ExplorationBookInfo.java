@@ -199,7 +199,7 @@ public final class ExplorationBookInfo {
                 ours(registries, "Reset", "reset", "The enchanting table, on books: I at a bare table, II from about 6 bookshelves, III at 15. IV: journeyman librarians, rarely. V: two IV books on an anvil.", "Nothing: it stays alone on its book.",
                         "On an anvil with an enchanted item it clears the item's work cost, so it is cheap to work again; the book is used up and never goes onto the item. Costs 100 / 95 / 85 / 70 / 50 levels (I-V), never Too Expensive. Two books of a level make the next for 5 / 6 / 9 / 14 levels."),
                 ours(registries, "Hasty", "hasty", "Mining advancements. I can be crafted.", "Pickaxes.",
-                        "Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency."),
+                        "Every 7,500 / 6,500 / 5,000 / 3,000 blocks mined, that pickaxe gains a level of Efficiency. Blocks that break at once (torches, flowers, grass) don't count."),
                 ours(registries, "Heavy Blow", "heavy_blow", "Sword for Hire, Squire, Knight and Unnoble Knight. I can be crafted.", "Swords.",
                         "Every 40 / 35 / 25 / 10 hits stun the mob for 2 s: Slowness III and Weakness. A shield blocking that hit is disabled, like an axe does."),
                 ours(registries, "Strip Miner", "strip_miner", "Miner zombies you kill: 1%. II: two I books on an anvil.", "Pickaxes.",

@@ -624,6 +624,7 @@
   HASTY  (I-IV)
     Goes on ....... pickaxes
     Does .......... the pickaxe gains a level of Efficiency every 7,500 / 6,500 / 5,000 / 3,000 blocks
+                    (only blocks that take time to break: torches, flowers and grass don't count)
     From .......... mining advancements; I is crafted
 
   HEAVY BLOW  (I-IV)

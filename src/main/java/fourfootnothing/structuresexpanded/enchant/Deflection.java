@@ -15,7 +15,6 @@ public class Deflection {
     public static final RegistryKey<Enchantment> KEY = RegistryKey.of(RegistryKeys.ENCHANTMENT, Structuresexpanded.id("deflection"));
 
     public static boolean isWorn(LivingEntity entity) {
-        return entity.getEquippedStack(EquipmentSlot.CHEST).getEnchantments().getEnchantments().stream()
-                .anyMatch(enchantment -> enchantment.matchesKey(KEY));
+        return EnchantLevels.level(entity.getEquippedStack(EquipmentSlot.CHEST), KEY) > 0;
     }
 }
