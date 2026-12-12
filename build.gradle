@@ -15,6 +15,10 @@ repositories {
 
 loom {
 	accessWidenerPath = file("src/main/resources/structuresexpanded.accesswidener")
+	runs {
+		// same offline name every launch (Minecraft picks PlayerNNN otherwise): one player and op on runServer
+		client { programArgs "--username", "Dev" }
+	}
 }
 
 // ./gradlew runGameTest: a headless server runs src/gametest (saved boss fights still load: FightSavesTest)
