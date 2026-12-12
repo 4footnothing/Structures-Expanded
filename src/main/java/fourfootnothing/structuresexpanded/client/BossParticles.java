@@ -19,7 +19,7 @@ public final class BossParticles {
     public static final SimpleOption<Integer> OPTION = new SimpleOption<>("options.structuresexpanded.boss_particles",
             SimpleOption.constantTooltip(Text.translatable("options.structuresexpanded.boss_particles.tooltip")),
             (text, value) -> GameOptions.getGenericValueText(text, Text.literal(value * 25 + "%")),
-            new SimpleOption.ValidatingIntSliderCallbacks(1, 4), ClientConfig.read(KEY, 4, 1, 4), value -> ClientConfig.write(KEY, value));
+            new SimpleOption.ValidatingIntSliderCallbacks(1, 4, false), ClientConfig.read(KEY, 4, 1, 4), value -> ClientConfig.write(KEY, value));
     private static boolean warned;
 
     private BossParticles() {

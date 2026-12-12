@@ -13,16 +13,8 @@ public final class CloudHeight {
     private static final int MIN = -64, MAX = 640, DEFAULT = 320;
     public static final SimpleOption<Integer> OPTION = new SimpleOption<>("options.structuresexpanded.cloud_height", SimpleOption.emptyTooltip(),
             (text, value) -> GameOptions.getGenericValueText(text, Text.literal(String.valueOf(value))),
-            new SimpleOption.ValidatingIntSliderCallbacks(MIN, MAX), load(), CloudHeight::save);
+            new SimpleOption.ValidatingIntSliderCallbacks(MIN, MAX, false), ClientConfig.read(KEY, DEFAULT, MIN, MAX), value -> ClientConfig.write(KEY, value));
 
     private CloudHeight() {
-    }
-
-    private static int load() {
-        return ClientConfig.read(KEY, DEFAULT, MIN, MAX);
-    }
-
-    private static void save(int height) {
-        ClientConfig.write(KEY, height);
     }
 }

@@ -22,7 +22,6 @@ import fourfootnothing.structuresexpanded.client.render.SlimeCrownFeature;
 import fourfootnothing.structuresexpanded.backport.Backports;
 import fourfootnothing.structuresexpanded.client.render.CamelHuskRenderer;
 import fourfootnothing.structuresexpanded.client.render.ParchedRenderer;
-import fourfootnothing.structuresexpanded.client.render.CoppercaOrbClient;
 import fourfootnothing.structuresexpanded.client.screen.ExplorationBookInfo;
 import fourfootnothing.structuresexpanded.client.screen.ExplorationBookScreen;
 import fourfootnothing.structuresexpanded.item.CreativeTab;
@@ -51,7 +50,6 @@ public class StructuresExpandedClient implements ClientModInitializer {
         BossParticles.register();
         CoppercaMusicClient.init();
         JukeboxTunes.init();
-        CoppercaOrbClient.init();
         CameraShake.init();
         EntityRendererRegistry.register(MinerZombies.TYPE, MinerZombieRenderer::new);
         EntityRendererRegistry.register(TntMiners.TYPE, TntMinerZombieRenderer::new);

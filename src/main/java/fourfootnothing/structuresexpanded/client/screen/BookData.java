@@ -35,10 +35,12 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.StreamSupport;
 
@@ -174,7 +176,7 @@ final class BookData {
 
     // How many and how likely, as the Minecraft Wiki's loot tables give it (without Looting): "1-3 (100%)", "1 (2.5%)".
     static String amount(String count, double chance) {
-        return (count.isEmpty() ? "1" : count) + " (" + new DecimalFormat("0.#").format(chance * 100) + "%)";
+        return (count.isEmpty() ? "1" : count) + " (" + new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(chance * 100) + "%)";
     }
 
     static Row row(ItemStack stack, String text) {

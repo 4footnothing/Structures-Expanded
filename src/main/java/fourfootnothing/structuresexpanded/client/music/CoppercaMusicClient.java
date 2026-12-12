@@ -98,18 +98,12 @@ public class CoppercaMusicClient {
         tearsState = CoppercaMusicPayload.OFF;
         StructureBossTunes.stop();
         MinecraftClient client = MinecraftClient.getInstance();
-        if (pig != null) {
-            client.getSoundManager().stop(pig);
-            pig = null;
+        for (FadingMusic music : new FadingMusic[]{boss, pig, tears}) {
+            if (music != null) {
+                client.getSoundManager().stop(music);
+            }
         }
-        if (tears != null) {
-            client.getSoundManager().stop(tears);
-            tears = null;
-        }
-        if (boss != null) {
-            client.getSoundManager().stop(boss);
-            boss = null;
-        }
+        boss = pig = tears = null;
     }
 
     // Song (looping or not) with a volume that fades towards its target.

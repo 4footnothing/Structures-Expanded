@@ -1,10 +1,17 @@
 package fourfootnothing.structuresexpanded.client.music;
 
+import com.google.gson.JsonParser;
 import fourfootnothing.structuresexpanded.item.MusicDiscs;
 import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.registry.RegistryKey;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 
 import static fourfootnothing.structuresexpanded.client.music.NoteTune.of;
 import static fourfootnothing.structuresexpanded.client.music.NoteTune.part;
@@ -95,4 +102,19 @@ public class DiscTunes {
             MusicDiscs.song("safety"), GOLEM_VICTORY.without(HMM, HAMMER).times(4), // the tune after the golem falls, without the hums and hammers
             MusicDiscs.song("retreating_army"), CAMP_VICTORY.times(4), // the tune after Alexnoseder falls
             MusicDiscs.song("marching_army"), MARCHING_ARMY);
+
+    static { // a length that disagrees cuts the tune short (the server stops the song) or keeps the jukebox on in silence: fail at client start
+        TUNES.forEach((song, tune) -> {
+            String file = "/data/" + song.getValue().getNamespace() + "/jukebox_song/" + song.getValue().getPath() + ".json";
+            try (InputStream in = Objects.requireNonNull(DiscTunes.class.getResourceAsStream(file), file)) {
+                double json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().get("length_in_seconds").getAsDouble();
+                double tuneSeconds = tune.loopTicks() * tune.plays() / 20.0;
+                if (Math.abs(json - tuneSeconds) > 0.01) {
+                    throw new IllegalStateException(file + " length_in_seconds is " + json + ", its tune lasts " + tuneSeconds);
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
 }

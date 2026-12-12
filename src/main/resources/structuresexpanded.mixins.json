@@ -135,6 +135,7 @@
 		"client.AdvancementTabTypeMixin",
 		"client.AdvancementWidgetMixin",
 		"client.InGameHudMixin",
+		"client.MinecraftClientMixin",
 		"client.LavaFluidMixin",
 		"client.ClientWorldMixin",
 		"client.StatusEffectsDisplayMixin",

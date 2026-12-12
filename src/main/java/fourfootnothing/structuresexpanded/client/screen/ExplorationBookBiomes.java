@@ -10,7 +10,9 @@ import net.minecraft.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static fourfootnothing.structuresexpanded.client.screen.BookParts.fact;
@@ -44,6 +46,8 @@ final class ExplorationBookBiomes {
             biome("Lush Jungle", Items.MOSS_BLOCK, "lush_jungle", "Small patches inside jungles, thick with azalea trees, moss and azalea bushes.",
                     "The jungle's, and bees.", "Azalea trees (now and then with a beehive), moss and moss carpets, azalea bushes and saplings, bougainvillea, and the jungle's plants and ores."));
 
+    private static final String EVERY_BIOME = "#minecraft:is_overworld"; // balloons: every Ground biome of ours is in it
+
     private static final List<Biome> UNDERGROUND = List.of(
             biome("Webbed Caves", Items.COBWEB, "webbed_caves", "Caves full of cobwebs.", "Only spiders (75%), cave spiders (20%) and spider jockeys (5%).", null),
             biome("Desert Caves", Items.SANDSTONE, "desert_caves", "Caves under deserts.", "Husks: here they spawn without seeing the sky.",
@@ -62,15 +66,17 @@ final class ExplorationBookBiomes {
     }
 
     static Chapter chapter() {
+        Map<StructureBookEntries.Entry, List<String>> structures = StructureBookEntries.ALL.stream() // each structure file read once
+                .collect(Collectors.toMap(entry -> entry, entry -> ExplorationBookStructures.biomeIds(entry.id()), (a, b) -> a, LinkedHashMap::new));
         return Chapter.of("Biomes", new ItemStack(Items.GRASS_BLOCK), "The biomes Structures Expanded adds, on the ground and under it: what each is "
                 + "like, and the structures, mobs and plants in it.", List.of(
-                Chapter.topics("Ground", new ItemStack(Items.GRASS_BLOCK), null, GROUND.stream().map(ExplorationBookBiomes::topic).toList()),
-                Chapter.topics("Underground", new ItemStack(Items.DRIPSTONE_BLOCK), null, UNDERGROUND.stream().map(ExplorationBookBiomes::topic).toList())));
+                Chapter.topics("Ground", new ItemStack(Items.GRASS_BLOCK), null, GROUND.stream().map(biome -> topic(biome, structures, true)).toList()),
+                Chapter.topics("Underground", new ItemStack(Items.DRIPSTONE_BLOCK), null, UNDERGROUND.stream().map(biome -> topic(biome, structures, false)).toList())));
     }
 
-    private static Topic topic(Biome biome) {
-        String structures = StructureBookEntries.ALL.stream().filter(entry -> ExplorationBookStructures.biomeIds(entry.id()).stream().anyMatch(biome.ids()::contains))
-                .map(StructureBookEntries.Entry::name).distinct().collect(Collectors.joining(", "));
+    private static Topic topic(Biome biome, Map<StructureBookEntries.Entry, List<String>> biomesOf, boolean ground) {
+        String structures = biomesOf.entrySet().stream().filter(entry -> entry.getValue().stream().anyMatch(biome.ids()::contains) || ground && entry.getValue().contains(EVERY_BIOME))
+                .map(entry -> entry.getKey().name()).distinct().collect(Collectors.joining(", "));
         List<Fact> facts = new ArrayList<>(List.of(BookParts.text(biome.about()), fact("Structures", structures.isEmpty() ? "None of ours." : structures + "."),
                 fact("Mobs", biome.mobs())));
         if (biome.found() != null) {

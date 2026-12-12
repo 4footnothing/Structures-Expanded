@@ -17,6 +17,7 @@
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
+[ ] NEW: the game still starts with the new disc length check (a jukebox_song length_in_seconds that disagrees with its tune now stops the start, naming the file)
 [ ] Two players on a server: boss bars, music and books work for both (see section 16)
 [x] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
 [x] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
@@ -114,6 +115,8 @@
   3. BOSSES - EVERY BOSS
 --------------------------------------------------------------------------------
   Do these for each boss in section 4:
+[ ] NEW: camera shake: a small shake during a big one no longer weakens it (Illusioner phase shift / pillar slam, then an arm hit), and a long
+    gentle shake (Copperca's guards rising) no longer stays strong after a short boom in it
 [ ] NEW: LAN / server: a paused fight goes on (its player is back) while one of its minions is still unloaded: walk over so it loads, it moves within about 1 s (not 5 s)
 [ ] NEW: no mobs spawn on the Pupil's or the Illusioner's ice circle (nor on the Illusioner's ice walls, platforms, pillar) during the fight
 [ ] NEW: vanilla Particles: Minimal = no fight particles at all (Copperca's phase flash too), Decreased = fewer, All = as before
@@ -151,6 +154,7 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] NEW: quick taps on an orb all count (a click shorter than a tick used to be missed), also right after a sword swing
 [ ] NEW: phase 3: his rod hits' lightning still leaves no fire (on the rooftop, and on grass / wood near the temple)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
 [ ] NEW: saved fight: quit during a trial (dragged in, him hovering hidden, lines warning, rods flying, skeletons being cast): rejoin, the trial goes on (still hidden, wall up, rods where they were)
@@ -478,6 +482,8 @@
 [ ] NEW: a world made with Generate Structures OFF: every locator book says "No ... found nearby." (no coordinates of empty land);
     /structuresexpanded map structure all shows no structures
 [ ] NEW: a locator search that breaks (an error in the log) says "Search failed (see the log)" in red, not "No ... found nearby."
+[ ] NEW: Book of Exploration > Biomes: every Ground biome lists Hot Air Balloons and Balloon Parade (Calcite Cliffs, Oasis, Creek no
+    longer say "None of ours."); drop chances always use a dot (2.5%), whatever the PC's language
 [ x] locator book: crouch + use while it searches cancels ("Search cancelled.", usable again at once); a plain use says "Still searching...
     (crouch to cancel)"; /structuresexpanded locator timeout <seconds> (default 120, help lists it) ends a long search: "Gave up after N s" or
     the ones found by then; debug on: "[debug] ... search (cancelled / gave up) took N ms"
@@ -531,6 +537,7 @@
 --------------------------------------------------------------------------------
   15. SETTINGS
 --------------------------------------------------------------------------------
+[ ] NEW: dragging Cloud Height / Boss Fight Particles: the value applies (and saves) once you pause or let go, not every step; both still kept after a restart
 [ ] NEW: Video Settings > Boss Fight Particles (after Cloud Height): 100% by default; 75 / 50 / 25% shows that share of fight particles
     (attack warnings still drawn, just sparser); kept after a restart, and Cloud Height still keeps its value
 [ ] Settings screen opens (World Generation, Flora, Optimisation); values save with the world (game rules)

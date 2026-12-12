@@ -10,7 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-// Our client options (Cloud Height, Boss Fight Particles) in config/structuresexpanded_client.properties: each write keeps the other keys.
+// Our client options (Cloud Height, Boss Fight Particles) in config/structuresexpanded_client.properties: each write keeps the other keys. Their sliders apply (and write) once dragging pauses, not every step.
 public final class ClientConfig {
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("structuresexpanded_client.properties");
