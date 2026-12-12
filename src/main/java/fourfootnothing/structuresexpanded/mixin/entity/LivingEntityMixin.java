@@ -127,7 +127,7 @@ public abstract class LivingEntityMixin {
     @Inject(method = "clearStatusEffects", at = @At("RETURN"))
     private void structuresexpanded$restoreCurses(CallbackInfoReturnable<Boolean> cir, @Share("curses") LocalRef<List<StatusEffectInstance>> kept) {
         for (StatusEffectInstance curse : kept.get()) {
-            ((LivingEntity) (Object) this).addStatusEffect(new StatusEffectInstance(curse));
+            ((LivingEntity) (Object) this).setStatusEffect(new StatusEffectInstance(curse), null); // not addStatusEffect: Immunity would shorten it on every milk
         }
     }
 

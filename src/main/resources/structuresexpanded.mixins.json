@@ -42,7 +42,6 @@
 		"block.CrafterBlockMixin",
 		"block.IceBlockMixin",
 		"screen.CraftingScreenHandlerMixin",
-		"entity.ArmorEntityMixin",
 		"entity.EnderPearlEntityMixin",
 		"entity.EndermanPickUpBlockGoalMixin",
 		"entity.EntityMixin",

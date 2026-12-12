@@ -154,6 +154,7 @@
   4. BOSSES - EACH ONE
 --------------------------------------------------------------------------------
   COPPERCA (Copper Temple, 800 HP, 5 phases)
+[ ] NEW: splash potions still do nothing to his orbs (vanilla armour stands ignore them; our own copy of that rule is gone)
 [ ] NEW: quick taps on an orb all count (a click shorter than a tick used to be missed), also right after a sword swing
 [ ] NEW: phase 3: his rod hits' lightning still leaves no fire (on the rooftop, and on grass / wood near the temple)
 [ ] NEW: saved fight: quit during the phase 2 beam / spinning cube / orbs settling, rejoin: the intro goes on from there, then the orbs keep their hits (colour) and his armour colour
@@ -299,6 +300,7 @@
 --------------------------------------------------------------------------------
   5. EXPLOIT AND PROTECTION CHECKS (player tricks)
 --------------------------------------------------------------------------------
+[ ] NEW: wearing Immunity armour, milk keeps Bad Dealer and the Revenges at their full time left (each milk used to shorten them, a full set halved them)
 [ ] Logger in spawn protection / adventure mode: only logs you could break by hand fall
 [ ] Copperca's orb hits only count in range and once per cooldown (spam-clicking from far away does nothing)
 [x] Logger IV on a tree that touches a protected structure's logs: the structure's logs stay ("You can't break this while its boss lives")
