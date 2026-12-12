@@ -19,9 +19,6 @@
 		],
 		"client": [
 			"fourfootnothing.structuresexpanded.client.StructuresExpandedClient"
-		],
-		"fabric-datagen": [
-			"fourfootnothing.structuresexpanded.StructuresexpandedDataGenerator"
 		]
 	},
 	"accessWidener": "structuresexpanded.accesswidener",

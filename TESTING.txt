@@ -17,6 +17,7 @@
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
+[ ] NEW: Game and a world start normally with the data generator entrypoint gone
 [ ] NEW: the game still starts with the new disc length check (a jukebox_song length_in_seconds that disagrees with its tune now stops the start, naming the file)
 [ ] Two players on a server: boss bars, music and books work for both (see section 16)
 [x] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
