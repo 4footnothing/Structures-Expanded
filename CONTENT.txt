@@ -326,7 +326,8 @@
                     Strip Miner book (1%)
 
   TNT MINER ZOMBIE  (own mob)
-    Stats ......... 60 HP, throws TNT, the TNT on its back can be lit to blow it up; red shirt, strap
+    Stats ......... 60 HP, throws TNT (breaks blocks only with mobGriefing on), the TNT on its back can be
+                    lit to blow it up; red shirt, strap
     Spawns ........ with miner zombies, about 1 for every 7
     Drops ......... Zombie drops, 0-2 leather, 2-3 cobbled deepslate, 0-2 gunpowder
 

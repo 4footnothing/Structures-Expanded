@@ -155,7 +155,7 @@ final class ExplorationBookMobs {
         ItemStack noGravity = BookData.book(registries, NoGravity.KEY, 1), poison = BookData.book(registries, ShieldEnchants.POISON, 1);
         mobs.addAll(List.of(
                 mob("TNT Miner Zombie", SpawnEggs.TNT_MINER_ZOMBIE, "With miner zombies, about 1 for every 7", "60", BookData.lootRows(registries, "entities/tnt_miner_zombie"),
-                        "Throws TNT. Light the TNT on its back (flint and steel from behind, a burning arrow, Fire Aspect) to blow it up."),
+                        "Throws TNT (it only breaks blocks with mobGriefing on). Light the TNT on its back (flint and steel from behind, a burning arrow, Fire Aspect) to blow it up."),
                 mob("Mineshaft Zombie", SpawnEggs.MINESHAFT_ZOMBIE, "Mineshafts and mesa mineshafts (52% of the zombies there)", "20", BookData.lootRows(registries, "entities/mineshaft_zombie"),
                         "Gold all over, with glowing gold eyes. Gold armour and sword, dropped like vanilla gear: 8.5% a piece. Its hits give Golden Touch."),
                 mob("Mineshaft Skeleton", SpawnEggs.MINESHAFT_SKELETON, "Mineshafts and mesa mineshafts (52% of the skeletons there)", "20", Stream.concat(BookData.lootRows(registries, "entities/mineshaft_skeleton").stream(),

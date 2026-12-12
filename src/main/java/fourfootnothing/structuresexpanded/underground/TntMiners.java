@@ -24,6 +24,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,7 +54,7 @@ public class TntMiners {
         });
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             ItemStack stack = player.getStackInHand(hand);
-            if (!(entity instanceof TntMinerZombieEntity zombie) || !stack.isOf(Items.FLINT_AND_STEEL) || zombie.isLit() || !behind(zombie, player.getPos())) {
+            if (!(entity instanceof TntMinerZombieEntity zombie) || !stack.isOf(Items.FLINT_AND_STEEL) || player.isSpectator() || zombie.isLit() || !behind(zombie, player.getPos())) {
                 return ActionResult.PASS;
             }
             if (!world.isClient()) {
@@ -84,6 +85,11 @@ public class TntMiners {
         Vec3d back = zombie.getPos().add(Vec3d.fromPolar(0, zombie.getBodyYaw()).multiply(-0.4)).add(0, 1.2, 0);
         zombie.damage(world, world.getDamageSources().explosion(zombie, igniter), Float.MAX_VALUE);
         world.createExplosion(zombie, world.getDamageSources().explosion(zombie, igniter), null, back.x, back.y, back.z, TntMinerZombieEntity.POWER, false,
-                World.ExplosionSourceType.TNT);
+                blast(world, World.ExplosionSourceType.TNT));
+    }
+
+    // A TNT miner's blasts (its back TNT, its thrown TNT: TntEntityMixin) keep blocks with mobGriefing off, as a creeper's do.
+    public static World.ExplosionSourceType blast(ServerWorld world, World.ExplosionSourceType type) {
+        return world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) ? type : World.ExplosionSourceType.MOB;
     }
 }
