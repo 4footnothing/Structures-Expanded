@@ -77,6 +77,7 @@
 --------------------------------------------------------------------------------
   2. STRUCTURES (locate each, then check)
 --------------------------------------------------------------------------------
+[ ] NEW: Graveyard: with a dead risen, fly out of render distance and straight back (under 10 s): the same dead fights on and the next grave still rises after it
   For EVERY structure: sits on the ground (no floating rim, not buried, no holes cut into the terrain around it), right biome,
   chests have loot, no trees growing through it, mobs inside as built.
 [ ] NEW: Nature's Followers houses (new chunks): no hidden hollow under them: dig down about 15 blocks under the house and its yard,

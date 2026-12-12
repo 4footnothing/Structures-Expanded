@@ -2,12 +2,12 @@ package fourfootnothing.structuresexpanded.graveyard;
 
 import com.mojang.serialization.Codec;
 import fourfootnothing.structuresexpanded.Structuresexpanded;
+import fourfootnothing.structuresexpanded.advancement.ProgressAdvancements;
 import fourfootnothing.structuresexpanded.boss.copperca.CoppercaDisplays;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.datafixer.DataFixTypes;
@@ -315,6 +315,10 @@ public class Graveyards {
                 continue;
             }
             if (yard.undead != null) {
+                if (yard.undead.isRemoved() && !yard.undead.getRemovalReason().shouldDestroy() && world.getEntity(yard.undead.getUuid()) instanceof MobEntity back) {
+                    yard.undead = back; // its chunk unloaded and loaded again: a new copy (out of the ground if it was still rising)
+                    GraveyardUndead.release(world, back, yard.spot(yard.order[cleared]));
+                }
                 keepInside(yard, yard.undead);
                 if (yard.undead.isRemoved() && yard.undead.getRemovalReason().shouldDestroy()) { // gone without dying (peaceful): another rises later
                     yard.undead = null;
@@ -396,10 +400,7 @@ public class Graveyards {
                 player.sendMessage(Text.literal(yard.lone ? "The grave's chest opens up" : "A grave's chest opens up (" + (wave + 1) + "/" + GRAVES + ")").formatted(Formatting.GOLD), true);
             }
             if (all) {
-                AdvancementEntry advancement = world.getServer().getAdvancementLoader().get(Structuresexpanded.id(ADVANCEMENT));
-                if (advancement != null) {
-                    player.getAdvancementTracker().grantCriterion(advancement, "cleared");
-                }
+                ProgressAdvancements.grant(player, ADVANCEMENT, "cleared");
             }
         }
         if (all) {
