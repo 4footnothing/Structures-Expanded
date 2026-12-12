@@ -319,6 +319,7 @@
 --------------------------------------------------------------------------------
   6. OTHER MOBS
 --------------------------------------------------------------------------------
+[ ] NEW: Revenge raid: switch to peaceful mid-raid: the bar says Defeat, no Hero of the Village or advancement
 [ x] an Alexnoseder scout party and an Illusioner one within 24 blocks fight each other, the Illusioner party's wolves too
     (summon one of each: /structuresexpanded summon scout ...); a party still never fights itself
 [ x] Vanilla mobs with extra drops (CONTENT.txt 2c)

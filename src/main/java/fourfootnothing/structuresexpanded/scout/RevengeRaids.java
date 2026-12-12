@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Difficulty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ import static fourfootnothing.structuresexpanded.scout.ScoutParties.STRIPED_BANN
 
 // Revenge raids, started by Alexnoseder's / Illusioner's Revenge (RevengeEffect) like Bad Omen starts a raid: five stages
 // that spawn ~32 blocks out and march on the village, a boss bar with the wave's health, a horn per wave, 15s between waves.
-// Win: Hero of the Village + scout/defensive_win or scout/blocking_the_eyes. Lost: nobody within 96 blocks for 2 minutes. A raid's mobs share one scout group, so they
+// Win: Hero of the Village + scout/defensive_win or scout/blocking_the_eyes. Lost: nobody within 96 blocks for 2 minutes, or peaceful. A raid's mobs share one scout group, so they
 // (and their wolves and strays) never fight each other.
 public class RevengeRaids {
 
@@ -157,7 +158,7 @@ public class RevengeRaids {
             }
             showBar(raid);
             raid.away = raid.bar.getPlayers().isEmpty() ? raid.away + 1 : 0;
-            if (raid.away > GIVE_UP) {
+            if (raid.away > GIVE_UP || raid.world.getDifficulty() == Difficulty.PEACEFUL) { // peaceful removes every wave at once: no free win
                 end(raid, false);
                 continue;
             }
