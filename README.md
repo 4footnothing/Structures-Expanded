@@ -9,4 +9,4 @@ For setup instructions, please see the [Fabric Documentation page](https://docs.
 MIT, see [LICENSE](LICENSE).
 
 ## Use Of AI
-Structures Expanded used AI for programming tasks within the mod pack. No AI has been used to generate content such as: textures, music, structures, images, and any other graphics. 
+Structures Expanded uses AI for programming tasks. Some placeholder textures and music in the current versions were also made with AI; they will be replaced with hand-made work before the full release. All structures are built by hand.
