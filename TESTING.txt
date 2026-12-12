@@ -511,6 +511,7 @@
 --------------------------------------------------------------------------------
   14. COMMANDS
 --------------------------------------------------------------------------------
+[ ] NEW: Debug on, deop a player who sees the bars: their three debug bars disappear within half a second
 [ !] NEW: chunks load as fast as you fly (calcite cliffs only sample vanilla's ground near a cliff strip) (later: optimisation)
 [ x] debug on: /locate structure and /locate biome (and eyes of ender, explorer maps) post "[debug] Structure search (...) took N ms"; locator books too (Dec 8: all worked in a test run, only while debug is on)
 [ x] /structuresexpanded help lists every command (click puts it in chat)

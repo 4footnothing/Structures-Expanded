@@ -35,6 +35,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -146,6 +147,9 @@ public class DebugOverlay {
                 float taken = TAKEN.getOrDefault(player.getUuid(), 0F);
                 String damage = String.format(Locale.ROOT, "Damage taken %.1f (%.1f hearts)", taken, taken / 2);
                 player.sendMessage(Text.literal(Stream.of(structure, bosses, damage).filter(part -> !part.isEmpty()).collect(Collectors.joining(" | "))).formatted(Formatting.GRAY), true);
+            } else { // deopped while debug is on: the ops' bars go
+                BAR.removePlayer(player);
+                Stream.of(WORLD_BARS.remove(player.getUuid()), TIMER_BARS.remove(player.getUuid())).filter(Objects::nonNull).forEach(ServerBossBar::clearPlayers);
             }
         }
     }
