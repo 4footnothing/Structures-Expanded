@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 // Saved boss fights (and the rest of our data attachments) from real worlds still load with today's codecs: each line of
-// fight_samples/<attachment>.snbt was copied out of run/saves by claude-notes/gen_fight_samples_dec12.js. A codec change that
+// fight_samples/<attachment>.snbt was copied out of run/saves by claude-notes/gen_fight_samples_dec12.js (or written by BossFightsTest). A codec change that
 // can't read an old save fails here instead of dropping fights in players' worlds. A type that was removed on purpose: delete its file.
 public class FightSavesTest {
 

@@ -6,7 +6,11 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"fourfootnothing.structuresexpanded.gametest.FightSavesTest"
+			"fourfootnothing.structuresexpanded.gametest.FightSavesTest",
+			"fourfootnothing.structuresexpanded.gametest.PlayerTricksTest",
+			"fourfootnothing.structuresexpanded.gametest.MobGriefingTest",
+			"fourfootnothing.structuresexpanded.gametest.OpsAndRaidsTest",
+			"fourfootnothing.structuresexpanded.gametest.BossFightsTest"
 		]
 	},
 	"depends": {

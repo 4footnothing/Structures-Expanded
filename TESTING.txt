@@ -17,9 +17,6 @@
 --------------------------------------------------------------------------------
   0. START-UP, SAVING, LOGS
 --------------------------------------------------------------------------------
-[ ] NEW: Mod Menu: Structures Expanded's Website and Sources buttons open the GitHub repo
-[ ] NEW: Game and a world start normally with the data generator entrypoint gone
-[ ] NEW: the game still starts with the new disc length check (a jukebox_song length_in_seconds that disagrees with its tune now stops the start, naming the file)
 [ ] Two players on a server: boss bars, music and books work for both (see section 16)
 [x] Dedicated server: ./gradlew runServer starts, a client joins, nothing client-only crashes the server
 [x] New world loads; latest.log has no ERROR about loot tables, advancements, recipes, worldgen or tags
@@ -28,6 +25,9 @@
 [x ] a new world gets past 0% within a few seconds (the Copper Temple / ice spire ring search used to take ~29 s)
 [x ] Game reaches the title screen (a wrong mixin target crashes here, or the first time its class loads)
 [x] Quit to title and open a DIFFERENT world: no boss bar, music, fight effects or locks carried over
+[x] Game and a world start normally with the data generator entrypoint gone (checked: runServer Dec 12 + every runGameTest)
+[x] the game still starts with the new disc length check (a jukebox_song length_in_seconds that disagrees with its tune now stops the start, naming the file) (checked: client started on 0.12.85)
+[x] Mod Menu: Structures Expanded's Website and Sources buttons open the GitHub repo (checked: both links lead to the public repo)
 
 --------------------------------------------------------------------------------
   1. WORLD GENERATION AND BIOMES
@@ -123,7 +123,6 @@
 [ ] NEW: LAN / server: a paused fight goes on (its player is back) while one of its minions is still unloaded: walk over so it loads, it moves within about 1 s (not 5 s)
 [ ] NEW: no mobs spawn on the Pupil's or the Illusioner's ice circle (nor on the Illusioner's ice walls, platforms, pillar) during the fight
 [ ] NEW: vanilla Particles: Minimal = no fight particles at all (Copperca's phase flash too), Decreased = fewer, All = as before
-[ ] NEW: No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it
 [ ] NEW: saved fight: quit with one of its throws in the air, rejoin: the throw hangs until the boss has loaded and its fight goes on (it never hits you as you load in)
 [x] LAN / server: a paused fight's boss (its player logged off, nobody within 45 blocks) can't be hurt: arrows / tridents from
     further away do nothing until a fighter is back
@@ -152,6 +151,7 @@
 [x] no water / lava bucket can be poured in a boss's structure where blocks can't be placed (e.g. on the Illusioner's circle while it lives; the client doesn't show it for a moment either); creative still can
 [x] kill a boss, resummon it and start its fight: only its fight music plays, its cleared-structure music (Tears, temple) stops
 [x] every boss's particles look as before in every phase (sent as one compact packet a tick now)
+[x] No More Protector (Golem) and Withered Away (The Withered) go to every fighter within 45 blocks, not just the one who killed it (auto: runGameTest BossFightsTest)
 
 --------------------------------------------------------------------------------
   4. BOSSES - EACH ONE
@@ -183,6 +183,7 @@
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health and timers (debug overlay); an anvil over you, his iron
     ring or a dirt block in his hands / in the air comes back where it was; he waits frozen until you are back within 45 blocks, then
     chases again (45-block chase); multiplayer: everyone in his fight leaves the game: he freezes until one of you is back
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: the anvil / ring / dirt coming back, the chase
 [ x] a lead can't be put on him (an ordinary iron golem still takes one)
 [ x] Below 50%: frenzy (2x speed), iron ring; anvils / throws; projectiles bounce off with a clang
 [x] Victory music after the kill; drops iron ingots + Protection V books
@@ -191,6 +192,7 @@
     an arrow rain under way goes on (red marks still land), a thrown axe still flies, a reinforcement wave still in the air still slams,
     the wave countdown carries on; both and their reinforcements wait frozen until you are back within 45 blocks; multiplayer: everyone
     in the fight leaves: all freeze until one is back
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: arrow rain, thrown axe, wave in the air
 [ x] Alexnoseder rides Raverphalas (remounts if knocked off); arrow rain; totem shield bounces projectiles
 [ x] Alexnoseder survives his first death with a totem (not /kill or the void)
 [ x] Raverphalas roar and rampage; projectiles bounce off him below half health
@@ -230,6 +232,7 @@
   LANCASTER (Trading Airship, 200 HP)
 [ ] NEW: quit mid-fight and come back: same health, his golems still after their players; he and his golems wait frozen until you are
     back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: his golems
 [ x] Rerolled trades, always Negotiator and locator books; ship chests open every 3 trades with him
 [ x] Totem shield; an iron golem per 10% of his health lost; Bad Dealer curse on the killer
 [ x] /summon works anywhere (the ship lock only applies on his own ship)
@@ -252,6 +255,7 @@
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase and timers (debug overlay), his skull guards, open
     spiral traps (still open for the rest of their 5 s), skulls hovering again; mid vanish / phase shift he finishes it; he and his
     skeletons wait frozen until you are back within 45 blocks; multiplayer: everyone in his fight leaves: all freeze until one is back
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: skull guards, traps, skulls, a vanish
 [ ] Rises after 50 wither skeleton kills in one fortress, only once per fortress (saved over restarts)
 [ ] Shockwaves between phases, hovering skulls, minions, blackstone slam, skull guards, volley, spiral traps
 [ ] Digs to players in low gaps, teleports when stuck; NEW: won't follow you through a portal
@@ -284,26 +288,29 @@
 [ ] NEW: saved fight: quit in phase 2 while she is invisible, rejoin: still hidden (no name tag) until she shows; after the fight her name tag is back
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, spiderlings, timers (debug overlay), a web in the air
     lands; she and her spiderlings wait frozen until you are back within 45 blocks, then carry on where they were
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: spiderlings, a web in the air
 [ ] NEW: multiplayer (LAN / server): everyone in her fight leaves the game: she and her spiderlings freeze (timers stopped) until one of
     you is back in range; walking away (or dying) still ends the fight (she shows again, her webs go)
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: spiderlings, walking away / dying ends it
 [ ] Flying cobweb every 3 s with a trail, sideways dash every 4 s, 6 spiderlings per 20% lost, Poison every 3rd bite
 [ ] Phase 2 (50%): 40% faster, invisible 5 s of every 10; drops the Strong Legs book
   SLIME KING (swamps, mini boss)
 [ ] NEW: the first slime killed in a big swamp after a restart: no hitch; kills still count (50 in one swamp brings him) also with a creek through it
-[ ] NEW: LAN / server: the guard's fight paused: the king's enrage timer (debug overlay) stands still
 [ ] NEW: quit (or stop the server) mid-fight and come back: same health, phase, size and timers (debug overlay: guard and king's
     enrage), a burst under way goes on, bombs / falling slimes / slime balls in the air land as before; he, the king and his slimes wait
     frozen until you are back within 45 blocks (slime blocks under him melt on a stop and come back as he moves); multiplayer: everyone
     in his fight leaves: all freeze until one is back
+    auto (runGameTest BossFightsTest): two players quit mid-fight, its chunks unload and load: same health and fight state, frozen until one is back within 45 blocks, then on again. By eye: a burst, bombs / slimes / balls in the air, slime blocks
 [ ] NEW: Guard swallows projectiles (gone at once, nothing floats inside), each heals it 1%, never back into the phase before (phase 3 stops just under 50%); the king can't be hurt until the guard dies, then "True Slime King" bar
+    auto (runGameTest BossFightsTest): an arrow is gone at once and heals 1%, phase 3 stays under 50%. By eye: the king unhurt until the guard dies, True Slime King bar
 [ ] Kill 50 slimes in one swamp: the guard drops out of the sky (once per swamp, saved)
 [ ] 4 guard phases shrinking it and splitting off slimes; every 5th jump a high slam; water under it turns to slime blocks
 [ ] Enrages nearby slimes every 24 s; biting baby slimes, slime ball rings, baby bombs, falling slimes; drops when the king dies
+[x] LAN / server: the guard's fight paused: the king's enrage timer (debug overlay) stands still (auto: runGameTest BossFightsTest)
 
 --------------------------------------------------------------------------------
   5. EXPLOIT AND PROTECTION CHECKS (player tricks)
 --------------------------------------------------------------------------------
-[ ] NEW: wearing Immunity armour, milk keeps Bad Dealer and the Revenges at their full time left (each milk used to shorten them, a full set halved them)
 [ ] Logger in spawn protection / adventure mode: only logs you could break by hand fall
 [ ] Copperca's orb hits only count in range and once per cooldown (spam-clicking from far away does nothing)
 [x] Logger IV on a tree that touches a protected structure's logs: the structure's logs stay ("You can't break this while its boss lives")
@@ -318,13 +325,11 @@
 [x] Enderman Pearl, Portal Pearl: never used up, 5 s cooldown on the Portal Pearl
 [x] Withers / ravagers can't break the nether cage's blocks or chests while its piglins live; a locked container on Lancaster's ship broken
     by a mob drops nothing (as in an explosion)
+[x] wearing Immunity armour, milk keeps Bad Dealer and the Revenges at their full time left (each milk used to shorten them, a full set halved them) (auto: runGameTest PlayerTricksTest)
 
 --------------------------------------------------------------------------------
   6. OTHER MOBS
 --------------------------------------------------------------------------------
-[ ] NEW: Spectator holding flint and steel can't light a TNT miner's back
-[ ] NEW: mobGriefing off: a TNT miner's thrown TNT and its lit back TNT hurt but break no blocks (on: they still do)
-[ ] NEW: Revenge raid: switch to peaceful mid-raid: the bar says Defeat, no Hero of the Village or advancement
 [ x] an Alexnoseder scout party and an Illusioner one within 24 blocks fight each other, the Illusioner party's wolves too
     (summon one of each: /structuresexpanded summon scout ...); a party still never fights itself
 [ x] Vanilla mobs with extra drops (CONTENT.txt 2c)
@@ -340,6 +345,9 @@
 [ x] Spiders nest spiders (only spiders spawn inside, 17 spawners), spiderlings, King's baby slimes
 [ x] Copper skeletons / guards, Lancaster's golems
 [ x] Scout parties: /structuresexpanded summon scout alexnoseder / illusioner spawns one; members never fight each other; revenge raids
+[x] Spectator holding flint and steel can't light a TNT miner's back (auto: runGameTest PlayerTricksTest)
+[x] mobGriefing off: a TNT miner's thrown TNT and its lit back TNT hurt but break no blocks (on: they still do) (auto: runGameTest MobGriefingTest)
+[x] Revenge raid: switch to peaceful mid-raid: the bar says Defeat, no Hero of the Village or advancement (auto: runGameTest OpsAndRaidsTest)
 
 --------------------------------------------------------------------------------
   7. ORES
@@ -399,7 +407,6 @@
   9. ENCHANTMENTS
 --------------------------------------------------------------------------------
 [ ] NEW: Axe Throw: an axe that breaks on its hit stays broken if you quit before it flies back (and a worn one keeps its wear)
-[ ] NEW: Hasty: placing and breaking torches / flowers no longer counts towards its next Efficiency level (stone still does)
 [ x] Replant: each replanted crop costs the hoe 1 durability
 [ x] Logger I-IV (2 / 4 / 8 / whole tree, only natural trees), Axe Throw (throw, hit, return, catch sound, 1 durability per hit),
     Hasty, Heavy Blow (stun, disables shields), Strip Miner I-II, Rocketry I-II, Takeoff, Fertilizer I-IV, Replant I-III,
@@ -419,6 +426,7 @@
     master farmer trade (rare, I); Harold's Hoe has III (new compounds only)
 [ x] /enchant takes levels past the max (Protection V, Reset V, Food Fortune III on a hoe); ours show in its list
 [x] Poison shield: blocking a melee hit poisons zombies, husks, skeletons / wither skeletons that hit you, mineshaft mobs, as well as others; bosses still don't; 10 s cooldown
+[x] Hasty: placing and breaking torches / flowers no longer counts towards its next Efficiency level (stone still does) (auto: runGameTest PlayerTricksTest)
 
 --------------------------------------------------------------------------------
   10. POTIONS AND EFFECTS
@@ -433,13 +441,13 @@
 --------------------------------------------------------------------------------
   11. PLANTS
 --------------------------------------------------------------------------------
-[ ] NEW: Adventure mode: bone meal on tall grass, tall dry grass or a lily pad does nothing (survival still grows them)
 [ ] Settings "Custom Plants" off: none generate (new chunks)
 [ x] Each grass, flower, water plant and cave plant in CONTENT.txt 8 generates in its biome and drops what it says
 [ x] Bone meal: tall grass -> thick grass, lily pad -> water hyacinths / white water lily / red water lily; refused where there's no room
 [ x] Orange mycena only beside lava, never above y 0 (40% fewer); pink mycena 25% rarer; only blue mycena in the deep dark; mycena glow; Spanish moss hangs from cave ceilings
 [ x] red and brown mushrooms on the ground under dark forest trees (new chunks)
 [ x] Botanist / Florist / Logger advancements count the new plants and logs
+[x] Adventure mode: bone meal on tall grass, tall dry grass or a lily pad does nothing (survival still grows them) (auto: runGameTest PlayerTricksTest)
 
 --------------------------------------------------------------------------------
   12. ADVANCEMENTS
@@ -515,7 +523,6 @@
 --------------------------------------------------------------------------------
   14. COMMANDS
 --------------------------------------------------------------------------------
-[ ] NEW: Debug on, deop a player who sees the bars: their three debug bars disappear within half a second
 [ !] NEW: chunks load as fast as you fly (calcite cliffs only sample vanilla's ground near a cliff strip) (later: optimisation)
 [ x] debug on: /locate structure and /locate biome (and eyes of ender, explorer maps) post "[debug] Structure search (...) took N ms"; locator books too (Dec 8: all worked in a test run, only while debug is on)
 [ x] /structuresexpanded help lists every command (click puts it in chat)
@@ -547,6 +554,7 @@
 [ x] a locator book stays greyed out until its search ends (found or not), then a 2 s cooldown
 [ x] Slime Crown: the guard and the king wear one (on top of their cube), the king rides on the guard's crown band (visible),
     the king's death drops one (book drop page lists it), wearable on a player's head (3D crown), flat icon in the inventory
+[x] Debug on, deop a player who sees the bars: their three debug bars disappear within half a second (auto: runGameTest OpsAndRaidsTest)
 
 --------------------------------------------------------------------------------
   15. SETTINGS
